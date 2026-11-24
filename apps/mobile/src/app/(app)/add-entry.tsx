@@ -73,7 +73,15 @@ const TEMPERATURE_UNITS: TemperatureUnit[] = ["F", "C"];
 type Validation = { input: EnqueueEntryInput | null; errors: Record<string, string | null>; hint: string | null };
 
 export default function AddEntryScreen() {
-  const params = useLocalSearchParams<{ brewId: string; name?: string; unit?: string; stage?: string; type?: string; planned?: string }>();
+  const params = useLocalSearchParams<{
+    brewId: string;
+    name?: string;
+    unit?: string;
+    stage?: string;
+    type?: string;
+    role?: string;
+    planned?: string;
+  }>();
   const brewId = params.brewId ?? "";
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -117,7 +125,9 @@ export default function AddEntryScreen() {
   const [saveFailed, setSaveFailed] = useState(false);
 
   // Gravity
-  const [role, setRole] = useState<GravityReadingRole>("GENERAL");
+  const [role, setRole] = useState<GravityReadingRole>(
+    GRAVITY_ROLES.includes(params.role as GravityReadingRole) ? (params.role as GravityReadingRole) : "GENERAL"
+  );
   const [gravityUnit, setGravityUnit] = useState<GravityEntryUnit>(params.unit === "BRIX" ? "BRIX" : "SG");
   const [gravityText, setGravityText] = useState("");
   const [applyCorrection, setApplyCorrection] = useState(false);

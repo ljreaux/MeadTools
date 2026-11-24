@@ -14,13 +14,16 @@ import { useTranslation } from "react-i18next";
 
 import {
   STAGE_FLOW,
+  activeStageWarnings,
+  stageChecklist,
   stageMoveDecision,
+  stagePrerequisites,
   trackerStage,
-  type StagePrerequisite,
   type TrackerStage
 } from "@meadtools/brew-domain/stage-flow";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { PREREQUISITE_KEYS, WARNING_KEYS, prerequisiteRoute } from "@/brews/stage-guidance";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import {
@@ -30,14 +33,6 @@ import {
   stageContextFor
 } from "@/outbox/stage-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
-
-/** Shared web strings for each prerequisite. */
-const PREREQUISITE_KEYS: Record<StagePrerequisite, { label: string; hint: string }> = {
-  linkRecipe: { label: "brews.prereq.linkRecipe", hint: "brews.prereq.linkRecipeHardHint" },
-  originalGravity: { label: "brews.prereq.originalGravity", hint: "brews.prereq.originalGravityHint" },
-  packagingRecorded: { label: "brews.prereq.packagingRecorded", hint: "brews.prereq.packagingRecordedHint" },
-  packagedVolume: { label: "brews.prereq.packagedVolume", hint: "brews.prereq.packagedVolumeHint" }
-};
 
 export default function ChangeStageScreen() {
   const params = useLocalSearchParams<{ brewId: string; name?: string }>();
@@ -78,6 +73,7 @@ export default function ChangeStageScreen() {
   const current = effectiveStage(brew.stage, records);
   const pending = hasPendingStageChange(records);
   const context = stageContextFor(brew, records);
+  const brewName = params.name;
 
   async function save(to: TrackerStage) {
     setSaving(to);
@@ -93,13 +89,71 @@ export default function ChangeStageScreen() {
 
   function confirm(to: TrackerStage) {
     const stageName = t(`brewStage.${to}`);
-    Alert.alert(
-      t("mobileBrews.changeStage.confirmTitle", { stage: stageName }),
-      t(to === "COMPLETE" ? "mobileBrews.changeStage.confirmCompleteBody" : "mobileBrews.changeStage.confirmBody"),
-      [
-        { text: t("mobileBrews.changeStage.cancel"), style: "cancel" },
-        { text: t("mobileBrews.changeStage.confirm"), onPress: () => void save(to) }
-      ]
+    const body = t(to === "COMPLETE" ? "mobileBrews.changeStage.confirmCompleteBody" : "mobileBrews.changeStage.confirmBody");
+    // Like the web's Move to Secondary review, leaving primary repeats
+    // primary's open warnings. They never block the move.
+    const warnings =
+      trackerStage(current) === "PRIMARY" && to === "SECONDARY" ? activeStageWarnings(current, context) : [];
+    const message = warnings.length
+      ? `${body}\n\n${t("brews.warnings")}:\n${warnings.map((warning) => `• ${t(WARNING_KEYS[warning])}`).join("\n")}`
+      : body;
+    Alert.alert(t("mobileBrews.changeStage.confirmTitle", { stage: stageName }), message, [
+      { text: t("mobileBrews.changeStage.cancel"), style: "cancel" },
+      { text: t("mobileBrews.changeStage.confirm"), onPress: () => void save(to) }
+    ]);
+  }
+
+  const shownChecklists = new Set<string>();
+
+  function blockedRow(stage: TrackerStage, repeated: boolean) {
+    // Later stages blocked by the same prerequisites point back to the list
+    // above instead of repeating it, like the web stage path.
+    if (repeated) {
+      return (
+        <View accessible key={stage} style={[styles.row, styles.rowBlocked]}>
+          <Text style={styles.stageName}>{t(`brewStage.${stage}`)}</Text>
+          <Text style={styles.hint}>{t("brews.prereqsNotMet")}</Text>
+        </View>
+      );
+    }
+    const checklist = stageChecklist(stage, current, context);
+    return (
+      <View key={stage} style={[styles.row, styles.rowBlocked]}>
+        <Text style={styles.stageName}>{t(`brewStage.${stage}`)}</Text>
+        <Text style={styles.needs}>{t("brews.requiredBeforeMoving")}</Text>
+        <View accessibilityRole="list" style={styles.checklist}>
+          {checklist.map(({ prerequisite, met }) => {
+            const keys = PREREQUISITE_KEYS[prerequisite];
+            const route = met ? null : prerequisiteRoute(prerequisite, {
+              id: brewId,
+              name: brewName,
+              stage: current,
+              gravityUnit: brew!.gravity_unit_preference
+            });
+            const status = t(met ? "mobileBrews.changeStage.done" : "mobileBrews.changeStage.missing");
+            return (
+              <View key={prerequisite} style={styles.checkItem}>
+                <View accessible accessibilityLabel={`${t(keys.label)}, ${status}`} style={styles.checkTop}>
+                  <Text style={[styles.checkMark, met ? styles.checkMet : styles.checkUnmet]}>{met ? "✓" : "○"}</Text>
+                  <Text style={[styles.checkLabel, met && styles.checkLabelMet]}>{t(keys.label)}</Text>
+                </View>
+                {!met ? <Text style={styles.hint}>{t(keys.hint)}</Text> : null}
+                {route && keys.action ? (
+                  <Pressable
+                    accessibilityLabel={t(keys.action)}
+                    accessibilityRole="button"
+                    disabled={saving !== null}
+                    onPress={() => router.push(route)}
+                    style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.actionText}>{t(keys.action)}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      </View>
     );
   }
 
@@ -114,23 +168,21 @@ export default function ChangeStageScreen() {
         {STAGE_FLOW.map((stage) => {
           const decision = stageMoveDecision(stage, current, context);
           const isCurrent = decision.isNoOp;
-          const blocked = !isCurrent && !decision.allowed;
-          const needs = decision.unmet.map((item) => t(PREREQUISITE_KEYS[item].label)).join(", ");
-          const disabled = isCurrent || blocked || saving !== null;
+          if (!isCurrent && !decision.allowed) {
+            const key = stagePrerequisites(stage, current).join();
+            const repeated = shownChecklists.has(key);
+            shownChecklists.add(key);
+            return blockedRow(stage, repeated);
+          }
+          const disabled = isCurrent || saving !== null;
           return (
             <Pressable
-              accessibilityHint={blocked ? t("mobileBrews.changeStage.needs", { items: needs }) : undefined}
               accessibilityRole="button"
               accessibilityState={{ disabled, selected: isCurrent, busy: saving === stage }}
               disabled={disabled}
               key={stage}
               onPress={() => confirm(stage)}
-              style={({ pressed }) => [
-                styles.row,
-                isCurrent && styles.rowCurrent,
-                blocked && styles.rowBlocked,
-                pressed && styles.pressed
-              ]}
+              style={({ pressed }) => [styles.row, isCurrent && styles.rowCurrent, pressed && styles.pressed]}
             >
               <View style={styles.rowTop}>
                 <Text style={[styles.stageName, isCurrent && styles.stageNameCurrent]}>
@@ -146,12 +198,6 @@ export default function ChangeStageScreen() {
               </View>
               {isCurrent && current !== trackerStage(current) ? (
                 <Text style={styles.hint}>{t(`brewStage.${current}`)}</Text>
-              ) : null}
-              {blocked ? (
-                <>
-                  <Text style={styles.needs}>{t("mobileBrews.changeStage.needs", { items: needs })}</Text>
-                  <Text style={styles.hint}>{t(PREREQUISITE_KEYS[decision.unmet[0]].hint)}</Text>
-                </>
               ) : null}
             </Pressable>
           );
@@ -189,7 +235,25 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.lg
     },
     rowCurrent: { borderColor: colors.accent, borderWidth: 2 },
-    rowBlocked: { opacity: 0.7 },
+    rowBlocked: { borderStyle: "dashed" },
+    checklist: { gap: spacing.md, marginTop: spacing.xs },
+    checkItem: { gap: spacing.xs },
+    checkTop: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
+    checkMark: { fontSize: typography.size.body, fontWeight: typography.weight.bold, minWidth: 18 },
+    checkMet: { color: colors.success },
+    checkUnmet: { color: colors.textMuted },
+    checkLabel: { color: colors.text, flex: 1, fontSize: typography.size.body },
+    checkLabelMet: { color: colors.textMuted },
+    actionButton: {
+      alignSelf: "flex-start",
+      borderColor: colors.accent,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      justifyContent: "center",
+      minHeight: 44,
+      paddingHorizontal: spacing.lg
+    },
+    actionText: { color: colors.accent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     pressed: { opacity: 0.6 },
     rowTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
     stageName: { color: colors.text, flex: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold },

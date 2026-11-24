@@ -13,9 +13,9 @@ import {
 import { calculateRecipeStabilizerResults } from "@meadtools/core/derived";
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import { getLoggedStabilizerAdditions, getStabilizerPlan } from "@meadtools/brew-domain/stabilizer-plan";
-import { buildBrewRecipeStageData } from "@meadtools/brew-domain/recipe-stage";
 
 import type { BrewEntryOutboxRecord } from "@/outbox/entry-outbox-record";
+import { brewStageState } from "@/outbox/stage-change";
 
 type Translate = (key: string, fallback: string) => string;
 export type PlannedRow = PlannedAddition & {
@@ -31,25 +31,7 @@ export function plannedAdditionRows(
   nutrientLabel: (index: number) => string
 ) {
   const serverIds = new Set(brew.entries.map((entry) => entry.id));
-  const pending = queued.filter((row) => !serverIds.has(row.clientEntryId));
-  const entries = [
-    ...brew.entries,
-    ...pending.filter((row) => row.delivery.status !== "terminal_failure").map(({ request }) => ({
-      id: request.client_entry_id,
-      datetime: request.datetime,
-      type: request.type,
-      title: request.title ?? null,
-      note: request.note ?? null,
-      gravity: request.gravity ?? null,
-      data: request.data
-    }))
-  ];
-  const recipe = buildBrewRecipeStageData({
-    recipeSnapshot: brew.recipe_snapshot,
-    currentVolumeLiters: brew.current_volume_liters,
-    latestGravity: brew.latest_gravity,
-    entries
-  });
+  const { entries, recipe } = brewStageState(brew, queued);
   const { planned, actual } = recipe;
   const rows: PlannedRow[] = [];
   const status = (entryId?: string) =>

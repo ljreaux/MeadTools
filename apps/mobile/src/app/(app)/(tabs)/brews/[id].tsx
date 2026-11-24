@@ -19,15 +19,17 @@ import {
   projectBrewView,
   type BrewTimelineItem
 } from "@meadtools/brew-domain";
+import { activeStageWarnings } from "@meadtools/brew-domain/stage-flow";
 import { toBrix } from "@meadtools/core/gravity";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
+import { WARNING_KEYS } from "@/brews/stage-guidance";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
-import { effectiveStage, hasPendingStageChange } from "@/outbox/stage-change";
+import { effectiveStage, hasPendingStageChange, stageContextFor } from "@/outbox/stage-change";
 import {
   mergeTimelineWithOutbox,
   type DeliveryTone,
@@ -63,6 +65,13 @@ export default function BrewScreen() {
   const outboxRecords = useBrewEntryOutboxRecords(id);
   const currentStage = brew ? effectiveStage(brew.stage, outboxRecords) : null;
   const stagePending = hasPendingStageChange(outboxRecords);
+  // The current stage's open warnings, counting entries queued on this device.
+  const stageWarnings = useMemo(
+    () => brewQuery.data && !hideStaleBrew && currentStage
+      ? activeStageWarnings(currentStage, stageContextFor(brewQuery.data, outboxRecords))
+      : [],
+    [brewQuery.data, currentStage, hideStaleBrew, outboxRecords]
+  );
   const rows = useMemo(
     () => mergeTimelineWithOutbox(timeline, outboxRecords, brew?.stage ?? null),
     [brew?.stage, outboxRecords, timeline]
@@ -383,6 +392,20 @@ export default function BrewScreen() {
         </Pressable>
       </View>
 
+      {stageWarnings.length > 0 ? (
+        <View style={[styles.card, styles.warningCard]}>
+          <Text accessibilityRole="header" style={styles.sectionHeading}>
+            {`${t("brews.warnings")} · ${stageWarnings.length}`}
+          </Text>
+          {stageWarnings.map((warning) => (
+            <View key={warning} style={styles.warningRow}>
+              <Text style={styles.warningBullet}>•</Text>
+              <Text style={styles.warningText}>{t(WARNING_KEYS[warning])}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileBrews.overview")}</Text>
         <View style={styles.metricGrid}>
@@ -493,6 +516,10 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.md,
       padding: spacing.lg
     },
+    warningCard: { borderColor: colors.warning, borderLeftWidth: 4 },
+    warningRow: { flexDirection: "row", gap: spacing.sm },
+    warningBullet: { color: colors.warning, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    warningText: { color: colors.text, flex: 1, fontSize: typography.size.body },
     sectionHeading: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
     metricGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
     metric: { minWidth: "45%", flexGrow: 1, gap: spacing.xs },
