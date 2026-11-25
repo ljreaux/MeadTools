@@ -19,6 +19,7 @@
     "./stabilizer-volume": "./src/stabilizer-volume.ts",
     "./stage-flow": "./src/stage-flow.ts",
     "./stage-context": "./src/stage-context.ts",
+    "./original-gravity": "./src/original-gravity.ts",
     "./scaling": "./src/scaling.ts",
     "./links": "./src/links.ts",
     "./qr": "./src/qr.ts",

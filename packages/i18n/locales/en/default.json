@@ -2109,6 +2109,9 @@
       "volume": {
         "hint": "Updates the brew’s current volume.",
         "label": "Current volume"
+      },
+      "originalGravity": {
+        "invalid": "The OG must be above 1.000 and higher than the estimated FG."
       }
     },
     "batch": "Batch {{number}}",

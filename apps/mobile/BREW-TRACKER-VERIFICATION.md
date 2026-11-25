@@ -102,3 +102,56 @@ This intentionally changes the web too.
   (existing server behavior for moving a completed brew back).
 - brew-domain tests (68), Mobile tests (113), web tests (264) and the
   brew-domain, Mobile and web typechecks pass.
+
+## #588 Yeast pitching and OG logging
+
+Mobile logs yeast and OG the way the web's Log yeast and Log OG dialogs do.
+The save logic is shared (`@meadtools/brew-domain` `original-gravity.ts` and
+`yeast.ts`) and both web dialogs now use it. Before this, Mobile saved an OG
+without the hidden `nutrient_basis` row the web saves with it, so the web
+said "Log OG first" before nutrient additions on a brew whose OG was logged
+on Mobile.
+
+Records added during the checks, kept for inspection:
+
+- "Pitch and OG test 588" (new, from Key Lime Pie, Android): Planned →
+  Primary, OG 1.060 with estimated FG 1.000 (and its basis), Lalvin ICV D47
+  2 packets × 5 g (offline), FG 1.002 (offline).
+- "Web dialogs test 588" (new, from Key Lime Pie, web): Planned → Primary,
+  the same OG and yeast through the web dialogs.
+- "Unlinked Test Brew" (Android): OG 1.101 entered as 24 °Bx with estimated
+  FG 1.000 (and its basis), queued offline and synchronized.
+- "Active Test Brew" (iOS): manual yeast Lalvin 71B 5 g; OG 1.092 with
+  estimated FG 1.008 (and its basis).
+
+| Check | iOS | Android | Web |
+| --- | --- | --- | --- |
+| Log OG from the checklist opens OG with the suggested OG and the recipe's estimated FG filled in; choosing OG on Add entry does the same | — | Pass | Pass (dialog: 1.056, 0.996) |
+| A brew with no recipe starts empty; saving empty shows "Enter a value." on both fields | Pass | Pass | — |
+| Fermentable SG shown and updated; an OG away from the suggestion shows the web's warning; an FG above the OG blocks saving | Pass (fermentable SG) | Pass | Pass |
+| An OG in °Bx is converted (24 °Bx → 1.101) | — | Pass | — |
+| Saving an OG creates the OG reading and its hidden nutrient basis; the timeline shows one row | Pass | Pass (online and offline) | Pass |
+| Log yeast from the checklist opens the recipe's yeast (Lalvin ICV D47, 10.02 g, Low) | — | Pass | Pass (same defaults) |
+| Switching to packets clears the amount and shows the packet hints; 2 × 5 g shows "Yeast weight used for guidance: 10 g" | — | Pass | Pass |
+| Manual yeast: brand chips, strain search with catalog suggestions, picking one sets its catalog nitrogen requirement | Pass (71B, Low) | — | — |
+| A yeast or OG queued offline checks its checklist item and synchronizes once on reconnect | — | Pass | — |
+| Discard on a queued OG also discards its hidden basis; nothing is sent afterward | — | Pass | — |
+
+### Same entries as the web
+
+The OG, nutrient basis and yeast entries saved by Mobile on "Pitch and OG
+test 588" and by the web dialogs on "Web dialogs test 588" (same recipe, same
+choices) were compared field by field through the API: identical, apart from
+IDs and times. The brew logged on Mobile shows in the web tracker with OG
+1.060, yeast Lalvin ICV D47, and no "Log OG first" block (the next step is
+Log Go-Ferm, prefilled with 12.5 g from the 10 g pitch).
+
+### Other changes
+
+- A queued hidden row (such as the basis) no longer shows as an empty
+  timeline row.
+- An OG and its basis are stored together before either is sent
+  (`enqueueAll`), so neither is saved alone and the save is one step.
+- brew-domain tests (76), Mobile tests (118), web tests (264), i18n (3); the
+  brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
+  exports all pass.

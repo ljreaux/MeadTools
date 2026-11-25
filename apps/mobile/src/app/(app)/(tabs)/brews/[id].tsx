@@ -32,6 +32,7 @@ import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-ou
 import { effectiveStage, hasPendingStageChange, stageContextFor } from "@/outbox/stage-change";
 import {
   mergeTimelineWithOutbox,
+  recordsDiscardedWith,
   type DeliveryTone,
   type TimelineRow
 } from "@/outbox/timeline-delivery";
@@ -131,7 +132,7 @@ export default function BrewScreen() {
     }
   }
 
-  function confirmDiscard(clientEntryId: string) {
+  function confirmDiscard(record: Extract<TimelineRow, { kind: "local" }>["record"]) {
     Alert.alert(
       t("mobileBrews.delivery.discardTitle"),
       t("mobileBrews.delivery.discardBody"),
@@ -140,7 +141,12 @@ export default function BrewScreen() {
         {
           text: t("mobileBrews.delivery.discard"),
           style: "destructive",
-          onPress: () => void outbox?.discard(clientEntryId)
+          onPress: () => {
+            // An OG's hidden nutrient basis goes with it.
+            for (const discarded of recordsDiscardedWith(record, outboxRecords)) {
+              void outbox?.discard(discarded.clientEntryId);
+            }
+          }
         }
       ]
     );
@@ -174,7 +180,7 @@ export default function BrewScreen() {
             {delivery.canDiscard ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => confirmDiscard(record.clientEntryId)}
+                onPress={() => confirmDiscard(record)}
                 style={({ pressed }) => [styles.deliveryButton, pressed && styles.pressed]}
               >
                 <Text style={styles.deliveryButtonText}>{t("mobileBrews.delivery.discard")}</Text>

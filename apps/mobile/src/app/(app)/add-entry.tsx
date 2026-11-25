@@ -18,7 +18,17 @@ import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 import type { BrewResponse, CreateBrewEntryRequestBody } from "@meadtools/api-contract";
+import {
+  NITROGEN_REQUIREMENTS,
+  normalizeNitrogenRequirement,
+  OTHER_YEAST_BRAND,
+  yeastPitchDefaults,
+  yeastPitchName,
+  type YeastPitchUnit
+} from "@meadtools/brew-domain";
 import type { GravityEntryUnit, GravityReadingRole } from "@meadtools/brew-domain/entry-payload";
+import type { NitrogenRequirement, NutrientYeastOption } from "@meadtools/core/nutrients";
+import { toBrix } from "@meadtools/core/gravity";
 import type { VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
@@ -28,7 +38,10 @@ import {
   type StockChoice
 } from "@/entries/inventory-deduction";
 import { matchInventoryStock, planEntryInventory, tryInventoryEntryLines, InventoryError } from "@meadtools/inventory-domain";
-import { buildPlannedAddition, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
+import { brewOriginalGravitySuggestion, buildOriginalGravityEnqueueInputs } from "@/entries/original-gravity";
+import { buildPlannedAddition, buildYeastPitch, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
+import { NITROGEN_KEYS } from "@/components/nutrient-sections";
+import { useCatalog } from "@/catalogs/use-catalog";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
@@ -70,7 +83,23 @@ const GRAVITY_ROLES: GravityReadingRole[] = ["GENERAL", "OG", "FG"];
 const GRAVITY_UNITS: GravityEntryUnit[] = ["SG", "BRIX"];
 const TEMPERATURE_UNITS: TemperatureUnit[] = ["F", "C"];
 
-type Validation = { input: EnqueueEntryInput | null; errors: Record<string, string | null>; hint: string | null };
+/** A gravity as typed text in `unit`, without grouping so it parses back. */
+function gravityTextFor(sg: number | null, unit: GravityEntryUnit, language: string) {
+  if (sg == null) return "";
+  const digits = unit === "BRIX" ? 2 : 3;
+  return new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
+    .format(unit === "BRIX" ? toBrix(sg) : sg);
+}
+
+type Validation = {
+  input: EnqueueEntryInput | null;
+  /** Entries saved with `input`, such as the nutrient basis saved with an OG. */
+  extra?: EnqueueEntryInput[];
+  /** A notice that does not block saving. */
+  warning?: string | null;
+  errors: Record<string, string | null>;
+  hint: string | null;
+};
 
 export default function AddEntryScreen() {
   const params = useLocalSearchParams<{
@@ -81,6 +110,8 @@ export default function AddEntryScreen() {
     type?: string;
     role?: string;
     planned?: string;
+    /** With `planned`: open this planned row directly (for example "yeast"). */
+    row?: string;
   }>();
   const brewId = params.brewId ?? "";
   const { colors } = useThemeColors();
@@ -110,11 +141,32 @@ export default function AddEntryScreen() {
       : null,
     [cachedBrew, plannedMode, queuedRecords, t]
   );
-  const [selectedPlan, setSelectedPlan] = useState<PlannedRow | null>(null);
+  const yeastCatalog = useCatalog("yeasts");
+  const yeastOptions = useMemo(() => (yeastCatalog.data?.data ?? []) as NutrientYeastOption[], [yeastCatalog.data]);
+  // Opened for one planned row (the checklist's Log yeast): skip the list and
+  // start that row's form.
+  const [opened] = useState(() => {
+    const row = plannedMode && params.row
+      ? plan?.rows.find((item) => item.id === params.row && item.status === "available") ?? null
+      : null;
+    const manual = !plan?.plannedYeast;
+    const yeast = row?.kind === "YEAST"
+      ? { manual, ...yeastPitchDefaults(manual ? null : plan?.plannedYeast ?? null, yeastOptions, manual) }
+      : null;
+    return { row, yeast };
+  });
+  const [selectedPlan, setSelectedPlan] = useState<PlannedRow | null>(opened.row);
   const [componentAmounts, setComponentAmounts] = useState<Record<string, string>>({});
-  const [plannedUnit, setPlannedUnit] = useState<string>();
+  const [plannedUnit, setPlannedUnit] = useState<string | undefined>(opened.yeast?.unit ?? opened.row?.unit);
   const [packetWeight, setPacketWeight] = useState("");
   const [skipGoFerm, setSkipGoFerm] = useState(false);
+  // Yeast pitch (the web's Log yeast dialog).
+  const [yeastManual, setYeastManual] = useState(opened.yeast?.manual ?? false);
+  const [yeastBrand, setYeastBrand] = useState<string>(opened.yeast?.brand ?? OTHER_YEAST_BRAND);
+  const [yeastStrain, setYeastStrain] = useState(opened.yeast?.strain ?? "");
+  const [yeastId, setYeastId] = useState<number | null>(opened.yeast?.yeastId ?? null);
+  const [nitrogen, setNitrogen] = useState<NitrogenRequirement>(opened.yeast?.nitrogenRequirement ?? "Low");
+  const [strainFocused, setStrainFocused] = useState(false);
 
   const [type, setType] = useState<EntryType>(
     ENTRY_TYPES.includes(params.type as EntryType) ? (params.type as EntryType) : "GRAVITY"
@@ -129,7 +181,14 @@ export default function AddEntryScreen() {
     GRAVITY_ROLES.includes(params.role as GravityReadingRole) ? (params.role as GravityReadingRole) : "GENERAL"
   );
   const [gravityUnit, setGravityUnit] = useState<GravityEntryUnit>(params.unit === "BRIX" ? "BRIX" : "SG");
-  const [gravityText, setGravityText] = useState("");
+  // Opened as Log OG: start from the suggested OG and the recipe's estimated FG.
+  const [initialOg] = useState(() =>
+    role === "OG" && type === "GRAVITY" ? brewOriginalGravitySuggestion(cachedBrew, queuedRecords) : null
+  );
+  const [gravityText, setGravityText] = useState(() => gravityTextFor(initialOg?.suggestedOg ?? null, gravityUnit, i18n.language));
+  // OG: the estimated FG it is saved with (the web's Log OG dialog).
+  const [fgUnit, setFgUnit] = useState<GravityEntryUnit>(params.unit === "BRIX" ? "BRIX" : "SG");
+  const [fgText, setFgText] = useState(() => gravityTextFor(initialOg?.estimatedFg ?? null, fgUnit, i18n.language));
   const [applyCorrection, setApplyCorrection] = useState(false);
   const [factorText, setFactorText] = useState("1");
   // Temperature, pH, volume
@@ -143,7 +202,9 @@ export default function AddEntryScreen() {
   // Addition
   const [additionKind, setAdditionKind] = useState<ManualAdditionKind>("INGREDIENT");
   const [additionName, setAdditionName] = useState("");
-  const [amountText, setAmountText] = useState("");
+  const [amountText, setAmountText] = useState(
+    opened.yeast?.amount !== undefined ? String(opened.yeast.amount) : ""
+  );
   const [additionUnit, setAdditionUnit] = useState<AdditionUnit>("g");
   // Text entries
   const [title, setTitle] = useState("");
@@ -166,7 +227,18 @@ export default function AddEntryScreen() {
       }))
     ]);
   }, [brewId, queryClient, queuedRecords, session?.id]);
-  const correctionAvailable = canCorrectRefractometer(gravityUnit, originalGravity);
+  const correctionAvailable = role !== "OG" && canCorrectRefractometer(gravityUnit, originalGravity);
+  const ogSuggestion = useMemo(
+    () => brewOriginalGravitySuggestion(cachedBrew, queuedRecords),
+    [cachedBrew, queuedRecords]
+  );
+  /** Selecting OG fills in the suggested OG and the recipe's estimated FG, as the web does. */
+  function chooseRole(next: GravityReadingRole) {
+    setRole(next);
+    if (next !== "OG") return;
+    if (!gravityText.trim()) setGravityText(gravityTextFor(ogSuggestion.suggestedOg, gravityUnit, i18n.language));
+    if (!fgText.trim()) setFgText(gravityTextFor(ogSuggestion.estimatedFg, fgUnit, i18n.language));
+  }
 
   function rangeMessage(error: string, min: number, max: number) {
     return error === "range"
@@ -174,11 +246,78 @@ export default function AddEntryScreen() {
       : t(`mobileBrews.addEntry.errors.${error}`);
   }
 
+  function gravityError(error: string | null, unit: GravityEntryUnit) {
+    if (error === null) return null;
+    const range = GRAVITY_INPUT_RANGES[unit];
+    return error === "range"
+      ? t(unit === "SG" ? "mobileBrews.addEntry.gravity.rangeSg" : "mobileBrews.addEntry.gravity.rangeBrix", {
+          min: unit === "SG" ? number(3).format(range.min) : plain.format(range.min),
+          max: unit === "SG" ? number(3).format(range.max) : plain.format(range.max)
+        })
+      : error === "invalid" ? t("mobileBrews.addEntry.gravity.invalid") : t("mobileBrews.addEntry.errors.empty");
+  }
+
+  /** An OG and the estimated FG it is saved with; both entries, like the web's Log OG. */
+  function validateOriginalGravity(measuredAt: Date, show: (error: string) => string | null): Validation {
+    const og = validateGravityInput(gravityText, gravityUnit);
+    const fg = validateGravityInput(fgText, fgUnit);
+    const errors: Validation["errors"] = {};
+    if (!og.ok) errors.value = gravityError(show(og.error), gravityUnit);
+    if (!fg.ok) errors.fg = gravityError(show(fg.error), fgUnit);
+    if (!og.ok || !fg.ok) return { input: null, errors, hint: null };
+    const built = buildOriginalGravityEnqueueInputs({
+      brewId, og, estimatedFg: fg, suggestion: ogSuggestion, note, measuredAt
+    });
+    const fermentable = built.check.fermentableSg;
+    const hint = fermentable == null ? null : `${t("brews.primary.fermentableSg")}: ${number(3).format(fermentable)}`;
+    if (!built.inputs) {
+      return { input: null, errors: { value: submitted ? t("mobileBrews.addEntry.originalGravity.invalid") : null }, hint };
+    }
+    const [input, ...extra] = built.inputs;
+    return {
+      input, extra, errors: {}, hint,
+      warning: built.check.differsFromSuggested ? t("brews.primary.ogOverrideWarning") : null
+    };
+  }
+
+  /** A yeast pitch, saved exactly as the web's Log yeast dialog saves it. */
+  function validateYeastPitch(measuredAt: Date): Validation {
+    const range = { min: 0, max: 1_000_000 };
+    const unit: YeastPitchUnit = plannedUnit === "units" ? "units" : "g";
+    const amount = parseNumberField(amountText, range);
+    const packet = parseNumberField(packetWeight, { ...range, exclusiveMin: true });
+    const errors: Validation["errors"] = {};
+    if (!yeastPitchName({ brand: yeastBrand, strain: yeastStrain })) {
+      errors.name = t("mobileBrews.addEntry.errors.nameRequired");
+    }
+    if (!amount.ok && amountText.trim()) errors.amount = rangeMessage(amount.error, range.min, range.max);
+    if (unit === "units" && (!packet.ok || !amount.ok)) {
+      if (!packet.ok) errors.packet = t("mobileBrews.plannedAdditions.packetWeightRequired");
+      else errors.amount = t("mobileBrews.addEntry.errors.empty");
+    }
+    const payload = Object.keys(errors).length ? null : buildYeastPitch({
+      planned: yeastManual ? null : plan?.plannedYeast ?? null,
+      manual: yeastManual,
+      brand: yeastBrand,
+      strain: yeastStrain,
+      yeastId,
+      nitrogenRequirement: nitrogen,
+      amount: amount.ok ? amount.value : undefined,
+      unit,
+      packetWeightG: packet.ok ? packet.value : undefined,
+      note,
+      datetime: measuredAt.toISOString()
+    }, (key, fallback) => t(key, { defaultValue: fallback }));
+    if (!payload) return { input: null, errors: submitted ? errors : {}, hint: null };
+    return { input: { brewId, payload }, errors: {}, hint: null };
+  }
+
   const validation = ((): Validation => {
     const measuredAt = new Date();
     const show = (error: string) => (submitted || error !== "empty" ? error : null);
     switch (type) {
       case "GRAVITY": {
+        if (role === "OG") return validateOriginalGravity(measuredAt, show);
         const result = validateGravityInput(gravityText, gravityUnit, {
           apply: applyCorrection && correctionAvailable,
           factorText,
@@ -236,14 +375,14 @@ export default function AddEntryScreen() {
           if (!row || !plan?.rows.some((item) => item.id === row.id && item.status === "available")) {
             return { input: null, errors: {}, hint: null };
           }
-          const name = (row.source === "manual_yeast" ? additionName : row.name).trim();
+          if (row.kind === "YEAST") return validateYeastPitch(measuredAt);
+          const name = row.name.trim();
           const range = { min: 0, max: 1_000_000 };
           const components = row.components?.map((component) => ({
             ...component,
             parsed: parseNumberField(componentAmounts[component.key] ?? "", range)
           }));
           const amount = parseNumberField(amountText, range);
-          const packet = parseNumberField(packetWeight, { ...range, exclusiveMin: true });
           const errors: Validation["errors"] = {};
           if (!name) errors.name = t("mobileBrews.addEntry.errors.nameRequired");
           const skip = row.source === "recipe_go_ferm" && skipGoFerm;
@@ -253,23 +392,16 @@ export default function AddEntryScreen() {
           for (const component of components ?? []) {
             if (!component.parsed.ok) errors[component.key] = rangeMessage(component.parsed.error, range.min, range.max);
           }
-          if (plannedUnit === "units" && row.kind === "YEAST" && !packet.ok) {
-            errors.packet = t("mobileBrews.plannedAdditions.packetWeightRequired");
-          }
           if (Object.keys(errors).length > 0) {
             return { input: null, errors: submitted ? errors : {}, hint: null };
           }
           const actualComponents = components?.map(({ parsed, ...component }) => ({
             ...component, amount: parsed.ok ? parsed.value : 0
           }));
-          const inputRow = {
-            ...row,
-            meta: { ...row.meta, packetWeightG: plannedUnit === "units" && packet.ok ? packet.value : undefined }
-          };
           return {
             input: {
               brewId,
-              payload: buildPlannedAddition(inputRow, {
+              payload: buildPlannedAddition(row, {
                 name,
                 amount: actualComponents?.reduce((sum, component) => sum + component.amount, 0)
                   ?? (amount.ok ? amount.value : undefined),
@@ -353,10 +485,10 @@ export default function AddEntryScreen() {
     submitting.current = true;
     setSaving(true);
     try {
-      await outbox.enqueue({
-        ...validation.input,
-        payload: { ...validation.input.payload, datetime: new Date().toISOString() }
-      });
+      const datetime = new Date().toISOString();
+      await outbox.enqueueAll([validation.input, ...(validation.extra ?? [])].map((input) => ({
+        ...input, payload: { ...input.payload, datetime }
+      })));
       router.back();
     } catch {
       setSaveFailed(true);
@@ -523,11 +655,25 @@ export default function AddEntryScreen() {
           <>
             {field(
               t("mobileBrews.addEntry.gravity.roleLabel"),
-              segmented(t("mobileBrews.addEntry.gravity.roleLabel"), GRAVITY_ROLES, role, setRole,
+              segmented(t("mobileBrews.addEntry.gravity.roleLabel"), GRAVITY_ROLES, role, chooseRole,
                 (option) => t(`mobileBrews.addEntry.gravity.roles.${option}`))
             )}
+            {role === "OG" ? (
+              <View style={styles.panel}>
+                <Text style={styles.hint}>{t("brews.primary.logOgDesc")}</Text>
+                {ogSuggestion.suggestedOg != null ? (
+                  <Text style={styles.text}>
+                    {t("brews.primary.suggestedOg")}: {number(3).format(ogSuggestion.suggestedOg)} ({t(
+                      ogSuggestion.suggestedOgSource === "measured" ? "brews.primary.measuredOg"
+                        : ogSuggestion.suggestedOgSource === "actualized_recipe" ? "brews.primary.actualizedRecipeOg"
+                          : "brews.primary.recipeOg"
+                    )})
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
             {field(
-              t("mobileBrews.addEntry.gravity.readingLabel"),
+              role === "OG" ? t("brews.primary.og") : t("mobileBrews.addEntry.gravity.readingLabel"),
               <View style={styles.row}>
                 <View style={styles.grow}>
                   {numberInput(
@@ -544,9 +690,36 @@ export default function AddEntryScreen() {
                 }, (option) => t(`mobileBrews.addEntry.gravity.units.${option}`))}
               </View>,
               errors.value,
-              validation.hint
+              role === "OG" ? null : validation.hint
             )}
-            {gravityUnit === "BRIX" ? (
+            {role === "OG" ? (
+              <>
+                {field(
+                  t("brews.primary.estimatedFg"),
+                  <View style={styles.row}>
+                    <View style={styles.grow}>
+                      {numberInput(
+                        `${t("brews.primary.estimatedFg")}, ${t(`mobileBrews.addEntry.gravity.units.${fgUnit}`)}`,
+                        fgText,
+                        setFgText,
+                        fgUnit === "SG" ? number(3).format(1.01) : plain.format(2.5),
+                        Boolean(errors.fg)
+                      )}
+                    </View>
+                    {segmented(t("mobileBrews.addEntry.unitLabel"), GRAVITY_UNITS, fgUnit, (next) => {
+                      setFgText((current) => convertGravityText(current, fgUnit, next));
+                      setFgUnit(next);
+                    }, (option) => t(`mobileBrews.addEntry.gravity.units.${option}`))}
+                  </View>,
+                  errors.fg,
+                  validation.hint
+                )}
+                {validation.warning ? (
+                  <Text accessibilityLiveRegion="polite" style={[styles.panel, styles.text]}>{validation.warning}</Text>
+                ) : null}
+              </>
+            ) : null}
+            {gravityUnit === "BRIX" && role !== "OG" ? (
               <View style={styles.panel}>
                 {correctionAvailable ? (
                   <>
@@ -617,16 +790,14 @@ export default function AddEntryScreen() {
           return (
             <>
               <Text style={styles.label}>{plannedLabel(row)}</Text>
-              {row.source === "manual_yeast" ? field(t("mobileBrews.addEntry.addition.nameLabel"),
-                <TextInput accessibilityLabel={t("mobileBrews.addEntry.addition.nameLabel")} style={styles.input}
-                  value={additionName} onChangeText={setAdditionName} />, errors.name) : null}
+              {row.kind === "YEAST" ? renderYeastFields() : null}
               {row.source === "recipe_go_ferm" ? (
                 <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: skipGoFerm }}
                   onPress={() => setSkipGoFerm(!skipGoFerm)} style={styles.stockRow}>
                   <Text style={styles.stockName}>{skipGoFerm ? "☑" : "☐"} {t("brews.primary.goFermNotUsed")}</Text>
                 </Pressable>
               ) : null}
-              {!skipGoFerm && (row.components
+              {!skipGoFerm && row.kind !== "YEAST" && (row.components
                 ? row.components.map((component) => (
                     <View key={component.key}>{field(`${component.name} · g`,
                       numberInput(`${component.name} · g`, componentAmounts[component.key] ?? "",
@@ -636,14 +807,7 @@ export default function AddEntryScreen() {
                 : field(`${t("mobileBrews.addEntry.addition.amountLabel")} · ${unitLabel(plannedUnit ?? row.unit ?? "g")}`,
                     numberInput(t("mobileBrews.addEntry.addition.amountLabel"), amountText, setAmountText,
                       "", Boolean(errors.amount), false), errors.amount))}
-              {row.kind === "YEAST" ? (
-                <>
-                  {chips(t("mobileBrews.addEntry.unitLabel"), ["g", "units"], plannedUnit ?? "g", setPlannedUnit, unitLabel)}
-                  {plannedUnit === "units" ? field(t("mobileBrews.plannedAdditions.packetWeight"),
-                    numberInput(t("mobileBrews.plannedAdditions.packetWeight"), packetWeight, setPacketWeight,
-                      "", Boolean(errors.packet), false), errors.packet) : null}
-                </>
-              ) : null}
+              {row.kind === "YEAST" ? renderYeastAmount() : null}
               {!skipGoFerm && renderStockSection()}
             </>
           );
@@ -717,6 +881,103 @@ export default function AddEntryScreen() {
     }
   }
 
+  function renderYeastFields() {
+    const planned = yeastManual ? null : plan?.plannedYeast ?? null;
+    const brands = Array.from(new Set([OTHER_YEAST_BRAND, ...yeastOptions.map((yeast) => yeast.brand), ...(planned?.brand ? [planned.brand] : [])]))
+      .sort((a, b) => a === planned?.brand ? -1 : b === planned?.brand ? 1
+        : a === OTHER_YEAST_BRAND ? 1 : b === OTHER_YEAST_BRAND ? -1 : a.localeCompare(b));
+    const query = yeastStrain.trim().toLowerCase();
+    const matches = query && strainFocused && yeastId == null
+      ? yeastOptions
+          .filter((yeast) => yeast.name.toLowerCase().includes(query))
+          .sort((a, b) => Number(b.brand === yeastBrand) - Number(a.brand === yeastBrand) || a.name.localeCompare(b.name))
+          .slice(0, 6)
+      : [];
+    return (
+      <>
+        {plan?.plannedYeast && !yeastManual ? (
+          <Pressable accessibilityRole="button" onPress={() => startYeastPitch(true)} style={styles.secondaryButton}>
+            <Text style={styles.secondaryButtonText}>{t("brews.primary.logDifferentYeast")}</Text>
+          </Pressable>
+        ) : null}
+        {field(t("yeastBrand"), chips(t("yeastBrand"), brands, yeastBrand, (next) => {
+          setYeastBrand(next);
+          setYeastId(null);
+        }, (brand) => t(`${brand.toLowerCase()}.label`, { defaultValue: brand })))}
+        {field(t("yeastStrain"), (
+          <View style={styles.stockList}>
+            <TextInput
+              accessibilityLabel={t("yeastStrain")}
+              autoCapitalize="none"
+              autoCorrect={false}
+              onBlur={() => setStrainFocused(false)}
+              onFocus={() => setStrainFocused(true)}
+              onChangeText={(text) => {
+                setYeastStrain(text);
+                setYeastId(null);
+                setSaveFailed(false);
+              }}
+              placeholder={t("mobileTools.nutrients.strainSearch")}
+              placeholderTextColor={colors.placeholder}
+              style={[styles.input, errors.name && styles.inputInvalid]}
+              value={yeastStrain}
+            />
+            {matches.map((yeast) => (
+              <Pressable
+                accessibilityRole="button"
+                key={yeast.id}
+                onPress={() => {
+                  setYeastBrand(yeast.brand);
+                  setYeastStrain(yeast.name);
+                  setYeastId(yeast.id);
+                  setNitrogen(normalizeNitrogenRequirement(yeast.nitrogen_requirement));
+                }}
+                style={styles.stockRow}
+              >
+                <View style={styles.grow}>
+                  <Text style={styles.stockName}>{yeast.name}</Text>
+                  <Text style={styles.hint}>{yeast.brand}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        ), errors.name)}
+        {field(t("n2Requirement.label"), chips(t("n2Requirement.label"), NITROGEN_REQUIREMENTS, nitrogen, setNitrogen,
+          (option) => t(`n2Requirement.${NITROGEN_KEYS[option]}`)))}
+      </>
+    );
+  }
+
+  function renderYeastAmount() {
+    const unit: YeastPitchUnit = plannedUnit === "units" ? "units" : "g";
+    const amount = parseNumberField(amountText, { min: 0, max: 1_000_000 });
+    const packet = parseNumberField(packetWeight, { min: 0, max: 1_000_000, exclusiveMin: true });
+    const totalG = unit === "units" && amount.ok && packet.ok ? amount.value * packet.value : null;
+    return (
+      <>
+        {field(
+          `${t("mobileBrews.addEntry.addition.amountLabel")} · ${unit === "units" ? t("brews.yeast.packetUnits") : unitLabel("g")}`,
+          numberInput(t("mobileBrews.addEntry.addition.amountLabel"), amountText, setAmountText, "", Boolean(errors.amount), false),
+          errors.amount,
+          unit === "units" ? t("brews.yeast.packetHint") : null
+        )}
+        {field(t("mobileBrews.addEntry.unitLabel"), chips(t("mobileBrews.addEntry.unitLabel"), ["g", "units"] as const, unit, (next) => {
+          setPlannedUnit(next);
+          // Packet sizes vary: never reinterpret a weight as a count.
+          setAmountText("");
+        }, (option) => option === "units" ? t("brews.yeast.packetUnits") : unitLabel("g")))}
+        {unit === "units" ? field(
+          t("mobileBrews.plannedAdditions.packetWeight"),
+          numberInput(t("mobileBrews.plannedAdditions.packetWeight"), packetWeight, setPacketWeight, "", Boolean(errors.packet), false),
+          errors.packet,
+          totalG != null && totalG > 0
+            ? `${t("brews.yeast.packetWeightHint")} ${t("brews.yeast.totalWeight", { amount: plain.format(totalG) })}`
+            : t("brews.yeast.packetWeightHint")
+        ) : null}
+      </>
+    );
+  }
+
   function renderStockSection() {
     if (!online) {
       return <Text style={styles.hint}>{t("mobileBrews.addEntry.addition.stock.offline")}</Text>;
@@ -780,6 +1041,21 @@ export default function AddEntryScreen() {
       item.key, String(Number(item.amount.toFixed(2)))
     ])));
     setSubmitted(false);
+    setStockChoices({});
+    if (row.kind === "YEAST") startYeastPitch(!plan?.plannedYeast);
+  }
+
+  /** Starts the yeast form from the recipe's yeast, or empty for a different yeast. */
+  function startYeastPitch(manual: boolean) {
+    const defaults = yeastPitchDefaults(manual ? null : plan?.plannedYeast ?? null, yeastOptions, manual);
+    setYeastManual(manual);
+    setYeastBrand(defaults.brand);
+    setYeastStrain(defaults.strain);
+    setYeastId(defaults.yeastId);
+    setNitrogen(defaults.nitrogenRequirement);
+    setAmountText(defaults.amount === undefined ? "" : String(defaults.amount));
+    setPlannedUnit(defaults.unit);
+    setPacketWeight("");
     setStockChoices({});
   }
 
@@ -903,6 +1179,7 @@ function createStyles(colors: typeof colorThemes.light) {
     },
     brewName: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
     body: { color: colors.text, fontSize: typography.size.body, textAlign: "center" },
+    text: { color: colors.text, fontSize: typography.size.body },
     field: { gap: spacing.sm },
     label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     row: { flexDirection: "row", gap: spacing.md, alignItems: "stretch" },

@@ -45,6 +45,7 @@ import { useEffect, useState } from "react";
 import { RecordVolumeDialog } from "./RecordVolumeDialog";
 import type { BrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
 import { entryPayload } from "@/lib/utils/entryPayload";
+import { originalGravitySuggestion, originalGravityEntries } from "@meadtools/brew-domain/original-gravity";
 import { LogYeastDialog } from "@/components/brews/LogYeastDialog";
 import { LogOriginalGravityDialog } from "@/components/brews/LogOriginalGravityDialog";
 
@@ -112,22 +113,7 @@ export function BrewStagePath({
     null
   );
 
-  const numericRecipeFg =
-    typeof recipe.recipeData?.fg === "string"
-      ? Number(recipe.recipeData.fg)
-      : recipe.recipeData?.fg;
-  const suggestedOg =
-    recipe.actual.suggestedOriginalGravity ??
-    recipe.derived?.gravity.ogPrimary ??
-    null;
-  const suggestedOgSource =
-    recipe.actual.suggestedOriginalGravitySource ?? "recipe";
-  const estimatedFg =
-    typeof numericRecipeFg === "number" &&
-    Number.isFinite(numericRecipeFg) &&
-    numericRecipeFg > 0
-      ? numericRecipeFg
-      : null;
+  const { suggestedOg, suggestedOgSource, estimatedFg } = originalGravitySuggestion(recipe);
   const fallbackRecordVolumeLiters =
     stage === "PRIMARY"
       ? (recipe.derived?.volume.primaryL ?? recipe.effective.currentVolumeL)
@@ -527,41 +513,22 @@ export function BrewStagePath({
           <LogOriginalGravityDialog
             open={originalGravityOpen}
             onOpenChange={setOriginalGravityOpen}
-            suggestedOg={
-              typeof suggestedOg === "number" &&
-              Number.isFinite(suggestedOg) &&
-              suggestedOg > 1
-                ? suggestedOg
-                : null
-            }
+            suggestedOg={suggestedOg}
             suggestedOgSource={suggestedOgSource}
             estimatedFg={estimatedFg}
             gravityUnitPreference={gravity_unit_preference}
             onSave={async (input) => {
-              await addEntry(
-                entryPayload.gravity(input.chosenOg, input.note ?? null, {
-                  readingRole: "OG",
-                  source: "measured",
-                  datetime: input.datetime,
-                  display: input.ogDisplay
-                })
-              );
-              await addEntry(
-                entryPayload.gravity(input.fermentableSg, null, {
-                  readingRole: "GENERAL",
-                  source: "nutrient_basis",
-                  hidden: true,
-                  datetime: input.datetime,
-                  nutrientBasis: {
-                    chosenOg: input.chosenOg,
-                    suggestedOg: input.suggestedOg,
-                    suggestedOgSource: input.suggestedOgSource,
-                    estimatedFg: input.estimatedFg,
-                    fermentableSg: input.fermentableSg,
-                    warningAcknowledged: input.warningAcknowledged
-                  }
-                })
-              );
+              for (const payload of originalGravityEntries({
+                chosenOg: input.chosenOg,
+                suggestedOg: input.suggestedOg,
+                suggestedOgSource: input.suggestedOgSource,
+                estimatedFg: input.estimatedFg,
+                display: input.ogDisplay,
+                note: input.note,
+                datetime: input.datetime
+              })) {
+                await addEntry(payload);
+              }
             }}
           />
         ) : null}

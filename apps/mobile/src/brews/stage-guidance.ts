@@ -48,7 +48,16 @@ export const WARNING_KEYS: Record<StageWarning, string> = {
 export type PrerequisiteRoute =
   | {
       pathname: "/add-entry";
-      params: { brewId: string; name?: string; unit?: string; stage: string; type: string; role?: string; planned?: string };
+      params: {
+        brewId: string;
+        name?: string;
+        unit?: string;
+        stage: string;
+        type: string;
+        role?: string;
+        planned?: string;
+        row?: string;
+      };
     }
   | { pathname: "/bottling"; params: { brewId: string } };
 
@@ -70,7 +79,7 @@ export function prerequisiteRoute(
     case "currentVolume":
       return { pathname: "/add-entry", params: { ...entry, type: "VOLUME" } };
     case "yeast":
-      return { pathname: "/add-entry", params: { ...entry, type: "ADDITION", planned: "1" } };
+      return { pathname: "/add-entry", params: { ...entry, type: "ADDITION", planned: "1", row: "yeast" } };
     case "packagingRecorded":
     case "packagedVolume":
       return { pathname: "/bottling", params: { brewId: brew.id } };

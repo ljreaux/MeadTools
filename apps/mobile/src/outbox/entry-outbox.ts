@@ -66,6 +66,12 @@ export type BrewEntryOutbox = {
   hasDeliverableWork(): boolean;
   /** Validates and persists an entry, then starts delivery. */
   enqueue(input: EnqueueEntryInput): Promise<BrewEntryOutboxRecord>;
+  /**
+   * Validates and persists entries that belong together (an OG and its
+   * nutrient basis) before delivery starts, so neither is saved without the
+   * other. They are delivered in the order given.
+   */
+  enqueueAll(inputs: readonly EnqueueEntryInput[]): Promise<BrewEntryOutboxRecord[]>;
   /** Replays eligible records. Concurrent calls share one serialized run. */
   replay(trigger: ReplayTrigger): Promise<void>;
   /** User-requested retry, including for terminal failures. */
@@ -439,6 +445,21 @@ export function createBrewEntryOutbox(
     });
   }
 
+  async function enqueueAll(inputs: readonly EnqueueEntryInput[]) {
+    if (disposed) throw new Error("Brew entry outbox is closed");
+    const at = now();
+    // Consecutive creation times keep them in order for delivery.
+    const created = inputs.map((input, index) =>
+      createOutboxRecord({ account, input, clientEntryId: options.randomUUID(), now: at + index })
+    );
+    await load();
+    await mutate(async () => {
+      for (const record of created) await write(record);
+    });
+    void replay("enqueue");
+    return created;
+  }
+
   function replay(trigger: ReplayTrigger): Promise<void> {
     if (disposed) return Promise.resolve();
     // Coalesce triggers behind a running pass into one follow-up pass. A
@@ -479,18 +500,11 @@ export function createBrewEntryOutbox(
     },
 
     async enqueue(input) {
-      if (disposed) throw new Error("Brew entry outbox is closed");
-      const record = createOutboxRecord({
-        account,
-        input,
-        clientEntryId: options.randomUUID(),
-        now: now()
-      });
-      await load();
-      await mutate(() => write(record));
-      void replay("enqueue");
+      const [record] = await enqueueAll([input]);
       return record;
     },
+
+    enqueueAll,
 
     replay,
 
