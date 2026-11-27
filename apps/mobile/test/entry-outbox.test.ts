@@ -174,6 +174,19 @@ test("an invalid entry saved together with others stores none of them", async ()
   assert.deepEqual(outbox.getSnapshot(), []);
 });
 
+test("a zero addition is queued only as the web's Go-Ferm not used decision", async () => {
+  const { outbox } = setup();
+  const datetime = "2026-11-08T07:30:00.000Z";
+  const addition = (meta: Record<string, unknown>) => ({
+    brewId: "brew-a",
+    payload: { ...entryPayload.addition({ name: "Go-Ferm", amount: 0, unit: "g", kind: "NUTRIENT", source: "recipe_go_ferm", meta }), datetime }
+  });
+  const notUsed = await outbox.enqueue(addition({ goFerm: true, goFermUsed: false }));
+  assert.equal(notUsed.request.type, "ADDITION");
+  await assert.rejects(outbox.enqueue(addition({ goFerm: true, goFermUsed: true })), OutboxValidationError);
+  await assert.rejects(outbox.enqueue(addition({})), OutboxValidationError);
+});
+
 test("rejects invalid readings without persisting or sending", async () => {
   const { outbox, memory, server } = setup();
 

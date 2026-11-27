@@ -112,6 +112,8 @@ export default function AddEntryScreen() {
     planned?: string;
     /** With `planned`: open this planned row directly (for example "yeast"). */
     row?: string;
+    /** With `row: "yeast"`: log a different yeast than the recipe's. */
+    manualYeast?: string;
   }>();
   const brewId = params.brewId ?? "";
   const { colors } = useThemeColors();
@@ -149,14 +151,16 @@ export default function AddEntryScreen() {
     const row = plannedMode && params.row
       ? plan?.rows.find((item) => item.id === params.row && item.status === "available") ?? null
       : null;
-    const manual = !plan?.plannedYeast;
+    const manual = params.manualYeast === "1" || !plan?.plannedYeast;
     const yeast = row?.kind === "YEAST"
       ? { manual, ...yeastPitchDefaults(manual ? null : plan?.plannedYeast ?? null, yeastOptions, manual) }
       : null;
     return { row, yeast };
   });
   const [selectedPlan, setSelectedPlan] = useState<PlannedRow | null>(opened.row);
-  const [componentAmounts, setComponentAmounts] = useState<Record<string, string>>({});
+  const [componentAmounts, setComponentAmounts] = useState<Record<string, string>>(() =>
+    Object.fromEntries((opened.row?.components ?? []).map((item) => [item.key, String(Number(item.amount.toFixed(2)))]))
+  );
   const [plannedUnit, setPlannedUnit] = useState<string | undefined>(opened.yeast?.unit ?? opened.row?.unit);
   const [packetWeight, setPacketWeight] = useState("");
   const [skipGoFerm, setSkipGoFerm] = useState(false);
@@ -202,8 +206,12 @@ export default function AddEntryScreen() {
   // Addition
   const [additionKind, setAdditionKind] = useState<ManualAdditionKind>("INGREDIENT");
   const [additionName, setAdditionName] = useState("");
-  const [amountText, setAmountText] = useState(
-    opened.yeast?.amount !== undefined ? String(opened.yeast.amount) : ""
+  const [amountText, setAmountText] = useState(() =>
+    opened.yeast
+      ? opened.yeast.amount !== undefined ? String(opened.yeast.amount) : ""
+      : opened.row?.amount != null && Number.isFinite(opened.row.amount)
+        ? String(Number(opened.row.amount.toFixed(2)))
+        : ""
   );
   const [additionUnit, setAdditionUnit] = useState<AdditionUnit>("g");
   // Text entries

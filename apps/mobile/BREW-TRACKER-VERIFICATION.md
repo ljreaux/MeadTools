@@ -155,3 +155,54 @@ Log Go-Ferm, prefilled with 12.5 g from the 10 g pitch).
 - brew-domain tests (76), Mobile tests (118), web tests (264), i18n (3); the
   brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
   exports all pass.
+
+## #589 Planned and Primary stage panels
+
+Brew detail on Mobile shows the web's Planned and Primary stage panels. What
+they show comes from a new shared module, `@meadtools/brew-domain`
+`stage-panels.ts` (grab list and prep summary; Primary focus, planned items
+with their logged state, Go-Ferm and nutrient rules), which the web panels
+now use as well. `StagePanelShared` re-exports the shared line helpers so the
+web keeps one copy.
+
+### Web regression check
+
+The web panels' previous calculations (`PrimaryStagePanel`,
+`PlannedStagePanel` and `StagePanelShared` at `4eb6bb42`, copied as is) were
+run against the shared module on all 13 local brews (701 entries) plus
+synthetic variants for paths no local brew reaches (logged Go-Ferm used and
+not used, nutrient additions with and without logged components, a logged
+recipe note, a recipe that plans primary losses), each linked and unlinked,
+with and without a current volume, and cut to many partial histories: 1,980
+contexts, no differences. Every focus (pitch, nutrients, FG, transfer,
+ready) and nutrient block (needs OG, yeast, Go-Ferm) occurred. The refactored
+web Planned ("Planning Test Brew") and Primary ("Pitch and OG test 588",
+"Web dialogs test 588") panels render the same items with no console errors.
+
+Records added during the checks, kept for inspection:
+
+- "Panels test 589" (new, from Key Lime Pie, Android): Planned → Primary from
+  the panel; offline: both primary ingredients (Log missing ingredients),
+  Go-Ferm marked not used, the recipe primary note; online: OG 1.056 with
+  estimated FG 0.996 (and its basis), Lalvin ICV D47 10.02 g, nutrient
+  addition 1 (Fermaid O 6.16 g).
+
+| Check | iOS | Android | Web |
+| --- | --- | --- | --- |
+| Planned: Start primary, grab list with alternate amounts, yeast and Go-Ferm water, nutrient totals, stabilizers, additives and secondary ingredients match the web | — | Pass | Pass |
+| Start primary fermentation asks to confirm and moves the brew to Primary | — | Pass | — |
+| Primary: status tiles, focus and its actions, OG and FG notices, and the yeast, ingredient, additive, nutrient and note sections with counts | Pass (unlinked brew) | Pass | Pass (same items) |
+| Offline: Log missing ingredients, Mark Go-Ferm not used and Add note queue entries shown as "Waiting to sync"; each synchronizes once on reconnect | — | Pass | Pass (shown as logged) |
+| Nutrients say "Log OG first." until OG is logged; after OG and yeast the focus moves to nutrients and Log next nutrient opens addition 1 recalculated from the logged OG | — | Pass | Pass (same 6.16 g) |
+| Log OG, Log yeast and the row Log buttons open the matching entry form directly | — | Pass | — |
+| For "Panels test 589" the Mobile and web panels list the same items, counts and logged states | — | Pass | Pass |
+
+### Other changes
+
+- The outbox refused the web's "Go-Ferm not used" entry because its amount
+  is 0, so Mobile could not save that decision (online or offline). A zero
+  amount is now accepted only for that decision (`goFermUsed: false`).
+- A queued recipe note shows "Waiting to sync" until the server has it.
+- brew-domain tests (79), Mobile tests (123), web tests (264), i18n (3); the
+  brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
+  exports all pass.

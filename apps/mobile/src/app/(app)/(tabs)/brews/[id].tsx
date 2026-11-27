@@ -25,6 +25,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { WARNING_KEYS } from "@/brews/stage-guidance";
+import { StagePanel } from "@/brews/stage-panels";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
@@ -410,6 +411,10 @@ export default function BrewScreen() {
             </View>
           ))}
         </View>
+      ) : null}
+
+      {brewQuery.data && !hideStaleBrew && currentStage ? (
+        <StagePanel brew={brewQuery.data} stage={currentStage} records={outboxRecords} name={name} />
       ) : null}
 
       <View style={styles.card}>

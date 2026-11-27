@@ -2233,7 +2233,11 @@
       }
     },
     "untitled": "Untitled brew",
-    "volume": "{{value}} L"
+    "volume": "{{value}} L",
+    "stagePanel": {
+      "linkOnWeb": "Link a recipe on the MeadTools website.",
+      "nutrientTotal": "{{total}} g total / {{each}} g each"
+    }
   },
   "mobileInventory": {
     "premium": "Inventory is available with Premium.",
