@@ -264,3 +264,43 @@ Records added during the checks, kept for inspection:
   brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
   exports all pass. Web lint on the stage panels reports the same error as
   before this change (`Date.now()` during render in `PackagedStagePanel`).
+
+## #591 Gravity and temperature charts
+
+Brew detail on Mobile shows the web's "Manual timeline readings" chart. The
+points come from a new shared module, `@meadtools/brew-domain`
+`brew-charts.ts` (`buildManualBrewChartData`, moved from the web's
+`BrewTimelineCharts` unchanged, plus `manualTemperatureUnit` and
+`brewChartSamples`); the web chart uses it too. Mobile draws it with the
+`TimeSeriesChart` that `preview` added for hydrometer readings (#613), so the
+brew and hydrometer charts look and read alike. Wireless hydrometer readings
+stay in the hydrometer area.
+
+- Series: gravity (in the brew's gravity unit), temperature (in the first
+  reading's unit, as on the web), the server's ABV estimates, pH and volume
+  (in the recipe's volume unit). Only series with readings are offered;
+  gravity and temperature start visible. OG and FG are marked from the
+  logged readings. Readings queued on this device are charted; rejected
+  ones are not.
+
+### Web regression check
+
+The web's previous point builder and temperature unit (`BrewTimelineCharts`
+at `1b9dc068`, copied as is) were run against the shared functions on all 16
+local brews cut to partial histories: 66 contexts, 805 points (711 gravity,
+49 ABV estimates, 15 temperature, 12 pH, 18 volume), no differences. The web
+Charts tab renders the same series for "Panels test 589" (gravity, ABV,
+volume) with no console errors.
+
+| Check | iOS | Android | Web |
+| --- | --- | --- | --- |
+| "Panels test 589": gravity 1.056 → 1.000, 7 ABV estimates (latest 6.69%), volume 4.5 gal; OG and FG marked | Pass | Pass | Pass (same series) |
+| Screen reader summary per series (count, minimum, maximum, latest) and the selected reading | — | Pass | — |
+| Dark mode at 200% font: legend wraps, axis labels stay on one line, dates stack | — | Pass | — |
+
+iOS was checked after Xcode's first-launch setup was finished (it had
+blocked the simulator tools after the #590 checks).
+
+- brew-domain tests (97), Mobile tests (158), web tests (266), i18n (3); the
+  brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
+  exports all pass.

@@ -21,6 +21,7 @@
     "./stage-context": "./src/stage-context.ts",
     "./original-gravity": "./src/original-gravity.ts",
     "./stage-panels": "./src/stage-panels.ts",
+    "./brew-charts": "./src/brew-charts.ts",
     "./scaling": "./src/scaling.ts",
     "./links": "./src/links.ts",
     "./qr": "./src/qr.ts",

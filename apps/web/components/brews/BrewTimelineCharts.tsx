@@ -16,7 +16,6 @@ import {
 import { useBrewLogs, type Log } from "@/hooks/reactQuery/useHydrometerLogs";
 import {
   HydrometerData,
-  type HydrometerChartData,
   type TempUnits
 } from "@/components/ispindel/HydrometerData";
 import { Button } from "@/components/ui/button";
@@ -41,12 +40,17 @@ import {
   SelectValue
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { BREW_ENTRY_TYPE } from "@/lib/brewEnums";
 import { buildWirelessHydrometerChartData } from "@meadtools/brew-domain/hydrometer";
 export { buildWirelessHydrometerChartData } from "@meadtools/brew-domain/hydrometer";
+import {
+  buildManualBrewChartData,
+  manualTemperatureUnit,
+  type BrewChartEntry
+} from "@meadtools/brew-domain/brew-charts";
+export { buildManualBrewChartData } from "@meadtools/brew-domain/brew-charts";
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import type { VolumeUnit } from "@/types/recipeData";
-import type { BrewViewEntry, BrewViewLog } from "@/types/brewView";
+import type { BrewViewLog } from "@/types/brewView";
 
 type WirelessLog = {
   datetime: string;
@@ -57,37 +61,6 @@ type WirelessLog = {
   calculated_gravity: number | null;
 };
 
-type BrewChartEntry = Pick<
-  BrewViewEntry,
-  "datetime" | "type" | "gravity" | "temperature" | "temp_units" | "data"
->;
-
-function getTime(value: string) {
-  const time = new Date(value).getTime();
-  return Number.isFinite(time) ? time : 0;
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
-function getManualTemperatureUnits(entries: BrewChartEntry[]): TempUnits {
-  const entryUnits = entries.find(
-    (entry) =>
-      entry.type === BREW_ENTRY_TYPE.TEMPERATURE &&
-      isFiniteNumber(entry.temperature) &&
-      (entry.temp_units === "F" ||
-        entry.temp_units === "C" ||
-        entry.temp_units === "K")
-  )?.temp_units;
-
-  if (entryUnits === "F" || entryUnits === "C" || entryUnits === "K") {
-    return entryUnits;
-  }
-
-  return "F";
-}
-
 function getWirelessTemperatureUnits(logs: WirelessLog[]): TempUnits {
   const logUnits = logs.find(
     (log) =>
@@ -95,86 +68,6 @@ function getWirelessTemperatureUnits(logs: WirelessLog[]): TempUnits {
   )?.temp_units;
 
   return logUnits ?? "F";
-}
-
-export function buildManualBrewChartData(
-  entries: BrewChartEntry[]
-): HydrometerChartData[] {
-  const points: HydrometerChartData[] = [];
-
-  for (const entry of entries) {
-    if (!entry.datetime || !getTime(entry.datetime)) continue;
-
-    const data = entry.data as {
-      hidden?: unknown;
-      source?: unknown;
-      abvEstimate?: { abv?: unknown };
-      ph?: unknown;
-      liters?: unknown;
-    } | null;
-
-    if (data?.source === "abv_estimate") {
-      const abv = isFiniteNumber(data.abvEstimate?.abv)
-        ? data.abvEstimate.abv
-        : entry.gravity;
-      if (isFiniteNumber(abv)) {
-        points.push({
-          date: entry.datetime,
-          abv
-        });
-      }
-      continue;
-    }
-
-    if (data?.hidden) continue;
-
-    if (
-      entry.type === BREW_ENTRY_TYPE.GRAVITY &&
-      isFiniteNumber(entry.gravity)
-    ) {
-      points.push({
-        date: entry.datetime,
-        gravity: entry.gravity
-      });
-    }
-
-    if (
-      entry.type === BREW_ENTRY_TYPE.TEMPERATURE &&
-      isFiniteNumber(entry.temperature)
-    ) {
-      points.push({
-        date: entry.datetime,
-        temperature: entry.temperature
-      });
-    }
-
-    const ph = data?.ph;
-    if (entry.type === BREW_ENTRY_TYPE.PH && isFiniteNumber(ph)) {
-      points.push({
-        date: entry.datetime,
-        ph
-      });
-    }
-
-    const liters = data?.liters;
-    if (entry.type === BREW_ENTRY_TYPE.VOLUME && isFiniteNumber(liters)) {
-      points.push({
-        date: entry.datetime,
-        volume: liters
-      });
-    }
-  }
-
-  return points
-    .filter(
-      (point) =>
-        isFiniteNumber(point.gravity) ||
-        isFiniteNumber(point.abv) ||
-        isFiniteNumber(point.temperature) ||
-        isFiniteNumber(point.ph) ||
-        isFiniteNumber(point.volume)
-    )
-    .sort((a, b) => getTime(a.date) - getTime(b.date));
 }
 
 export function BrewTimelineCharts({
@@ -237,7 +130,7 @@ export function BrewTimelineChartsView({
     [logs]
   );
   const manualTempUnits = useMemo(
-    () => getManualTemperatureUnits(entries),
+    () => manualTemperatureUnit(entries),
     [entries]
   );
   const wirelessTempUnits = useMemo(
