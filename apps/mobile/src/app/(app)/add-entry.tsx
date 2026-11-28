@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import type { BrewResponse, CreateBrewEntryRequestBody } from "@meadtools/api-contract";
 import {
+  type BrewStage,
   NITROGEN_REQUIREMENTS,
   normalizeNitrogenRequirement,
   OTHER_YEAST_BRAND,
@@ -40,6 +41,8 @@ import {
 import { matchInventoryStock, planEntryInventory, tryInventoryEntryLines, InventoryError } from "@meadtools/inventory-domain";
 import { brewOriginalGravitySuggestion, buildOriginalGravityEnqueueInputs } from "@/entries/original-gravity";
 import { buildPlannedAddition, buildYeastPitch, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
+import { applyScaledSuggestion, scaledSuggestions } from "@/brews/stage-panel-data";
+import { trackerStage } from "@meadtools/brew-domain/stage-flow";
 import { NITROGEN_KEYS } from "@/components/nutrient-sections";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { useIsOnline } from "@/hooks/useIsOnline";
@@ -114,6 +117,8 @@ export default function AddEntryScreen() {
     row?: string;
     /** With `row: "yeast"`: log a different yeast than the recipe's. */
     manualYeast?: string;
+    /** With `row`: start from the amount scaled to the brew's current volume. */
+    scaled?: string;
   }>();
   const brewId = params.brewId ?? "";
   const { colors } = useThemeColors();
@@ -148,9 +153,13 @@ export default function AddEntryScreen() {
   // Opened for one planned row (the checklist's Log yeast): skip the list and
   // start that row's form.
   const [opened] = useState(() => {
-    const row = plannedMode && params.row
+    const found = plannedMode && params.row
       ? plan?.rows.find((item) => item.id === params.row && item.status === "available") ?? null
       : null;
+    // The panels' Scale buttons: the row opens with the scaled amounts, as on the web.
+    const row = found && params.scaled === "1" && cachedBrew
+      ? applyScaledSuggestion(found, scaledSuggestions(cachedBrew, queuedRecords))
+      : found;
     const manual = params.manualYeast === "1" || !plan?.plannedYeast;
     const yeast = row?.kind === "YEAST"
       ? { manual, ...yeastPitchDefaults(manual ? null : plan?.plannedYeast ?? null, yeastOptions, manual) }
@@ -418,7 +427,10 @@ export default function AddEntryScreen() {
                 note,
                 skipGoFerm: skip,
                 datetime: measuredAt.toISOString(),
-                stage: row.group
+                // Recipe items logged during bulk aging carry that stage, like the web's Bulk age panel.
+                stage: row.group === "SECONDARY" && params.stage && trackerStage(params.stage as BrewStage) === "BULK_AGE"
+                  ? "BULK_AGE"
+                  : row.group
               }, (key, fallback) => t(key, { defaultValue: fallback }))
             },
             errors: {},

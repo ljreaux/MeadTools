@@ -25,27 +25,19 @@ import {
   hasCurrentPostAdditionMeasurement,
 } from "@/lib/brews/bottlingLoss";
 import { entryPayload, type BrewPackagingData } from "@/lib/utils/entryPayload";
+import { packagedStageState } from "@meadtools/brew-domain/stage-panels";
 import type { StagePanelProps } from "../stageConfig";
 import {
   DateConfirmDialog,
   formatNumber,
   formatVolume,
-  latestLoggedItem,
   StageFocusActions,
   StatusTile,
   WarningsPanel,
 } from "./StagePanelShared";
 
 function getLatestPackaging(ctx: StagePanelProps["ctx"]) {
-  return latestLoggedItem(
-    ctx.brew.entries.filter(
-      (entry) => entry.type === BREW_ENTRY_TYPE.PACKAGING,
-    ),
-  );
-}
-
-function getPackageCount(data?: BrewPackagingData | null) {
-  return (data?.bottleRows ?? []).reduce((sum, row) => sum + row.quantity, 0);
+  return packagedStageState(ctx.brew).packaging;
 }
 
 const VOLUME_CHANGE_THRESHOLD_L = 0.01;
@@ -83,7 +75,6 @@ export function PackagedStagePanel({
   const latestPackaging = recordAnother ? undefined : savedPackaging;
   const latestPackagingData = latestPackaging?.data as
     BrewPackagingData | null | undefined;
-  const savedPackagedVolume = latestPackagingData?.packagedVolumeLiters ?? null;
   const currentVolume = ctx.brew.current_volume_liters;
   const hasMeasuredCurrentVolume =
     typeof currentVolume === "number" &&
@@ -113,8 +104,12 @@ export function PackagedStagePanel({
     secondaryLossPercentage,
     hasPostAdditionMeasurement,
   });
-  const displayPackagedVolume = savedPackagedVolume ?? currentVolume;
-  const packageCount = getPackageCount(latestPackagingData);
+  const packagedState = packagedStageState({
+    current_volume_liters: currentVolume,
+    entries: latestPackaging ? ctx.brew.entries : [],
+  });
+  const displayPackagedVolume = packagedState.displayVolumeL;
+  const packageCount = packagedState.packageCount;
   // Bottle rows describe nominal container capacity. The volume field is the
   // amount the brewer chose to record, including when they use an estimate.
   const saveVolumeLiters = bottling.totalTargetVolumeL;

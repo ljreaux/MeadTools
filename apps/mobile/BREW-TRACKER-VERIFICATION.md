@@ -206,3 +206,61 @@ Records added during the checks, kept for inspection:
 - brew-domain tests (79), Mobile tests (123), web tests (264), i18n (3); the
   brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
   exports all pass.
+
+## #590 Secondary, Bulk age, Packaged and Complete stage panels
+
+Rebased onto `preview` at `b96493a3` first (account, inventory, recipes and
+hydrometer areas). Both dev clients were rebuilt for the new native modules
+(`react-native-svg`, `expo-print`, `expo-sharing`,
+`react-native-pdf-renderer`). The iOS build needed React Native from source
+(`RCT_USE_PREBUILT_RNCORE=0`): the prebuilt core lacks
+`RCTPackagerConnection`, which `expo-dev-launcher` 57.0.23 links against.
+
+Brew detail on Mobile now shows the web's Secondary, Bulk age, Packaged and
+Complete panels. What they show comes from `@meadtools/brew-domain`
+`stage-panels.ts` (`secondaryStageState`, `bulkAgeStageState`,
+`packagedStageState`, `completeStageState`), and the web panels use it too.
+The supplemental stabilizer calculation and the entries Log supplemental
+stabilizers saves moved there from the web panel unchanged.
+
+### Web regression check
+
+The web panels' previous calculations (the four panels at `d225aaf8`,
+copied as is) were run against the shared functions on all 16 local brews
+(712 entries) plus synthetic variants for paths no local brew reaches
+(logged stabilizers diluted by later secondary additions, Campden-tablet
+sulfite, a recipe that plans secondary losses, packaging with bottle rows,
+tastings and a completion), each with and without a current volume and cut
+to many partial histories: 1,140 contexts across the four panels, no
+differences. Supplemental stabilizers (233 contexts, 35 with Campden
+tablets), the volume reminder after stabilizers, planned bottling volume,
+outstanding items, packaging, tastings and completion all occurred. The
+refactored web Secondary, Packaged and Complete panels render with no
+console errors.
+
+Records added during the checks, kept for inspection:
+
+- "Panels test 589" (Android): FG 1.000, volume 4.5 gal, Primary →
+  Secondary, potassium sorbate 5.99 g, the four secondary ingredients
+  (scaled to 4.5 gal), the five recipe additives, the first recipe secondary
+  note, Secondary → Bulk aging, a tasting, Bulk aging → Packaged, bottling
+  of 20 × 375 mL, Packaged → Complete.
+
+| Check | iOS | Android | Web |
+| --- | --- | --- | --- |
+| Secondary: tiles, focus and actions, ingredients, additives and notes with counts | Pass (unlinked brew) | Pass | Pass (same items) |
+| Scale secondary ingredients rescales the rows to the current volume (Key Lime Juice 0.25 → 0.2 gal, Honey 1 → 0.81 lb) and Log missing additions saves the scaled amounts | — | Pass | Pass (same amounts) |
+| Log stabilizers opens planned additions; once one is logged it leaves the actions and "Record the updated volume" appears with the estimated volume (4.93 gal) | — | Pass | Pass (same 4.93 gal) |
+| Log missing additives and Add note queue entries and update the counts and warnings | — | Pass | Pass |
+| Bulk age: tiles, focus actions, outstanding recipe items | — | Pass | — |
+| Packaged: before packaging shows the batch volume and "Needs packaging"; after Record bottling shows Ready and the packaging recap | — | Pass | Pass |
+| Complete: completed date, ABV 6.69%, packaged volume 1.98 gal, 20 packages, OG, FG, latest gravity, packaging recap, recent tasting | Pass | Pass | Pass (same values) |
+
+### Other changes
+
+- Recipe items logged from the Bulk age panel carry the `BULK_AGE` stage,
+  as on the web.
+- brew-domain tests (95), Mobile tests (156), web tests (266), i18n (3); the
+  brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
+  exports all pass. Web lint on the stage panels reports the same error as
+  before this change (`Date.now()` during render in `PackagedStagePanel`).

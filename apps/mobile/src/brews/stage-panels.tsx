@@ -17,9 +17,14 @@ import { buildStageChangeInput, stageContextFor } from "@/outbox/stage-change";
 
 import {
   goFermNotUsedInput,
+  missingAdditiveInputs,
   missingIngredientInputs,
+  missingSecondaryInputs,
   recipeNoteInput,
+  scaledSuggestions,
+  secondaryNoteInput,
   stagePanelData,
+  supplementalStabilizerInputs,
   type LoggedStatus
 } from "./stage-panel-data";
 
@@ -34,15 +39,25 @@ type Props = {
 const STABILIZER_TYPES = { kmeta: "kMeta", nameta: "naMeta" } as const;
 
 /**
- * The web tracker's Planned and Primary stage panels on Mobile: the grab list
- * before primary starts, and primary's focus, planned items and their logged
- * state. Other stages show nothing here yet.
+ * The web tracker's stage panels on Mobile: what to do in the brew's current
+ * stage, its planned items and their logged state.
  */
 export function StagePanel({ brew, stage, records, name }: Props) {
-  const tracker = trackerStage(stage);
-  if (tracker === "PLANNED") return <PlannedPanel brew={brew} stage={stage} records={records} name={name} />;
-  if (tracker === "PRIMARY") return <PrimaryPanel brew={brew} stage={stage} records={records} name={name} />;
-  return null;
+  const props = { brew, stage, records, name };
+  switch (trackerStage(stage)) {
+    case "PLANNED":
+      return <PlannedPanel {...props} />;
+    case "PRIMARY":
+      return <PrimaryPanel {...props} />;
+    case "SECONDARY":
+      return <SecondaryPanel {...props} />;
+    case "BULK_AGE":
+      return <BulkAgePanel {...props} />;
+    case "PACKAGED":
+      return <PackagedPanel {...props} />;
+    case "COMPLETE":
+      return <CompletePanel {...props} />;
+  }
 }
 
 function usePanelTools() {
@@ -457,6 +472,418 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
   );
 }
 
+/** What the later panels share: the data, formatting and actions. */
+function usePanelActions({ brew, stage, records, name }: Props) {
+  const tools = usePanelTools();
+  const { t, number, unit } = tools;
+  const outbox = useBrewEntryOutbox();
+  const [saving, setSaving] = useState(false);
+  const data = useMemo(() => stagePanelData(brew, records, (ph) => ph.toFixed(2)), [brew, records]);
+  const volumeIn = (liters: number | null | undefined, volumeUnit: string = data.volumeUnit, allowZero = false) =>
+    typeof liters === "number" && Number.isFinite(liters) && (allowZero ? liters >= 0 : liters > 0)
+      ? `${number(liters * (L_TO_VOLUME[volumeUnit as VolumeUnit] ?? 1))} ${unit(volumeUnit)}`
+      : "—";
+  const entry = { brewId: brew.id, name, stage };
+  const openEntry = (params: Record<string, string>) => router.push({ pathname: "/add-entry", params: { ...entry, ...params } });
+  return {
+    ...tools,
+    outbox,
+    saving,
+    disabled: !outbox || saving,
+    data,
+    translate: (key: string, fallback: string) => t(key, { defaultValue: fallback }),
+    volume: volumeIn,
+    amount: (addition: { amount: number | null; unit: string | null } | null) =>
+      addition && typeof addition.amount === "number"
+        ? [number(addition.amount), addition.unit && unit(addition.unit)].filter(Boolean).join(" ")
+        : null,
+    openEntry,
+    openPlanned: (row: string, extra: Record<string, string> = {}) =>
+      openEntry({ type: "ADDITION", planned: "1", row, ...extra }),
+    openStageChange: () => router.push({ pathname: "/change-stage", params: { brewId: brew.id, name } }),
+    openBottling: () => router.push({ pathname: "/bottling", params: { brewId: brew.id } }),
+    async enqueue(inputs: (EnqueueEntryInput | null)[]) {
+      const ready = inputs.filter((input): input is EnqueueEntryInput => input !== null);
+      if (!outbox || !ready.length) return;
+      setSaving(true);
+      try {
+        await outbox.enqueueAll(ready);
+      } finally {
+        setSaving(false);
+      }
+    },
+    statusLabel: (status: LoggedStatus) =>
+      status === "queued" ? t("mobileBrews.plannedAdditions.queued") : t("brews.primary.logged")
+  };
+}
+
+function Section({ title, initiallyOpen = true, children }: { title: string; initiallyOpen?: boolean; children: ReactNode }) {
+  const { styles } = usePanelTools();
+  const [expanded, setExpanded] = useState(initiallyOpen);
+  return (
+    <View style={styles.section}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)}
+        style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
+      >
+        <Text style={styles.heading}>{title}</Text>
+        <Text style={styles.muted}>{expanded ? "▾" : "▸"}</Text>
+      </Pressable>
+      {expanded ? <View style={styles.sectionBody}>{children}</View> : null}
+    </View>
+  );
+}
+
+function Notice({ title, body, tone, children }: { title?: string; body?: string; tone?: "warn" | "error"; children?: ReactNode }) {
+  const { styles } = usePanelTools();
+  return (
+    <View style={[styles.notice, tone === "warn" && styles.warn, tone === "error" && styles.error]}>
+      {title ? <Text style={styles.label}>{title}</Text> : null}
+      {body ? <Text style={styles.muted}>{body}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+function SecondaryPanel(props: Props) {
+  const { brew, records } = props;
+  const p = usePanelActions(props);
+  const { styles, t, number, gravity, itemLabel, data } = p;
+  const state = data.secondary;
+  // The web's Scale buttons: once pressed, suggestions follow the current volume.
+  const [scaleIngredients, setScaleIngredients] = useState(false);
+  const [scaleAdditives, setScaleAdditives] = useState(false);
+  const scaled = useMemo(() => scaledSuggestions(brew, records), [brew, records]);
+  const ingredientSuggestion = (id: string) => (scaleIngredients ? scaled.ingredients.get(id) : undefined);
+  const additiveSuggestion = (id: string) => (scaleAdditives ? scaled.additives.get(id) : undefined);
+  const scaledFor = {
+    ingredients: scaleIngredients ? scaled.ingredients : new Map(),
+    additives: scaleAdditives ? scaled.additives : new Map()
+  };
+  const scaledParam = (on: boolean): Record<string, string> => (on ? { scaled: "1" } : {});
+
+  /** Like the web, logging secondary ingredients before the recipe's stabilizers asks first. */
+  function beforeStabilizers(action: () => void) {
+    if (!state.stabilizersPending) return action();
+    Alert.alert(t("brews.secondary.secondaryBeforeStabilizersTitle"), t("brews.secondary.secondaryBeforeStabilizersHelp"), [
+      { text: t("mobileBrews.changeStage.cancel"), style: "cancel" },
+      { text: t("continue"), onPress: action }
+    ]);
+  }
+  const logMissingSecondary = () =>
+    beforeStabilizers(() => void p.enqueue(missingSecondaryInputs(brew, records, p.translate, new Date(), scaledFor)));
+  const sulfiteLabel = (supplemental: NonNullable<typeof state.supplemental>) =>
+    supplemental.sulfiteForm === "campden"
+      ? t("campden")
+      : t(supplemental.stabilizerType === "kmeta" ? "kMeta" : "naMeta");
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.tiles}>
+        <Tile label={t("brews.secondary.currentVolume")} value={p.volume(brew.current_volume_liters, state.stabilizerPlan?.volumeUnit)} warn={!state.hasCurrentVolume} />
+        <Tile label={t("brews.secondary.latestGravity")} value={gravity(brew.latest_gravity)} warn={false} />
+        <Tile label={t("brews.secondary.additions")} value={`${state.ingredientsDone}/${state.ingredients.length}`} warn={state.missingIngredients.length > 0} />
+        <Tile
+          label={t("brewStage.BULK_AGE")}
+          value={t(state.readyForBulkAge ? "brews.secondary.ready" : "brews.secondary.needsReview")}
+          warn={!state.readyForBulkAge}
+        />
+      </View>
+
+      {state.plannedBottling ? (
+        <Notice
+          title={`${t("brews.secondary.plannedBottlingVolume")}: ${p.volume(state.plannedBottling.liters, state.plannedBottling.unit)}`}
+          body={t("brews.secondary.bottlingLossDisclaimer")}
+        />
+      ) : null}
+
+      <Notice
+        title={t(state.readyForBulkAge ? "brews.secondary.focusReady" : "brews.secondary.focusTracking")}
+        body={t("brews.secondary.workflowHint")}
+      >
+        {p.outbox ? (
+          <View style={styles.actions}>
+            {state.missingIngredients.length > 1 ? (
+              <ActionButton label={t("brews.secondary.logMissingAdditions")} disabled={p.disabled} onPress={logMissingSecondary} />
+            ) : null}
+            <ActionButton primary label={t("brews.secondary.moveToBulkAge")} onPress={p.openStageChange} />
+            <ActionButton label={t("brews.secondary.bottlePackage")} onPress={p.openBottling} />
+            {state.stabilizersPending ? (
+              <ActionButton label={t("brews.secondary.logStabilizers")} disabled={!state.stabilizerPlan}
+                onPress={() => p.openEntry({ type: "ADDITION", planned: "1" })} />
+            ) : null}
+            <ActionButton label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
+            <ActionButton label={t("brews.secondary.scaleSecondaryIngredients")} disabled={!state.canScale}
+              onPress={() => setScaleIngredients(true)} />
+            <ActionButton label={t("brews.secondary.scaleAdditives")} disabled={!state.canScale}
+              onPress={() => setScaleAdditives(true)} />
+          </View>
+        ) : null}
+      </Notice>
+
+      {state.needsVolumeReading && state.stabilizerPlan ? (
+        <Notice tone="warn" title={t("brews.secondary.recordVolumeAfterStabilizersTitle")} body={t("brews.secondary.recordVolumeAfterStabilizersHelp")}>
+          <View style={styles.infoRow}>
+            <Text style={[styles.muted, styles.grow]}>{t("brews.secondary.estimatedVolumeAfterStabilizers")}</Text>
+            <Text style={styles.infoValue}>{p.volume(state.stabilizerPlan.adjustedTotalVolumeL, state.stabilizerPlan.volumeUnit)}</Text>
+          </View>
+          {p.outbox ? <ActionButton label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} /> : null}
+        </Notice>
+      ) : null}
+
+      {state.supplemental ? (
+        <Notice tone="error" title={t("brews.secondary.supplementalStabilizersTitle")} body={t("brews.secondary.supplementalStabilizersHelp")}>
+          <View style={styles.infoRow}>
+            <Text style={[styles.muted, styles.grow]}>{t("sorbate")}</Text>
+            <Text style={styles.infoValue}>{`${number(state.supplemental.additional.sorbate, 3)} g ${t("brews.secondary.additionalNeeded")}`}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={[styles.muted, styles.grow]}>{sulfiteLabel(state.supplemental)}</Text>
+            <Text style={styles.infoValue}>
+              {state.supplemental.sulfiteForm === "campden"
+                ? `${number(state.supplemental.additional.campden, 2)} ${t("tablets")} ${t("brews.secondary.additionalNeeded")}`
+                : `${number(state.supplemental.additional.sulfite, 3)} g ${t("brews.secondary.additionalNeeded")}`}
+            </Text>
+          </View>
+          {p.outbox ? (
+            <ActionButton label={t("brews.secondary.logSupplementalStabilizers")} disabled={p.disabled}
+              onPress={() => void p.enqueue(supplementalStabilizerInputs(brew, records, p.translate, new Date()))} />
+          ) : null}
+        </Notice>
+      ) : null}
+
+      <Section title={`${t("brews.secondary.ingredients")} · ${state.ingredientsDone}/${state.ingredients.length}`}>
+        {p.outbox ? (
+          <ActionButton label={t("brews.secondary.logMissing")} disabled={p.disabled || state.missingIngredients.length === 0} onPress={logMissingSecondary} />
+        ) : null}
+        {state.ingredients.length ? state.ingredients.map((item) => {
+          const suggestion = ingredientSuggestion(item.id);
+          const alternate = suggestion
+            ? item.line.amounts.basis === "volume"
+              ? `${number(suggestion.weightAmount)} ${suggestion.weightUnit}`
+              : `${number(suggestion.volumeAmount)} ${suggestion.volumeUnit}`
+            : item.secondary;
+          return (
+            <WorkRow
+              key={item.id}
+              title={itemLabel(item.name)}
+              detail={alternate ? `${t("brews.planned.altAmount")}: ${alternate}` : null}
+              amount={p.amount(item.logged) ?? (suggestion ? `${number(suggestion.basisAmount)} ${suggestion.basisUnit}` : item.primary)}
+              status={item.isLogged ? data.status(item.logged?.entryId) : null}
+              statusLabel={p.statusLabel}
+              actionLabel={t("brews.primary.log")}
+              disabled={!p.outbox}
+              onLog={() => beforeStabilizers(() => p.openPlanned(`ingredient:${item.id}`, scaledParam(scaleIngredients)))}
+            />
+          );
+        }) : <Text style={styles.muted}>{t("brews.secondary.noSecondaryIngredients")}</Text>}
+      </Section>
+
+      <Section title={`${t("brews.secondary.recipeAdditives")} · ${state.additivesDone}/${state.additives.length}`}>
+        {p.outbox ? (
+          <ActionButton label={t("brews.secondary.logMissingAdditives")} disabled={p.disabled || state.missingAdditives.length === 0}
+            onPress={() => void p.enqueue(missingAdditiveInputs(brew, records, p.translate, new Date(), scaledFor))} />
+        ) : null}
+        {state.additives.length ? state.additives.map((item) => {
+          const suggestion = additiveSuggestion(item.id);
+          return (
+            <WorkRow
+              key={item.id}
+              title={itemLabel(item.name)}
+              amount={p.amount(item.logged) ?? (suggestion ? `${number(suggestion.amount)} ${suggestion.unit}` : item.amount)}
+              status={item.isLogged ? data.status(item.logged?.entryId) : null}
+              statusLabel={p.statusLabel}
+              actionLabel={t("brews.primary.log")}
+              disabled={!p.outbox}
+              onLog={() => p.openPlanned(`additive:${item.id}`, scaledParam(scaleAdditives))}
+            />
+          );
+        }) : <Text style={styles.muted}>{t("brews.secondary.noRecipeAdditives")}</Text>}
+      </Section>
+
+      <Section title={`${t("brews.secondary.recipeNotes")} · ${state.notesDone}/${state.notes.length}`}>
+        {state.notes.length ? state.notes.map((item) => (
+          <WorkRow
+            key={item.id}
+            title={item.text}
+            status={item.isLogged ? data.noteStatus(item.id) : null}
+            statusLabel={p.statusLabel}
+            actionLabel={t("brews.primary.addNote")}
+            disabled={p.disabled}
+            onLog={() => Alert.alert(t("brews.secondary.recipeNoteTitle"), item.text, [
+              { text: t("mobileBrews.changeStage.cancel"), style: "cancel" },
+              { text: t("brews.primary.addNote"), onPress: () => void p.enqueue([secondaryNoteInput(brew.id, item, new Date())]) }
+            ])}
+          />
+        )) : <Text style={styles.muted}>{t("brews.secondary.noRecipeNotes")}</Text>}
+      </Section>
+    </View>
+  );
+}
+
+function BulkAgePanel(props: Props) {
+  const p = usePanelActions(props);
+  const { styles, t, gravity, itemLabel, data } = p;
+  const state = data.bulkAge;
+  return (
+    <View style={styles.card}>
+      <View style={styles.tiles}>
+        <Tile label={t("brews.bulkAge.currentVolume")} value={p.volume(props.brew.current_volume_liters)} warn={!state.hasCurrentVolume} />
+        <Tile label={t("brews.bulkAge.latestGravity")} value={gravity(state.latestGravity)} warn={false} />
+        <Tile label={t("brews.bulkAge.finalGravity")} value={gravity(state.finalGravity)} warn={!state.finalGravity} />
+        <Tile label={t("brews.bulkAge.outstandingItems")} value={String(state.outstandingCount)} warn={state.outstandingCount > 0} />
+      </View>
+      <Notice title={t("brews.bulkAge.focus")} body={t("brews.bulkAge.workflowHint")}>
+        {p.outbox ? (
+          <View style={styles.actions}>
+            <ActionButton primary label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
+            <ActionButton label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
+            <ActionButton label={t("brews.actions.logGravity")} onPress={() => p.openEntry({ type: "GRAVITY", unit: props.brew.gravity_unit_preference })} />
+            <ActionButton label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
+            <ActionButton label={t("brews.bulkAge.moveToPackaged")} onPress={p.openStageChange} />
+            <ActionButton label={t("brews.bulkAge.markComplete")} onPress={p.openStageChange} />
+            <ActionButton label={t("brews.bulkAge.addIssue")} onPress={() => p.openEntry({ type: "ISSUE" })} />
+          </View>
+        ) : null}
+      </Notice>
+      <Section title={`${t("brews.bulkAge.outstandingRecipeItems")} · ${state.outstandingCount}`}>
+        {state.outstandingCount > 0 ? (
+          <>
+            {state.missingSecondary.map((item) => (
+              <WorkRow
+                key={`ingredient-${item.id}`}
+                title={itemLabel(item.name)}
+                detail={item.secondary ? `${t("brews.planned.altAmount")}: ${item.secondary}` : null}
+                amount={p.amount(item.logged) ?? item.primary}
+                status={null}
+                statusLabel={p.statusLabel}
+                actionLabel={t("brews.primary.log")}
+                disabled={!p.outbox}
+                onLog={() => p.openPlanned(`ingredient:${item.id}`)}
+              />
+            ))}
+            {state.missingAdditives.map((item) => (
+              <WorkRow
+                key={`additive-${item.id}`}
+                title={itemLabel(item.name)}
+                amount={p.amount(item.logged) ?? item.amount}
+                status={null}
+                statusLabel={p.statusLabel}
+                actionLabel={t("brews.primary.log")}
+                disabled={!p.outbox}
+                onLog={() => p.openPlanned(`additive:${item.id}`)}
+              />
+            ))}
+          </>
+        ) : <Text style={styles.muted}>{t("brews.bulkAge.noOutstandingItems")}</Text>}
+      </Section>
+    </View>
+  );
+}
+
+/** A packaging session's bottle rows, as the web's packaging recap lists them. */
+function BottleRows({ rows, volume }: { rows: { label: string; quantity: number; totalLiters: number }[]; volume: (liters: number) => string }) {
+  const { styles, number } = usePanelTools();
+  return (
+    <View style={styles.chips}>
+      {rows.map((row, index) => (
+        <View key={`${row.label}-${index}`} style={styles.chip}>
+          <Text style={styles.rowTitle}>{`${number(row.quantity, 0)} ${row.label}`}</Text>
+          {row.totalLiters > 0 ? <Text style={styles.muted}>{volume(row.totalLiters)}</Text> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function PackagedPanel(props: Props) {
+  const p = usePanelActions(props);
+  const { styles, t, number, data } = p;
+  const state = data.packaged;
+  return (
+    <View style={styles.card}>
+      <View style={styles.tiles}>
+        <Tile label={t("brews.packaged.packagedVolume")} value={p.volume(state.displayVolumeL)} warn={!state.displayVolumeL} />
+        <Tile label={t("brews.packaged.packageCount")} value={state.packageCount > 0 ? number(state.packageCount, 0) : "—"} warn={!state.packaging} />
+        <Tile
+          label={t("brews.packaged.completion")}
+          value={t(state.readyToComplete ? "brews.packaged.ready" : "brews.packaged.needsPackaging")}
+          warn={!state.readyToComplete}
+        />
+      </View>
+      <Notice title={t("brews.packaged.focus")} body={t("brews.packaged.workflowHint")}>
+        {p.outbox ? (
+          <View style={styles.actions}>
+            <ActionButton primary label={t("mobileBrews.bottling.action")} onPress={p.openBottling} />
+            <ActionButton label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
+            <ActionButton label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
+            <ActionButton label={t("brews.bulkAge.addIssue")} onPress={() => p.openEntry({ type: "ISSUE" })} />
+            <ActionButton label={t("brews.bulkAge.markComplete")} onPress={p.openStageChange} />
+          </View>
+        ) : null}
+      </Notice>
+      {state.packaging && state.packagingData?.bottleRows?.length ? (
+        <Notice title={t("brews.complete.packagingRecap")}>
+          <BottleRows rows={state.packagingData.bottleRows} volume={(liters) => p.volume(liters)} />
+        </Notice>
+      ) : null}
+    </View>
+  );
+}
+
+function CompletePanel(props: Props) {
+  const p = usePanelActions(props);
+  const { styles, t, number, gravity, data, i18n } = { ...p, i18n: useTranslation().i18n };
+  const state = data.complete;
+  const date = (value: string | null) => {
+    const parsed = value ? new Date(value) : null;
+    return parsed && Number.isFinite(parsed.getTime())
+      ? new Intl.DateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" }).format(parsed)
+      : "-";
+  };
+  const abv = state.abv != null && state.abv >= 0 ? `${number(state.abv)}%` : "-";
+  const dash = (value: string) => (value === "—" ? "-" : value);
+  return (
+    <View style={styles.card}>
+      <View style={styles.tiles}>
+        <Tile label={t("brews.complete.completed")} value={date(state.completedAt)} warn={false} />
+        <Tile label={t("brews.complete.abv")} value={abv} warn={state.abv == null} />
+        <Tile label={t("brews.complete.packagedVolume")} value={dash(p.volume(state.packagedVolumeL))} warn={!state.packagedVolumeL} />
+        <Tile label={t("brews.packaged.packageCount")} value={state.packageCount > 0 ? number(state.packageCount, 0) : "-"} warn={state.packageCount <= 0} />
+        <Tile label={t("brews.complete.originalGravity")} value={dash(gravity(state.originalGravity))} warn={!state.originalGravity} />
+        <Tile label={t("brews.complete.finalGravity")} value={dash(gravity(state.finalGravity))} warn={!state.finalGravity} />
+        <Tile label={t("iSpindelDashboard.brews.latestGrav")} value={dash(gravity(state.latestGravity))} warn={!state.latestGravity} />
+      </View>
+      <Notice title={t("brews.complete.packagingRecap")}>
+        <Text style={styles.muted}>
+          {`${dash(p.volume(state.packagingData?.packagedVolumeLiters))}${state.packageCount > 0 ? ` - ${number(state.packageCount, 0)} ${t("brews.packaged.packages")}` : ""}`}
+        </Text>
+        {state.packagingData?.bottleRows?.length ? (
+          <BottleRows rows={state.packagingData.bottleRows} volume={(liters) => dash(p.volume(liters))} />
+        ) : null}
+        {state.packaging?.note ? <Text style={styles.body}>{state.packaging.note}</Text> : null}
+        {!state.packaging ? <Text style={styles.muted}>{t("brews.complete.noPackaging")}</Text> : null}
+      </Notice>
+      <Section title={t(state.hasTastings ? "brews.complete.recentTastings" : "brews.complete.recentNotes")}>
+        {state.finalNotes.length ? state.finalNotes.map((entry) => (
+          <View key={entry.id} style={styles.row}>
+            <View style={styles.grow}>
+              <Text style={styles.rowTitle}>{entry.title || t(entry.type === "TASTING" ? "tasting" : "note")}</Text>
+              <Text style={styles.muted}>{date(entry.datetime ?? entry.createdAt ?? null)}</Text>
+              {entry.note ? <Text style={styles.body}>{entry.note}</Text> : null}
+            </View>
+          </View>
+        )) : <Text style={styles.muted}>{t("brews.complete.noFinalNotes")}</Text>}
+      </Section>
+      {p.outbox ? (
+        <ActionButton label={t("brews.actions.addEntry")} onPress={() => p.openEntry({ type: "TASTING" })} />
+      ) : null}
+    </View>
+  );
+}
+
 function Tile({ label, value, warn }: { label: string; value: string; warn: boolean }) {
   const { styles } = usePanelTools();
   return (
@@ -576,6 +1003,9 @@ function createStyles(colors: typeof colorThemes.light) {
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
     notice: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, gap: spacing.xs, padding: spacing.md },
     warn: { borderColor: colors.warning },
+    error: { borderColor: colors.error },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    chip: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
     warnText: { color: colors.warning },
     tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     tile: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexBasis: "45%", flexGrow: 1, gap: spacing.xs, padding: spacing.md },

@@ -3,7 +3,15 @@ import test from "node:test";
 
 import { buildBrewRecipeStageData, type BrewStageEntryInput } from "../src/recipe-stage";
 import type { RecipeData } from "../src/recipe-snapshot";
-import { plannedStageSummary, primaryStageState } from "../src/stage-panels";
+import {
+  bulkAgeStageState,
+  completeStageState,
+  packagedStageState,
+  plannedStageSummary,
+  primaryStageState,
+  secondaryStageState,
+  supplementalStabilizerAdditions
+} from "../src/stage-panels";
 
 const line = (lineId: string, name: string, weight: string, volume: string, secondary = false) => ({
   lineId,
@@ -180,4 +188,83 @@ test("primary rows show what was logged under the logged name, and notes once ad
   assert.deepEqual([state.additivesDone, state.additives[0].logged?.amount], [1, 2.5]);
   assert.deepEqual(state.notes.map((row) => [row.text, row.isLogged]), [["Stir daily", true]]);
   assert.equal(state.notesDone, 1);
+});
+
+const at = (minutes: number) => new Date(Date.UTC(2026, 11, 1, 0, minutes)).toISOString();
+const timed = (id: string, minutes: number, type: string, data: Record<string, unknown> | null, extra: Partial<BrewStageEntryInput> = {}) =>
+  ({ id, type, datetime: at(minutes), title: null, note: null, gravity: null, data, ...extra });
+const stabilizer = (id: string, minutes: number, kind: "sorbate" | "sulfite", amount: number) =>
+  timed(id, minutes, "ADDITION", {
+    kind: "OTHER", source: "manual", name: kind, amount, unit: "g",
+    meta: { stage: "SECONDARY", stabilizer: true, stabilizerKind: kind, stabilizerType: "kmeta", secondaryVolumeLiters: 0, adjustedTotalVolumeLiters: 19, ph: 3.4 }
+  });
+
+function laterStage(entries: BrewStageEntryInput[], currentVolumeLiters: number | null) {
+  const { flat } = stage(entries, currentVolumeLiters);
+  return { flat, brew: { current_volume_liters: currentVolumeLiters, latest_gravity: null, entries: entries as never } };
+}
+
+test("secondary asks for a volume after stabilizers and for supplemental stabilizers after dilution", () => {
+  const og = timed("og", 1, "GRAVITY", { readingRole: "OG", source: "measured" }, { gravity: 1.1 });
+  const fg = timed("fg", 2, "GRAVITY", { readingRole: "FG", source: "measured" }, { gravity: 1.0 });
+  const sorbate = stabilizer("sorb", 3, "sorbate", 4);
+  const sulfite = stabilizer("sulf", 3, "sulfite", 0.5);
+  const fruit = timed("fruit", 4, "ADDITION", { kind: "INGREDIENT", source: "recipe_ingredient", recipeIngredientId: "fruit", name: "Raspberry", amount: 6, unit: "lb", meta: { stage: "SECONDARY" } });
+
+  let { flat, brew } = laterStage([og, fg], 19);
+  let state = secondaryStageState(flat, brew);
+  assert.deepEqual([state.stabilizersPending, state.needsVolumeReading, state.supplemental], [true, false, null]);
+  assert.deepEqual([state.ingredientsDone, state.ingredients.length, state.readyForBulkAge, state.canScale], [0, 1, true, true]);
+  assert.equal(state.plannedBottling, null);
+
+  ({ flat, brew } = laterStage([og, fg, sorbate, sulfite], 19));
+  state = secondaryStageState(flat, brew);
+  assert.deepEqual([state.stabilizersPending, state.needsVolumeReading], [false, true]);
+
+  ({ flat, brew } = laterStage([og, fg, sorbate, sulfite, fruit], 19));
+  state = secondaryStageState(flat, brew);
+  assert.ok(state.supplemental, "dilution after stabilizers needs more");
+  assert.equal(state.ingredientsDone, 1);
+  const inputs = supplementalStabilizerAdditions(state.supplemental!, state.stabilizerPlan!, "note");
+  assert.ok(inputs.length >= 1);
+  assert.ok(inputs.every((input) => input.meta.supplemental === true && input.meta.stage === "SECONDARY" && input.note === "note"));
+
+  // A volume recorded after the stabilizers clears the reminder.
+  const volume = timed("vol", 5, "VOLUME", { liters: 21 });
+  ({ flat, brew } = laterStage([og, fg, sorbate, sulfite, fruit, volume], 21));
+  assert.equal(secondaryStageState(flat, brew).needsVolumeReading, false);
+});
+
+test("bulk age lists the secondary items and additives still to log", () => {
+  const fruit = timed("fruit", 4, "ADDITION", { kind: "INGREDIENT", source: "recipe_ingredient", recipeIngredientId: "fruit", name: "Raspberry", amount: 3, unit: "lb" });
+  let { flat, brew } = laterStage([], null);
+  let state = bulkAgeStageState(flat, brew);
+  assert.deepEqual([state.outstandingCount, state.hasCurrentVolume], [2, false]);
+  ({ flat, brew } = laterStage([fruit], 20));
+  state = bulkAgeStageState(flat, brew);
+  assert.deepEqual([state.outstandingCount, state.missingAdditives.map((item) => item.recipeName), state.hasCurrentVolume], [1, ["Tannin"], true]);
+});
+
+test("packaged and complete read the newest packaging session, tastings and completion", () => {
+  const packaging = (id: string, minutes: number, liters: number) =>
+    timed(id, minutes, "PACKAGING", { packagedVolumeLiters: liters, bottleRows: [{ label: "750 mL", quantity: 24, totalLiters: 18 }, { label: "375 mL", quantity: 4, totalLiters: 1.5 }] });
+  const brew = (entries: BrewStageEntryInput[], volume: number | null = 19) =>
+    ({ current_volume_liters: volume, latest_gravity: 1.002, entries: entries as never });
+
+  assert.deepEqual(packagedStageState(brew([], 19)), { packaging: null, packagingData: null, packageCount: 0, displayVolumeL: 19, readyToComplete: false });
+  const packaged = packagedStageState(brew([packaging("p1", 1, 18), packaging("p2", 2, 19.5)]));
+  assert.deepEqual([packaged.packaging?.id, packaged.packageCount, packaged.displayVolumeL, packaged.readyToComplete], ["p2", 28, 19.5, true]);
+
+  const notes = [1, 2, 3, 4].map((n) => timed(`n${n}`, 10 + n, "NOTE", null, { note: `note ${n}` }));
+  const og = timed("og", 0, "GRAVITY", { readingRole: "OG", source: "measured" }, { gravity: 1.1 });
+  const fg = timed("fg", 1, "GRAVITY", { readingRole: "FG", source: "measured" }, { gravity: 1.0 });
+  const done = timed("done", 20, "STAGE_CHANGE", { from: "PACKAGED", to: "COMPLETE" });
+  const { flat } = stage([og, fg]);
+  let complete = completeStageState(flat, brew([og, fg, packaging("p1", 5, 18), ...notes, done]));
+  assert.deepEqual([complete.completedAt, complete.hasTastings, complete.finalNotes.map((entry) => entry.id)], [at(20), false, ["n4", "n3", "n2"]]);
+  assert.deepEqual([complete.packagedVolumeL, complete.packageCount, complete.originalGravity, complete.finalGravity], [18, 28, 1.1, 1.0]);
+  assert.ok((complete.abv ?? 0) > 13);
+  // Tastings take the place of notes.
+  complete = completeStageState(flat, brew([...notes, timed("t1", 30, "TASTING", null, { note: "nice" })]));
+  assert.deepEqual([complete.hasTastings, complete.finalNotes.map((entry) => entry.id), complete.completedAt, complete.packaging], [true, ["t1"], at(30), null]);
 });
