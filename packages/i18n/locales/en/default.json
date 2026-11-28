@@ -2237,6 +2237,14 @@
     "stagePanel": {
       "linkOnWeb": "Link a recipe on the MeadTools website.",
       "nutrientTotal": "{{total}} g total / {{each}} g each"
+    },
+    "photos": {
+      "takePhoto": "Take photo",
+      "choosePhoto": "Choose photo",
+      "uploadAsCover": "Use the new photo as the cover",
+      "offline": "Photos need a connection. They will load when you are back online.",
+      "cameraDenied": "MeadTools can’t use the camera. Allow camera access in Settings to take a photo.",
+      "close": "Close"
     }
   },
   "mobileInventory": {

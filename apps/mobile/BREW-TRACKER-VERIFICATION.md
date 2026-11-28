@@ -304,3 +304,52 @@ blocked the simulator tools after the #590 checks).
 - brew-domain tests (97), Mobile tests (158), web tests (266), i18n (3); the
   brew-domain, Mobile and web typechecks; Mobile lint; iOS and Android
   exports all pass.
+
+## #592 Brew photos and cover images
+
+The brew screen gets a Photos section (after the charts) and shows the
+cover after the brew's header and actions, where the web owner page puts
+it. It uses the web's photo and cover endpoints through six new
+`@meadtools/api-client` methods (list, upload, delete, signed access, get
+cover, set cover). Photos come from the camera or the system photo picker
+(`expo-image-picker`), are resized on the device to the web's 1,600 px
+edge and encoded as JPEG at decreasing quality until they fit the 3 MB
+upload limit (`expo-image-manipulator`), and the server re-encodes them to
+WebP as for web uploads. Only the camera asks for permission; the photo
+picker needs no library access. Limits, error messages and the Premium rule
+come from the web (`BREW_IMAGE_LIMITS`, `brewImages.errors.*`): uploads
+need Premium and connected storage, choosing a cover needs Premium, and
+removing photos or the cover stays allowed after Premium ends. Mobile shows
+no prices or purchase links. A failed upload keeps its body and operation
+ID, so Retry upload cannot create a duplicate. The section needs a
+connection; pulling to refresh also reloads photos and the cover, so a
+Premium change shows without leaving the brew.
+
+The `expo-image-picker` config plugin adds the iOS camera and photo
+library usage texts, so the native projects must be regenerated
+(`expo prebuild`) before building a development client. A client built
+without them closes on iOS when the picker asks for access. Both clients
+were rebuilt (iOS with `RCT_USE_PREBUILT_RNCORE=0`); Android gets its
+camera permission from the module's own manifest.
+
+| Check | iOS | Android | Web API |
+| --- | --- | --- | --- |
+| Free account: "Premium is required to upload photos or choose a cover.", no upload controls, prices or links | — | Pass | — |
+| Premium account: Take photo, Choose photo, "Use the new photo as the cover", limits and usage | Pass | Pass | — |
+| Choose photo opens the system picker with no permission prompt | Pass | Pass | — |
+| Take photo: camera permission prompt, camera, photo uploaded (1200 × 1600) without changing the cover | — | Pass | — |
+| Library photo with the cover switch on: uploaded, marked "Current cover", banner after the header and actions | Pass (1600 × 1200) | Pass (400 × 241) | Pass (listed, cover, both signed sizes load) |
+| 4000 × 2410 photo: stored at 1600 × 964 | — | Pass | Pass |
+| Use as cover moves the cover; Remove cover clears it and the banner | — | Pass | Pass |
+| Upload after Premium ended (screen still open): the web's Premium message and Retry upload, as on the web | — | Pass | — |
+| Pull to refresh after Premium starts or ends: the section switches between upload controls and the Premium notice | — | Pass | — |
+| After Premium ended: a photo offers only Remove photo; the confirm alert removes it; "No photos yet." | — | Pass | Pass (marked for cleanup) |
+
+The web pane stayed signed in to another account, so the web side was
+checked through the same API calls the web Photos tab makes. Removed test
+photos wait for the next image cleanup run to delete their stored files
+(the local server has no cron secret).
+
+- Mobile tests (163), web tests (266), api-client tests (41), api-contract
+  tests (77), brew-domain tests (97), i18n (3); the api-client, Mobile and
+  web typechecks; Mobile lint; iOS and Android exports all pass.

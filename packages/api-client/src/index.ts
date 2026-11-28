@@ -1,6 +1,11 @@
+import type { CreateBrewImageRequestBody } from "@meadtools/api-contract/contracts";
 import {
   brewImageAccessResponseSchema,
-  coverImageResponseSchema
+  brewImageMutationResponseSchema,
+  brewImageRemovedResponseSchema,
+  brewImagesResponseSchema,
+  coverImageResponseSchema,
+  createBrewImageRequestBodySchema
 } from "@meadtools/api-contract/brew-images";
 import {
   accountInfoResponseSchema,
@@ -634,6 +639,82 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       const parsed = brewImageAccessResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Recipe image access response does not match the MeadTools API contract", body);
+      }
+      return parsed.data;
+    },
+
+    /** The brew's photos, whether new uploads are allowed, and the account's storage use. */
+    async listBrewImages(brewId: string) {
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/images`, { method: "GET" });
+      const parsed = brewImagesResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Brew images response does not match the MeadTools API contract", body);
+      }
+      return parsed.data;
+    },
+
+    /**
+     * Uploads a prepared photo. Reusing the same `operation_id` makes a retry
+     * after a lost response safe: the server returns the original upload.
+     */
+    async uploadBrewImage(brewId: string, input: CreateBrewImageRequestBody) {
+      const payload = createBrewImageRequestBodySchema.parse(input);
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/images`, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const parsed = brewImageMutationResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Brew image upload response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.image;
+    },
+
+    /** Removes a photo; removing it again is safe. */
+    async deleteBrewImage(brewId: string, imageId: string) {
+      const body = await request(
+        `/api/brews/${encodeURIComponent(brewId)}/images/${encodeURIComponent(imageId)}`,
+        { method: "DELETE" }
+      );
+      const parsed = brewImageRemovedResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Brew image removal response does not match the MeadTools API contract", body);
+      }
+      return parsed.data;
+    },
+
+    /** A short-lived URL for one photo, as the full image or the gallery thumbnail. Never store it. */
+    async getBrewImageAccess(brewId: string, imageId: string, variant: "image" | "thumbnail" = "image") {
+      const body = await request(
+        `/api/brews/${encodeURIComponent(brewId)}/images/${encodeURIComponent(imageId)}?variant=${variant}`,
+        { method: "GET" }
+      );
+      const parsed = brewImageAccessResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Brew image access response does not match the MeadTools API contract", body);
+      }
+      return parsed.data;
+    },
+
+    /** The brew's cover photo (or null) and whether the account may choose one. */
+    async getBrewCover(brewId: string) {
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/cover`, { method: "GET" });
+      const parsed = coverImageResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Brew cover response does not match the MeadTools API contract", body);
+      }
+      return parsed.data;
+    },
+
+    /** Chooses a photo as the cover, or clears the cover with null. */
+    async setBrewCover(brewId: string, imageId: string | null) {
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/cover`, {
+        method: "PATCH",
+        body: JSON.stringify({ image_id: imageId })
+      });
+      const parsed = coverImageResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Brew cover response does not match the MeadTools API contract", body);
       }
       return parsed.data;
     },

@@ -617,3 +617,65 @@ test("downloads a saved recipe PDF with owner authentication and validates the f
   assert.deepEqual(await client.getRecipePdf(42, "de"), { filename: "key-lime-pie.pdf", base64 });
   await assert.rejects(() => client.getRecipePdf(42, "de"), MeadToolsContractError);
 });
+
+test("brew images: list, upload with a stable operation ID, access, remove and cover", async () => {
+  const brewId = "11111111-1111-4111-8111-111111111111";
+  const imageId = "22222222-2222-4222-8222-222222222222";
+  const operationId = "33333333-3333-4333-8333-333333333333";
+  const image = {
+    id: imageId, caption: "", entry_id: null, entry_title: null, entry_datetime: null, entry_hidden: false,
+    width: 1200, height: 900, size_bytes: 180000, created_at: "2026-11-28T00:00:00.000Z"
+  };
+  const calls: Array<{ method: string; path: string; body?: unknown }> = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    getAccessToken: () => "test-token",
+    fetch: async (url, init) => {
+      const path = new URL(url).pathname + new URL(url).search;
+      calls.push({ method: init.method ?? "GET", path, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      const body =
+        path === `/api/brews/${brewId}/images` && init.method === "GET"
+          ? { images: [image], can_upload: true, used_bytes: 180000, allowance_bytes: 262144000 }
+          : path === `/api/brews/${brewId}/images` ? { image }
+            : path.startsWith(`/api/brews/${brewId}/images/${imageId}?`) ? { url: "https://storage.example.test/a.webp", expires_at: "2026-11-28T00:01:00.000Z" }
+              : path === `/api/brews/${brewId}/images/${imageId}` ? { removed: true }
+                : { image: init.method === "PATCH" && JSON.parse(String(init.body)).image_id === null ? null : image, can_set: true };
+      return { ok: true, status: init.method === "POST" ? 201 : 200, json: async () => body };
+    }
+  });
+
+  assert.equal((await client.listBrewImages(brewId)).images.length, 1);
+  const upload = { operation_id: operationId, content_type: "image/webp" as const, base64: "AAAA", caption: "", set_as_cover: true };
+  assert.deepEqual(await client.uploadBrewImage(brewId, upload), image);
+  assert.equal((await client.getBrewImageAccess(brewId, imageId, "thumbnail")).url, "https://storage.example.test/a.webp");
+  assert.deepEqual(await client.deleteBrewImage(brewId, imageId), { removed: true });
+  assert.deepEqual((await client.getBrewCover(brewId)).image, image);
+  assert.equal((await client.setBrewCover(brewId, null)).image, null);
+  assert.deepEqual(calls.map((call) => `${call.method} ${call.path}`), [
+    `GET /api/brews/${brewId}/images`,
+    `POST /api/brews/${brewId}/images`,
+    `GET /api/brews/${brewId}/images/${imageId}?variant=thumbnail`,
+    `DELETE /api/brews/${brewId}/images/${imageId}`,
+    `GET /api/brews/${brewId}/cover`,
+    `PATCH /api/brews/${brewId}/cover`
+  ]);
+  assert.deepEqual(calls[1].body, upload);
+  assert.deepEqual(calls[5].body, { image_id: null });
+
+  // A bad upload body never reaches the network.
+  await assert.rejects(client.uploadBrewImage(brewId, { ...upload, base64: "not base64!" }));
+  assert.equal(calls.length, 6);
+});
+
+test("brew image errors keep the server's error code", async () => {
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async () => ({ ok: false, status: 403, json: async () => ({ error: "Premium required", code: "PREMIUM_REQUIRED" }) })
+  });
+  await assert.rejects(
+    client.uploadBrewImage("11111111-1111-4111-8111-111111111111", {
+      operation_id: "33333333-3333-4333-8333-333333333333", content_type: "image/webp", base64: "AAAA", caption: ""
+    }),
+    (error: unknown) => error instanceof MeadToolsApiError && error.status === 403 && (error.body as { code?: string }).code === "PREMIUM_REQUIRED"
+  );
+});

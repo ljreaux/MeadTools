@@ -41,7 +41,15 @@
           "resizeMode": "contain"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MeadTools uses your photo library so you can add photos to your brews.",
+          "cameraPermission": "MeadTools uses your camera so you can take photos of your brews.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

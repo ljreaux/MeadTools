@@ -27,6 +27,7 @@ import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { WARNING_KEYS } from "@/brews/stage-guidance";
 import { StagePanel } from "@/brews/stage-panels";
 import { BrewCharts } from "@/brews/brew-charts";
+import { BrewCover, BrewPhotos, useRefreshBrewPhotos } from "@/brews/brew-photos";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
@@ -52,6 +53,7 @@ export default function BrewScreen() {
     queryFn: () => apiClient.getBrew(id),
     enabled: Boolean(session && id)
   });
+  const refreshPhotos = useRefreshBrewPhotos(id);
   const apiError = brewQuery.error instanceof MeadToolsApiError ? brewQuery.error : null;
   const isConnectionError = isConnectionFailure(brewQuery.error);
   const hideStaleBrew =
@@ -315,7 +317,10 @@ export default function BrewScreen() {
       ItemSeparatorComponent={TimelineSeparator}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
-      onRefresh={() => void brewQuery.refetch()}
+      onRefresh={() => {
+        void brewQuery.refetch();
+        void refreshPhotos();
+      }}
       refreshing={brewQuery.isRefetching}
       ListHeaderComponent={<View style={styles.timelineHeader}>
       {brewQuery.isError ? (
@@ -400,6 +405,9 @@ export default function BrewScreen() {
         </Pressable>
       </View>
 
+      {/* As on the web: the cover follows the brew's header and actions. */}
+      <BrewCover brewId={brew.id} />
+
       {stageWarnings.length > 0 ? (
         <View style={[styles.card, styles.warningCard]}>
           <Text accessibilityRole="header" style={styles.sectionHeading}>
@@ -419,6 +427,8 @@ export default function BrewScreen() {
       ) : null}
 
       {brewQuery.data && !hideStaleBrew ? <BrewCharts brew={brewQuery.data} records={outboxRecords} /> : null}
+
+      {brewQuery.data && !hideStaleBrew ? <BrewPhotos brewId={brewQuery.data.id} /> : null}
 
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileBrews.overview")}</Text>
