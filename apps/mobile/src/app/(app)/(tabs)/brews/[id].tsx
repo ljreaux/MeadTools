@@ -398,6 +398,13 @@ export default function BrewScreen() {
         ) : null}
         <Pressable
           accessibilityRole="button"
+          onPress={() => router.push({ pathname: "/brew-qr", params: { brewId: brew.id } })}
+          style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.stageButtonText}>{t("brews.qr.action")}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           onPress={() => router.push({ pathname: "/brew-settings", params: { brewId: brew.id } })}
           style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}
         >

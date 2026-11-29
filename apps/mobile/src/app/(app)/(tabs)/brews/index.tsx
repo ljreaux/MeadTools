@@ -392,13 +392,22 @@ export default function BrewsScreen() {
               ) : null}
             </View>
             {!isSessionError ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/new-brew")}
-                style={({ pressed }) => [styles.newButton, pressed && styles.cardPressed]}
-              >
-                <Text style={styles.newButtonText}>{t("brews.new")}</Text>
-              </Pressable>
+              <View style={styles.headerActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/scan-brew")}
+                  style={({ pressed }) => [styles.scanButton, pressed && styles.cardPressed]}
+                >
+                  <Text style={styles.scanButtonText}>{t("mobileBrews.qr.scan")}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/new-brew")}
+                  style={({ pressed }) => [styles.newButton, pressed && styles.cardPressed]}
+                >
+                  <Text style={styles.newButtonText}>{t("brews.new")}</Text>
+                </Pressable>
+              </View>
             ) : null}
           </View>
           {hasLoaded || allBrews.length > 0 ? renderListControls() : null}
@@ -446,6 +455,16 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingHorizontal: spacing.lg
     },
     newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold },
+    headerActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    scanButton: {
+      borderColor: colors.accent,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      justifyContent: "center",
+      minHeight: 44,
+      paddingHorizontal: spacing.lg
+    },
+    scanButtonText: { color: colors.text, fontWeight: typography.weight.bold },
     count: {
       color: colors.textMuted,
       fontSize: typography.size.caption,

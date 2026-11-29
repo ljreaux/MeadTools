@@ -13,6 +13,7 @@
     "@meadtools/schemas": "*",
     "@tanstack/react-query": "^5.90.7",
     "expo": "~57.0.34",
+    "expo-camera": "~57.0.6",
     "expo-constants": "~57.0.25",
     "expo-crypto": "~57.0.4",
     "expo-dev-client": "~57.0.22",

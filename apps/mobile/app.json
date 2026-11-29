@@ -46,8 +46,16 @@
         "expo-image-picker",
         {
           "photosPermission": "MeadTools uses your photo library so you can add photos to your brews.",
-          "cameraPermission": "MeadTools uses your camera so you can take photos of your brews.",
+          "cameraPermission": "MeadTools uses your camera to take photos of your brews and scan brew QR codes.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MeadTools uses your camera to take photos of your brews and scan brew QR codes.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

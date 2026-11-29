@@ -2245,6 +2245,27 @@
       "offline": "Photos need a connection. They will load when you are back online.",
       "cameraDenied": "MeadTools can’t use the camera. Allow camera access in Settings to take a photo.",
       "close": "Close"
+    },
+    "qr": {
+      "shareImage": "Share image",
+      "shareSvg": "Share SVG for printing",
+      "printHint": "Share the SVG for sharp printing at any size. Keep the white border, print at least 30 mm wide, and test a printed label with your phone. Printed links keep working after premium expires, subject to brew access.",
+      "offline": "QR codes need a connection to check your access.",
+      "shareFailed": "Could not share the QR code. Please try again.",
+      "scan": "Scan QR code",
+      "scanTitle": "Scan a brew QR code",
+      "scanHint": "Point the camera at a MeadTools brew QR code.",
+      "scanPremium": "Active premium access is required to scan brew QR codes in the app. Your phone’s camera still opens printed codes on the website.",
+      "cameraNeeded": "MeadTools needs the camera to scan brew QR codes.",
+      "allowCamera": "Allow camera",
+      "cameraDenied": "Camera access is off. Allow it in Settings to scan brew QR codes.",
+      "openSettings": "Open Settings",
+      "notBrew": "This code isn’t a MeadTools brew link.",
+      "notOwned": "This brew isn’t in your account, or it was deleted. Public brews can still be viewed on the website.",
+      "openWebsite": "Open on the website",
+      "scanFailed": "Could not open this brew. Please try again.",
+      "opening": "Opening brew…",
+      "scanAgain": "Scan again"
     }
   },
   "mobileInventory": {

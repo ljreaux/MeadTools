@@ -353,3 +353,51 @@ photos wait for the next image cleanup run to delete their stored files
 - Mobile tests (163), web tests (266), api-client tests (41), api-contract
   tests (77), brew-domain tests (97), i18n (3); the api-client, Mobile and
   web typechecks; Mobile lint; iOS and Android exports all pass.
+
+## #593 Brew QR codes
+
+Brew detail gets a QR code button and the Brews list a Scan QR code
+button. The code is built on the device by the web's own generator
+(`@meadtools/brew-domain/qr`): the same URL, SVG and checks (the brew must
+be in this account, and Premium is checked again before every share). Its
+base URL is the server the app uses, without the Android emulator's
+localhost rewrite, so it matches the web's for the same server. Share image
+sends a PNG of the code; Share SVG for printing sends the web's SVG file.
+
+The scanner (`expo-camera`) reads web brew links (printed `/brews/<id>`
+codes and brew pages, with or without a locale) and `meadtools://` links
+through a new shared parser, `parseBrewLink` in
+`@meadtools/brew-domain/links`. Web links count on meadtools.com and on the
+server the app uses. Brews in this account open in the app; others get a
+message with Open on the website; other codes are named as not MeadTools
+brew links. A phone's own camera keeps opening printed codes on the website
+until Universal Links and App Links land (#549). Free and expired accounts
+see the web's Premium messages, without prices or upgrade links.
+
+`expo-camera` is a new native module: regenerate the native projects
+(`expo prebuild`) and rebuild development clients. Both camera plugins share
+one camera text and keep the microphone blocked (tested). On Android, the
+regenerated project needs `ANDROID_HOME` (prebuild removes
+`local.properties`).
+
+| Check | iOS | Android | Web |
+| --- | --- | --- | --- |
+| Free account: QR code shows the web's Premium message, the scanner its own; no prices or links | Pass | — | — |
+| Premium: QR code for "Expired account bottling brew" with its URL | Pass | — | Same SVG from the web's QR action (byte for byte) |
+| The code on screen decodes to the same URL as the web's | Pass | — | Pass |
+| Share image: 1536 × 1536 PNG, white border, decodes at 1536 and 354 px | Pass | — | — |
+| Share SVG for printing: the web's 16 KB SVG | Pass | — | — |
+| Camera permission prompt, then the scanner | — | Pass | — |
+| Scanning the web-generated code opens the brew in the app | — | Pass | — |
+| Another account's brew: "This brew isn't in your account…", Open on the website opens the scanned link | — | Pass | — |
+| A non-MeadTools code: "This code isn't a MeadTools brew link." | — | Pass | — |
+
+The first Share image shared a large white PNG with the code small in a
+corner (`toDataURL` with a size enlarges the canvas without scaling the
+drawing). It now draws from a fixed-size copy of the code off screen.
+
+Android scans used the emulator's virtual scene camera with the generated
+codes as its wall poster (`-virtualscene-poster`, the `Walk_to_image_room`
+macro); the iOS Simulator has no camera.
+
+Not checked: scanning on iOS (no simulator camera), sharing on Android.
