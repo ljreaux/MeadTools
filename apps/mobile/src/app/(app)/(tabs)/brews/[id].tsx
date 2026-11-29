@@ -28,6 +28,7 @@ import { WARNING_KEYS } from "@/brews/stage-guidance";
 import { StagePanel } from "@/brews/stage-panels";
 import { BrewCharts } from "@/brews/brew-charts";
 import { BrewCover, BrewPhotos, useRefreshBrewPhotos } from "@/brews/brew-photos";
+import { BrewContainers, useRefreshBrewContainers } from "@/brews/brew-containers";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
@@ -54,6 +55,7 @@ export default function BrewScreen() {
     enabled: Boolean(session && id)
   });
   const refreshPhotos = useRefreshBrewPhotos(id);
+  const refreshContainers = useRefreshBrewContainers(id);
   const apiError = brewQuery.error instanceof MeadToolsApiError ? brewQuery.error : null;
   const isConnectionError = isConnectionFailure(brewQuery.error);
   const hideStaleBrew =
@@ -320,6 +322,7 @@ export default function BrewScreen() {
       onRefresh={() => {
         void brewQuery.refetch();
         void refreshPhotos();
+        void refreshContainers();
       }}
       refreshing={brewQuery.isRefetching}
       ListHeaderComponent={<View style={styles.timelineHeader}>
@@ -481,6 +484,12 @@ export default function BrewScreen() {
           <Text style={styles.stageButtonText}>{t("inventoryCosts.brewTitle")}</Text>
         </Pressable>
       </View>
+      {/* As on the web: containers follow the brew's summaries. */}
+      <BrewContainers
+        brewId={brew.id}
+        stage={brew.stage}
+        completed={brew.stage === "COMPLETE" || Boolean(brew.end_date)}
+      />
       {__DEV__ ? (
         <DevOutboxPanel
           brewId={brew.id}

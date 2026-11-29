@@ -401,3 +401,51 @@ codes as its wall poster (`-virtualscene-poster`, the `Walk_to_image_room`
 macro); the iOS Simulator has no camera.
 
 Not checked: scanning on iOS (no simulator camera), sharing on Android.
+
+## #594 Brew containers
+
+Brew detail gets the web's Current containers section (BrewVessels) after
+the brew's summaries, and Change stage gets the web's container field
+(BrewContainerFields) for Premium accounts. The container rules moved from
+the web hook into `@meadtools/inventory-domain` (`brew-containers.ts`):
+vessel groups, the units this brew may use, adding a type (a free
+unlabeled unit first), removing a type, setting the unlabeled count
+(chosen units first), ticking labeled units, the summary and the
+`containers` change with the brew's starting units as `expected_ids`. The
+web hook uses them; its behavior is unchanged (old and new compared on
+3,000 random equipment sets and selections: 89,001 checks, no
+differences).
+
+- Within a stage, Save containers sends the change with the current stage
+  (`PATCH /api/brews/{id}` with `stage` and `containers`), as on the web.
+- On Change stage, the change goes with the move (`stage`,
+  `stage_change_datetime` and `containers` in one request, as the web's
+  stage dialogs send it). The server takes containers only with an online
+  stage change, so the field shows only online and with no queued stage
+  change; without a container change the move is queued as before.
+  Completing releases every container, so no change goes with Complete.
+- Each draft keeps one operation ID, so a retried save is never applied
+  twice. Failures show the web's equipment messages.
+- After a save, the brew, its history and equipment availability reload;
+  pulling to refresh also reloads them, so a Premium change shows.
+- Free and expired accounts see that containers need Premium, with no
+  prices or links, and Change stage keeps the Inventory note.
+
+The existing `updateBrew`, `getEquipment` and `getBrewInventory` client
+calls already used the contract's schemas; a new api-client test covers a
+container change sent with its stage and the error code kept on the error.
+
+| Check | iOS | Web API |
+| --- | --- | --- |
+| "Containers test 594" (Planned): "No containers assigned"; the editor lists Test carboy 594 · 5 L · 3 available · 3 total | Pass | — |
+| Add the type, unlabeled count 2 (+ disabled at the maximum), tick "Blue", Save containers: "Test carboy 594 × 3", "0 available · 3 total", stage stays Planned | Pass | Pass (all 3 units on the brew; history: assigned × 2, assigned Blue × 1) |
+| Change stage shows the field with the stage hint; count 1, untick Blue, Move to Primary | Pass | Pass (stage Primary, one stage-change entry, 1 unit kept, 2 released) |
+| Container history: assigned and released rows with times; Manage equipment link | Pass | — |
+| Premium ended, pull to refresh: the Premium notice only; Change stage shows the Inventory note | Pass | — |
+
+The test brew and three test carboys were made for this check and removed
+afterward (carboys released and archived, brew deleted); the account's
+Premium date was restored.
+
+Not checked: Android (the shared rules are covered by tests and the web
+comparison; the screens use no platform-specific code).

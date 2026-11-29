@@ -2266,6 +2266,10 @@
       "scanFailed": "Could not open this brew. Please try again.",
       "opening": "Opening brew…",
       "scanAgain": "Scan again"
+    },
+    "containers": {
+      "offline": "Containers need a connection. They will load when you are back online.",
+      "premium": "Premium access is required to assign containers to brews. Equipment you already have is kept."
     }
   },
   "mobileInventory": {

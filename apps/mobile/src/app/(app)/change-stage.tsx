@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
@@ -23,6 +23,13 @@ import {
 } from "@meadtools/brew-domain/stage-flow";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import {
+  ContainerEditor,
+  containerErrorKey,
+  saveBrewContainers,
+  useBrewContainerData,
+  useContainerDraft
+} from "@/brews/brew-containers";
 import { PREREQUISITE_KEYS, WARNING_KEYS, prerequisiteRoute } from "@/brews/stage-guidance";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
@@ -46,6 +53,10 @@ export default function ChangeStageScreen() {
   const records = useBrewEntryOutboxRecords(brewId);
   const [saving, setSaving] = useState<TrackerStage | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [containerError, setContainerError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const containerData = useBrewContainerData(brewId);
+  const containerDraft = useContainerDraft(brewId, containerData);
 
   // Shares the brew detail query, so the cached brew is used while offline.
   const brewQuery = useQuery({
@@ -74,15 +85,32 @@ export default function ChangeStageScreen() {
   const pending = hasPendingStageChange(records);
   const context = stageContextFor(brew, records);
   const brewName = params.name;
+  // Like the web's stage dialogs, Premium accounts can change containers with
+  // the move. The server takes containers only with an online stage change,
+  // not a queued one, so this needs a connection and no queued stage change.
+  const showContainers =
+    containerData.online && containerData.canManage && !pending && trackerStage(current) !== "COMPLETE";
 
   async function save(to: TrackerStage) {
     setSaving(to);
     setSaveFailed(false);
+    setContainerError(null);
+    // Completing releases every container, so a draft never goes with it.
+    const containers = showContainers && to !== "COMPLETE" ? containerDraft.change() : undefined;
     try {
-      await outbox!.enqueue(buildStageChangeInput({ brewId, to, from: current, measuredAt: new Date() }));
+      if (containers) {
+        await saveBrewContainers(apiClient, queryClient, session?.id, brewId, {
+          stage: to,
+          containers,
+          stage_change_datetime: new Date().toISOString()
+        });
+      } else {
+        await outbox!.enqueue(buildStageChangeInput({ brewId, to, from: current, measuredAt: new Date() }));
+      }
       router.back();
-    } catch {
-      setSaveFailed(true);
+    } catch (error) {
+      if (containers) setContainerError(t(containerErrorKey(error)));
+      else setSaveFailed(true);
       setSaving(null);
     }
   }
@@ -163,6 +191,10 @@ export default function ChangeStageScreen() {
       {saveFailed ? (
         <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.changeStage.saveFailed")}</Text>
       ) : null}
+      {containerError ? <Text accessibilityRole="alert" style={styles.error}>{containerError}</Text> : null}
+      {showContainers ? (
+        <ContainerEditor brewId={brewId} data={containerData} draft={containerDraft} disabled={saving !== null} stageHint />
+      ) : null}
 
       <View accessibilityRole="list" style={styles.list}>
         {STAGE_FLOW.map((stage) => {
@@ -204,9 +236,11 @@ export default function ChangeStageScreen() {
         })}
       </View>
 
-      <Pressable accessibilityRole="link" onPress={() => router.push("/inventory/equipment")} disabled={saving !== null}>
-        <Text style={styles.hint}>{t("mobileBrews.changeStage.equipmentNote")}</Text>
-      </Pressable>
+      {!showContainers ? (
+        <Pressable accessibilityRole="link" onPress={() => router.push("/inventory/equipment")} disabled={saving !== null}>
+          <Text style={styles.hint}>{t("mobileBrews.changeStage.equipmentNote")}</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }
