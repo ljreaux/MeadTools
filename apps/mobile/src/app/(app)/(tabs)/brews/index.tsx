@@ -374,10 +374,8 @@ export default function BrewsScreen() {
       ListHeaderComponent={
         <View>
           <View style={styles.header}>
-            <View>
-              <Text accessibilityRole="header" style={styles.heading}>
-                {t("brews.label")}
-              </Text>
+            {/* The navigation bar already says "Brews"; the count stands in for a heading. */}
+            <View style={styles.countBox}>
               {hasLoaded ? (
                 <Text accessibilityLiveRegion="polite" style={styles.count}>
                   {t(
@@ -392,13 +390,22 @@ export default function BrewsScreen() {
               ) : null}
             </View>
             {!isSessionError ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/new-brew")}
-                style={({ pressed }) => [styles.newButton, pressed && styles.cardPressed]}
-              >
-                <Text style={styles.newButtonText}>{t("brews.new")}</Text>
-              </Pressable>
+              <View style={styles.headerActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/scan-brew")}
+                  style={({ pressed }) => [styles.scanButton, pressed && styles.cardPressed]}
+                >
+                  <Text style={styles.scanButtonText}>{t("mobileBrews.qr.scan")}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/new-brew")}
+                  style={({ pressed }) => [styles.newButton, pressed && styles.cardPressed]}
+                >
+                  <Text style={styles.newButtonText}>{t("brews.new")}</Text>
+                </Pressable>
+              </View>
             ) : null}
           </View>
           {hasLoaded || allBrews.length > 0 ? renderListControls() : null}
@@ -421,35 +428,39 @@ function createStyles(colors: typeof colorThemes.light) {
     list: { backgroundColor: colors.background },
     content: {
       gap: spacing.md,
-      padding: spacing.xl
+      padding: spacing.lg
     },
     emptyContent: { flexGrow: 1 },
-    header: {
-      alignItems: "flex-start",
-      flexDirection: "row",
-      // At the largest text sizes New Brew moves below the heading.
-      flexWrap: "wrap",
-      justifyContent: "space-between",
-      gap: spacing.md,
-      marginBottom: spacing.md
-    },
-    heading: {
-      color: colors.text,
-      fontSize: typography.size.title,
-      fontWeight: typography.weight.bold
-    },
+    countBox: { justifyContent: "center" },
+    // The count on its own line, then the two actions side by side.
+    header: { gap: spacing.sm, marginBottom: spacing.md },
     newButton: {
+      alignItems: "center",
       backgroundColor: colors.accent,
       borderRadius: radii.md,
+      flexBasis: "40%",
+      flexGrow: 1,
       justifyContent: "center",
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },
-    newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold },
+    newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold, textAlign: "center" },
+    headerActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    scanButton: {
+      alignItems: "center",
+      flexBasis: "40%",
+      flexGrow: 1,
+      borderColor: colors.accent,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      justifyContent: "center",
+      minHeight: 44,
+      paddingHorizontal: spacing.lg
+    },
+    scanButtonText: { color: colors.text, fontWeight: typography.weight.bold, textAlign: "center" },
     count: {
       color: colors.textMuted,
-      fontSize: typography.size.caption,
-      marginTop: spacing.xs
+      fontSize: typography.size.body
     },
     card: {
       borderColor: colors.border,
@@ -485,7 +496,8 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingVertical: spacing.xs
     },
     metadata: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-    controls: { gap: spacing.md, marginBottom: spacing.md },
+    // The list's own gap already separates the controls from the first brew.
+    controls: { gap: spacing.md },
     search: {
       backgroundColor: colors.surface,
       borderColor: colors.border,

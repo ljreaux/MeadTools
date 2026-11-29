@@ -97,11 +97,13 @@ export type TimelineRow =
 /**
  * Projects a queued request through the same shared timeline projection the
  * server rows use, so a local row reads exactly like its eventual server row.
+ * Returns null for rows the timeline hides, such as the nutrient basis saved
+ * with an OG.
  */
 export function projectQueuedEntry(
   record: BrewEntryOutboxRecord,
   stage: BrewTimelineItem["stage"]
-): BrewTimelineItem {
+): BrewTimelineItem | null {
   const { request } = record;
   const entry: BrewViewEntry<unknown> = {
     id: record.clientEntryId,
@@ -118,7 +120,29 @@ export function projectQueuedEntry(
         : request.data ?? null
   };
   const [item] = projectBrewTimeline({ entries: [entry], entries_by_stage: [] });
-  return { ...item, stage };
+  return item ? { ...item, stage } : null;
+}
+
+/**
+ * The records to discard when the user discards `record`: the record itself
+ * and any hidden rows saved with it (same brew and measurement time), such as
+ * an OG's nutrient basis. A hidden row has no timeline row of its own, so it
+ * would otherwise be sent alone. Rows already sending or sent are left alone.
+ */
+export function recordsDiscardedWith(
+  record: BrewEntryOutboxRecord,
+  records: readonly BrewEntryOutboxRecord[]
+): BrewEntryOutboxRecord[] {
+  const companions = records.filter(
+    (other) =>
+      other.clientEntryId !== record.clientEntryId &&
+      other.brewId === record.brewId &&
+      other.measuredAt === record.measuredAt &&
+      other.delivery.status !== "sending" &&
+      other.delivery.status !== "synchronized" &&
+      projectQueuedEntry(other, null) === null
+  );
+  return [record, ...companions];
 }
 
 function time(value: string) {
@@ -148,10 +172,12 @@ export function mergeTimelineWithOutbox(
 
   for (const record of records) {
     if (serverIds.has(record.clientEntryId)) continue;
+    const item = projectQueuedEntry(record, stageAt(record.measuredAt, stage, records));
+    if (!item) continue;
     rows.push({
       kind: "local",
       key: `local:${record.clientEntryId}`,
-      item: projectQueuedEntry(record, stageAt(record.measuredAt, stage, records)),
+      item,
       record,
       delivery: presentDelivery(record, { offline })
     });

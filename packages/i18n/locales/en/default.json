@@ -2109,6 +2109,9 @@
       "volume": {
         "hint": "Updates the brew’s current volume.",
         "label": "Current volume"
+      },
+      "originalGravity": {
+        "invalid": "The OG must be above 1.000 and higher than the estimated FG."
       }
     },
     "batch": "Batch {{number}}",
@@ -2120,8 +2123,9 @@
       "confirmCompleteBody": "Completing the brew sets its end date. The change syncs automatically, even if you are offline.",
       "confirmTitle": "Move to {{stage}}?",
       "current": "Current",
+      "done": "Done",
       "equipmentNote": "Manage container assignments in Inventory.",
-      "needs": "Needs: {{items}}",
+      "missing": "Missing",
       "pending": "Waiting to sync",
       "saveFailed": "This change could not be saved on this device. Try again.",
       "title": "Change stage",
@@ -2229,7 +2233,55 @@
       }
     },
     "untitled": "Untitled brew",
-    "volume": "{{value}} L"
+    "volume": "{{value}} L",
+    "stagePanel": {
+      "linkOnWeb": "Link a recipe on the MeadTools website.",
+      "nutrientTotal": "{{total}} g total / {{each}} g each"
+    },
+    "photos": {
+      "takePhoto": "Take photo",
+      "choosePhoto": "Choose photo",
+      "uploadAsCover": "Use the new photo as the cover",
+      "offline": "Photos need a connection. They will load when you are back online.",
+      "cameraDenied": "MeadTools can’t use the camera. Allow camera access in Settings to take a photo.",
+      "close": "Close"
+    },
+    "qr": {
+      "shareImage": "Share image",
+      "shareSvg": "Share SVG for printing",
+      "printHint": "Share the SVG for sharp printing at any size. Keep the white border, print at least 30 mm wide, and test a printed label with your phone. Printed links keep working after premium expires, subject to brew access.",
+      "offline": "QR codes need a connection to check your access.",
+      "shareFailed": "Could not share the QR code. Please try again.",
+      "scan": "Scan QR code",
+      "scanTitle": "Scan a brew QR code",
+      "scanHint": "Point the camera at a MeadTools brew QR code.",
+      "scanPremium": "Active premium access is required to scan brew QR codes in the app. Your phone’s camera still opens printed codes on the website.",
+      "cameraNeeded": "MeadTools needs the camera to scan brew QR codes.",
+      "allowCamera": "Allow camera",
+      "cameraDenied": "Camera access is off. Allow it in Settings to scan brew QR codes.",
+      "openSettings": "Open Settings",
+      "notBrew": "This code isn’t a MeadTools brew link.",
+      "notOwned": "This brew isn’t in your account, or it was deleted. Public brews can still be viewed on the website.",
+      "openWebsite": "Open on the website",
+      "scanFailed": "Could not open this brew. Please try again.",
+      "opening": "Opening brew…",
+      "scanAgain": "Scan again"
+    },
+    "containers": {
+      "offline": "Containers need a connection. They will load when you are back online.",
+      "premium": "Premium access is required to assign containers to brews. Equipment you already have is kept."
+    },
+    "tabs": {
+      "timeline": "Timeline",
+      "charts": "Charts",
+      "photos": "Photos",
+      "details": "Details",
+      "label": "Brew sections"
+    },
+    "quick": {
+      "readings": "Readings",
+      "planned": "Planned additions"
+    }
   },
   "mobileInventory": {
     "premium": "Inventory is available with Premium.",
@@ -4031,7 +4083,8 @@
     "sessionExpiredBody": "Sign in again to see your hydrometers.",
     "readings": "Hydrometer readings",
     "noReadings": "No readings in this range.",
-    "chartSummary": "{{label}}: {{count}} readings. Minimum {{min}}, maximum {{max}}, latest {{latest}}.",
+    "chartSummary_one": "{{label}}: {{count}} reading. Minimum {{min}}, maximum {{max}}, latest {{latest}}.",
+    "chartSummary_other": "{{label}}: {{count}} readings. Minimum {{min}}, maximum {{max}}, latest {{latest}}.",
     "previousReading": "Previous reading",
     "nextReading": "Next reading",
     "dateRange": "Date range",

@@ -38,6 +38,14 @@ export default function AppLayout() {
         options={{ presentation: "modal", title: t("mobileBrews.settings.title") }}
       />
       <Stack.Screen
+        name="brew-qr"
+        options={{ presentation: "modal", title: t("brews.qr.title") }}
+      />
+      <Stack.Screen
+        name="scan-brew"
+        options={{ presentation: "modal", title: t("mobileBrews.qr.scanTitle") }}
+      />
+      <Stack.Screen
         name="recipe-snapshot"
         options={{ presentation: "modal", title: t("brews.snapshot.title") }}
       />

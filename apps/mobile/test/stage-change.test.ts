@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { entryPayload } from "@meadtools/brew-domain/entry-payload";
-import { stageMoveDecision } from "@meadtools/brew-domain/stage-flow";
+import { activeStageWarnings, stageMoveDecision } from "@meadtools/brew-domain/stage-flow";
 
 import { createAccountLocks, createBrewEntryOutbox } from "../src/outbox/entry-outbox";
 import {
@@ -162,41 +162,83 @@ test("a stale stage change stops for review without blocking other entries", asy
   assert.equal(server.stages.get("brew-a"), "BULK_AGE");
 });
 
-test("the stage-move context counts queued OG and volume like the web tracker", () => {
+test("the stage-move context counts queued readings, yeast and volume like the web tracker", () => {
   const brew = { stage: "PRIMARY" as const, recipe_id: null, current_volume_liters: null, entries: [] };
-  assert.deepEqual(stageContextFor(brew, []), {
-    hasRecipeLinked: false,
-    hasOriginalGravity: false,
-    hasPackagingEntry: false,
-    hasPackagedVolume: false
-  });
-  assert.deepEqual(stageMoveDecision("SECONDARY", "PRIMARY", stageContextFor(brew, [])).unmet, ["originalGravity"]);
+  const empty = stageContextFor(brew, []);
+  assert.equal(empty.hasRecipeLinked, false);
+  assert.equal(empty.hasOriginalGravity, false);
+  assert.equal(empty.hasPackagingEntry, false);
+  assert.equal(empty.hasPackagedVolume, false);
+  assert.deepEqual(stageMoveDecision("SECONDARY", "PRIMARY", empty).unmet, [
+    "originalGravity",
+    "finalGravity",
+    "currentVolume",
+    "yeast"
+  ]);
 
   const datetime = "2026-11-08T08:00:00.000Z";
   const og = record({
     brewId: "brew-a",
     payload: { ...entryPayload.gravity(1.1, null, { readingRole: "OG", datetime }), datetime }
   });
+  const fg = record({
+    brewId: "brew-a",
+    payload: { ...entryPayload.gravity(1.004, null, { readingRole: "FG", datetime }), datetime }
+  }, 3);
+  const yeast = record({
+    brewId: "brew-a",
+    payload: { ...entryPayload.addition({ name: "EC-1118", amount: 5, unit: "g", kind: "YEAST", datetime }), datetime }
+  }, 4);
   const volume = record({
     brewId: "brew-a",
     payload: { ...entryPayload.volume({ liters: 19, datetime }), datetime }
   }, 2);
-  const context = stageContextFor({ ...brew, recipe_id: 3 }, [og, volume]);
+  const context = stageContextFor({ ...brew, recipe_id: 3 }, [og, fg, yeast, volume]);
   assert.equal(context.hasRecipeLinked, true);
   assert.equal(context.hasOriginalGravity, true);
+  assert.equal(context.hasFinalGravity, true);
+  assert.equal(context.hasYeastAddition, true);
+  assert.equal(context.hasCurrentVolume, true);
   assert.equal(context.hasPackagedVolume, true);
   assert.equal(stageMoveDecision("SECONDARY", "PRIMARY", context).allowed, true);
+  assert.deepEqual(stageMoveDecision("SECONDARY", "PRIMARY", stageContextFor({ ...brew, recipe_id: 3 }, [og, volume])).unmet, [
+    "finalGravity",
+    "yeast"
+  ]);
 
   // A rejected OG does not unblock the move.
   const rejected = withDelivery(og, { status: "terminal_failure", error: { kind: "validation", status: 400 } });
   assert.equal(stageContextFor(brew, [rejected]).hasOriginalGravity, false);
 
+  // An entry already on the server is not counted twice.
+  const synced = stageContextFor(
+    { ...brew, entries: [{ id: og.clientEntryId, type: "GRAVITY", datetime, gravity: 1.1, data: { readingRole: "OG" } }] },
+    [withDelivery(og, { status: "synchronized" })]
+  );
+  assert.equal(synced.hasOriginalGravity, true);
+
   const packaged = stageContextFor(
-    { ...brew, entries: [{ type: "PACKAGING", datetime, gravity: null, data: { packagedVolumeLiters: 18 } }] },
+    { ...brew, entries: [{ id: "packaging", type: "PACKAGING", datetime, gravity: null, data: { packagedVolumeLiters: 18 } }] },
     []
   );
   assert.equal(packaged.hasPackagingEntry, true);
   assert.equal(packaged.hasPackagedVolume, true);
+});
+
+test("current-stage warnings count entries queued on this device", () => {
+  const brew = { stage: "PRIMARY" as const, recipe_id: 3, current_volume_liters: null, entries: [] };
+  assert.deepEqual(activeStageWarnings("PRIMARY", stageContextFor(brew, [])), [
+    "missingOriginalGravity",
+    "missingFinalGravity",
+    "missingYeast"
+  ]);
+  const datetime = "2026-11-08T08:00:00.000Z";
+  const og = record({
+    brewId: "brew-a",
+    payload: { ...entryPayload.gravity(1.1, null, { readingRole: "OG", datetime }), datetime }
+  });
+  assert.deepEqual(activeStageWarnings("PRIMARY", stageContextFor(brew, [og])), ["missingFinalGravity", "missingYeast"]);
+  assert.deepEqual(activeStageWarnings("SECONDARY", stageContextFor(brew, [])), ["missingCurrentVolume"]);
 });
 
 test("queued rows show the stage move and the stage each entry belongs to", () => {

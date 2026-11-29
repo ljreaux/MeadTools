@@ -12,16 +12,14 @@ import {
   PlannedAdditionDialog,
   type PlannedAdditionDialogItem
 } from "./additionDialogShared";
+import { bulkAgeStageState } from "@meadtools/brew-domain/stage-panels";
 import {
-  buildAdditiveLines,
-  buildIngredientLines,
   DateConfirmDialog,
   formatGravity,
   formatLoggedAmount,
   formatVolume,
   getAdditiveAmount,
   getIngredientAmount,
-  latestLoggedItem,
   StageFocusActions,
   StatusTile,
   WarningsPanel,
@@ -48,36 +46,11 @@ export function BulkAgeStagePanel({
     ctx.recipe.recipeData?.unitDefaults.volume ??
     ctx.recipe.derived?.volume.unit ??
     "gal";
-  const finalGravity = ctx.recipe.actual.finalGravity?.gravity ?? null;
-  const hasCurrentVolume =
-    typeof ctx.brew.current_volume_liters === "number" &&
-    Number.isFinite(ctx.brew.current_volume_liters) &&
-    ctx.brew.current_volume_liters > 0;
-
-  const loggedIngredientIds = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedRecipeIngredientIds),
-    [ctx.recipe.actual.loggedRecipeIngredientIds]
+  const state = React.useMemo(
+    () => bulkAgeStageState(ctx.recipe, ctx.brew),
+    [ctx.recipe, ctx.brew]
   );
-  const loggedAdditiveIds = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedRecipeAdditiveIds),
-    [ctx.recipe.actual.loggedRecipeAdditiveIds]
-  );
-
-  const secondaryLines = React.useMemo(
-    () => buildIngredientLines(ctx.recipe.secondaryIngredients),
-    [ctx.recipe.secondaryIngredients]
-  );
-  const additiveLines = React.useMemo(
-    () => buildAdditiveLines(ctx.recipe.additives),
-    [ctx.recipe.additives]
-  );
-  const missingSecondary = secondaryLines.filter(
-    (item) => !loggedIngredientIds.has(String(item.line.lineId))
-  );
-  const missingAdditives = additiveLines.filter(
-    (item) => !loggedAdditiveIds.has(String(item.line.lineId))
-  );
-  const outstandingCount = missingSecondary.length + missingAdditives.length;
+  const { finalGravity, hasCurrentVolume, missingSecondary, missingAdditives, outstandingCount } = state;
   const locale = i18n.resolvedLanguage;
 
   const openEntry = (
@@ -198,16 +171,12 @@ export function BulkAgeStagePanel({
         {outstandingCount > 0 ? (
           <ul className="space-y-1">
             {missingSecondary.map((item) => {
-              const loggedAddition = latestLoggedItem(
-                ctx.recipe.actual.additionsByRecipeIngredientId[
-                  String(item.line.lineId)
-                ]
-              );
+              const loggedAddition = item.logged;
               const { amount, unit } = getIngredientAmount(item.line);
               return (
                 <WorkRow
                   key={`ingredient-${item.line.lineId}`}
-                  title={getBrewItemLabel(t, loggedAddition?.name || item.name)}
+                  title={getBrewItemLabel(t, item.name)}
                   detail={
                     item.secondary
                       ? `${t("brews.planned.altAmount", "Alt")}: ${item.secondary}`
@@ -223,7 +192,7 @@ export function BulkAgeStagePanel({
                   onLog={() =>
                     setAdditionDialog({
                       title: t("brews.bulkAge.logIngredient", "Log ingredient"),
-                      name: item.name,
+                      name: item.recipeName,
                       kind: "INGREDIENT",
                       source: "recipe_ingredient",
                       amount,
@@ -241,16 +210,12 @@ export function BulkAgeStagePanel({
               );
             })}
             {missingAdditives.map((item) => {
-              const loggedAddition = latestLoggedItem(
-                ctx.recipe.actual.additionsByRecipeAdditiveId[
-                  String(item.line.lineId)
-                ]
-              );
+              const loggedAddition = item.logged;
               const { amount, unit } = getAdditiveAmount(item.line);
               return (
                 <WorkRow
                   key={`additive-${item.line.lineId}`}
-                  title={getBrewItemLabel(t, loggedAddition?.name || item.name)}
+                  title={getBrewItemLabel(t, item.name)}
                   amount={
                     formatLoggedAmount(loggedAddition, locale) ?? item.amount
                   }
@@ -261,7 +226,7 @@ export function BulkAgeStagePanel({
                   onLog={() =>
                     setAdditionDialog({
                       title: t("brews.bulkAge.logAdditive", "Log additive"),
-                      name: item.name,
+                      name: item.recipeName,
                       kind: "OTHER",
                       source: "recipe_additive",
                       amount,

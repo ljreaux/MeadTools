@@ -45,6 +45,7 @@ import { useEffect, useState } from "react";
 import { RecordVolumeDialog } from "./RecordVolumeDialog";
 import type { BrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
 import { entryPayload } from "@/lib/utils/entryPayload";
+import { originalGravitySuggestion, originalGravityEntries } from "@meadtools/brew-domain/original-gravity";
 import { LogYeastDialog } from "@/components/brews/LogYeastDialog";
 import { LogOriginalGravityDialog } from "@/components/brews/LogOriginalGravityDialog";
 
@@ -112,22 +113,7 @@ export function BrewStagePath({
     null
   );
 
-  const numericRecipeFg =
-    typeof recipe.recipeData?.fg === "string"
-      ? Number(recipe.recipeData.fg)
-      : recipe.recipeData?.fg;
-  const suggestedOg =
-    recipe.actual.suggestedOriginalGravity ??
-    recipe.derived?.gravity.ogPrimary ??
-    null;
-  const suggestedOgSource =
-    recipe.actual.suggestedOriginalGravitySource ?? "recipe";
-  const estimatedFg =
-    typeof numericRecipeFg === "number" &&
-    Number.isFinite(numericRecipeFg) &&
-    numericRecipeFg > 0
-      ? numericRecipeFg
-      : null;
+  const { suggestedOg, suggestedOgSource, estimatedFg } = originalGravitySuggestion(recipe);
   const fallbackRecordVolumeLiters =
     stage === "PRIMARY"
       ? (recipe.derived?.volume.primaryL ?? recipe.effective.currentVolumeL)
@@ -286,7 +272,7 @@ export function BrewStagePath({
               stage === "PRIMARY" &&
               s === "SECONDARY" &&
               !ctx.recipe.actual.originalGravity
-                ? prereqs.filter((p) => p.id !== "primaryHasFinalGravity")
+                ? prereqs.filter((p) => p.id !== "finalGravity")
                 : prereqs;
 
             const Panel = cfg.Panel;
@@ -364,7 +350,7 @@ export function BrewStagePath({
 
                               {!readOnly &&
                               !ok &&
-                              p.id === "primaryHasGravity" ? (
+                              p.id === "originalGravity" ? (
                                 <Button
                                   size="sm"
                                   variant="secondary"
@@ -376,7 +362,7 @@ export function BrewStagePath({
 
                               {!readOnly &&
                               !ok &&
-                              p.id !== "primaryHasGravity" &&
+                              p.id !== "originalGravity" &&
                               p.run &&
                               p.actionLabel ? (
                                 <Button
@@ -527,41 +513,22 @@ export function BrewStagePath({
           <LogOriginalGravityDialog
             open={originalGravityOpen}
             onOpenChange={setOriginalGravityOpen}
-            suggestedOg={
-              typeof suggestedOg === "number" &&
-              Number.isFinite(suggestedOg) &&
-              suggestedOg > 1
-                ? suggestedOg
-                : null
-            }
+            suggestedOg={suggestedOg}
             suggestedOgSource={suggestedOgSource}
             estimatedFg={estimatedFg}
             gravityUnitPreference={gravity_unit_preference}
             onSave={async (input) => {
-              await addEntry(
-                entryPayload.gravity(input.chosenOg, input.note ?? null, {
-                  readingRole: "OG",
-                  source: "measured",
-                  datetime: input.datetime,
-                  display: input.ogDisplay
-                })
-              );
-              await addEntry(
-                entryPayload.gravity(input.fermentableSg, null, {
-                  readingRole: "GENERAL",
-                  source: "nutrient_basis",
-                  hidden: true,
-                  datetime: input.datetime,
-                  nutrientBasis: {
-                    chosenOg: input.chosenOg,
-                    suggestedOg: input.suggestedOg,
-                    suggestedOgSource: input.suggestedOgSource,
-                    estimatedFg: input.estimatedFg,
-                    fermentableSg: input.fermentableSg,
-                    warningAcknowledged: input.warningAcknowledged
-                  }
-                })
-              );
+              for (const payload of originalGravityEntries({
+                chosenOg: input.chosenOg,
+                suggestedOg: input.suggestedOg,
+                suggestedOgSource: input.suggestedOgSource,
+                estimatedFg: input.estimatedFg,
+                display: input.ogDisplay,
+                note: input.note,
+                datetime: input.datetime
+              })) {
+                await addEntry(payload);
+              }
             }}
           />
         ) : null}
@@ -660,10 +627,10 @@ function StageMoveReviewDialog({
   const [datetime, setDatetime] = useState<Date>(new Date());
   const unmet = required.filter((item) => !item.isMet(ctx));
   const hasOriginalGravity =
-    required.find((item) => item.id === "primaryHasGravity")?.isMet(ctx) ??
+    required.find((item) => item.id === "originalGravity")?.isMet(ctx) ??
     true;
   const visibleRequired = required.filter(
-    (item) => item.id !== "primaryHasFinalGravity" || hasOriginalGravity
+    (item) => item.id !== "finalGravity" || hasOriginalGravity
   );
   const activeWarnings = warnings
     .filter(
@@ -710,7 +677,7 @@ function StageMoveReviewDialog({
                         </div>
                       ) : null}
                     </div>
-                    {!ok && item.id === "primaryHasGravity" ? (
+                    {!ok && item.id === "originalGravity" ? (
                       <Button
                         size="sm"
                         variant="secondary"
@@ -719,7 +686,7 @@ function StageMoveReviewDialog({
                         {t("brews.actions.logOg", "Log OG")}
                       </Button>
                     ) : null}
-                    {!ok && item.id === "primaryHasYeast" ? (
+                    {!ok && item.id === "yeast" ? (
                       <Button
                         size="sm"
                         variant="secondary"
@@ -729,7 +696,7 @@ function StageMoveReviewDialog({
                       </Button>
                     ) : null}
                     {!ok &&
-                    item.id !== "primaryHasGravity" &&
+                    item.id !== "originalGravity" &&
                     item.run &&
                     item.actionLabel ? (
                       <Button

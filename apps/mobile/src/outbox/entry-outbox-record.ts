@@ -189,8 +189,10 @@ function hasRequiredValues(request: BrewEntryRequest) {
     case "VOLUME":
       return finite(data.liters) && data.liters > 0;
     case "ADDITION":
+      // Zero is only meaningful as the web's "Go-Ferm not used" decision.
       return typeof data.name === "string" && data.name.trim().length > 0 &&
-        (data.amount === undefined || (finite(data.amount) && data.amount > 0));
+        (data.amount === undefined || (finite(data.amount) && data.amount > 0) ||
+          (data.amount === 0 && object(data.meta).goFermUsed === false));
     case "NOTE":
     case "TASTING":
     case "ISSUE":

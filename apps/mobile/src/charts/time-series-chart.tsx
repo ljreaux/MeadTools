@@ -33,7 +33,7 @@ export function TimeSeriesChart({
   // Axis labels sit in fixed columns beside the plot, so they stop growing at
   // AXIS_MAX_SCALE. The summaries below the chart give every value at full size.
   const axisScale = Math.min(fontScale, AXIS_MAX_SCALE);
-  const axisWidth = Math.min(100, 62 * axisScale);
+  const axisWidth = Math.min(100, 52 * axisScale);
   const axisHeadingHeight = 44 * axisScale;
   const [width, setWidth] = useState(200);
   const [hidden, setHidden] = useState(
@@ -43,8 +43,12 @@ export function TimeSeriesChart({
   const visible = useMemo(() => series.filter((item) => !hidden.has(item.key)), [series, hidden]);
   const geometry = useMemo(() => overlayChartGeometry(visible, width, 210), [visible, width]);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
-  const format = (value: number, item: TimeSeries) =>
-    `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: item.digits ?? 2 }).format(value)} ${item.unit}`.trim();
+  // Adding 0 turns -0 into 0, so a value that rounds to zero never shows as "-0".
+  const formatNumber = (value: number, digits: number) =>
+    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits }).format(
+      Number(value.toFixed(digits)) + 0
+    );
+  const format = (value: number, item: TimeSeries) => `${formatNumber(value, item.digits ?? 2)} ${item.unit}`.trim();
   const configs = new Map(series.map((item) => [item.key, item]));
   const currentTime =
     geometry && selectedTime !== null && geometry.times.includes(selectedTime)
@@ -67,6 +71,24 @@ export function TimeSeriesChart({
         }))
       : [];
 
+  const summary = geometry
+    ? geometry.lines
+        .map((line) => {
+          const config = configs.get(line.key)!;
+          const text = t("mobileHydrometers.chartSummary", {
+            label: config.label,
+            count: line.samples.length,
+            min: format(line.geometry.min, config),
+            max: format(line.geometry.max, config),
+            latest: format(line.samples[line.samples.length - 1].value, config)
+          });
+          return geometry.lines.length > 2
+            ? `${text} ${t("mobileHydrometers.axisRange", { from: format(line.geometry.low, config), to: format(line.geometry.high, config) })}`
+            : text;
+        })
+        .join(" ")
+    : "";
+
   function selectAt(position: number) {
     if (!geometry) return;
     const time =
@@ -79,7 +101,7 @@ export function TimeSeriesChart({
   }
   const scale = (index: number) => {
     const line = geometry?.lines[index];
-    if (!line) return <View style={{ width: axisWidth }} />;
+    if (!line) return null;
     const config = configs.get(line.key)!;
     return (
       <View
@@ -112,9 +134,7 @@ export function TimeSeriesChart({
                 }
               ]}
             >
-              {new Intl.NumberFormat(i18n.language, {
-                maximumFractionDigits: config.digits ?? 2
-              }).format(value)}
+              {formatNumber(value, config.digits ?? 2)}
             </Text>
           ))}
         </View>
@@ -170,10 +190,11 @@ export function TimeSeriesChart({
               style={[styles.plot, { paddingTop: axisHeadingHeight }]}
               onLayout={(event) => setWidth(Math.max(40, event.nativeEvent.layout.width))}
             >
+              {/* The per-series summary is read here instead of being printed
+                  under the chart, where five series made it longer than the chart. */}
               <View
-                accessible={false}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
+                accessible
+                accessibilityLabel={summary}
                 onStartShouldSetResponder={() => true}
                 onResponderRelease={(event) => selectAt(event.nativeEvent.locationX)}
               >
@@ -245,10 +266,12 @@ export function TimeSeriesChart({
                 </Svg>
               </View>
             </View>
-            {scale(1)}
+            {/* The right axis only takes room when a second series has one. */}
+            {geometry.lines.length > 1 ? scale(1) : null}
           </View>
-          {/* Side-by-side dates break mid-number at large text sizes, so stack them. */}
-          <View style={[styles.dates, fontScale > AXIS_MAX_SCALE && styles.datesStacked]}>
+          {/* Side-by-side dates break mid-number at large text sizes, so stack them.
+              They line up with the plot, not the axis columns. */}
+          <View style={[styles.dates, { marginLeft: axisWidth + spacing.xs }, fontScale > AXIS_MAX_SCALE && styles.datesStacked]}>
             <Text style={[styles.date, { color: colors.textMuted }]}>
               {date.format(new Date(geometry.from))}
             </Text>
@@ -256,23 +279,6 @@ export function TimeSeriesChart({
               {date.format(new Date(geometry.to))}
             </Text>
           </View>
-          {geometry.lines.map((line) => {
-            const config = configs.get(line.key)!;
-            return (
-              <Text key={line.key} accessible style={{ color: colors.text }}>
-                {t("mobileHydrometers.chartSummary", {
-                  label: config.label,
-                  count: line.samples.length,
-                  min: format(line.geometry.min, config),
-                  max: format(line.geometry.max, config),
-                  latest: format(line.samples[line.samples.length - 1].value, config)
-                })}
-                {geometry.lines.length > 2
-                  ? ` ${t("mobileHydrometers.axisRange", { from: format(line.geometry.low, config), to: format(line.geometry.high, config) })}`
-                  : ""}
-              </Text>
-            );
-          })}
           {visible
             .filter((item) => item.note)
             .map((item) => (

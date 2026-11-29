@@ -47,3 +47,16 @@ test("missing or invalid production Google configuration still fails", () => {
     /EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID/
   );
 });
+
+test("camera plugins share one camera text and never ask for the microphone", () => {
+  const plugins = appJson.expo.plugins.filter(
+    (plugin): plugin is [string, Record<string, unknown>] =>
+      Array.isArray(plugin) && (plugin[0] === "expo-image-picker" || plugin[0] === "expo-camera")
+  );
+  assert.equal(plugins.length, 2);
+  const [picker, camera] = plugins.map(([, options]) => options);
+  assert.equal(picker.cameraPermission, camera.cameraPermission);
+  assert.equal(picker.microphonePermission, false);
+  assert.equal(camera.microphonePermission, false);
+  assert.equal(camera.recordAudioAndroid, false);
+});

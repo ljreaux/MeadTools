@@ -1,20 +1,26 @@
 import type { BrewStage } from "@meadtools/brew-domain";
+import { buildBrewRecipeStageData, type BrewStageEntryInput } from "@meadtools/brew-domain/recipe-stage";
+import { buildStageContext } from "@meadtools/brew-domain/stage-context";
 import type { StageContext, TrackerStage } from "@meadtools/brew-domain/stage-flow";
 
 import type { BrewEntryOutboxRecord, EnqueueEntryInput } from "./entry-outbox-record";
-import { findOriginalGravity } from "./gravity-entry-form";
 
 type StageEntryLike = {
+  id: string;
   type: string;
-  datetime: string | null;
+  datetime?: string | null;
+  title?: string | null;
+  note?: string | null;
   gravity: number | null;
   data: unknown;
 };
 
-type StageBrewLike = {
+export type StageBrewLike = {
   stage: BrewStage;
   recipe_id: number | null;
   current_volume_liters: number | null;
+  latest_gravity?: number | null;
+  recipe_snapshot?: Parameters<typeof buildBrewRecipeStageData>[0]["recipeSnapshot"];
   entries: readonly StageEntryLike[];
 };
 
@@ -63,40 +69,89 @@ export function stageAt(
   return stage;
 }
 
-function finite(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
+function positive(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/** Records that still count: not rejected by the server. */
+function deliverable(records: readonly BrewEntryOutboxRecord[]) {
+  return records.filter((record) => record.delivery.status !== "terminal_failure");
 }
 
 /**
- * Builds the shared stage-move context like the web tracker, counting
- * readings and volumes queued on this device so offline work unblocks a move.
+ * The brew's entries plus the ones queued on this device that the server
+ * does not have yet, so offline work counts like the web would count it once
+ * synchronized. Rejected entries are left out.
  */
-export function stageContextFor(
-  brew: StageBrewLike,
+export function brewStageEntries(
+  brew: Pick<StageBrewLike, "entries">,
   records: readonly BrewEntryOutboxRecord[]
-): StageContext {
-  const unsent = records.filter((record) => record.delivery.status !== "terminal_failure");
-  const queuedEntries: StageEntryLike[] = unsent.map((record) => ({
-    type: record.request.type,
-    datetime: record.measuredAt,
-    gravity: record.request.gravity ?? null,
-    data: record.request.data ?? null
+): BrewStageEntryInput[] {
+  const serverIds = new Set(brew.entries.map((entry) => entry.id));
+  const queued = deliverable(records)
+    .filter((record) => !serverIds.has(record.clientEntryId))
+    .map(({ request }) => ({
+      id: request.client_entry_id,
+      datetime: request.datetime,
+      type: request.type,
+      title: request.title ?? null,
+      note: request.note ?? null,
+      gravity: request.gravity ?? null,
+      data: request.data
+    }));
+  const server = brew.entries.map((entry) => ({
+    id: entry.id,
+    datetime: entry.datetime ?? undefined,
+    type: entry.type,
+    title: entry.title ?? null,
+    note: entry.note ?? null,
+    gravity: entry.gravity,
+    data: entry.data
   }));
-  const packaging = brew.entries.find((entry) => entry.type === "PACKAGING");
-  const packagedLiters = (packaging?.data as { packagedVolumeLiters?: unknown } | null)?.packagedVolumeLiters;
-  const queuedVolume = unsent.some((record) => {
-    const liters = (record.request.data as { liters?: unknown } | null | undefined)?.liters;
-    return record.request.type === "VOLUME" && finite(liters) && liters > 0;
-  });
-  const hasCurrentVolume =
-    (finite(brew.current_volume_liters) && brew.current_volume_liters > 0) || queuedVolume;
+  return [...server, ...queued];
+}
 
-  return {
+/** The latest volume queued on this device, if any. */
+function queuedVolumeLiters(records: readonly BrewEntryOutboxRecord[]) {
+  let latest: { time: number; liters: number } | null = null;
+  for (const record of deliverable(records)) {
+    if (record.request.type !== "VOLUME") continue;
+    const liters = (record.request.data as { liters?: unknown } | null | undefined)?.liters;
+    const time = Date.parse(record.measuredAt);
+    if (positive(liters) && (!latest || time >= latest.time)) latest = { time, liters };
+  }
+  return latest?.liters ?? null;
+}
+
+/**
+ * The brew's recipe stage data and shared stage facts, like the web tracker,
+ * counting readings, additions and volumes queued on this device so offline
+ * work clears warnings and unblocks a move.
+ */
+export function brewStageState(brew: StageBrewLike, records: readonly BrewEntryOutboxRecord[]) {
+  const entries = brewStageEntries(brew, records);
+  // Recipe amounts keep using the server's volume, as on the web; a queued
+  // volume only counts as "recorded" for warnings and prerequisites.
+  const recipe = buildBrewRecipeStageData({
+    recipeSnapshot: brew.recipe_snapshot ?? null,
+    currentVolumeLiters: brew.current_volume_liters,
+    latestGravity: brew.latest_gravity ?? null,
+    entries
+  });
+  const context = buildStageContext({
     hasRecipeLinked: brew.recipe_id !== null,
-    hasOriginalGravity: findOriginalGravity([...brew.entries, ...queuedEntries]) !== null,
-    hasPackagingEntry: packaging !== undefined,
-    hasPackagedVolume: (finite(packagedLiters) && packagedLiters > 0) || hasCurrentVolume
-  };
+    recipe: { ...recipe.planned, actual: recipe.actual, recipeData: recipe.recipeData },
+    entries,
+    currentVolumeLiters: positive(brew.current_volume_liters)
+      ? brew.current_volume_liters
+      : queuedVolumeLiters(records)
+  });
+  return { entries, recipe, context };
+}
+
+/** The shared stage facts for a brew (see `brewStageState`). */
+export function stageContextFor(brew: StageBrewLike, records: readonly BrewEntryOutboxRecord[]): StageContext {
+  return brewStageState(brew, records).context;
 }
 
 /** A queued stage change that only applies while the brew is still in `from`. */

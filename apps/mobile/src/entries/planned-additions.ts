@@ -1,5 +1,5 @@
 import type { BrewResponse } from "@meadtools/api-contract";
-import { loggedYeastAmountG } from "@meadtools/brew-domain";
+import { loggedYeastAmountG, yeastPitchAddition, type YeastPitch } from "@meadtools/brew-domain";
 import {
   buildBrewAddition,
   calculateGoFermFromYeastAmount,
@@ -13,9 +13,9 @@ import {
 import { calculateRecipeStabilizerResults } from "@meadtools/core/derived";
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import { getLoggedStabilizerAdditions, getStabilizerPlan } from "@meadtools/brew-domain/stabilizer-plan";
-import { buildBrewRecipeStageData } from "@meadtools/brew-domain/recipe-stage";
 
 import type { BrewEntryOutboxRecord } from "@/outbox/entry-outbox-record";
+import { brewStageState } from "@/outbox/stage-change";
 
 type Translate = (key: string, fallback: string) => string;
 export type PlannedRow = PlannedAddition & {
@@ -31,25 +31,7 @@ export function plannedAdditionRows(
   nutrientLabel: (index: number) => string
 ) {
   const serverIds = new Set(brew.entries.map((entry) => entry.id));
-  const pending = queued.filter((row) => !serverIds.has(row.clientEntryId));
-  const entries = [
-    ...brew.entries,
-    ...pending.filter((row) => row.delivery.status !== "terminal_failure").map(({ request }) => ({
-      id: request.client_entry_id,
-      datetime: request.datetime,
-      type: request.type,
-      title: request.title ?? null,
-      note: request.note ?? null,
-      gravity: request.gravity ?? null,
-      data: request.data
-    }))
-  ];
-  const recipe = buildBrewRecipeStageData({
-    recipeSnapshot: brew.recipe_snapshot,
-    currentVolumeLiters: brew.current_volume_liters,
-    latestGravity: brew.latest_gravity,
-    entries
-  });
+  const { entries, recipe } = brewStageState(brew, queued);
   const { planned, actual } = recipe;
   const rows: PlannedRow[] = [];
   const status = (entryId?: string) =>
@@ -126,13 +108,7 @@ export function plannedAdditionRows(
     id: "yeast", group: "PRIMARY", name: actual.yeastAddition?.name ?? yeastName,
     kind: "YEAST", source: yeast ? "recipe_yeast" : "manual_yeast",
     amount: yeast?.plannedAmountG ?? undefined, unit: "g",
-    status: status(actual.yeastAddition?.entryId),
-    meta: {
-      yeastId: yeast?.yeastId ?? null, brand: yeast?.brand ?? null, strain: yeast?.strain,
-      nitrogenRequirement: yeast?.nitrogenRequirement, plannedName: yeastName || undefined,
-      plannedAmount: yeast?.plannedAmountG, plannedUnit: yeast ? "g" : undefined,
-      plannedYeastId: yeast?.yeastId, plannedBrand: yeast?.brand, plannedStrain: yeast?.strain
-    }
+    status: status(actual.yeastAddition?.entryId)
   });
 
   const goFerm = planned.nutrientPlan?.derived.goFerm;
@@ -169,7 +145,13 @@ export function plannedAdditionRows(
     });
   }
 
-  return { rows, remaining: actual.remainingNutrientGrams, hasNutrientPlan: Boolean(planned.nutrientPlan) };
+  return {
+    rows,
+    remaining: actual.remainingNutrientGrams,
+    hasNutrientPlan: Boolean(planned.nutrientPlan),
+    /** The recipe's yeast, which the yeast row's form starts from. */
+    plannedYeast: planned.yeast
+  };
 }
 
 export function buildPlannedAddition(
@@ -207,13 +189,11 @@ export function buildPlannedAddition(
       }
     }, translate), datetime: actual.datetime };
   }
-  const yeast = row.kind === "YEAST";
   const stabilizer = row.meta?.stabilizer === true;
   const { recipePlannedAmount: _recipePlannedAmount, ...plannedMeta } = row.meta ?? {};
   const meta = stabilizer
     ? { ...row.meta, plannedAmount: actual.amount ?? row.amount,
         actualAmountChanged: actual.amount != null && Math.abs(actual.amount - Number(row.amount?.toFixed(2))) > 0.0005 }
-    : yeast ? { ...row.meta, strain: row.source === "manual_yeast" ? actual.name : row.meta?.strain }
     : plannedAdditionMetadata({ ...row, meta: plannedMeta }, {
         name: row.name, basis: row.basis, components: actual.components, stage: actual.stage,
         water: typeof row.meta?.plannedWaterAmount === "number" ? row.meta.plannedWaterAmount : undefined
@@ -224,4 +204,13 @@ export function buildPlannedAddition(
     kind: row.kind, source: row.source, recipeIngredientId: row.recipeIngredientId,
     recipeAdditiveId: row.recipeAdditiveId, meta
   }, translate), datetime: actual.datetime };
+}
+
+/**
+ * The entry for a yeast pitch, built exactly as the web's Log yeast dialog
+ * builds it, or null when it has no name or a packet count has no weight.
+ */
+export function buildYeastPitch(pitch: YeastPitch & { datetime: string }, translate: Translate) {
+  const addition = yeastPitchAddition(pitch);
+  return addition ? { ...buildBrewAddition(addition, translate), datetime: pitch.datetime } : null;
 }

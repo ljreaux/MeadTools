@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -19,17 +19,36 @@ import {
   projectBrewView,
   type BrewTimelineItem
 } from "@meadtools/brew-domain";
+import { activeStageWarnings } from "@meadtools/brew-domain/stage-flow";
 import { toBrix } from "@meadtools/core/gravity";
+import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
+import { WARNING_KEYS } from "@/brews/stage-guidance";
+import { roundAmountText } from "@/brews/display-amount";
+import { brewVolumeUnit } from "@/brews/stage-panel-data";
+import { StagePanel } from "@/brews/stage-panels";
+import { BrewCharts } from "@/brews/brew-charts";
+import {
+  BrewAction,
+  BrewActionRow,
+  BrewIconButton,
+  BrewQuickAction,
+  BrewTabs,
+  BrewWarnings,
+  type BrewTab
+} from "@/brews/brew-detail-ui";
+import { BrewCover, BrewPhotos, useRefreshBrewPhotos } from "@/brews/brew-photos";
+import { BrewContainers, useRefreshBrewContainers } from "@/brews/brew-containers";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
-import { effectiveStage, hasPendingStageChange } from "@/outbox/stage-change";
+import { effectiveStage, hasPendingStageChange, stageContextFor } from "@/outbox/stage-change";
 import {
   mergeTimelineWithOutbox,
+  recordsDiscardedWith,
   type DeliveryTone,
   type TimelineRow
 } from "@/outbox/timeline-delivery";
@@ -47,6 +66,8 @@ export default function BrewScreen() {
     queryFn: () => apiClient.getBrew(id),
     enabled: Boolean(session && id)
   });
+  const refreshPhotos = useRefreshBrewPhotos(id);
+  const refreshContainers = useRefreshBrewContainers(id);
   const apiError = brewQuery.error instanceof MeadToolsApiError ? brewQuery.error : null;
   const isConnectionError = isConnectionFailure(brewQuery.error);
   const hideStaleBrew =
@@ -59,15 +80,32 @@ export default function BrewScreen() {
   );
   const overview = useMemo(() => brew ? projectBrewOverview(brew) : null, [brew]);
   const timeline = useMemo(() => brew ? projectBrewTimeline(brew) : [], [brew]);
+  const [tab, setTab] = useState<BrewTab>("timeline");
   const outbox = useBrewEntryOutbox();
   const outboxRecords = useBrewEntryOutboxRecords(id);
   const currentStage = brew ? effectiveStage(brew.stage, outboxRecords) : null;
   const stagePending = hasPendingStageChange(outboxRecords);
+  // The current stage's open warnings, counting entries queued on this device.
+  const stageWarnings = useMemo(
+    () => brewQuery.data && !hideStaleBrew && currentStage
+      ? activeStageWarnings(currentStage, stageContextFor(brewQuery.data, outboxRecords))
+      : [],
+    [brewQuery.data, currentStage, hideStaleBrew, outboxRecords]
+  );
   const rows = useMemo(
     () => mergeTimelineWithOutbox(timeline, outboxRecords, brew?.stage ?? null),
     [brew?.stage, outboxRecords, timeline]
   );
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
+  // Volumes in the stage card's unit, so both show the same number.
+  const volumeUnit = useMemo(
+    () => (brewQuery.data ? brewVolumeUnit(brewQuery.data, outboxRecords) : "gal") as VolumeUnit,
+    [brewQuery.data, outboxRecords]
+  );
+  const formatVolume = (liters: number | null) =>
+    liters === null
+      ? t("mobileBrews.notRecorded")
+      : `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(liters * (L_TO_VOLUME[volumeUnit] ?? 1))} ${t(`units.${volumeUnit}`, { defaultValue: volumeUnit })}`;
   const timelineNumber = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
 
   function formatGravity(value: number | null, unit: "SG" | "BRIX") {
@@ -122,7 +160,7 @@ export default function BrewScreen() {
     }
   }
 
-  function confirmDiscard(clientEntryId: string) {
+  function confirmDiscard(record: Extract<TimelineRow, { kind: "local" }>["record"]) {
     Alert.alert(
       t("mobileBrews.delivery.discardTitle"),
       t("mobileBrews.delivery.discardBody"),
@@ -131,7 +169,12 @@ export default function BrewScreen() {
         {
           text: t("mobileBrews.delivery.discard"),
           style: "destructive",
-          onPress: () => void outbox?.discard(clientEntryId)
+          onPress: () => {
+            // An OG's hidden nutrient basis goes with it.
+            for (const discarded of recordsDiscardedWith(record, outboxRecords)) {
+              void outbox?.discard(discarded.clientEntryId);
+            }
+          }
         }
       ]
     );
@@ -165,7 +208,7 @@ export default function BrewScreen() {
             {delivery.canDiscard ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => confirmDiscard(record.clientEntryId)}
+                onPress={() => confirmDiscard(record)}
                 style={({ pressed }) => [styles.deliveryButton, pressed && styles.pressed]}
               >
                 <Text style={styles.deliveryButtonText}>{t("mobileBrews.delivery.discard")}</Text>
@@ -198,10 +241,12 @@ export default function BrewScreen() {
             buttons reachable outside the summary. */}
         <View accessible={!pressable} style={styles.timelineSummary}>
           <View style={styles.timelineTop}>
-            <Text style={styles.timelineType}>{typeLabel}</Text>
+            <Text style={styles.timelineType}>
+              {typeLabel}
+              {item.stage ? <Text style={styles.timelineStage}>{` · ${t(`brewStage.${item.stage}`)}`}</Text> : null}
+            </Text>
             <Text style={styles.timelineDate}>{timestamp}</Text>
           </View>
-          {item.stage ? <Text style={styles.timelineStage}>{t(`brewStage.${item.stage}`)}</Text> : null}
           {detail ? <Text style={styles.timelineDetail}>{detail}</Text> : null}
           {showTitle ? <Text style={styles.timelineDetail}>{item.title}</Text> : null}
           {item.note ? <Text style={styles.timelineNote}>{item.note}</Text> : null}
@@ -290,15 +335,84 @@ export default function BrewScreen() {
     ? null
     : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(date);
 
+  const completed = brew.stage === "COMPLETE" || Boolean(brew.end_date);
+  const meta = [started ? t("mobileBrews.started", { date: started }) : null,
+    brew.batch_number !== null ? t("mobileBrews.batch", { number: brew.batch_number }) : null]
+    .filter(Boolean).join(" · ");
+  const canLog = Boolean(outbox) && currentStage !== "COMPLETE";
+
+  const details = (
+    <View style={styles.tabContent}>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileBrews.overview")}</Text>
+        <View style={styles.metricGrid}>
+          {metric(t("mobileBrews.currentVolume"), formatVolume(overview.currentVolumeLiters))}
+          {metric(t("mobileBrews.latestGravity"), formatGravity(overview.latestGravity, brew.gravity_unit_preference))}
+          {metric(t("mobileBrews.targetVolume"), formatVolume(overview.targetVolumeLiters))}
+          {metric(t("mobileBrews.targetOg"), formatGravity(overview.targetOg, brew.gravity_unit_preference))}
+          {metric(t("mobileBrews.targetFg"), formatGravity(overview.targetFg, brew.gravity_unit_preference))}
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.sectionHeading}>{t("brews.recipe")}</Text>
+        <Text style={styles.recipeName}>{overview.recipeName ?? t("noRecipe")}</Text>
+        {overview.ingredients.length > 0 ? (
+          <>
+            <Text style={styles.sectionHeading}>{t("mobileBrews.ingredients")}</Text>
+            {overview.ingredients.map((ingredient) => (
+              <View key={ingredient.id} style={styles.ingredientRow}>
+                <Text style={styles.ingredientName}>{ingredient.name}</Text>
+                <Text style={styles.muted}>{roundAmountText(`${ingredient.amount} ${ingredient.unit}`)}</Text>
+              </View>
+            ))}
+          </>
+        ) : overview.recipeName ? (
+          // Without a linked recipe, "No recipe linked." already says it.
+          <Text style={styles.muted}>{t("mobileBrews.recipeDetailsUnavailable")}</Text>
+        ) : null}
+        <RecipeSnapshotStatus brew={brew} />
+        <Pressable accessibilityRole="button"
+          onPress={() => router.push({ pathname: "/cost-summary", params: { brewId: brew.id, name } })}
+          style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}>
+          <Text style={styles.linkRowText}>{t("inventoryCosts.brewTitle")}</Text>
+          <Text importantForAccessibility="no" style={styles.muted}>›</Text>
+        </Pressable>
+      </View>
+
+      {/* As on the web: containers follow the brew's summaries. */}
+      <BrewContainers brewId={brew.id} stage={brew.stage} completed={completed} />
+      {__DEV__ ? (
+        <DevOutboxPanel
+          brewId={brew.id}
+          serverEntryIds={brew.entries.map((entry) => entry.id)}
+        />
+      ) : null}
+    </View>
+  );
+
+  const tabContent =
+    tab === "charts" ? (
+      <View style={styles.tabContent}>
+        {brewQuery.data ? <BrewCharts brew={brewQuery.data} records={outboxRecords} /> : null}
+      </View>
+    ) : tab === "photos" ? (
+      <View style={styles.tabContent}><BrewPhotos brewId={brew.id} /></View>
+    ) : tab === "details" ? details : null;
+
   return (
     <FlatList
-      data={rows}
+      data={tab === "timeline" ? rows : []}
       keyExtractor={(row) => row.key}
       renderItem={renderTimelineRow}
       ItemSeparatorComponent={TimelineSeparator}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
-      onRefresh={() => void brewQuery.refetch()}
+      onRefresh={() => {
+        void brewQuery.refetch();
+        void refreshPhotos();
+        void refreshContainers();
+      }}
       refreshing={brewQuery.isRefetching}
       ListHeaderComponent={<View style={styles.timelineHeader}>
       {brewQuery.isError ? (
@@ -318,140 +432,108 @@ export default function BrewScreen() {
           </Pressable>
         </View>
       ) : null}
-      <Pressable accessibilityRole="button" style={styles.stageButton} onPress={() => router.push({ pathname: "/hydrometer-readings", params: { brewId: brew.id } })}>
-        <Text style={styles.stageButtonText}>{t("mobileHydrometers.readings")}</Text>
-      </Pressable>
+
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.heading}>{name}</Text>
+        <View style={styles.titleRow}>
+          <Text accessibilityRole="header" style={styles.title}>{name}</Text>
+          <View style={styles.headerIcons}>
+            <BrewIconButton
+              icon={{ ios: "qrcode", android: "qr_code_2" }}
+              label={t("brews.qr.action")}
+              onPress={() => router.push({ pathname: "/brew-qr", params: { brewId: brew.id } })}
+            />
+            <BrewIconButton
+              icon={{ ios: "slider.horizontal.3", android: "tune" }}
+              label={t("mobileBrews.settings.action")}
+              onPress={() => router.push({ pathname: "/brew-settings", params: { brewId: brew.id } })}
+            />
+          </View>
+        </View>
         <View style={styles.stageRow}>
           <Text style={styles.stage}>{t(`brewStage.${currentStage}`)}</Text>
-          {stagePending ? (
-            <Text style={styles.muted}>{t("mobileBrews.changeStage.pending")}</Text>
-          ) : null}
+          {stagePending ? <Text style={styles.muted}>{t("mobileBrews.changeStage.pending")}</Text> : null}
+          {meta ? <Text style={styles.muted}>{meta}</Text> : null}
         </View>
-        {started ? <Text style={styles.muted}>{t("mobileBrews.started", { date: started })}</Text> : null}
-        {brew.batch_number !== null ? (
-          <Text style={styles.muted}>{t("mobileBrews.batch", { number: brew.batch_number })}</Text>
-        ) : null}
-        {outbox && currentStage !== "COMPLETE" ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({
-              pathname: "/add-entry",
-              params: { brewId: brew.id, name, unit: brew.gravity_unit_preference, stage: currentStage }
-            })}
-            style={({ pressed }) => [styles.recordButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.recordButtonText}>{t("mobileBrews.addEntry.action")}</Text>
-          </Pressable>
-        ) : null}
-        {outbox && currentStage !== "COMPLETE" ? (
-          <Pressable
-            accessibilityRole="button"
+      </View>
+
+      {/* As on the web: the cover follows the brew's header. */}
+      <BrewCover brewId={brew.id} />
+
+      {outbox ? (
+        <BrewActionRow>
+          {canLog ? (
+            <BrewAction
+              primary
+              label={t("mobileBrews.addEntry.action")}
+              onPress={() => router.push({
+                pathname: "/add-entry",
+                params: { brewId: brew.id, name, unit: brew.gravity_unit_preference, stage: currentStage }
+              })}
+            />
+          ) : null}
+          <BrewAction
+            label={t("mobileBrews.changeStage.action")}
+            onPress={() => router.push({ pathname: "/change-stage", params: { brewId: brew.id, name } })}
+          />
+        </BrewActionRow>
+      ) : null}
+      <BrewActionRow>
+        <BrewQuickAction
+          icon={{ ios: "gauge.with.dots.needle.50percent", android: "speed" }}
+          label={t("mobileBrews.quick.readings")}
+          onPress={() => router.push({ pathname: "/hydrometer-readings", params: { brewId: brew.id } })}
+        />
+        {canLog ? (
+          <BrewQuickAction
+            icon={{ ios: "checklist", android: "checklist" }}
+            label={t("mobileBrews.quick.planned")}
             onPress={() => router.push({
               pathname: "/add-entry", params: { brewId: brew.id, name, stage: currentStage, type: "ADDITION", planned: "1" }
             })}
-            style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.stageButtonText}>{t("mobileBrews.plannedAdditions.title")}</Text>
-          </Pressable>
+          />
         ) : null}
-        {currentStage !== "COMPLETE" ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/bottling", params: { brewId: brew.id } })}
-            style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.stageButtonText}>{t("mobileBrews.bottling.action")}</Text>
-          </Pressable>
-        ) : null}
-        {outbox ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/change-stage", params: { brewId: brew.id, name } })}
-            style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.stageButtonText}>{t("mobileBrews.changeStage.action")}</Text>
-          </Pressable>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: "/brew-settings", params: { brewId: brew.id } })}
-          style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.stageButtonText}>{t("mobileBrews.settings.action")}</Text>
-        </Pressable>
-      </View>
+      </BrewActionRow>
 
-      <View style={styles.card}>
-        <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileBrews.overview")}</Text>
-        <View style={styles.metricGrid}>
-          {metric(
-            t("mobileBrews.currentVolume"),
-            overview.currentVolumeLiters === null
-              ? t("mobileBrews.notRecorded")
-              : t("mobileBrews.volume", { value: number.format(overview.currentVolumeLiters) })
-          )}
-          {metric(t("mobileBrews.latestGravity"), formatGravity(overview.latestGravity, brew.gravity_unit_preference))}
-          {metric(
-            t("mobileBrews.targetVolume"),
-            overview.targetVolumeLiters === null
-              ? t("mobileBrews.notRecorded")
-              : t("mobileBrews.volume", { value: number.format(overview.targetVolumeLiters) })
-          )}
-          {metric(t("mobileBrews.targetOg"), formatGravity(overview.targetOg, brew.gravity_unit_preference))}
-          {metric(t("mobileBrews.targetFg"), formatGravity(overview.targetFg, brew.gravity_unit_preference))}
-        </View>
-      </View>
+      <BrewWarnings warnings={stageWarnings.map((warning) => t(WARNING_KEYS[warning]))} />
 
-      <View style={styles.card}>
-        <Text accessibilityRole="header" style={styles.sectionHeading}>{t("brews.recipe")}</Text>
-        <Text style={styles.recipeName}>{overview.recipeName ?? t("noRecipe")}</Text>
-        {overview.ingredients.length > 0 ? (
-          <>
-            <Text style={styles.sectionHeading}>{t("mobileBrews.ingredients")}</Text>
-            {overview.ingredients.map((ingredient) => (
-              <View key={ingredient.id} style={styles.ingredientRow}>
-                <Text style={styles.ingredientName}>{ingredient.name}</Text>
-                <Text style={styles.muted}>{ingredient.amount} {ingredient.unit}</Text>
-              </View>
-            ))}
-          </>
-        ) : (
-          <Text style={styles.muted}>{t("mobileBrews.recipeDetailsUnavailable")}</Text>
-        )}
-        <RecipeSnapshotStatus brew={brew} />
-        <Pressable accessibilityRole="button"
-          onPress={() => router.push({ pathname: "/cost-summary", params: { brewId: brew.id, name } })}
-          style={({ pressed }) => [styles.stageButton, pressed && styles.pressed]}>
-          <Text style={styles.stageButtonText}>{t("inventoryCosts.brewTitle")}</Text>
-        </Pressable>
-      </View>
-      {__DEV__ ? (
-        <DevOutboxPanel
-          brewId={brew.id}
-          serverEntryIds={brew.entries.map((entry) => entry.id)}
-        />
+      {brewQuery.data && !hideStaleBrew && currentStage ? (
+        <StagePanel brew={brewQuery.data} stage={currentStage} records={outboxRecords} name={name} />
       ) : null}
-      <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileBrews.timeline.heading")}</Text>
+
+      <BrewTabs value={tab} onChange={setTab} />
       </View>}
-      ListEmptyComponent={
+      ListEmptyComponent={tab === "timeline" ? (
         <View style={styles.card}>
           <Text style={styles.muted}>{t("mobileBrews.timeline.empty")}</Text>
         </View>
-      }
+      ) : null}
+      ListFooterComponent={tabContent}
     />
   );
 }
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
+    // No gap here: timeline rows are spaced by their separator.
     content: {
-      gap: spacing.lg,
-      padding: spacing.xl,
+      padding: spacing.lg,
       backgroundColor: colors.background
     },
-    header: { gap: spacing.sm, marginBottom: spacing.sm },
+    header: { gap: spacing.sm },
+    titleRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
+    title: { color: colors.text, flex: 1, fontSize: typography.size.title, fontWeight: typography.weight.bold },
+    headerIcons: { flexDirection: "row", gap: spacing.sm },
+    tabContent: { gap: spacing.lg },
+    linkRow: {
+      alignItems: "center",
+      borderColor: colors.border,
+      borderTopWidth: 1,
+      flexDirection: "row",
+      gap: spacing.md,
+      minHeight: 44,
+      paddingTop: spacing.sm
+    },
+    linkRowText: { color: colors.text, flex: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     status: {
       alignItems: "center",
       flex: 1,
@@ -501,20 +583,21 @@ function createStyles(colors: typeof colorThemes.light) {
     recipeName: { color: colors.text, fontSize: typography.size.body },
     ingredientRow: { flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
     ingredientName: { color: colors.text, flex: 1, fontSize: typography.size.body },
-    timelineHeader: { gap: spacing.lg, marginBottom: spacing.lg },
+    timelineHeader: { gap: spacing.md, marginBottom: spacing.md },
     timelineRow: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
-      borderRadius: radii.lg,
+      borderRadius: radii.md,
       borderWidth: 1,
       gap: spacing.xs,
-      padding: spacing.lg
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm
     },
     timelineSummary: { gap: spacing.xs },
     timelineTop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: spacing.sm },
     timelineType: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     timelineDate: { color: colors.textMuted, fontSize: typography.size.caption },
-    timelineStage: { color: colors.textMuted, fontSize: typography.size.caption },
+    timelineStage: { color: colors.textMuted, fontSize: typography.size.caption, fontWeight: typography.weight.regular },
     timelineDetail: { color: colors.text, fontSize: typography.size.body },
     timelineNote: { color: colors.textMuted, fontSize: typography.size.body },
     retryButton: {
@@ -525,27 +608,7 @@ function createStyles(colors: typeof colorThemes.light) {
     },
     retryText: { color: colors.onAccent, fontWeight: typography.weight.bold },
     pressed: { opacity: 0.7 },
-    recordButton: {
-      alignItems: "center",
-      borderRadius: radii.lg,
-      backgroundColor: colors.accent,
-      justifyContent: "center",
-      marginTop: spacing.sm,
-      minHeight: 48,
-      paddingHorizontal: spacing.xl
-    },
-    recordButtonText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     stageRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    stageButton: {
-      alignItems: "center",
-      borderColor: colors.accent,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 48,
-      paddingHorizontal: spacing.xl
-    },
-    stageButtonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     timelineRowLocal: { borderStyle: "dashed" },
     delivery: { gap: spacing.sm, marginTop: spacing.xs },
     deliveryStatus: { alignItems: "center", flexDirection: "row", gap: spacing.sm },

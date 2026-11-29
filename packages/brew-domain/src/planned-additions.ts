@@ -86,7 +86,7 @@ export function calculateGoFermFromYeastAmount(
   };
 }
 
-const nutrientLabels: Record<NutrientKey, string> = {
+export const nutrientLabels: Record<NutrientKey, string> = {
   fermO: "Fermaid O",
   fermK: "Fermaid K",
   dap: "DAP",

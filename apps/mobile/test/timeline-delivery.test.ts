@@ -3,6 +3,7 @@ import test from "node:test";
 
 import type { BrewTimelineItem } from "@meadtools/brew-domain";
 import { entryPayload } from "@meadtools/brew-domain/entry-payload";
+import { originalGravityEntries } from "@meadtools/brew-domain/original-gravity";
 
 import {
   createOutboxRecord,
@@ -12,7 +13,8 @@ import {
 } from "../src/outbox/entry-outbox-record";
 import {
   mergeTimelineWithOutbox,
-  presentDelivery
+  presentDelivery,
+  recordsDiscardedWith
 } from "../src/outbox/timeline-delivery";
 
 const ACCOUNT = { userId: 1, apiOrigin: "https://meadtools.example" };
@@ -190,4 +192,55 @@ test("entries waiting behind an offline failure say they are offline", () => {
   );
   const pending = outage.find((row) => row.key.endsWith("000000000002"));
   assert.equal(pending?.kind === "local" && pending.delivery.message, "pending");
+});
+
+test("a queued OG shows once; its hidden nutrient basis stays off the timeline", () => {
+  const measuredAt = "2026-11-08T09:00:00.000Z";
+  const [og, basis] = originalGravityEntries({
+    chosenOg: 1.1,
+    suggestedOg: 1.1,
+    suggestedOgSource: "recipe",
+    estimatedFg: 1.01,
+    datetime: measuredAt
+  });
+  const queued = [og, basis].map((payload, index) =>
+    createOutboxRecord({
+      account: ACCOUNT,
+      input: { brewId: "brew-1", payload: { ...payload, datetime: measuredAt } },
+      clientEntryId: `00000000-0000-4000-8000-00000000010${index}`,
+      now: Date.parse("2026-11-08T12:00:00.000Z")
+    })
+  );
+  const rows = mergeTimelineWithOutbox([], queued, "PRIMARY");
+  assert.deepEqual(rows.map((row) => row.key), ["local:00000000-0000-4000-8000-000000000100"]);
+  assert.deepEqual(rows[0].item.detail, { kind: "gravity", value: 1.1, role: "OG" });
+});
+
+test("discarding a queued OG also discards its hidden nutrient basis", () => {
+  const measuredAt = "2026-11-08T09:00:00.000Z";
+  const [og, basis] = originalGravityEntries({
+    chosenOg: 1.1, suggestedOg: 1.1, suggestedOgSource: "recipe", estimatedFg: 1.01, datetime: measuredAt
+  });
+  const queue = (payload: typeof og, id: number, brewId = "brew-1") => createOutboxRecord({
+    account: ACCOUNT,
+    input: { brewId, payload: { ...payload, datetime: measuredAt } },
+    clientEntryId: `00000000-0000-4000-8000-00000000020${id}`,
+    now: Date.parse("2026-11-08T12:00:00.000Z")
+  });
+  const ogRecord = queue(og, 0);
+  const basisRecord = queue(basis, 1);
+  const otherBrewBasis = queue(basis, 2, "brew-2");
+  const reading = record(3, "2026-11-08T09:05:00.000Z");
+  const all = [ogRecord, basisRecord, otherBrewBasis, reading];
+
+  assert.deepEqual(recordsDiscardedWith(ogRecord, all).map((item) => item.clientEntryId), [
+    ogRecord.clientEntryId, basisRecord.clientEntryId
+  ]);
+  // A basis already being sent is left alone.
+  const sending = withDelivery(basisRecord, { status: "sending" });
+  assert.deepEqual(recordsDiscardedWith(ogRecord, [ogRecord, sending]).map((item) => item.clientEntryId), [
+    ogRecord.clientEntryId
+  ]);
+  // Discarding an entry saved at another time leaves the basis queued.
+  assert.deepEqual(recordsDiscardedWith(reading, all).map((item) => item.clientEntryId), [reading.clientEntryId]);
 });
