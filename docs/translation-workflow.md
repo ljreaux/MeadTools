@@ -35,6 +35,11 @@ branch and Weblate's write-enabled deploy key. GitHub has a `push` webhook to
 Weblate, so an update to `preview` is fetched promptly. **Push on commit** is
 enabled.
 
+Pending translation changes are committed every 15 minutes (at :00, :15, :30,
+and :45), after any translation task has finished. The persistent production
+schedule is defined in `ops/weblate/settings-production.py`; see the
+[operations guide](../ops/weblate/README.md#pending-translation-commits).
+
 The Automatic Translation add-on is configured per component as follows:
 
 - engine: OpenAI, configured only in Weblate;

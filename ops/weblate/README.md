@@ -55,6 +55,40 @@ Production components use `git@github.com:ljreaux/MeadTools.git` on the
 a write-enabled GitHub deploy key; do not copy a personal SSH key into the
 container.
 
+### Pending translation commits
+
+Production mounts `settings-production.py` read-only at
+`/app/data/settings-override.py`. It adds the named Celery beat task
+`meadtools-commit-pending-quarter-hour`, which commits eligible pending changes
+at minutes 00, 15, 30, and 45 each hour. Component pending-change ages still
+apply; the production `default` and `yeast-table` components use zero hours,
+and push-on-commit sends the resulting commits upstream. This task only commits
+existing translations; it does not request new machine translations.
+
+Do not change the built-in `commit-pending` interval in the admin UI to implement
+this cadence: Weblate re-registers that task hourly during Celery startup.
+The separate configured task survives restarts; the built-in hourly task remains
+as a harmless fallback (there is nothing to commit when the queue is empty).
+
+Copy both `compose.production.yml` and `settings-production.py` to the production
+deployment directory before applying. Keep the host's compatibility `compose.yml`
+in sync with the production Compose file. Validate with `docker compose -f
+compose.production.yml config --quiet`, then recreate only Weblate with
+`docker compose -f compose.production.yml up -d --no-deps --pull never weblate`.
+Verify Weblate is healthy and that the named task is enabled with a `*/15`
+minute crontab after startup. Roll back by restoring the previous Compose files
+and recreating only Weblate; disable the custom periodic task in the admin UI
+if removing this schedule permanently, since database scheduler entries persist.
+
+Validated November 29, 2026: Compose and Python/Celery schedule checks passed;
+the recreated Weblate container loaded the mounted override and became healthy.
+The quarter-hour job remained enabled after restarting `celery-beat`. A one-time
+submission of the existing commit task flushed 185 pending German translations
+to preview commit `7a030d48`; no production-component pending changes remained,
+and GitHub's German review workflow succeeded. The next automatic quarter-hour
+tick was not observed during this verification. Other containers were left
+running, and existing service health remained healthy.
+
 ## Backups
 
 `backup.sh` creates a consistent PostgreSQL dump and backs it up together with
