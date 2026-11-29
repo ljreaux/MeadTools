@@ -234,7 +234,9 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
     return status === "queued" ? t("mobileBrews.plannedAdditions.queued") : t("brews.primary.logged");
   }
 
-  function section(id: string, title: string, children: ReactNode) {
+  /** A collapsible section; one whose recipe list is empty (count 0) is left out. */
+  function section(id: string, title: string, children: ReactNode, count?: number) {
+    if (count === 0) return null;
     const expanded = open[id] ?? false;
     return (
       <View style={styles.section}>
@@ -383,8 +385,8 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
         "ingredients",
         `${t("brews.primary.ingredients")} · ${state.ingredientsDone}/${state.ingredients.length}`,
         <>
-          {outbox ? (
-            <ActionButton label={t("brews.primary.logMissing")} disabled={disabled || state.missingIngredients.length === 0}
+          {outbox && state.missingIngredients.length > 0 ? (
+            <ActionButton label={t("brews.primary.logMissing")} disabled={disabled}
               onPress={() => void enqueue(missingIngredientInputs(brew, records, translate, new Date()))} />
           ) : null}
           {state.ingredients.length ? state.ingredients.map((item) => (
@@ -400,7 +402,8 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
               onLog={() => openPlanned(`ingredient:${item.id}`)}
             />
           )) : <Text style={styles.muted}>{t("brews.primary.noPrimaryIngredients")}</Text>}
-        </>
+        </>,
+        state.ingredients.length
       )}
 
       {section(
@@ -417,7 +420,8 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
             disabled={!outbox}
             onLog={() => openPlanned(`additive:${item.id}`)}
           />
-        )) : <Text style={styles.muted}>{t("brews.primary.noAdditives")}</Text>
+        )) : <Text style={styles.muted}>{t("brews.primary.noAdditives")}</Text>,
+        state.additives.length
       )}
 
       {section(
@@ -447,7 +451,8 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
               />
             ))}
           </>
-        ) : <Text style={styles.muted}>{t("brews.primary.noNutrients")}</Text>
+        ) : <Text style={styles.muted}>{t("brews.primary.noNutrients")}</Text>,
+        state.nutrients.length
       )}
 
       {section(
@@ -466,7 +471,8 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
               { text: t("brews.primary.addNote"), onPress: () => void enqueue([recipeNoteInput(brew.id, item, new Date())]) }
             ])}
           />
-        )) : <Text style={styles.muted}>{t("brews.primary.noRecipeNotes")}</Text>
+        )) : <Text style={styles.muted}>{t("brews.primary.noRecipeNotes")}</Text>,
+        state.notes.length
       )}
     </View>
   );
@@ -615,10 +621,13 @@ function SecondaryPanel(props: Props) {
                 onPress={() => p.openEntry({ type: "ADDITION", planned: "1" })} />
             ) : null}
             <ActionButton label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
-            <ActionButton label={t("brews.secondary.scaleSecondaryIngredients")} disabled={!state.canScale}
-              onPress={() => setScaleIngredients(true)} />
-            <ActionButton label={t("brews.secondary.scaleAdditives")} disabled={!state.canScale}
-              onPress={() => setScaleAdditives(true)} />
+            {/* Scaling needs a recipe volume and a current volume; without them the buttons are hidden, not greyed out. */}
+            {state.canScale && state.ingredients.length > 0 ? (
+              <ActionButton label={t("brews.secondary.scaleSecondaryIngredients")} onPress={() => setScaleIngredients(true)} />
+            ) : null}
+            {state.canScale && state.additives.length > 0 ? (
+              <ActionButton label={t("brews.secondary.scaleAdditives")} onPress={() => setScaleAdditives(true)} />
+            ) : null}
           </View>
         ) : null}
       </Notice>
@@ -654,9 +663,11 @@ function SecondaryPanel(props: Props) {
         </Notice>
       ) : null}
 
+      {/* Recipe sections with nothing in them are left out. */}
+      {state.ingredients.length > 0 ? (
       <Section title={`${t("brews.secondary.ingredients")} · ${state.ingredientsDone}/${state.ingredients.length}`}>
-        {p.outbox ? (
-          <ActionButton label={t("brews.secondary.logMissing")} disabled={p.disabled || state.missingIngredients.length === 0} onPress={logMissingSecondary} />
+        {p.outbox && state.missingIngredients.length > 0 ? (
+          <ActionButton label={t("brews.secondary.logMissing")} disabled={p.disabled} onPress={logMissingSecondary} />
         ) : null}
         {state.ingredients.length ? state.ingredients.map((item) => {
           const suggestion = ingredientSuggestion(item.id);
@@ -678,12 +689,14 @@ function SecondaryPanel(props: Props) {
               onLog={() => beforeStabilizers(() => p.openPlanned(`ingredient:${item.id}`, scaledParam(scaleIngredients)))}
             />
           );
-        }) : <Text style={styles.muted}>{t("brews.secondary.noSecondaryIngredients")}</Text>}
+        }) : null}
       </Section>
+      ) : null}
 
+      {state.additives.length > 0 ? (
       <Section title={`${t("brews.secondary.recipeAdditives")} · ${state.additivesDone}/${state.additives.length}`}>
-        {p.outbox ? (
-          <ActionButton label={t("brews.secondary.logMissingAdditives")} disabled={p.disabled || state.missingAdditives.length === 0}
+        {p.outbox && state.missingAdditives.length > 0 ? (
+          <ActionButton label={t("brews.secondary.logMissingAdditives")} disabled={p.disabled}
             onPress={() => void p.enqueue(missingAdditiveInputs(brew, records, p.translate, new Date(), scaledFor))} />
         ) : null}
         {state.additives.length ? state.additives.map((item) => {
@@ -700,9 +713,11 @@ function SecondaryPanel(props: Props) {
               onLog={() => p.openPlanned(`additive:${item.id}`, scaledParam(scaleAdditives))}
             />
           );
-        }) : <Text style={styles.muted}>{t("brews.secondary.noRecipeAdditives")}</Text>}
+        }) : null}
       </Section>
+      ) : null}
 
+      {state.notes.length > 0 ? (
       <Section title={`${t("brews.secondary.recipeNotes")} · ${state.notesDone}/${state.notes.length}`}>
         {state.notes.length ? state.notes.map((item) => (
           <WorkRow
@@ -717,8 +732,9 @@ function SecondaryPanel(props: Props) {
               { text: t("brews.primary.addNote"), onPress: () => void p.enqueue([secondaryNoteInput(brew.id, item, new Date())]) }
             ])}
           />
-        )) : <Text style={styles.muted}>{t("brews.secondary.noRecipeNotes")}</Text>}
+        )) : null}
       </Section>
+      ) : null}
     </View>
   );
 }
@@ -748,6 +764,7 @@ function BulkAgePanel(props: Props) {
           </View>
         ) : null}
       </Notice>
+      {state.outstandingCount > 0 ? (
       <Section title={`${t("brews.bulkAge.outstandingRecipeItems")} · ${state.outstandingCount}`}>
         {state.outstandingCount > 0 ? (
           <>
@@ -777,8 +794,9 @@ function BulkAgePanel(props: Props) {
               />
             ))}
           </>
-        ) : <Text style={styles.muted}>{t("brews.bulkAge.noOutstandingItems")}</Text>}
+        ) : null}
       </Section>
+      ) : null}
     </View>
   );
 }
@@ -1012,18 +1030,23 @@ function createStyles(colors: typeof colorThemes.light) {
     tileLabel: { color: colors.textMuted, fontSize: typography.size.caption, textTransform: "uppercase" },
     tileValue: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
+    // In an action row, the primary action fills a row and the rest share
+    // rows two at a time; on their own, buttons fill the width.
     actionButton: {
       alignItems: "center",
       borderColor: colors.accent,
       borderRadius: radii.md,
       borderWidth: 1,
+      flexGrow: 1,
       justifyContent: "center",
       minHeight: 44,
-      paddingHorizontal: spacing.lg
+      minWidth: "45%",
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm
     },
-    actionPrimary: { backgroundColor: colors.accent },
-    actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    actionPrimaryText: { color: colors.background },
+    actionPrimary: { backgroundColor: colors.accent, minWidth: "100%" },
+    actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
+    actionPrimaryText: { color: colors.onAccent },
     section: { borderColor: colors.border, borderTopWidth: 1, gap: spacing.sm, paddingTop: spacing.sm },
     sectionHeader: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
     sectionBody: { gap: spacing.sm },

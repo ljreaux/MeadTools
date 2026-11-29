@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useMemo } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { BrewResponse } from "@meadtools/api-contract";
@@ -21,7 +21,6 @@ export function BrewCharts({ brew, records }: { brew: BrewResponse; records: rea
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(true);
   const data = useMemo(() => brewChartData(brew, records), [brew, records]);
   const labels = {
     gravity: data.gravityUnit === "BRIX" ? t("BRIX") : t("nuteSgLabel"),
@@ -57,24 +56,14 @@ export function BrewCharts({ brew, records }: { brew: BrewResponse; records: rea
 
   return (
     <View style={styles.card}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        onPress={() => setExpanded(!expanded)}
-        style={({ pressed }) => [styles.header, pressed && styles.pressed]}
-      >
-        <Text accessibilityRole="header" style={styles.heading}>{t("brews.charts.manualTitle")}</Text>
-        <Text style={styles.muted}>{expanded ? "▾" : "▸"}</Text>
-      </Pressable>
-      {expanded ? (
-        series.length ? (
-          // Remounting when the offered series change keeps the default
-          // visibility right after the first reading of a kind is logged.
-          <TimeSeriesChart key={series.map((item) => item.key).join(",")} series={series} markers={markers} />
-        ) : (
-          <Text style={styles.muted}>{t("brews.charts.noManualReadings")}</Text>
-        )
-      ) : null}
+      <Text accessibilityRole="header" style={styles.heading}>{t("brews.charts.manualTitle")}</Text>
+      {series.length ? (
+        // Remounting when the offered series change keeps the default
+        // visibility right after the first reading of a kind is logged.
+        <TimeSeriesChart key={series.map((item) => item.key).join(",")} series={series} markers={markers} />
+      ) : (
+        <Text style={styles.muted}>{t("brews.charts.noManualReadings")}</Text>
+      )}
     </View>
   );
 }
@@ -87,11 +76,10 @@ function createStyles(colors: typeof colorThemes.light) {
       borderWidth: 1,
       backgroundColor: colors.surface,
       gap: spacing.sm,
-      padding: spacing.lg
+      // Less padding than other cards: the plot needs the width.
+      padding: spacing.md
     },
-    header: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-    heading: { color: colors.text, flex: 1, fontSize: typography.size.action, fontWeight: typography.weight.bold },
-    muted: { color: colors.textMuted, fontSize: typography.size.body },
-    pressed: { opacity: 0.6 }
+    heading: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    muted: { color: colors.textMuted, fontSize: typography.size.body }
   });
 }

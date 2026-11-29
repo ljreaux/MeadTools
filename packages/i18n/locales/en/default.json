@@ -2270,6 +2270,17 @@
     "containers": {
       "offline": "Containers need a connection. They will load when you are back online.",
       "premium": "Premium access is required to assign containers to brews. Equipment you already have is kept."
+    },
+    "tabs": {
+      "timeline": "Timeline",
+      "charts": "Charts",
+      "photos": "Photos",
+      "details": "Details",
+      "label": "Brew sections"
+    },
+    "quick": {
+      "readings": "Readings",
+      "planned": "Planned additions"
     }
   },
   "mobileInventory": {

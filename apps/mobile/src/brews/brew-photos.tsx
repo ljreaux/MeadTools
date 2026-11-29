@@ -360,7 +360,8 @@ export function BrewPhotos({ brewId }: { brewId: string }) {
                 );
               })}
             </View>
-          ) : (
+          ) : access.premiumRequired ? null : (
+            // The Premium notice already covers a free account with no photos.
             <Text style={styles.muted}>{t("brewImages.empty")}</Text>
           )}
         </>

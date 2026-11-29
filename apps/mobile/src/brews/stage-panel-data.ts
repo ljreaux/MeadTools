@@ -33,6 +33,15 @@ export type LoggedStatus = "logged" | "queued" | null;
  * The Planned and Primary panels' data for a brew, counting entries queued on
  * this device, from the same shared helpers as the web panels.
  */
+function recipeVolumeUnit(recipe: ReturnType<typeof brewStageState>["recipe"]) {
+  return recipe.recipeData?.unitDefaults.volume ?? recipe.derived?.volume.unit ?? "gal";
+}
+
+/** The unit the web shows a brew's volumes in: its recipe's, or US gallons without one. */
+export function brewVolumeUnit(brew: BrewResponse, records: readonly BrewEntryOutboxRecord[]) {
+  return recipeVolumeUnit(brewStageState(brew, records).recipe);
+}
+
 export function stagePanelData(
   brew: BrewResponse,
   records: readonly BrewEntryOutboxRecord[],
@@ -55,7 +64,7 @@ export function stagePanelData(
     packaged: packagedStageState(stageBrew),
     complete: completeStageState(flat, stageBrew),
     /** The recipe's volume unit, which the web panels show volumes in. */
-    volumeUnit: recipe.recipeData?.unitDefaults.volume ?? recipe.derived?.volume.unit ?? "gal",
+    volumeUnit: recipeVolumeUnit(recipe),
     status(entryId: string | null | undefined): LoggedStatus {
       if (!entryId) return null;
       return serverIds.has(entryId) ? "logged" : "queued";

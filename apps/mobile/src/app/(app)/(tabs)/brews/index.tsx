@@ -374,10 +374,8 @@ export default function BrewsScreen() {
       ListHeaderComponent={
         <View>
           <View style={styles.header}>
-            <View>
-              <Text accessibilityRole="header" style={styles.heading}>
-                {t("brews.label")}
-              </Text>
+            {/* The navigation bar already says "Brews"; the count stands in for a heading. */}
+            <View style={styles.countBox}>
               {hasLoaded ? (
                 <Text accessibilityLiveRegion="polite" style={styles.count}>
                   {t(
@@ -433,30 +431,25 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.xl
     },
     emptyContent: { flexGrow: 1 },
-    header: {
-      alignItems: "flex-start",
-      flexDirection: "row",
-      // At the largest text sizes New Brew moves below the heading.
-      flexWrap: "wrap",
-      justifyContent: "space-between",
-      gap: spacing.md,
-      marginBottom: spacing.md
-    },
-    heading: {
-      color: colors.text,
-      fontSize: typography.size.title,
-      fontWeight: typography.weight.bold
-    },
+    countBox: { justifyContent: "center" },
+    // The count on its own line, then the two actions side by side.
+    header: { gap: spacing.sm, marginBottom: spacing.md },
     newButton: {
+      alignItems: "center",
       backgroundColor: colors.accent,
       borderRadius: radii.md,
+      flexBasis: "40%",
+      flexGrow: 1,
       justifyContent: "center",
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },
-    newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold },
+    newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold, textAlign: "center" },
     headerActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     scanButton: {
+      alignItems: "center",
+      flexBasis: "40%",
+      flexGrow: 1,
       borderColor: colors.accent,
       borderRadius: radii.md,
       borderWidth: 1,
@@ -464,11 +457,10 @@ function createStyles(colors: typeof colorThemes.light) {
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },
-    scanButtonText: { color: colors.text, fontWeight: typography.weight.bold },
+    scanButtonText: { color: colors.text, fontWeight: typography.weight.bold, textAlign: "center" },
     count: {
       color: colors.textMuted,
-      fontSize: typography.size.caption,
-      marginTop: spacing.xs
+      fontSize: typography.size.body
     },
     card: {
       borderColor: colors.border,

@@ -33,7 +33,7 @@ export function TimeSeriesChart({
   // Axis labels sit in fixed columns beside the plot, so they stop growing at
   // AXIS_MAX_SCALE. The summaries below the chart give every value at full size.
   const axisScale = Math.min(fontScale, AXIS_MAX_SCALE);
-  const axisWidth = Math.min(100, 62 * axisScale);
+  const axisWidth = Math.min(100, 52 * axisScale);
   const axisHeadingHeight = 44 * axisScale;
   const [width, setWidth] = useState(200);
   const [hidden, setHidden] = useState(
@@ -79,7 +79,7 @@ export function TimeSeriesChart({
   }
   const scale = (index: number) => {
     const line = geometry?.lines[index];
-    if (!line) return <View style={{ width: axisWidth }} />;
+    if (!line) return null;
     const config = configs.get(line.key)!;
     return (
       <View
@@ -245,10 +245,12 @@ export function TimeSeriesChart({
                 </Svg>
               </View>
             </View>
-            {scale(1)}
+            {/* The right axis only takes room when a second series has one. */}
+            {geometry.lines.length > 1 ? scale(1) : null}
           </View>
-          {/* Side-by-side dates break mid-number at large text sizes, so stack them. */}
-          <View style={[styles.dates, fontScale > AXIS_MAX_SCALE && styles.datesStacked]}>
+          {/* Side-by-side dates break mid-number at large text sizes, so stack them.
+              They line up with the plot, not the axis columns. */}
+          <View style={[styles.dates, { marginLeft: axisWidth + spacing.xs }, fontScale > AXIS_MAX_SCALE && styles.datesStacked]}>
             <Text style={[styles.date, { color: colors.textMuted }]}>
               {date.format(new Date(geometry.from))}
             </Text>
