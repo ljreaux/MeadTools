@@ -428,7 +428,7 @@ function createStyles(colors: typeof colorThemes.light) {
     list: { backgroundColor: colors.background },
     content: {
       gap: spacing.md,
-      padding: spacing.xl
+      padding: spacing.lg
     },
     emptyContent: { flexGrow: 1 },
     countBox: { justifyContent: "center" },
@@ -496,7 +496,8 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingVertical: spacing.xs
     },
     metadata: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-    controls: { gap: spacing.md, marginBottom: spacing.md },
+    // The list's own gap already separates the controls from the first brew.
+    controls: { gap: spacing.md },
     search: {
       backgroundColor: colors.surface,
       borderColor: colors.border,

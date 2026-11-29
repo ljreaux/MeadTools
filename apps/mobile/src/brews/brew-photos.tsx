@@ -275,7 +275,7 @@ export function BrewPhotos({ brewId }: { brewId: string }) {
         </Pressable>
       ) : (
         <>
-          {access.premiumRequired ? <Text style={styles.notice}>{t("brewImages.errors.PREMIUM_REQUIRED")}</Text> : null}
+          {access.premiumRequired ? <Text style={styles.muted}>{t("brewImages.errors.PREMIUM_REQUIRED")}</Text> : null}
           {access.uploadsUnavailable ? <Text style={styles.notice}>{t("brewImages.unavailable")}</Text> : null}
           {access.atLimit ? <Text style={styles.notice}>{t("brewImages.errors.BREW_IMAGE_LIMIT")}</Text> : null}
 

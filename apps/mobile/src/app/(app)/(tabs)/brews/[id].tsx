@@ -26,6 +26,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { WARNING_KEYS } from "@/brews/stage-guidance";
+import { roundAmountText } from "@/brews/display-amount";
 import { brewVolumeUnit } from "@/brews/stage-panel-data";
 import { StagePanel } from "@/brews/stage-panels";
 import { BrewCharts } from "@/brews/brew-charts";
@@ -362,7 +363,7 @@ export default function BrewScreen() {
             {overview.ingredients.map((ingredient) => (
               <View key={ingredient.id} style={styles.ingredientRow}>
                 <Text style={styles.ingredientName}>{ingredient.name}</Text>
-                <Text style={styles.muted}>{ingredient.amount} {ingredient.unit}</Text>
+                <Text style={styles.muted}>{roundAmountText(`${ingredient.amount} ${ingredient.unit}`)}</Text>
               </View>
             ))}
           </>

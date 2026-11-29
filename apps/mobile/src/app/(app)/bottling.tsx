@@ -231,7 +231,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
         accessibilityLabel={label} accessibilityRole="radiogroup">
         {values.map(({ id, name }) => <Pressable key={id ?? "none"} accessibilityRole="radio"
           accessibilityState={{ checked: value === id }} style={[styles.button, id === value && styles.selected]}
-          onPress={() => onSelect(id)}><Text style={styles.body}>{name}</Text></Pressable>)}
+          onPress={() => onSelect(id)}><Text style={[styles.body, id === value && styles.selectedText]}>{name}</Text></Pressable>)}
       </ScrollView>
     </View>;
   }
@@ -255,7 +255,10 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
             [{ id: "ml", name: "mL" }, { id: "liter", name: "L" }, { id: "fl_oz", name: unitLabel("fl_oz") }, { id: "gallon", name: unitLabel("gal") }],
             (customUnit) => patchBottle(row.id, { customUnit }))}
         </> : null}
-        <ActionButton label={t("mobileBrews.bottling.removeRow")} onPress={() => setDraft((current) => ({ ...current, bottles: current.bottles.filter((item) => item.id !== row.id) }))} styles={styles} />
+        {/* A recording needs a bottle row, so the last one has no Remove. */}
+        {draft.bottles.length > 1 ? (
+          <ActionButton destructive label={t("mobileBrews.bottling.removeRow")} onPress={() => setDraft((current) => ({ ...current, bottles: current.bottles.filter((item) => item.id !== row.id) }))} styles={styles} />
+        ) : null}
       </View>)}
       <ActionButton label={t("mobileBrews.bottling.addBottle")} onPress={() => setDraft((current) => ({ ...current, bottles: [...current.bottles, emptyBottle(Crypto.randomUUID())] }))} disabled={draft.bottles.length >= 50} styles={styles} />
       <Text accessibilityRole="header" style={styles.heading}>{t("mobileBrews.bottling.closures")}</Text>
@@ -264,7 +267,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
           (name) => setDraft((current) => ({ ...current, closures: current.closures.map((item) => item.id === row.id ? { ...item, name } : item) })))}
         {field(t("mobileBrews.bottling.closureCount", { index: index + 1 }), row.quantity,
           (quantity) => setDraft((current) => ({ ...current, closures: current.closures.map((item) => item.id === row.id ? { ...item, quantity } : item) })), "numeric")}
-        <ActionButton label={t("mobileBrews.bottling.removeRow")} onPress={() => setDraft((current) => ({ ...current, closures: current.closures.filter((item) => item.id !== row.id) }))} styles={styles} />
+        <ActionButton destructive label={t("mobileBrews.bottling.removeRow")} onPress={() => setDraft((current) => ({ ...current, closures: current.closures.filter((item) => item.id !== row.id) }))} styles={styles} />
       </View>)}
       <ActionButton label={t("mobileBrews.bottling.addClosure")} onPress={() => setDraft((current) => ({
         ...current, closures: [...current.closures, { id: Crypto.randomUUID(), name: "", quantity: "" }]
@@ -398,7 +401,7 @@ function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
     center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, backgroundColor: colors.background },
-    content: { gap: spacing.lg, padding: spacing.xl },
+    content: { gap: spacing.lg, padding: spacing.lg },
     group: { gap: spacing.sm },
     card: { borderColor: colors.border, borderWidth: 1, borderRadius: radii.lg, padding: spacing.md, gap: spacing.md },
     options: { gap: spacing.sm },
@@ -411,20 +414,27 @@ function createStyles(colors: typeof colorThemes.light) {
       borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.md, fontSize: typography.size.body },
     button: { minHeight: 44, justifyContent: "center", borderColor: colors.border, borderWidth: 1,
       borderRadius: radii.lg, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, backgroundColor: colors.surface },
-    selected: { borderColor: colors.accent, borderWidth: 2 },
+    // Chosen options fill like segmented controls elsewhere in the app.
+    selected: { backgroundColor: colors.accent, borderColor: colors.accent },
+    selectedText: { color: colors.onAccent, fontWeight: typography.weight.bold },
+    action: { alignItems: "center", borderColor: colors.accent },
+    actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
+    destructiveText: { color: colors.error },
     primary: { backgroundColor: colors.accent, borderColor: colors.accent, alignItems: "center" },
     primaryText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     disabled: { opacity: 0.5 }
   });
 }
 
-type ActionButtonStyles = Record<"button" | "disabled" | "primary", ViewStyle> & Record<"body" | "primaryText", TextStyle>;
+type ActionButtonStyles = Record<"button" | "disabled" | "primary" | "action", ViewStyle> &
+  Record<"primaryText" | "actionText" | "destructiveText", TextStyle>;
 
-function ActionButton({ label, onPress, disabled = false, primary = false, styles }: {
-  label: string; onPress: () => void; disabled?: boolean; primary?: boolean; styles: ActionButtonStyles;
+/** A centered, bold button like the app's other actions. */
+function ActionButton({ label, onPress, disabled = false, primary = false, destructive = false, styles }: {
+  label: string; onPress: () => void; disabled?: boolean; primary?: boolean; destructive?: boolean; styles: ActionButtonStyles;
 }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }}
-    disabled={disabled} onPress={onPress} style={[styles.button, primary && styles.primary, disabled && styles.disabled]}>
-    <Text style={primary ? styles.primaryText : styles.body}>{label}</Text>
+    disabled={disabled} onPress={onPress} style={[styles.button, styles.action, primary && styles.primary, disabled && styles.disabled]}>
+    <Text style={primary ? styles.primaryText : [styles.actionText, destructive && styles.destructiveText]}>{label}</Text>
   </Pressable>;
 }

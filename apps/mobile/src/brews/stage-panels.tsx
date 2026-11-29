@@ -11,6 +11,8 @@ import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+
+import { roundAmountText } from "./display-amount";
 import { useBrewEntryOutbox } from "@/outbox/entry-outbox-provider";
 import type { BrewEntryOutboxRecord, EnqueueEntryInput } from "@/outbox/entry-outbox-record";
 import { buildStageChangeInput, stageContextFor } from "@/outbox/stage-change";
@@ -918,9 +920,9 @@ function ItemRow({ title, detail, amount }: { title: string; detail?: string | n
     <View style={styles.row}>
       <View style={styles.grow}>
         <Text style={styles.rowTitle}>{title}</Text>
-        {detail ? <Text style={styles.muted}>{detail}</Text> : null}
+        {detail ? <Text style={styles.muted}>{roundAmountText(detail)}</Text> : null}
       </View>
-      <Text style={styles.rowAmount}>{amount}</Text>
+      <Text style={styles.rowAmount}>{roundAmountText(amount)}</Text>
     </View>
   );
 }
@@ -966,11 +968,11 @@ function WorkRow({
     <View style={[styles.row, status && styles.rowDone]}>
       <View style={styles.grow}>
         <Text style={styles.rowTitle}>{title}</Text>
-        {detail ? <Text style={styles.muted}>{detail}</Text> : null}
+        {detail ? <Text style={styles.muted}>{roundAmountText(detail)}</Text> : null}
         {!status && disabled && disabledReason ? <Text style={styles.muted}>{disabledReason}</Text> : null}
       </View>
       <View style={styles.rowEnd}>
-        {amount ? <Text style={styles.rowAmount}>{amount}</Text> : null}
+        {amount ? <Text style={styles.rowAmount}>{roundAmountText(amount)}</Text> : null}
         {status ? (
           <Text style={styles.muted}>{statusLabel(status)}</Text>
         ) : (

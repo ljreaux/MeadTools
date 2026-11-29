@@ -226,7 +226,10 @@ export default function ChangeStageScreen() {
                   </Text>
                 ) : saving === stage ? (
                   <ActivityIndicator color={colors.accent} />
-                ) : null}
+                ) : (
+                  // Shows the row can be chosen, unlike the blocked stages.
+                  <Text importantForAccessibility="no" style={styles.chevron}>›</Text>
+                )}
               </View>
               {isCurrent && current !== trackerStage(current) ? (
                 <Text style={styles.hint}>{t(`brewStage.${current}`)}</Text>
@@ -290,6 +293,7 @@ function createStyles(colors: typeof colorThemes.light) {
     actionText: { color: colors.accent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     pressed: { opacity: 0.6 },
     rowTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
+    chevron: { color: colors.textMuted, fontSize: typography.size.title },
     stageName: { color: colors.text, flex: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     stageNameCurrent: { color: colors.text },
     badge: {

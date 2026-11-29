@@ -376,7 +376,7 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
         </Pressable>
       ) : !data.canManage ? (
         // Premium is not purchasable on Mobile: no prices or upgrade links.
-        <Text style={styles.notice}>{t("mobileBrews.containers.premium")}</Text>
+        <Text style={styles.muted}>{t("mobileBrews.containers.premium")}</Text>
       ) : (
         <>
           {!completed ? <ContainerEditor brewId={brewId} data={data} draft={draft} disabled={saving} /> : null}
