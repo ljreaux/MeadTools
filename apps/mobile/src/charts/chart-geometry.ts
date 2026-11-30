@@ -68,3 +68,13 @@ export function overlayChartGeometry(
     }))
   };
 }
+
+/**
+ * A legend label with its unit, unless the label already names it: German
+ * labels such as "Spezifische Dichte (SG)" and "% vol." include their unit.
+ */
+export function legendLabel(item: { label: string; unit: string }) {
+  if (!item.unit) return item.label;
+  const words = item.label.split(/[\s()]+/);
+  return words.includes(item.unit) ? item.label : `${item.label} (${item.unit})`;
+}

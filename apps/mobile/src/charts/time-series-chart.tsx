@@ -6,7 +6,7 @@ import type { ChartSample } from "@meadtools/brew-domain/hydrometer";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { overlayChartGeometry } from "./chart-geometry";
+import { legendLabel, overlayChartGeometry } from "./chart-geometry";
 
 export type TimeSeries = {
   key: string;
@@ -172,8 +172,7 @@ export function TimeSeriesChart({
               ]}
             />
             <Text style={{ color: colors.text, flexShrink: 1 }}>
-              {item.label}
-              {item.unit ? ` (${item.unit})` : ""}
+              {legendLabel(item)}
             </Text>
           </Pressable>
         ))}

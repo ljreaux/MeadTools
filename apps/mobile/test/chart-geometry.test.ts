@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chartGeometry, overlayChartGeometry } from "../src/charts/chart-geometry";
+import { chartGeometry, legendLabel, overlayChartGeometry } from "../src/charts/chart-geometry";
 test("a lone or constant reading has finite coordinates and a visible range", () => {
   const point = { date: "2026-11-27T00:00:00Z", value: 1.05 };
   const geometry = chartGeometry([point], 300, 180)!;
@@ -50,4 +50,13 @@ test("overlaid readings share elapsed time and keep independent numeric scales",
   assert.ok(chart.lines[0].geometry.high < chart.lines[1].geometry.low);
   assert.deepEqual(chart.times, [0, 5000, 10000]);
   assert.equal(overlayChartGeometry([], 300, 210), null);
+});
+
+test("legend labels add their unit unless the label already names it", () => {
+  assert.equal(legendLabel({ label: "Specific Gravity", unit: "SG" }), "Specific Gravity (SG)");
+  assert.equal(legendLabel({ label: "Spezifische Dichte (SG)", unit: "SG" }), "Spezifische Dichte (SG)");
+  assert.equal(legendLabel({ label: "% vol.", unit: "%" }), "% vol.");
+  assert.equal(legendLabel({ label: "ABV", unit: "%" }), "ABV (%)");
+  assert.equal(legendLabel({ label: "Volumen", unit: "L" }), "Volumen (L)");
+  assert.equal(legendLabel({ label: "pH", unit: "" }), "pH");
 });
