@@ -55,10 +55,13 @@ accuracy. No paid evaluation allowance remains open.
 ## Rollout requirements
 
 See [the rollout checklist](bjcp-rollout.md). Configure the four required
-BJCP variables (the abuse secret also protects deterministic classification), optionally override the model, verify migration
-application, then enable the database row in the intended environment. The
+BJCP variables (the abuse secret also protects deterministic classification),
+optionally override the model, and verify both migrations applied. The follow-up
+migration enables the database override and changes its default to true, so
+`BJCP_CHAT_ENABLED=true` controls normal activation without a second manual step. The
 approved deployed helper origin is
 `https://bjcp-mead-style-helper.netlify.app`; other preview origins require an
-explicit decision. The migration defaults chat off. Hosted chat needs no new
+explicit decision. The environment flag defaults chat off; a later emergency
+database shutoff survives redeployment and reseeding. Hosted chat needs no new
 provider settings; remove or increase an existing 60000-character context
 override to use the new 160000 default.

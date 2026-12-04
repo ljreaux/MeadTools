@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const migration = 'apps/web/prisma/migrations/20261202220000_add_bjcp_classification_and_chat/migration.sql';
+const activationMigration = 'apps/web/prisma/migrations/20261204053600_enable_bjcp_chat_control_by_default/migration.sql';
 const container = `meadtools-bjcp-migrations-${process.pid}`;
 function run(cmd, args, input, env = process.env) {
   const r = spawnSync(cmd, args, {cwd: root, input, env, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024});
@@ -74,7 +75,19 @@ try {
     await writeFile(pending, await readFile(new URL(`../../../${migration}`, import.meta.url), 'utf8'));
     deploy(mode, port);
     assert.equal(sql(mode, `SELECT count(*) FROM "_prisma_migrations" WHERE migration_name = '20261202220000_add_bjcp_classification_and_chat' AND finished_at IS NOT NULL AND rolled_back_at IS NULL;`).trim(), '1');
+    assert.equal(sql(mode, 'SELECT enabled FROM bjcp_chat_control WHERE id = true;').trim(), 'f', 'Original published migration remains default-off');
+    const activationPending = join(rehearsal, mode, activationMigration.replace('apps/web/prisma/', ''));
+    await mkdir(join(activationPending, '..'), {recursive: true});
+    await writeFile(activationPending, await readFile(new URL(`../../../${activationMigration}`, import.meta.url), 'utf8'));
+    deploy(mode, port);
+    assert.equal(sql(mode, `SELECT count(*) FROM "_prisma_migrations" WHERE migration_name = '20261204053600_enable_bjcp_chat_control_by_default' AND finished_at IS NOT NULL AND rolled_back_at IS NULL;`).trim(), '1');
+    assert.equal(sql(mode, 'SELECT enabled FROM bjcp_chat_control WHERE id = true;').trim(), 't', 'Follow-up enables the existing row');
+    sql(mode, 'DELETE FROM bjcp_chat_control; INSERT INTO bjcp_chat_control DEFAULT VALUES;');
+    assert.equal(sql(mode, 'SELECT enabled FROM bjcp_chat_control WHERE id = true;').trim(), 't', 'New rows default to enabled');
+    sql(mode, 'UPDATE bjcp_chat_control SET enabled = false WHERE id = true;');
     assert.match(deploy(mode, port), /No pending migrations to apply/, 'A repeat deployment must not reapply the migration');
+    assert.equal(sql(mode, 'SELECT enabled FROM bjcp_chat_control WHERE id = true;').trim(), 'f', 'Repeat deployments preserve an emergency shutoff');
+    sql(mode, 'UPDATE bjcp_chat_control SET enabled = true WHERE id = true;');
     assert.equal(sql(mode, 'SELECT jsonb_agg(to_jsonb(i) ORDER BY id) FROM "bjcp-ingredients" i;'), before, 'Legacy catalog changed');
     assert.equal(sql(mode, `SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM credit_pricing_versions p WHERE model <> 'gpt-6-luna';`), historicalPricing, 'Historical model pricing changed');
     assert.deepEqual(JSON.parse(sql(mode, `SELECT json_build_array(uncached_input_picousd_per_million_tokens, cached_input_picousd_per_million_tokens, output_picousd_per_million_tokens) FROM credit_pricing_versions WHERE provider='openai' AND model='gpt-6-luna' AND version='openai-gpt-6-luna-standard-2026-12-03';`)), [100000000000,10000000000,500000000000]);

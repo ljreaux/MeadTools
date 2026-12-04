@@ -245,10 +245,12 @@ tool schema small; normal HTTP/MCP consumers use the structured schema directly.
 
 ## Admission, spending and operations
 
-Both `BJCP_CHAT_ENABLED=true` and the central `bjcp_chat_control.enabled` value
-are required. The migration and local seed default the database switch to
-false. The central value and configuration are rechecked before every provider
-dispatch. An operator can disable immediately with:
+Normal activation uses `BJCP_CHAT_ENABLED=true` with the required credentials
+and origins. The database row defaults to enabled and acts as an emergency
+override, rechecked with configuration before every provider dispatch. The
+follow-up migration enables the row created by the original migration; no
+second manual activation is required. Subsequent deploys and reseeding preserve
+an operator's emergency shutoff. An operator can disable immediately with:
 
 ```sql
 UPDATE bjcp_chat_control SET enabled = false WHERE id = true;

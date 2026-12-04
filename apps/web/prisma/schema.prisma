@@ -1330,10 +1330,10 @@ model BjcpRateBucket {
   @@map("bjcp_rate_buckets")
 }
 
-/// Central default-off kill switch, rechecked before each anonymous model dispatch.
+/// Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.
 model BjcpChatControl {
   id Boolean @id @default(true)
-  enabled Boolean @default(false)
+  enabled Boolean @default(true)
   @@map("bjcp_chat_control")
 }
 

@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import prisma from '../../lib/prisma.ts';
 import { createBjcpChatStore } from '../../lib/bjcp-chat-store.ts';
 import { bjcpAnonymousLimits } from '@meadtools/bjcp-domain';
+import { seedBjcpCatalog } from '../../prisma/seed-bjcp.ts';
 if (process.env.BJCP_MIGRATION_TEST !== '1' || !/^postgresql:\/\/postgres@127\.0\.0\.1:\d+\/(preview|production_direct|production_upgrade)$/.test(process.env.DATABASE_URL ?? '')) throw new Error('Isolated migration database required');
 const db = new PrismaClient();
 let now = new Date('2026-12-02T22:00:00Z');
@@ -19,6 +20,14 @@ const reset = async () => {
 const code = expected => error => error?.code === expected;
 const response = (requestId, remainingTurns, expiresAt) => ({requestId, answer:'More details?', classification:null, questions:['More details?'],usage:{remainingTurns},expiresAt});
 try {
+  assert.equal((await db.bjcpChatControl.findUnique({where:{id:true}})).enabled,true);
+  await db.bjcpChatControl.update({where:{id:true},data:{enabled:false}});
+  await seedBjcpCatalog(db);
+  assert.equal((await db.bjcpChatControl.findUnique({where:{id:true}})).enabled,false,'Reseeding must preserve an emergency stop');
+  await db.bjcpChatControl.delete({where:{id:true}});
+  await seedBjcpCatalog(db);
+  assert.equal((await db.bjcpChatControl.findUnique({where:{id:true}})).enabled,true,'A new seeded environment needs no second activation');
+  await db.bjcpChatControl.update({where:{id:true},data:{enabled:false}});
   await assert.rejects(store.issue('ip-a',origin),code('CHAT_DISABLED'));
   await reset();
   const issued = await Promise.allSettled(Array.from({length:6},()=>store.issue('ip-a',origin)));
@@ -139,6 +148,12 @@ try {
   const turnsRoute=await import('../../app/api/bjcp/chat/turns/route.ts');
   const classifyRoute=await import('../../app/api/bjcp/classify/route.ts');
   const {getIngredients}=await import('../../lib/db/bjcp-ingredients.ts');
+  process.env.BJCP_CHAT_ENABLED='false';
+  const envDisabled=await sessionsRoute.POST(new Request('https://meadtools.test/api/bjcp/chat/sessions',{method:'POST',headers:{Origin:origin}}));
+  assert.equal(envDisabled.status,503);
+  assert.equal((await envDisabled.json()).error.code,'CHAT_DISABLED');
+  assert.equal(dispatches,0,'An enabled database row must not bypass the environment flag');
+  process.env.BJCP_CHAT_ENABLED='true';
   const preflight=sessionsRoute.OPTIONS(new Request('https://meadtools.test/api/bjcp/chat/sessions',{method:'OPTIONS',headers:{Origin:origin}}));
   assert.equal(preflight.status,204);
   assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);

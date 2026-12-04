@@ -15,5 +15,7 @@ export async function seedBjcpCatalog(prisma: PrismaClient) {
                 { ingredient_id: row.id, edition: "2026", status: known ? m.status : "unknown", group: known ? m.group : null, process_kind: known ? m.processKind : null, source_url: known ? m.sourceUrl : null, notes: known ? m.notes : "Not covered by the reviewed UUID manifest; requires review.", reviewed_at: known && ["reviewed", "process"].includes(m.status) ? new Date() : null },
             ] });
     }
-    await prisma.bjcpChatControl.upsert({ where: { id: true }, create: { id: true, enabled: false }, update: {} });
+    // New environments use the env flag for activation; reseeding must never
+    // undo an operator's existing emergency shutoff.
+    await prisma.bjcpChatControl.upsert({ where: { id: true }, create: { id: true, enabled: true }, update: {} });
 }

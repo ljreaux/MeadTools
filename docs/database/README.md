@@ -30,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `c3822a9d91b9f60fc0c48ed8f993f8299708c43191b27eaf03156db2403e1c38`
+Schema SHA-256: `d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e`
 
-Migration-set SHA-256: `ca30bbb71bbf4be42bad7f05c70bf5c27397203e06e0763943e3eb09adb0e118`
+Migration-set SHA-256: `5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -171,12 +171,12 @@ Primary key: `id`.
 
 Prisma model: `BjcpChatControl`. Area: Other tables.
 
-Central default-off kill switch, rechecked before each anonymous model dispatch.
+Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.
 
 | Column | Type | Keys | Default / behavior |
 | --- | --- | --- | --- |
 | `id` | `Boolean` | PK | true |
-| `enabled` | `Boolean` |  | false |
+| `enabled` | `Boolean` |  | true |
 
 Primary key: `id`.
 
