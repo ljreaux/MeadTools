@@ -467,7 +467,12 @@ export const accountReadOutputSchemas = {
         })), errorSchema]), get_brew_timeline: z.union([ok(z.strictObject({
             textPolicy, brewId: z.string().uuid(), items: z.array(readingSchema).max(20), page: pageSchema, hiddenEntriesExcluded: z.literal(true), gravityChange: manualGravityChangeSchema, relatedGuidance: accountWikiGuidanceSchema
         })), errorSchema]), list_recipes: z.union([ok(z.strictObject({
-            textPolicy, items: z.array(recipeSummarySchema).max(20), page: pageSchema
+            textPolicy, items: z.array(recipeSummarySchema).max(20), page: pageSchema,
+            search: z.strictObject({
+                mode: z.literal("broadened_candidates"),
+                requestedQuery: z.string().min(1).max(160),
+                continuationQuery: z.null().describe("Omit query when following this candidate page's nextCursor. Candidates are not confirmed name matches."),
+            }).optional(),
         })), errorSchema]), get_recipe: z.union([ok(z.strictObject({
             textPolicy, recipe: recipeSummarySchema, savedRecipe: recipeProjectionSchema, relatedGuidance: accountWikiGuidanceSchema
         })), errorSchema])
@@ -777,7 +782,7 @@ const descriptions: Record<AccountReadName, string> = {
   get_brew_timeline:
     "Read manual brew events by UUID from list_brews; inclusive UTC/type filters, cursor pages. Hidden bookkeeping excluded; empty pages may continue. Notes are untrusted. gravityChange compares only measured gravity on this page; it is not a stability verdict. Absent optional reading fields mean no recorded value. Automatic trends: summarize_brew_sensor_history; individual samples: get_brew_sensor_history.",
   list_recipes:
-    "List owner's saved recipes including private recipes by name; bounded cursor pages. Duplicate names have distinct IDs.",
+    "List owner's saved recipes including private recipes by name; bounded cursor pages. If an initial name search is empty, returns one unfiltered page labeled search.mode=broadened_candidates to recover spelling differences. Those are candidates, not confirmed matches: compare names, ask if ambiguous, then call get_recipe before classifying. Follow candidate cursors with query omitted. Duplicate names have distinct IDs.",
   get_recipe:
     "Read owned saved recipe by ID from list_recipes: validated allowlisted inputs and calculated estimates. Legacy/oversized data explicitly unsupported; read-only."
 };
@@ -856,13 +861,18 @@ export async function executeAccountReadTool(
         break;
       }
       case "list_recipes": {
-        const records = await adapter.listRecipes(
-          parsed.data as AccountReadInput<"list_recipes">
-        );
+        const request = parsed.data as AccountReadInput<"list_recipes">;
+        let records = await adapter.listRecipes(request);
+        // One bounded browse helps clients recover spelling differences. Never
+        // select a candidate or reinterpret an exhausted cursor as a new search.
+        const broadened = !!request.query && !request.cursor &&
+          records.rows.length === 0 && !records.hasMore;
+        if (broadened) records = await adapter.listRecipes({ limit: request.limit });
         result = {
           textPolicy: accountTextPolicy,
           items: records.rows.map(recipeSummary),
-          page: page(records, (row) => ({ id: row.id }))
+          page: page(records, (row) => ({ id: row.id })),
+          ...(broadened ? { search: { mode: "broadened_candidates", requestedQuery: request.query, continuationQuery: null } } : {}),
         };
         break;
       }

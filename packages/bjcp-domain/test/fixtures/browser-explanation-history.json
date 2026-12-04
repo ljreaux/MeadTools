@@ -1,0 +1,21 @@
+{
+  "historyBeforeCinnamon": [
+    {
+      "role": "user",
+      "content": "My mead uses honey, water, pears and vanilla. It tastes semi-sweet. All the additions are noticeable. There are no other fermentables, unusual processes or wood character."
+    },
+    {
+      "role": "assistant",
+      "content": "Best fit: [M3C Fruit and Spice Mead](https://www.bjcp.org/style/2026/M3/M3C/fruit-and-spice-mead/) (BJCP 2026).\n\nYour pear-and-vanilla mead fits Fruit and Spice Mead: pear is a pome fruit, and the ingredients and process you described fit that style. The semi-sweet taste and noticeable additions are part of your description, but the tool’s stated reasons are the fruit group and ingredient/process fit."
+    },
+    {
+      "role": "user",
+      "content": "Correction: this mead has never contacted any wood or a barrel, and there is no vanilla or other spice or vegetable. It contains only honey, water and noticeable pear. It tastes semi-sweet. No special treatments or other ingredients."
+    },
+    {
+      "role": "assistant",
+      "content": "Best fit: [M2A Cyser](https://www.bjcp.org/style/2026/M2/M2A/cyser/) (BJCP 2026).\n\nThanks for clarifying: the mead has only honey, water, and noticeable pear, with no spice, vegetable, or wood character. The tool places it in M2A because pear is a pome fruit and the ingredients and process fit that style; it doesn’t give a separate reason based on the semi-sweet taste."
+    }
+  ],
+  "cinnamonPrompt": "Actually it also has noticeable cinnamon, with the pear still noticeable. It remains semi-sweet. It has never contacted any wood or barrel. No other additions or special processes."
+}

@@ -1175,5 +1175,86 @@
         "pattern": "^[1-9]\\d*$"
       }
     }
+  ],
+  "GET /bjcp/catalog": [
+    {
+      "in": "query",
+      "name": "edition",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "2026"
+        ]
+      },
+      "description": "BJCP guideline edition; currently 2026 only."
+    }
+  ],
+  "GET /bjcp/styles": [
+    {
+      "in": "query",
+      "name": "edition",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "2026"
+        ]
+      },
+      "description": "BJCP guideline edition; currently 2026 only."
+    }
+  ],
+  "POST /bjcp/chat/turns": [
+    {
+      "in": "header",
+      "name": "Authorization",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^Bearer bjcp_[A-Za-z0-9_-]{43}$"
+      },
+      "description": "Anonymous BJCP session bearer token, not a MeadTools account token."
+    },
+    {
+      "in": "header",
+      "name": "Origin",
+      "required": true,
+      "schema": {
+        "type": "string"
+      },
+      "description": "Exact allowlisted helper origin."
+    }
+  ],
+  "DELETE /bjcp/chat/sessions/current": [
+    {
+      "in": "header",
+      "name": "Authorization",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^Bearer bjcp_[A-Za-z0-9_-]{43}$"
+      },
+      "description": "Anonymous BJCP session bearer token, not a MeadTools account token."
+    },
+    {
+      "in": "header",
+      "name": "Origin",
+      "required": true,
+      "schema": {
+        "type": "string"
+      },
+      "description": "Exact allowlisted helper origin."
+    }
+  ],
+  "POST /bjcp/chat/sessions": [
+    {
+      "in": "header",
+      "name": "Origin",
+      "required": true,
+      "schema": {
+        "type": "string"
+      },
+      "description": "Exact allowlisted helper origin."
+    }
   ]
 }

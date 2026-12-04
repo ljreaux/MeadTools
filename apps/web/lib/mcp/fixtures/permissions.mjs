@@ -17,6 +17,7 @@ import {
 import { createMeadToolsMcpServer } from "../server.ts";
 import {
   mcpAccountReadToolNames,
+  bjcpToolNames,
   calculatorToolNames,
   isRecipeEvaluationTool,
   recipeEvaluationToolNames,
@@ -393,8 +394,8 @@ for (const scope of [base, expanded]) {
   assert.equal(
     inventory.tools.length,
     scope === base
-      ? 7 + calculatorToolNames.length + publicReadToolNames.length
-      : 14 + calculatorToolNames.length + publicReadToolNames.length
+      ? 7 + bjcpToolNames.length + calculatorToolNames.length + publicReadToolNames.length
+      : 14 + bjcpToolNames.length + calculatorToolNames.length + publicReadToolNames.length
   );
   for (const tool of inventory.tools) {
     assert.equal(typeof tool.title, "string", `${tool.name} needs a title`);

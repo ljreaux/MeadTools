@@ -46,9 +46,17 @@ import {
   attachDeviceToBrewRequestBodySchema,
   attachDeviceToBrewResponseSchema,
   authenticatedRouteErrorResponseSchema,
+  bjcpCatalogResponseSchema,
+  bjcpChatSessionResponseSchema,
+  bjcpChatTurnRequestBodySchema,
+  bjcpChatTurnResponseSchema,
+  bjcpClassifyRequestBodySchema,
+  bjcpClassifyResponseSchema,
+  bjcpErrorResponseSchema,
   bjcpIngredientResponseSchema,
   bjcpIngredientsFetchErrorResponseSchema,
   bjcpIngredientsResponseSchema,
+  bjcpStylesResponseSchema,
   brewBottlingContextSchema,
   brewBottlingSelectionSchema,
   brewContainerChangeSchema,
@@ -533,9 +541,17 @@ export const ApiErrorResponse = apiErrorResponseSchema;
 export const AttachDeviceToBrewRequestBody = attachDeviceToBrewRequestBodySchema;
 export const AttachDeviceToBrewResponse = attachDeviceToBrewResponseSchema;
 export const AuthenticatedRouteErrorResponse = authenticatedRouteErrorResponseSchema;
+export const BjcpCatalogResponse = bjcpCatalogResponseSchema;
+export const BjcpChatSessionResponse = bjcpChatSessionResponseSchema;
+export const BjcpChatTurnRequestBody = bjcpChatTurnRequestBodySchema;
+export const BjcpChatTurnResponse = bjcpChatTurnResponseSchema;
+export const BjcpClassifyRequestBody = bjcpClassifyRequestBodySchema;
+export const BjcpClassifyResponse = bjcpClassifyResponseSchema;
+export const BjcpErrorResponse = bjcpErrorResponseSchema;
 export const BjcpIngredientResponse = bjcpIngredientResponseSchema;
 export const BjcpIngredientsFetchErrorResponse = bjcpIngredientsFetchErrorResponseSchema;
 export const BjcpIngredientsResponse = bjcpIngredientsResponseSchema;
+export const BjcpStylesResponse = bjcpStylesResponseSchema;
 export const BrewBottlingContext = brewBottlingContextSchema;
 export const BrewBottlingSelection = brewBottlingSelectionSchema;
 export const BrewContainerChange = brewContainerChangeSchema;

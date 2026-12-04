@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAuthorizedCronRequest } from "@/lib/cron/authorize-cron";
 import { failAbandonedPendingChatMessages } from "@/lib/db/chat-conversations";
+import { bjcpChatStore } from "@/lib/bjcp-chat-service";
 import {
   reconcileFinalizedChatbotUsageEvents,
   reverseAbandonedCreditReservations,
@@ -18,6 +19,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    // Purge expired anonymous transcripts. Never refund uncertain provider spend.
+    await bjcpChatStore.purge();
     const [creditReservations, finalizedUsage, pendingMessages] =
       await Promise.all([
         reverseAbandonedCreditReservations(),

@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "429d157d467fc41f23a07bfe8633943ea40805f1378ae848b85116b61ab9ab73",
-    "migrations": "6d4b4e44c1955b758185faa41edb298ce48b925ffc05ac49e3d0c6cd34051344"
+    "schema": "d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e",
+    "migrations": "5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47"
   },
   "migrations": [
     {
@@ -187,6 +187,14 @@
     {
       "name": "20261110010000_annual_premium_allowances",
       "sha256": "3b5ee6c6056f5a665f400c63ed8839caabeeb2614d956a6ebaa41af108115fe0"
+    },
+    {
+      "name": "20261202220000_add_bjcp_classification_and_chat",
+      "sha256": "7d6b2434e0d93aa37b1bc0abfda1ab8e14790e6879983a0eb7e8550ff0133b5d"
+    },
+    {
+      "name": "20261204053600_enable_bjcp_chat_control_by_default",
+      "sha256": "514ad4c229cca9dbdd8b0cd509fa89f1c96d1198826f3a6ed443c21518b03edf"
     }
   ],
   "models": [
@@ -515,6 +523,476 @@
       "indexes": []
     },
     {
+      "name": "BjcpChatControl",
+      "table": "bjcp_chat_control",
+      "area": "other",
+      "documentation": "Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "enabled",
+          "column": "enabled",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ]
+      ],
+      "indexes": []
+    },
+    {
+      "name": "BjcpChatSession",
+      "table": "bjcp_chat_sessions",
+      "area": "other",
+      "documentation": "Short-lived anonymous identity; never related to a MeadTools account.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "uuid",
+            "args": [
+              4
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "token_hash",
+          "column": "token_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "token_hash"
+            ]
+          ]
+        },
+        {
+          "name": "ip_hash",
+          "column": "ip_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "origin",
+          "column": "origin",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "turn_count",
+          "column": "turn_count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "transcript",
+          "column": "transcript",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": "[]",
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "token_hash"
+        ]
+      ],
+      "indexes": [
+        "@@index([expires_at])"
+      ]
+    },
+    {
+      "name": "BjcpChatTurn",
+      "table": "bjcp_chat_turns",
+      "area": "other",
+      "documentation": "Cost-only admission ledger survives transcript/session deletion. Unknown costs retain their reservation.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "uuid",
+            "args": [
+              4
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "session_id",
+          "column": "session_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "BjcpChatTurn_session"
+          ],
+          "uniqueGroups": [
+            [
+              "session_id",
+              "request_id"
+            ]
+          ]
+        },
+        {
+          "name": "request_id",
+          "column": "request_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "session_id",
+              "request_id"
+            ]
+          ]
+        },
+        {
+          "name": "request_hash",
+          "column": "request_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "ip_hash",
+          "column": "ip_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "model",
+          "column": "model",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "pricing_version",
+          "column": "pricing_version",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reserved_picousd",
+          "column": "reserved_picousd",
+          "type": "BigInt",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "actual_picousd",
+          "column": "actual_picousd",
+          "type": "BigInt",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "accounted_at",
+          "column": "accounted_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "lease_expires_at",
+          "column": "lease_expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "completed_at",
+          "column": "completed_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "response",
+          "column": "response",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "session_id",
+          "request_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([session_id, request_id])",
+        "@@index([created_at])",
+        "@@index([accounted_at])",
+        "@@index([lease_expires_at])",
+        "@@index([ip_hash, lease_expires_at])"
+      ]
+    },
+    {
       "name": "BjcpIngredient",
       "table": "bjcp-ingredients",
       "area": "recipes",
@@ -629,6 +1107,249 @@
         ]
       ],
       "indexes": []
+    },
+    {
+      "name": "BjcpIngredientClassification",
+      "table": "bjcp_ingredient_classifications",
+      "area": "other",
+      "documentation": "Edition-specific classifications; the legacy ingredient category stays unchanged.",
+      "fields": [
+        {
+          "name": "ingredient_id",
+          "column": "ingredient_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "BjcpIngredientClassification_ingredient"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "edition",
+          "column": "edition",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "group",
+          "column": "group",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "legacy_category",
+          "column": "legacy_category",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "process_kind",
+          "column": "process_kind",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "source_url",
+          "column": "source_url",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": true,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "ingredient_id",
+        "edition"
+      ],
+      "unique": [
+        [
+          "ingredient_id",
+          "edition"
+        ]
+      ],
+      "indexes": [
+        "@@id([ingredient_id, edition])",
+        "@@index([edition, status])"
+      ]
+    },
+    {
+      "name": "BjcpRateBucket",
+      "table": "bjcp_rate_buckets",
+      "area": "other",
+      "documentation": "Expiring admission counters shared by every server instance.",
+      "fields": [
+        {
+          "name": "key",
+          "column": "key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "count",
+          "column": "count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "key"
+      ],
+      "unique": [
+        [
+          "key"
+        ]
+      ],
+      "indexes": [
+        "@@index([expires_at])"
+      ]
     },
     {
       "name": "brew_entries",
@@ -12583,6 +13304,38 @@
       "parentCardinality": "1",
       "childCardinality": "0..N",
       "onDelete": "Cascade",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "BjcpChatTurn_session",
+      "child": "BjcpChatTurn",
+      "parent": "BjcpChatSession",
+      "name": "BjcpChatSessionToBjcpChatTurn",
+      "from": [
+        "session_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "BjcpIngredientClassification_ingredient",
+      "child": "BjcpIngredientClassification",
+      "parent": "BjcpIngredient",
+      "name": "BjcpIngredientToBjcpIngredientClassification",
+      "from": [
+        "ingredient_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
     },
     {

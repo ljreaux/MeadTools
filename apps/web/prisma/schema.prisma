@@ -1254,8 +1254,87 @@ model BjcpIngredient {
   label      String?  @unique
   category   String?
   value      String?  @unique
+  classifications BjcpIngredientClassification[]
 
   @@map("bjcp-ingredients")
+}
+
+/// Edition-specific classifications; the legacy ingredient category stays unchanged.
+model BjcpIngredientClassification {
+  ingredient_id String @db.Uuid
+  edition String
+  status String
+  group String?
+  legacy_category String?
+  process_kind String?
+  source_url String?
+  notes String?
+  reviewed_at DateTime? @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  ingredient BjcpIngredient @relation(fields: [ingredient_id], references: [id], onDelete: Restrict)
+
+  @@id([ingredient_id, edition])
+  @@index([edition, status])
+  @@map("bjcp_ingredient_classifications")
+}
+
+/// Short-lived anonymous identity; never related to a MeadTools account.
+model BjcpChatSession {
+  id String @id @default(uuid()) @db.Uuid
+  token_hash String @unique
+  ip_hash String
+  origin String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  expires_at DateTime @db.Timestamptz(6)
+  turn_count Int @default(0)
+  transcript Json @default("[]")
+  turns BjcpChatTurn[]
+
+  @@index([expires_at])
+  @@map("bjcp_chat_sessions")
+}
+
+/// Cost-only admission ledger survives transcript/session deletion. Unknown costs retain their reservation.
+model BjcpChatTurn {
+  id String @id @default(uuid()) @db.Uuid
+  session_id String? @db.Uuid
+  request_id String @db.Uuid
+  request_hash String
+  ip_hash String
+  model String
+  pricing_version String
+  reserved_picousd BigInt
+  actual_picousd BigInt?
+  accounted_at DateTime @default(now()) @db.Timestamptz(6)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  lease_expires_at DateTime @db.Timestamptz(6)
+  completed_at DateTime? @db.Timestamptz(6)
+  response Json?
+  session BjcpChatSession? @relation(fields: [session_id], references: [id], onDelete: SetNull)
+
+  @@unique([session_id, request_id])
+  @@index([created_at])
+  @@index([accounted_at])
+  @@index([lease_expires_at])
+  @@index([ip_hash, lease_expires_at])
+  @@map("bjcp_chat_turns")
+}
+
+/// Expiring admission counters shared by every server instance.
+model BjcpRateBucket {
+  key String @id
+  count Int @default(0)
+  expires_at DateTime @db.Timestamptz(6)
+
+  @@index([expires_at])
+  @@map("bjcp_rate_buckets")
+}
+
+/// Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.
+model BjcpChatControl {
+  id Boolean @id @default(true)
+  enabled Boolean @default(true)
+  @@map("bjcp_chat_control")
 }
 
 model comments {

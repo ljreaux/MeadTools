@@ -23,7 +23,8 @@
     "./routes": "./src/zod/routes.ts",
     "./contracts": "./src/contracts.ts",
     "./schemas": "./src/schemas.ts",
-    "./brew-images": "./src/zod/brew-images.ts"
+    "./brew-images": "./src/zod/brew-images.ts",
+    "./bjcp": "./src/zod/bjcp.ts"
   },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",
@@ -33,7 +34,8 @@
     "@meadtools/credit-accounting": "*",
     "@meadtools/inventory-domain": "*",
     "@meadtools/schemas": "*",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@meadtools/bjcp-domain": "*"
   },
   "devDependencies": {
     "@types/node": "^20.17.14",

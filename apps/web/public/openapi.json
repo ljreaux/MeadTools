@@ -5398,6 +5398,1555 @@
           "error"
         ]
       },
+      "BjcpCatalogResponse": {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "edition": {
+            "type": "string",
+            "enum": [
+              "2026"
+            ]
+          },
+          "catalogVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "ingredients": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "label": {
+                  "nullable": true,
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "value": {
+                  "nullable": true,
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "reviewed",
+                    "unknown",
+                    "ambiguous",
+                    "process"
+                  ]
+                },
+                "group": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "pome",
+                    "grape",
+                    "berry",
+                    "stone",
+                    "fruit",
+                    "spice",
+                    "vegetable",
+                    "malt",
+                    "hops",
+                    "experimental"
+                  ]
+                },
+                "processKind": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "bochet",
+                    "barrel",
+                    "ice_concentration",
+                    "smoke",
+                    "unusual_fermentation"
+                  ]
+                },
+                "sourceUrl": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uri"
+                },
+                "notes": {
+                  "nullable": true,
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "value",
+                "status",
+                "group",
+                "processKind",
+                "sourceUrl",
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "contractVersion",
+          "edition",
+          "catalogVersion",
+          "ingredients"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryAfterSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpChatSessionResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "remainingTurns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt",
+          "remainingTurns"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpChatTurnRequestBody": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "requestId",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpChatTurnResponse": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "classification": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "contractVersion": {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              "edition": {
+                "type": "string",
+                "enum": [
+                  "2026"
+                ]
+              },
+              "rulesVersion": {
+                "type": "string"
+              },
+              "catalogVersion": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "classified",
+                  "needs_clarification"
+                ]
+              },
+              "recommendation": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "M1A",
+                      "M1B",
+                      "M1C",
+                      "M2A",
+                      "M2B",
+                      "M2C",
+                      "M2D",
+                      "M2E",
+                      "M3A",
+                      "M3B",
+                      "M3C",
+                      "M4A",
+                      "M4B",
+                      "M4C",
+                      "M4D",
+                      "M4E",
+                      "M4F"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "requiredInformation": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "optionalInformation": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "url",
+                  "requiredInformation",
+                  "optionalInformation"
+                ],
+                "additionalProperties": false
+              },
+              "baseStyle": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "M1A",
+                      "M1B",
+                      "M1C",
+                      "M2A",
+                      "M2B",
+                      "M2C",
+                      "M2D",
+                      "M2E",
+                      "M3A",
+                      "M3B",
+                      "M3C",
+                      "M4A",
+                      "M4B",
+                      "M4C",
+                      "M4D",
+                      "M4E",
+                      "M4F"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "requiredInformation": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "optionalInformation": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "url",
+                  "requiredInformation",
+                  "optionalInformation"
+                ],
+                "additionalProperties": false
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "M1A",
+                        "M1B",
+                        "M1C",
+                        "M2A",
+                        "M2B",
+                        "M2C",
+                        "M2D",
+                        "M2E",
+                        "M3A",
+                        "M3B",
+                        "M3C",
+                        "M4A",
+                        "M4B",
+                        "M4C",
+                        "M4D",
+                        "M4E",
+                        "M4F"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "requiredInformation": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "optionalInformation": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "name",
+                    "url",
+                    "requiredInformation",
+                    "optionalInformation"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "explanation": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "explanation"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "code",
+                    "question"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "missingDeclarations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "code",
+                    "question"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "caveats": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "entry": {
+                "type": "object",
+                "properties": {
+                  "attributes": {
+                    "default": {
+                      "sweetness": null,
+                      "carbonation": null,
+                      "strength": null,
+                      "abvPercent": null
+                    },
+                    "type": "object",
+                    "properties": {
+                      "sweetness": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "dry",
+                          "semi_sweet",
+                          "sweet"
+                        ]
+                      },
+                      "carbonation": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "still",
+                          "petillant",
+                          "sparkling"
+                        ]
+                      },
+                      "strength": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "hydromel",
+                          "standard",
+                          "sack"
+                        ]
+                      },
+                      "abvPercent": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "sweetness",
+                      "carbonation",
+                      "strength",
+                      "abvPercent"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requiredAdditionalInformation": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "sourcePaths": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "value",
+                        "sourcePaths"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "optionalInformation": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "sourcePaths": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "value",
+                        "sourcePaths"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "allergenInformation": {
+                    "type": "object",
+                    "properties": {
+                      "known": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "complete": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "known",
+                      "complete"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "attributes",
+                  "requiredAdditionalInformation",
+                  "optionalInformation",
+                  "allergenInformation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "contractVersion",
+              "edition",
+              "rulesVersion",
+              "catalogVersion",
+              "status",
+              "recommendation",
+              "baseStyle",
+              "alternatives",
+              "reasons",
+              "sources",
+              "questions",
+              "missingDeclarations",
+              "caveats",
+              "entry"
+            ],
+            "additionalProperties": false
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "remainingTurns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            },
+            "required": [
+              "remainingTurns"
+            ],
+            "additionalProperties": false
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "requestId",
+          "answer",
+          "classification",
+          "questions",
+          "usage",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpClassifyRequestBody": {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "edition": {
+            "type": "string",
+            "enum": [
+              "2026"
+            ]
+          },
+          "ingredients": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "catalog"
+                      ]
+                    },
+                    "bjcpIngredientId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "prominence": {
+                      "default": "unknown",
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "background",
+                        "noticeable",
+                        "dominant",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "bjcpIngredientId"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "custom"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "group": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "pome",
+                        "grape",
+                        "berry",
+                        "stone",
+                        "fruit",
+                        "spice",
+                        "vegetable",
+                        "malt",
+                        "hops",
+                        "experimental"
+                      ]
+                    },
+                    "prominence": {
+                      "default": "unknown",
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "background",
+                        "noticeable",
+                        "dominant",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name",
+                    "group"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "compositionComplete": {
+            "default": null,
+            "nullable": true,
+            "type": "boolean"
+          },
+          "attributes": {
+            "default": {
+              "sweetness": null,
+              "carbonation": null,
+              "strength": null,
+              "abvPercent": null
+            },
+            "type": "object",
+            "properties": {
+              "sweetness": {
+                "default": null,
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "dry",
+                  "semi_sweet",
+                  "sweet"
+                ]
+              },
+              "carbonation": {
+                "default": null,
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "still",
+                  "petillant",
+                  "sparkling"
+                ]
+              },
+              "strength": {
+                "default": null,
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "hydromel",
+                  "standard",
+                  "sack"
+                ]
+              },
+              "abvPercent": {
+                "default": null,
+                "nullable": true,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "honeyVarieties": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "caramelizedHoney": {
+            "type": "object",
+            "properties": {
+              "used": {
+                "type": "boolean"
+              },
+              "prominence": {
+                "default": "unknown",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "background",
+                  "noticeable",
+                  "dominant",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "used"
+            ],
+            "additionalProperties": false
+          },
+          "aging": {
+            "type": "object",
+            "properties": {
+              "woodCharacter": {
+                "default": "unknown",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "background",
+                  "noticeable",
+                  "dominant",
+                  "unknown"
+                ]
+              },
+              "priorContentsCharacter": {
+                "default": "unknown",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "background",
+                  "noticeable",
+                  "dominant",
+                  "unknown"
+                ]
+              },
+              "woodType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "barrelType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "priorContents": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "additionalProperties": false
+          },
+          "polish": {
+            "type": "object",
+            "properties": {
+              "intended": {
+                "default": false,
+                "description": "True when explicitly described as Polish mead; preserve on follow-ups even when the variety or distinctive character is unknown.",
+                "type": "boolean"
+              },
+              "variety": {
+                "default": null,
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "czworniak",
+                  "trojniak",
+                  "dwojniak",
+                  "poltorak"
+                ]
+              },
+              "waterVolumesPerHoneyVolume": {
+                "default": null,
+                "nullable": true,
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 100
+              },
+              "ageMonths": {
+                "default": null,
+                "nullable": true,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1200
+              },
+              "distinctiveCharacter": {
+                "default": null,
+                "nullable": true,
+                "type": "boolean"
+              },
+              "traditionalIngredients": {
+                "default": null,
+                "nullable": true,
+                "type": "boolean"
+              },
+              "fruitJuiceReplacesWaterPercent": {
+                "default": null,
+                "nullable": true,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "otherProcesses": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "experimental": {
+                  "nullable": true,
+                  "type": "boolean"
+                },
+                "prominence": {
+                  "default": "unknown",
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "background",
+                    "noticeable",
+                    "dominant",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "description",
+                "experimental"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "experimentalDescription": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "heat": {
+            "type": "string",
+            "enum": [
+              "none",
+              "mild",
+              "medium",
+              "hot"
+            ]
+          },
+          "allergens": {
+            "default": {
+              "known": [],
+              "complete": false
+            },
+            "type": "object",
+            "properties": {
+              "known": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                }
+              },
+              "complete": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "known",
+              "complete"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "contractVersion",
+          "edition",
+          "ingredients"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpClassifyResponse": {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "edition": {
+            "type": "string",
+            "enum": [
+              "2026"
+            ]
+          },
+          "rulesVersion": {
+            "type": "string"
+          },
+          "catalogVersion": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "classified",
+              "needs_clarification"
+            ]
+          },
+          "recommendation": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "M1A",
+                  "M1B",
+                  "M1C",
+                  "M2A",
+                  "M2B",
+                  "M2C",
+                  "M2D",
+                  "M2E",
+                  "M3A",
+                  "M3B",
+                  "M3C",
+                  "M4A",
+                  "M4B",
+                  "M4C",
+                  "M4D",
+                  "M4E",
+                  "M4F"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "requiredInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "optionalInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "name",
+              "url",
+              "requiredInformation",
+              "optionalInformation"
+            ],
+            "additionalProperties": false
+          },
+          "baseStyle": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "M1A",
+                  "M1B",
+                  "M1C",
+                  "M2A",
+                  "M2B",
+                  "M2C",
+                  "M2D",
+                  "M2E",
+                  "M3A",
+                  "M3B",
+                  "M3C",
+                  "M4A",
+                  "M4B",
+                  "M4C",
+                  "M4D",
+                  "M4E",
+                  "M4F"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "requiredInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "optionalInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "name",
+              "url",
+              "requiredInformation",
+              "optionalInformation"
+            ],
+            "additionalProperties": false
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "M1A",
+                    "M1B",
+                    "M1C",
+                    "M2A",
+                    "M2B",
+                    "M2C",
+                    "M2D",
+                    "M2E",
+                    "M3A",
+                    "M3B",
+                    "M3C",
+                    "M4A",
+                    "M4B",
+                    "M4C",
+                    "M4D",
+                    "M4E",
+                    "M4F"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "requiredInformation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "optionalInformation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "url",
+                "requiredInformation",
+                "optionalInformation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "explanation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "question"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "missingDeclarations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "question"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "entry": {
+            "type": "object",
+            "properties": {
+              "attributes": {
+                "default": {
+                  "sweetness": null,
+                  "carbonation": null,
+                  "strength": null,
+                  "abvPercent": null
+                },
+                "type": "object",
+                "properties": {
+                  "sweetness": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "dry",
+                      "semi_sweet",
+                      "sweet"
+                    ]
+                  },
+                  "carbonation": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "still",
+                      "petillant",
+                      "sparkling"
+                    ]
+                  },
+                  "strength": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "hydromel",
+                      "standard",
+                      "sack"
+                    ]
+                  },
+                  "abvPercent": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "sweetness",
+                  "carbonation",
+                  "strength",
+                  "abvPercent"
+                ],
+                "additionalProperties": false
+              },
+              "requiredAdditionalInformation": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "sourcePaths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "value",
+                    "sourcePaths"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "optionalInformation": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "sourcePaths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "value",
+                    "sourcePaths"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "allergenInformation": {
+                "type": "object",
+                "properties": {
+                  "known": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "known",
+                  "complete"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "attributes",
+              "requiredAdditionalInformation",
+              "optionalInformation",
+              "allergenInformation"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "contractVersion",
+          "edition",
+          "rulesVersion",
+          "catalogVersion",
+          "status",
+          "recommendation",
+          "baseStyle",
+          "alternatives",
+          "reasons",
+          "sources",
+          "questions",
+          "missingDeclarations",
+          "caveats",
+          "entry"
+        ],
+        "additionalProperties": false
+      },
+      "BjcpStylesResponse": {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "edition": {
+            "type": "string",
+            "enum": [
+              "2026"
+            ]
+          },
+          "rulesVersion": {
+            "type": "string"
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "M1A",
+                    "M1B",
+                    "M1C",
+                    "M2A",
+                    "M2B",
+                    "M2C",
+                    "M2D",
+                    "M2E",
+                    "M3A",
+                    "M3B",
+                    "M3C",
+                    "M4A",
+                    "M4B",
+                    "M4C",
+                    "M4D",
+                    "M4E",
+                    "M4F"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "requiredInformation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "optionalInformation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "url",
+                "requiredInformation",
+                "optionalInformation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "contractVersion",
+          "edition",
+          "rulesVersion",
+          "styles"
+        ],
+        "additionalProperties": false
+      },
       "BjcpIngredientsResponse": {
         "type": "array",
         "items": {
@@ -10791,6 +12340,24 @@
           "value": {
             "type": "string",
             "nullable": true
+          },
+          "category2026": {
+            "type": "string",
+            "enum": [
+              "pome",
+              "grape",
+              "berry",
+              "stone",
+              "fruit",
+              "spice",
+              "vegetable",
+              "malt",
+              "hops",
+              "experimental",
+              "bochet",
+              "barrel"
+            ],
+            "nullable": true
           }
         },
         "required": [
@@ -13417,6 +14984,551 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VerifyTokenFailureErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bjcp/catalog": {
+      "get": {
+        "operationId": "get-bjcp-catalog",
+        "summary": "Read the versioned BJCP ingredient catalog",
+        "description": "Public 2026 classifications with stable BJCP UUIDs and explicit uncertainty. Requires edition=2026.",
+        "tags": [
+          "BJCP"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2026"
+              ]
+            },
+            "description": "BJCP guideline edition; currently 2026 only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpCatalogResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HTTP 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bjcp/classify": {
+      "post": {
+        "operationId": "post-bjcp-classify",
+        "summary": "Classify a mead under BJCP 2026",
+        "description": "Deterministic and read-only; no model or account required. Unknown facts return clarification questions with HTTP 200.",
+        "tags": [
+          "BJCP"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BjcpClassifyRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpClassifyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "HTTP 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HTTP 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "HTTP 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bjcp/styles": {
+      "get": {
+        "operationId": "get-bjcp-styles",
+        "summary": "Read 2026 BJCP mead styles",
+        "description": "Public official category links and separate entry requirements. Requires edition=2026.",
+        "tags": [
+          "BJCP"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2026"
+              ]
+            },
+            "description": "BJCP guideline edition; currently 2026 only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpStylesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bjcp/chat/sessions": {
+      "post": {
+        "operationId": "post-bjcp-chat-sessions",
+        "summary": "Create an anonymous BJCP chat session",
+        "description": "Initial description plus two follow-ups (three messages total). Restricted BJCP 2026 helper. Requires an approved Origin.",
+        "tags": [
+          "BJCP"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact allowlisted helper origin."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpChatSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "HTTP 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HTTP 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "HTTP 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bjcp/chat/turns": {
+      "post": {
+        "operationId": "post-bjcp-chat-turns",
+        "summary": "Classify a described mead through anonymous chat",
+        "description": "Restricted BJCP 2026 helper. Requires an approved Origin and a BJCP session bearer token. Each session allows an initial description and two follow-ups.",
+        "tags": [
+          "BJCP"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Bearer bjcp_[A-Za-z0-9_-]{43}$"
+            },
+            "description": "Anonymous BJCP session bearer token, not a MeadTools account token."
+          },
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact allowlisted helper origin."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BjcpChatTurnRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpChatTurnResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "HTTP 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HTTP 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "HTTP 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bjcp/chat/sessions/current": {
+      "delete": {
+        "operationId": "delete-bjcp-chat-sessions-current",
+        "summary": "Delete the current BJCP chat session",
+        "description": "Restricted BJCP 2026 helper. Requires an approved Origin and a BJCP session bearer token.",
+        "tags": [
+          "BJCP"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Bearer bjcp_[A-Za-z0-9_-]{43}$"
+            },
+            "description": "Anonymous BJCP session bearer token, not a MeadTools account token."
+          },
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact allowlisted helper origin."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "HTTP 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HTTP 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "HTTP 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BjcpErrorResponse"
                 }
               }
             }

@@ -1,5 +1,5 @@
 <svg width="1044pt" height="2696pt"
- viewBox="0.00 0.00 1044.00 2696.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Billing &amp; premium"><metadata>{&quot;schema&quot;:&quot;429d157d467fc41f23a07bfe8633943ea40805f1378ae848b85116b61ab9ab73&quot;,&quot;migrations&quot;:&quot;6d4b4e44c1955b758185faa41edb298ce48b925ffc05ac49e3d0c6cd34051344&quot;}</metadata>
+ viewBox="0.00 0.00 1044.00 2696.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Billing &amp; premium"><metadata>{&quot;schema&quot;:&quot;d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e&quot;,&quot;migrations&quot;:&quot;5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47&quot;}</metadata>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 2667)">
 <polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-2667 1015.37,-2667 1015.37,28.8 -28.8,28.8"/>
 <!-- credit_accounts&#45;&gt;users -->

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const baselineCanonicalSha256 =
-  "255cacfbda1651afe1d948c4cab574035a351e9c46b03c38cab9b803c40a6c3c";
+  "3dd4f8ebdfa234313710c330b8953de8fe686c1f6b24237c404baf00a56f1ce4";
 const retainedHistoricalPathsCanonicalSha256 =
   "04af6c89cd661d8d14053ee217d9121e02a835ba0241109c2bb55b21ec2d347e";
 
@@ -165,6 +165,8 @@ test("approved API changes preserve the retained historical endpoint documentati
     }>;
   };
   const pathsWithoutApprovedAdditions = structuredClone(document.paths);
+  // #620 adds an explicitly reviewed public BJCP namespace.
+  for (const path of ["/bjcp/catalog", "/bjcp/styles", "/bjcp/classify", "/bjcp/chat/sessions", "/bjcp/chat/sessions/current", "/bjcp/chat/turns"]) delete pathsWithoutApprovedAdditions[path];
   // Bottling adds private reviewed output selections to the existing entry writes.
   pathsWithoutApprovedAdditions["/brews/{brew_id}/entries"].post!.description = "Adds a timeline entry to a brew. STAGE_CHANGE entries are handled by updating the brew stage and return the refreshed brew.";
   pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/{entry_id}"].patch!.description = "Updates a timeline entry for a brew. Stage change entries only allow datetime and note edits.";

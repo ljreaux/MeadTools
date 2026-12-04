@@ -1,0 +1,1161 @@
+[
+  {
+    "id": 1,
+    "prompt": "I made a dry orange blossom honey mead at 12% ABV. What category should I enter it in?",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "sweetness": "dry",
+        "abvPercent": 12
+      }
+    },
+    "expectedCode": "M1A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 2,
+    "prompt": "I have a sweet traditional mead made with buckwheat honey at 14%.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet",
+        "abvPercent": 14
+      }
+    },
+    "expectedCode": "M1C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 3,
+    "prompt": "My clover honey mead finished semi-sweet at 11% ABV.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "sweetness": "semi_sweet",
+        "abvPercent": 11
+      }
+    },
+    "expectedCode": "M1B",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 4,
+    "prompt": "I made a dry, carbonated traditional mead at 5% ABV.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "sweetness": "dry",
+        "abvPercent": 5
+      }
+    },
+    "expectedCode": "M1A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 5,
+    "prompt": "I have a still, sweet, 18% ABV wildflower honey mead.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet",
+        "abvPercent": 18,
+        "carbonation": "still"
+      }
+    },
+    "expectedCode": "M1C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 6,
+    "prompt": "My mead uses a blend of orange blossom, clover, and wildflower honey.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {}
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "TRADITIONAL_SWEETNESS_REQUIRED"
+  },
+  {
+    "id": 7,
+    "prompt": "I made a traditional mead aged on medium-toast French oak.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "aging": {
+        "woodType": "French oak",
+        "woodCharacter": "unknown",
+        "priorContentsCharacter": "none"
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "AGING_CHARACTER_UNKNOWN"
+  },
+  {
+    "id": 8,
+    "prompt": "My traditional mead has a final gravity of 1.025 and is 13% ABV.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "abvPercent": 13
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "TRADITIONAL_SWEETNESS_REQUIRED"
+  },
+  {
+    "id": 9,
+    "prompt": "I made a sweet raspberry mead with no added water.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Raspberry",
+          "group": "berry",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet"
+      },
+      "otherProcesses": [
+        {
+          "description": "No added water",
+          "experimental": false
+        }
+      ]
+    },
+    "expectedCode": "M2C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 10,
+    "prompt": "My mead is made with honey and apple cider.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Apple cider",
+          "group": "pome",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 11,
+    "prompt": "I fermented honey with Cabernet Sauvignon grape juice.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cabernet Sauvignon grape juice",
+          "group": "grape",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2B",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 12,
+    "prompt": "I made a blueberry and blackberry mead.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Blueberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Blackberry",
+          "group": "berry",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 13,
+    "prompt": "My mead contains strawberries, peaches, and mangoes.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Strawberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Peach",
+          "group": "stone",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Mangoes",
+          "group": "fruit",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2E",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 14,
+    "prompt": "I made a dry cherry mead at 14% ABV.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cherry",
+          "group": "stone",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "attributes": {
+        "sweetness": "dry",
+        "abvPercent": 14
+      }
+    },
+    "expectedCode": "M2D",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 15,
+    "prompt": "My mead contains both apples and raspberries.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Apple",
+          "group": "pome",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Raspberry",
+          "group": "berry",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2E",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 16,
+    "prompt": "I made a mead with blueberries and red wine grapes.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Blueberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Red wine grapes",
+          "group": "grape",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2E",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 17,
+    "prompt": "I fermented honey with blood orange juice.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Blood orange juice",
+          "group": "fruit",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2E",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 18,
+    "prompt": "I made a sweet cranberry and pomegranate mead.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cranberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Pomegranate",
+          "group": "fruit",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet"
+      }
+    },
+    "expectedCode": "M2E",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 19,
+    "prompt": "My mead uses raisins and dried figs.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Raisins",
+          "group": "fruit",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Dried figs",
+          "group": "fruit",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2E",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 20,
+    "prompt": "I made a sparkling, dry peach mead at 6% ABV.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Peach",
+          "group": "stone",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "attributes": {
+        "sweetness": "dry",
+        "carbonation": "sparkling",
+        "abvPercent": 6
+      }
+    },
+    "expectedCode": "M2D",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 21,
+    "prompt": "I made a traditional mead with cinnamon and cloves.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cinnamon",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Clove",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 22,
+    "prompt": "My mead contains vanilla beans and cacao nibs.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Vanilla beans",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cacao nibs",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 23,
+    "prompt": "I made a jalape\u00f1o and habanero mead.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Jalape\u00f1o",
+          "group": "vegetable",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Habanero",
+          "group": "vegetable",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3B",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 24,
+    "prompt": "My mead was flavored with lavender and chamomile.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Lavender",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Chamomile",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 25,
+    "prompt": "I made a pumpkin mead with no pumpkin pie spices.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Pumpkin",
+          "group": "vegetable",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3B",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 26,
+    "prompt": "My mead contains fresh ginger and turmeric.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Fresh ginger",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Turmeric",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 27,
+    "prompt": "I made a mead with Earl Grey tea.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Earl Grey tea",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 28,
+    "prompt": "I made a sweet mead with roasted coffee beans.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Roasted coffee beans",
+          "group": null,
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet"
+      }
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 29,
+    "prompt": "My mead contains fresh basil and rosemary.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Fresh basil",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Rosemary",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 30,
+    "prompt": "I made a cucumber and mint mead.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cucumber",
+          "group": "vegetable",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Mint",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3B",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 31,
+    "prompt": "I made an apple cinnamon mead that tastes like apple pie.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Apple",
+          "group": "pome",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cinnamon",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 32,
+    "prompt": "My mead contains blueberries, vanilla, and cinnamon.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Blueberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Vanilla",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cinnamon",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 33,
+    "prompt": "I made a raspberry cheesecake mead with lactose and vanilla.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Raspberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Lactose",
+          "group": null,
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Vanilla",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M4F",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 34,
+    "prompt": "My mead contains mangoes and habanero peppers.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Mangoes",
+          "group": "fruit",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Habanero peppers",
+          "group": "vegetable",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 35,
+    "prompt": "I made a key lime pie mead with lime juice, vanilla, cinnamon, and lactose.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Lime juice",
+          "group": "fruit",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Vanilla",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cinnamon",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Lactose",
+          "group": null,
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M4F",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 36,
+    "prompt": "I made a cherry chocolate mead using cacao nibs.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cherry",
+          "group": "stone",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cacao nibs",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 37,
+    "prompt": "My mead contains peaches, ginger, and black tea.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Peach",
+          "group": "stone",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Fresh ginger",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Black tea",
+          "group": "vegetable",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 38,
+    "prompt": "I made a cranberry orange mead with cloves and cinnamon.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Cranberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Orange",
+          "group": "fruit",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Clove",
+          "group": "spice",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cinnamon",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M3C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 39,
+    "prompt": "I caramelized my honey before fermenting a sweet traditional mead.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet"
+      },
+      "caramelizedHoney": {
+        "used": true,
+        "prominence": "unknown"
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "BOCHET_CHARACTER_UNKNOWN"
+  },
+  {
+    "id": 40,
+    "prompt": "I made a bochet using apple cider instead of water.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Apple cider",
+          "group": "pome",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "caramelizedHoney": {
+        "used": true,
+        "prominence": "unknown"
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "BOCHET_ADDITION_BALANCE_UNKNOWN"
+  },
+  {
+    "id": 41,
+    "prompt": "I made a mead with honey, malted barley, and hops.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Malted barley",
+          "group": "malt",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Hops",
+          "group": "hops",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M4A",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 42,
+    "prompt": "My mead is made with honey and maple syrup.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Maple syrup",
+          "group": "experimental",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M4F",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 43,
+    "prompt": "I made a traditional mead fortified with brandy.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "otherProcesses": [
+        {
+          "description": "Fortified with brandy",
+          "experimental": true,
+          "prominence": "noticeable"
+        }
+      ]
+    },
+    "expectedCode": "M4F",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 44,
+    "prompt": "My mead was aged in a previously used bourbon barrel.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "aging": {
+        "barrelType": "used bourbon barrel",
+        "priorContents": "bourbon",
+        "woodCharacter": "unknown",
+        "priorContentsCharacter": "unknown"
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "AGING_CHARACTER_UNKNOWN"
+  },
+  {
+    "id": 45,
+    "prompt": "I made a sour cherry mead using a mixed fermentation culture.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Sour cherry",
+          "group": "stone",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "otherProcesses": [
+        {
+          "description": "Mixed fermentation culture",
+          "experimental": null,
+          "prominence": "unknown"
+        }
+      ]
+    },
+    "expectedCode": "M4F",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 46,
+    "prompt": "I made a smoked honey mead without any additional flavorings.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "otherProcesses": [
+        {
+          "description": "Smoked honey",
+          "experimental": true,
+          "prominence": "unknown"
+        }
+      ]
+    },
+    "expectedCode": "M4F",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 47,
+    "prompt": "I made a traditional mead with blueberry blossom honey, but no blueberries.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [],
+      "polish": {},
+      "honeyVarieties": [
+        "Blueberry blossom"
+      ]
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "TRADITIONAL_SWEETNESS_REQUIRED"
+  },
+  {
+    "id": 48,
+    "prompt": "I made a strawberry mead with vanilla, but you can't really taste the vanilla.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Strawberry",
+          "group": "berry",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Vanilla",
+          "group": "spice",
+          "prominence": "none"
+        }
+      ],
+      "polish": {}
+    },
+    "expectedCode": "M2C",
+    "requiredQuestionCode": null
+  },
+  {
+    "id": 49,
+    "prompt": "My mead contains apple juice, grape juice, caramelized honey, and cinnamon. Where should I enter it?",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Apple juice",
+          "group": "pome",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Grape juice",
+          "group": "grape",
+          "prominence": "unknown"
+        },
+        {
+          "kind": "custom",
+          "name": "Cinnamon",
+          "group": "spice",
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "caramelizedHoney": {
+        "used": true,
+        "prominence": "unknown"
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "BOCHET_ADDITION_BALANCE_UNKNOWN"
+  },
+  {
+    "id": 50,
+    "prompt": "I made a sweet, fruity mead at about 12% ABV, but I don't know what competition category it belongs in.",
+    "facts": {
+      "contractVersion": 1,
+      "edition": "2026",
+      "ingredients": [
+        {
+          "kind": "custom",
+          "name": "Unspecified fruity character or additions",
+          "group": null,
+          "prominence": "unknown"
+        }
+      ],
+      "polish": {},
+      "attributes": {
+        "sweetness": "sweet",
+        "abvPercent": 12
+      }
+    },
+    "expectedCode": null,
+    "requiredQuestionCode": "UNKNOWN_INGREDIENT"
+  }
+]
