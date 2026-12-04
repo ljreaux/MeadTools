@@ -1,10 +1,12 @@
 "use client";
+
+import { calculateGoFermFromYeastAmount } from "@meadtools/brew-domain/planned-additions";
+import { primaryStageState, type PrimaryStageState } from "@meadtools/brew-domain/stage-panels";
 import { reportBrewInventoryError } from "@/lib/brews/inventoryUiError";
 import { loggedYeastAmountG } from "@meadtools/brew-domain";
 
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import type { NutrientKey } from "@/types/nutrientData";
 import type { StagePanelProps } from "../stageConfig";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,19 +17,14 @@ import {
 } from "@/components/ui/accordion";
 import { BREW_ENTRY_TYPE } from "@/lib/brewEnums";
 import { entryPayload } from "@/lib/utils/entryPayload";
-import { parseNumber } from "@/lib/utils/validateInput";
 import { LogYeastDialog } from "@/components/brews/LogYeastDialog";
 import {
-  buildAdditiveLines,
-  buildIngredientLines,
-  buildNoteLines,
   formatGravity,
   formatLoggedAmount,
   formatNumber,
   formatVolume,
   getAdditiveAmount,
   getIngredientAmount,
-  latestLoggedItem,
   LogRecipeNoteDialog,
   StatusTile,
   WarningsPanel,
@@ -47,147 +44,7 @@ const goFermOptions = [
   { value: "sterol-flash", label: "nuteResults.gfTypes.gfSterol" }
 ] as const;
 
-function calculateGoFermFromYeastAmount(
-  type: string,
-  yeastAmountG?: number | null
-) {
-  if (
-    typeof yeastAmountG !== "number" ||
-    !Number.isFinite(yeastAmountG) ||
-    yeastAmountG <= 0
-  ) {
-    return null;
-  }
-
-  const multiplier = type === "sterol-flash" ? 1.2 : 1.25;
-  const waterMultiplier = type === "sterol-flash" ? 10 : 20;
-  const amount = Math.round(yeastAmountG * multiplier * 100) / 100;
-
-  return {
-    amount,
-    water: Math.round(amount * waterMultiplier * 100) / 100
-  };
-}
-
 type PlannedAddition = PlannedAdditionDialogItem;
-
-const nutrientLabels: Record<NutrientKey, string> = {
-  fermO: "Fermaid O",
-  fermK: "Fermaid K",
-  dap: "DAP",
-  other: "Other"
-};
-
-function loggedNutrientAdditionForIndex(
-  additions: StagePanelProps["ctx"]["recipe"]["actual"]["additions"],
-  index: number
-) {
-  return latestLoggedItem(
-    additions.filter(
-      (addition) =>
-        addition.source === "recipe_nutrient" &&
-        typeof addition.meta?.nutrientAdditionIndex === "number" &&
-        addition.meta.nutrientAdditionIndex === index
-    )
-  );
-}
-
-function loggedNutrientComponents(
-  addition: ReturnType<typeof loggedNutrientAdditionForIndex>,
-  fallback: Array<{ key: string; name: string; amount: number; unit: string }>
-) {
-  const components = addition?.meta?.components;
-  if (!Array.isArray(components)) return fallback;
-
-  return fallback.map((planned) => {
-    const actual = components.find(
-      (component) => component?.key === planned.key
-    );
-    const amount = actual?.amount;
-    return {
-      ...planned,
-      amount:
-        typeof amount === "number" && Number.isFinite(amount)
-          ? amount
-          : planned.amount,
-      unit:
-        typeof actual?.unit === "string" && actual.unit
-          ? actual.unit
-          : planned.unit
-    };
-  });
-}
-
-function getEstimatedFg(ctx: StagePanelProps["ctx"]) {
-  const value = parseNumber(ctx.recipe.recipeData?.fg ?? "");
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
-function getNutrientRows(ctx: StagePanelProps["ctx"]) {
-  const plan = ctx.recipe.nutrientPlan;
-  if (!plan) return [];
-
-  const keys: NutrientKey[] = ["fermO", "fermK", "dap", "other"];
-  const selected = plan.effectiveData.selected.selectedNutrients;
-  const per = plan.derived.nutrientAdditions.perAddition;
-  const totals = plan.derived.nutrientAdditions.totalGrams;
-  const otherName = plan.effectiveData.settings.other.name.trim();
-  const loggedCount = ctx.recipe.actual.loggedNutrientAdditionCount ?? 0;
-  const plannedCount = Math.max(
-    0,
-    Math.floor(plan.derived.numberOfAdditions || 0)
-  );
-  const hasComponentLogs = keys.some(
-    (key) => (ctx.recipe.actual.loggedNutrientGrams[key] ?? 0) > 0
-  );
-  const remaining = keys.reduce<Record<NutrientKey, number>>(
-    (acc, key) => {
-      const logged = hasComponentLogs
-        ? (ctx.recipe.actual.loggedNutrientGrams[key] ?? 0)
-        : Math.min(loggedCount, plannedCount) * (per[key] ?? 0);
-      acc[key] = Math.max(0, (totals[key] ?? 0) - logged);
-      return acc;
-    },
-    { fermO: 0, fermK: 0, dap: 0, other: 0 }
-  );
-  const hasRemaining = keys.some((key) => remaining[key] > 0.01);
-  const suggestedRowsRemaining = Math.max(
-    plannedCount - loggedCount,
-    hasRemaining ? 1 : 0
-  );
-  const targetCount = Math.max(
-    plannedCount,
-    loggedCount + (hasRemaining ? 1 : 0)
-  );
-
-  const buildComponents = (divisor: number, useRemaining: boolean) =>
-    keys
-      .filter((key) => selected[key])
-      .map((key) => {
-        const amountSource = useRemaining
-          ? remaining[key] / Math.max(1, divisor)
-          : per[key];
-        const amount = Number.isFinite(amountSource) ? amountSource : 0;
-        return {
-          key,
-          name: key === "other" && otherName ? otherName : nutrientLabels[key],
-          amount,
-          unit: "g",
-          plannedAmount: amount
-        };
-      })
-      .filter((component) => component.amount > 0);
-
-  return Array.from({ length: targetCount }, (_, index) => {
-    const rowIndex = index + 1;
-    const useRemaining = rowIndex > loggedCount;
-    return {
-      index: rowIndex,
-      isExtra: rowIndex > plannedCount,
-      components: buildComponents(suggestedRowsRemaining, useRemaining)
-    };
-  }).filter((row) => row.components.length > 0);
-}
 
 export function PrimaryStagePanel({
   t,
@@ -209,94 +66,30 @@ export function PrimaryStagePanel({
   } | null>(null);
   const [loggingMissingIngredients, setLoggingMissingIngredients] =
     React.useState(false);
-  const primaryLines = React.useMemo(
-    () =>
-      buildIngredientLines(ctx.recipe.primaryIngredients, {
-        secondaryOnly: true
-      }),
-    [ctx.recipe.primaryIngredients]
+  const state = React.useMemo(
+    () => primaryStageState(ctx.recipe, ctx.brew.current_volume_liters),
+    [ctx.recipe, ctx.brew.current_volume_liters]
   );
-  const additiveLines = React.useMemo(
-    () => buildAdditiveLines(ctx.recipe.additives),
-    [ctx.recipe.additives]
-  );
-  const primaryNotes = React.useMemo(
-    () => buildNoteLines(ctx.recipe.primaryNotes),
-    [ctx.recipe.primaryNotes]
-  );
-  const nutrientRows = React.useMemo(() => getNutrientRows(ctx), [ctx]);
-
-  const loggedIngredientIds = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedRecipeIngredientIds),
-    [ctx.recipe.actual.loggedRecipeIngredientIds]
-  );
-  const loggedAdditiveIds = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedRecipeAdditiveIds),
-    [ctx.recipe.actual.loggedRecipeAdditiveIds]
-  );
-  const loggedNoteIds = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedRecipePrimaryNoteIds),
-    [ctx.recipe.actual.loggedRecipePrimaryNoteIds]
-  );
-  const loggedNutrientIndexes = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedNutrientAdditionIndexes),
-    [ctx.recipe.actual.loggedNutrientAdditionIndexes]
-  );
-
-  const missingIngredients = React.useMemo(
-    () =>
-      primaryLines.filter(
-        (line) => !loggedIngredientIds.has(String(line.line.lineId))
-      ),
-    [primaryLines, loggedIngredientIds]
-  );
-
+  const {
+    missingIngredients,
+    suggestedOg,
+    nutrientBasis,
+    hasNutrientBasis,
+    ogDiffersFromSuggestion,
+    estimatedFg,
+    finalGravity,
+    fgOutsideEstimate,
+    hasPlannedGoFerm,
+    hasLoggedGoFerm,
+    hasLoggedOg,
+    hasLoggedYeast,
+    hasCurrentVolume: hasLoggedSecondaryVolume,
+    pitchPending,
+    nutrientsPending,
+    fgPending,
+    transferPending
+  } = { ...state, nutrientBasis: ctx.recipe.actual.nutrientBasis };
   const canEdit = status === "current" && !readOnly;
-  const recipeOg = ctx.recipe.derived?.gravity.ogPrimary ?? null;
-  const suggestedOg = ctx.recipe.actual.suggestedOriginalGravity ?? recipeOg;
-  const nutrientBasis = ctx.recipe.actual.nutrientBasis;
-  const hasNutrientBasis = Boolean(nutrientBasis);
-  const ogDiffersFromSuggestion = Boolean(
-    nutrientBasis &&
-    typeof suggestedOg === "number" &&
-    Number.isFinite(suggestedOg) &&
-    Math.abs(nutrientBasis.basis.chosenOg - suggestedOg) > 0.0005
-  );
-  const estimatedFg = getEstimatedFg(ctx);
-  const finalGravity = ctx.recipe.actual.finalGravity?.gravity ?? null;
-  const fgDelta =
-    typeof finalGravity === "number" && estimatedFg != null
-      ? Math.abs(finalGravity - estimatedFg)
-      : null;
-  const fgOutsideEstimate = typeof fgDelta === "number" && fgDelta > 0.005;
-  const ingredientDoneCount = primaryLines.length - missingIngredients.length;
-  const additiveDoneCount = additiveLines.filter((line) =>
-    loggedAdditiveIds.has(String(line.line.lineId))
-  ).length;
-  const notesDoneCount = primaryNotes.filter((item) =>
-    loggedNoteIds.has(String(item.note.lineId))
-  ).length;
-  const nutrientDoneCount =
-    ctx.recipe.actual.loggedNutrientAdditionCount ?? loggedNutrientIndexes.size;
-  const hasRemainingNutrients = Object.values(
-    ctx.recipe.actual.remainingNutrientGrams ?? {}
-  ).some(
-    (amount) =>
-      typeof amount === "number" && Number.isFinite(amount) && amount > 0.01
-  );
-  const goFerm = ctx.recipe.nutrientPlan?.derived.goFerm;
-  const hasPlannedGoFerm =
-    typeof goFerm?.amount === "number" &&
-    Number.isFinite(goFerm.amount) &&
-    goFerm.amount > 0;
-  const hasLoggedGoFerm = Boolean(ctx.recipe.actual.goFermAddition);
-  const hasLoggedOg = Boolean(ctx.recipe.actual.originalGravity);
-  const hasLoggedYeast = Boolean(ctx.recipe.actual.yeastAddition);
-  const hasLoggedFg = Boolean(ctx.recipe.actual.finalGravity);
-  const hasLoggedSecondaryVolume =
-    typeof ctx.brew.current_volume_liters === "number" &&
-    Number.isFinite(ctx.brew.current_volume_liters) &&
-    ctx.brew.current_volume_liters > 0;
   const locale = i18n.resolvedLanguage;
   const fmtNumber = (value?: number | null, decimals = 2) =>
     formatNumber(value, decimals, locale);
@@ -310,47 +103,35 @@ export function PrimaryStagePanel({
   const fmtLoggedAmount = (
     addition?: { amount: number | null; unit: string | null } | null
   ) => formatLoggedAmount(addition, locale);
-  const nutrientDisabledReason = !hasNutrientBasis
-    ? t("brews.primary.nutrientsNeedOg", "Log OG first.")
-    : !hasLoggedYeast
-      ? t(
-          "brews.primary.nutrientsNeedYeast",
-          "Log yeast before nutrient additions."
-        )
-      : hasPlannedGoFerm && !hasLoggedGoFerm
+  const nutrientDisabledReason =
+    state.nutrientBlock === "needOg"
+      ? t("brews.primary.nutrientsNeedOg", "Log OG first.")
+      : state.nutrientBlock === "needYeast"
         ? t(
-            "brews.primary.nutrientsNeedGoFermDecision",
-            "Log Go-Ferm or mark it not used before nutrient additions."
+            "brews.primary.nutrientsNeedYeast",
+            "Log yeast before nutrient additions."
           )
-        : null;
+        : state.nutrientBlock === "needGoFerm"
+          ? t(
+              "brews.primary.nutrientsNeedGoFermDecision",
+              "Log Go-Ferm or mark it not used before nutrient additions."
+            )
+          : null;
   const actualYeastAmountG = loggedYeastAmountG(ctx.recipe.actual.yeastAddition);
-  const yeastRowTitle =
-    ctx.recipe.actual.yeastAddition?.name ||
-    [ctx.recipe.yeast?.brand, ctx.recipe.yeast?.strain]
-      .filter(Boolean)
-      .join(" ");
-  const yeastRowAmount =
-    typeof ctx.recipe.actual.yeastAddition?.amount === "number"
-      ? `${fmtNumber(ctx.recipe.actual.yeastAddition.amount)} ${getUnitLabel(t, ctx.recipe.actual.yeastAddition.unit || "g")}`
-      : typeof ctx.recipe.yeast?.plannedAmountG === "number"
-        ? `${fmtNumber(ctx.recipe.yeast.plannedAmountG)} g`
-        : null;
+  const yeastRowTitle = state.yeast.name;
+  const yeastRowAmount = state.yeast.amount
+    ? state.yeast.logged
+      ? `${fmtNumber(state.yeast.amount.value)} ${getUnitLabel(t, state.yeast.amount.unit)}`
+      : `${fmtNumber(state.yeast.amount.value)} g`
+    : null;
+  const goFerm = ctx.recipe.nutrientPlan?.derived.goFerm;
   const plannedGoFermType =
     ctx.recipe.nutrientPlan?.effectiveData.inputs.goFermType || "Go-Ferm";
-  const actualYeastGoFerm = calculateGoFermFromYeastAmount(
-    plannedGoFermType,
-    actualYeastAmountG
-  );
-  const defaultGoFermAmount = actualYeastGoFerm?.amount ?? goFerm?.amount;
-  const defaultGoFermWater = actualYeastGoFerm?.water ?? goFerm?.water;
+  const defaultGoFermAmount = state.goFerm?.amount ?? goFerm?.amount;
+  const defaultGoFermWater = state.goFerm?.waterMl ?? goFerm?.water;
   const loggedGoFerm = ctx.recipe.actual.goFermAddition;
   const loggedGoFermUsed = loggedGoFerm?.meta?.goFermUsed !== false;
-  const loggedGoFermWater =
-    typeof loggedGoFerm?.meta?.actualWaterAmount === "number"
-      ? loggedGoFerm.meta.actualWaterAmount
-      : typeof loggedGoFerm?.meta?.plannedWaterAmount === "number"
-        ? loggedGoFerm.meta.plannedWaterAmount
-        : null;
+  const loggedGoFermWater = state.goFerm?.loggedWaterMl ?? null;
   const goFermRowTitle =
     loggedGoFerm?.name || t("brews.primary.goFerm", "Go-Ferm");
   const goFermRowAmount =
@@ -386,10 +167,9 @@ export function PrimaryStagePanel({
         plannedWaterUnit: "mL"
       }
     });
-  const nextNutrientRow = nutrientRows.find(
-    (row) => row.index > nutrientDoneCount
-  );
-  const openNutrientRow = (row: (typeof nutrientRows)[number]) => {
+  const nextNutrientRow = state.nextNutrient;
+  // Only unlogged rows are opened, so their components are the planned ones.
+  const openNutrientRow = (row: Pick<PrimaryStageState["nutrients"][number], "index" | "components">) => {
     const total = row.components.reduce((sum, item) => sum + item.amount, 0);
     setAdditionDialog({
       title: t("brews.primary.logNutrients", "Log nutrients"),
@@ -451,32 +231,13 @@ export function PrimaryStagePanel({
       setLoggingMissingIngredients(false);
     }
   };
-  const pitchPending =
-    !hasNutrientBasis ||
-    !hasLoggedYeast ||
-    (hasPlannedGoFerm && !hasLoggedGoFerm);
-  const nutrientsPending = !pitchPending && hasRemainingNutrients;
-  const fgPending = !pitchPending && !nutrientsPending && !hasLoggedFg;
-  const transferPending =
-    !pitchPending &&
-    !nutrientsPending &&
-    !fgPending &&
-    !hasLoggedSecondaryVolume;
-  const workflowFocus = pitchPending
-    ? t("brews.primary.focusPitch", "Pitch yeast and record starting details")
-    : nutrientsPending
-      ? t("brews.primary.focusNutrients", "Keep up with nutrient additions")
-      : fgPending
-        ? t(
-            "brews.primary.focusFg",
-            "Take final gravity when fermentation is finished"
-          )
-        : transferPending
-          ? t(
-              "brews.primary.focusTransfer",
-              "Transfer to secondary and record the new volume"
-            )
-          : t("brews.primary.focusReady", "Ready to move to secondary");
+  const workflowFocus = {
+    pitch: t("brews.primary.focusPitch", "Pitch yeast and record starting details"),
+    nutrients: t("brews.primary.focusNutrients", "Keep up with nutrient additions"),
+    fg: t("brews.primary.focusFg", "Take final gravity when fermentation is finished"),
+    transfer: t("brews.primary.focusTransfer", "Transfer to secondary and record the new volume"),
+    ready: t("brews.primary.focusReady", "Ready to move to secondary")
+  }[state.focus];
 
   const openReading = () => {
     helpers.openAddEntry?.({
@@ -748,7 +509,7 @@ export function PrimaryStagePanel({
         <AccordionItem value="ingredients">
           <AccordionTrigger>
             {t("brews.primary.ingredients", "Primary ingredients")} ·{" "}
-            {ingredientDoneCount}/{primaryLines.length}
+            {state.ingredientsDone}/{state.ingredients.length}
           </AccordionTrigger>
           <AccordionContent>
             <div className="space-y-2">
@@ -763,25 +524,16 @@ export function PrimaryStagePanel({
               >
                 {t("brews.primary.logMissing", "Log missing")}
               </Button>
-              {primaryLines.length ? (
+              {state.ingredients.length ? (
                 <ul className="space-y-1">
-                  {primaryLines.map((item) => {
-                    const isLogged = loggedIngredientIds.has(
-                      String(item.line.lineId)
-                    );
-                    const loggedAddition = latestLoggedItem(
-                      ctx.recipe.actual.additionsByRecipeIngredientId[
-                        String(item.line.lineId)
-                      ]
-                    );
+                  {state.ingredients.map((item) => {
+                    const isLogged = item.isLogged;
+                    const loggedAddition = item.logged;
                     const { amount, unit } = getIngredientAmount(item.line);
                     return (
                       <WorkRow
                         key={item.line.lineId}
-                        title={getBrewItemLabel(
-                          t,
-                          loggedAddition?.name || item.name
-                        )}
+                        title={getBrewItemLabel(t, item.name)}
                         detail={
                           item.secondary
                             ? `${t("brews.planned.altAmount", "Alt")}: ${item.secondary}`
@@ -798,7 +550,7 @@ export function PrimaryStagePanel({
                               "brews.primary.logIngredient",
                               "Log ingredient"
                             ),
-                            name: item.name,
+                            name: item.recipeName,
                             kind: "INGREDIENT",
                             source: "recipe_ingredient",
                             amount,
@@ -827,28 +579,19 @@ export function PrimaryStagePanel({
         <AccordionItem value="additives">
           <AccordionTrigger>
             {t("brews.primary.additives", "Planned additives")} ·{" "}
-            {additiveDoneCount}/{additiveLines.length}
+            {state.additivesDone}/{state.additives.length}
           </AccordionTrigger>
           <AccordionContent>
-            {additiveLines.length ? (
+            {state.additives.length ? (
               <ul className="space-y-1">
-                {additiveLines.map((item) => {
-                  const isLogged = loggedAdditiveIds.has(
-                    String(item.line.lineId)
-                  );
-                  const loggedAddition = latestLoggedItem(
-                    ctx.recipe.actual.additionsByRecipeAdditiveId[
-                      String(item.line.lineId)
-                    ]
-                  );
+                {state.additives.map((item) => {
+                  const isLogged = item.isLogged;
+                  const loggedAddition = item.logged;
                   const { amount, unit } = getAdditiveAmount(item.line);
                   return (
                     <WorkRow
                       key={item.line.lineId}
-                      title={getBrewItemLabel(
-                        t,
-                        loggedAddition?.name || item.name
-                      )}
+                      title={getBrewItemLabel(t, item.name)}
                       amount={fmtLoggedAmount(loggedAddition) ?? item.amount}
                       isLogged={isLogged}
                       disabled={!canEdit}
@@ -857,7 +600,7 @@ export function PrimaryStagePanel({
                       onLog={() =>
                         setAdditionDialog({
                           title: t("brews.primary.logAdditive", "Log additive"),
-                          name: item.name,
+                          name: item.recipeName,
                           kind: "OTHER",
                           source: "recipe_additive",
                           amount,
@@ -883,11 +626,11 @@ export function PrimaryStagePanel({
 
         <AccordionItem value="nutrients">
           <AccordionTrigger>
-            {t("brews.primary.nutrients", "Nutrients")} · {nutrientDoneCount}/
-            {nutrientRows.length}
+            {t("brews.primary.nutrients", "Nutrients")} · {state.nutrientsDone}/
+            {state.nutrients.length}
           </AccordionTrigger>
           <AccordionContent>
-            {nutrientRows.length ? (
+            {state.nutrients.length ? (
               <div className="space-y-2">
                 <div className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
                   {t(
@@ -895,9 +638,7 @@ export function PrimaryStagePanel({
                     "This schedule uses logged OG, linked primary additions, yeast, and Go-Ferm. Change the schedule settings in the recipe builder for now."
                   )}
                 </div>
-                {hasNutrientBasis &&
-                ctx.recipe.actual.missingActualPrimaryIngredientIds.length >
-                  0 ? (
+                {state.nutrientsUsingPlannedIngredients ? (
                   <div className="rounded-md border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-muted-foreground">
                     {t(
                       "brews.primary.nutrientsUsingPlannedIngredients",
@@ -905,13 +646,7 @@ export function PrimaryStagePanel({
                     )}
                   </div>
                 ) : null}
-                {nutrientDoneCount >=
-                  Math.max(
-                    0,
-                    Math.floor(
-                      ctx.recipe.nutrientPlan?.derived.numberOfAdditions || 0
-                    )
-                  ) && hasRemainingNutrients ? (
+                {state.nutrientsRemainingAfterPlan ? (
                   <div className="rounded-md border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-muted-foreground">
                     {t(
                       "brews.primary.nutrientsRemainingAfterPlan",
@@ -920,19 +655,9 @@ export function PrimaryStagePanel({
                   </div>
                 ) : null}
                 <ul className="space-y-1">
-                  {nutrientRows.map((row) => {
-                    const isLogged = row.index <= nutrientDoneCount;
-                    const loggedAddition = loggedNutrientAdditionForIndex(
-                      ctx.recipe.actual.additions,
-                      row.index
-                    );
-                    const displayComponents = isLogged
-                      ? loggedNutrientComponents(loggedAddition, row.components)
-                      : row.components;
-                    const total = displayComponents.reduce(
-                      (sum, item) => sum + item.amount,
-                      0
-                    );
+                  {state.nutrients.map((row) => {
+                    const { isLogged, total } = row;
+                    const displayComponents = row.components;
                     return (
                       <WorkRow
                         key={row.index}
@@ -975,13 +700,13 @@ export function PrimaryStagePanel({
         <AccordionItem value="notes">
           <AccordionTrigger>
             {t("brews.primary.recipeNotes", "Recipe primary notes")} ·{" "}
-            {notesDoneCount}/{primaryNotes.length}
+            {state.notesDone}/{state.notes.length}
           </AccordionTrigger>
           <AccordionContent>
-            {primaryNotes.length ? (
+            {state.notes.length ? (
               <ul className="space-y-1">
-                {primaryNotes.map((item) => {
-                  const isLogged = loggedNoteIds.has(String(item.note.lineId));
+                {state.notes.map((item) => {
+                  const isLogged = item.isLogged;
                   return (
                     <WorkRow
                       key={item.note.lineId}

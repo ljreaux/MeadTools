@@ -4,7 +4,13 @@ import { useBrewStockChoice } from "@/components/brews/BrewStockField";
 import { useBrewInventory } from "@/components/brews/BrewInventoryProvider";
 import { reportBrewInventoryError } from "@/lib/brews/inventoryUiError";
 import { YeastPacketWeightField } from "./YeastPacketWeightField";
-import { loggedYeastAmountG } from "@meadtools/brew-domain";
+import {
+  hasValidPacketWeight,
+  normalizeNitrogenRequirement,
+  yeastPitchAddition,
+  yeastPitchDefaults,
+  yeastPitchName
+} from "@meadtools/brew-domain";
 
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -48,30 +54,6 @@ type LogYeastInput = {
   meta?: Record<string, any>;
   datetime?: string;
 };
-
-function yeastDisplayName(brand: string, strain: string) {
-  return [brand, strain].map((part) => part.trim()).filter(Boolean).join(" ");
-}
-
-function plannedName(planned?: BrewPlannedYeast | null) {
-  return planned ? yeastDisplayName(planned.brand, planned.strain) : "";
-}
-
-const nitrogenRequirements: NitrogenRequirement[] = [
-  "Very Low",
-  "Low",
-  "Medium",
-  "High",
-  "Very High"
-];
-
-function normalizeNitrogenRequirement(
-  value?: string | null
-): NitrogenRequirement {
-  return nitrogenRequirements.includes(value as NitrogenRequirement)
-    ? (value as NitrogenRequirement)
-    : "Low";
-}
 
 export function LogYeastDialog({
   open,
@@ -119,30 +101,14 @@ export function LogYeastDialog({
   React.useEffect(() => {
     if (!open) return;
 
-    const plannedYeast =
-      planned?.yeastId != null
-        ? yeastList.find((yeast) => yeast.id === planned.yeastId) ?? null
-        : yeastList.find(
-            (yeast) => yeast.brand === planned?.brand && yeast.name === planned?.strain
-          ) ?? null;
-
-    setSelectedYeast(forceManual ? null : plannedYeast);
-    setUnit("g");
+    const defaults = yeastPitchDefaults(planned ?? null, yeastList, forceManual);
+    setSelectedYeast(yeastList.find((yeast) => yeast.id === defaults.yeastId) ?? null);
+    setUnit(defaults.unit);
     setPacketWeightG("");
-    setBrand(forceManual ? "Other" : planned?.brand || plannedYeast?.brand || "Other");
-    setStrain(forceManual ? "" : planned?.strain || plannedYeast?.name || "");
-    setAmount(
-      !forceManual && typeof planned?.plannedAmountG === "number"
-        ? String(planned.plannedAmountG)
-        : ""
-    );
-    setNitrogenRequirement(
-      normalizeNitrogenRequirement(
-        forceManual
-          ? planned?.nitrogenRequirement
-          : plannedYeast?.nitrogen_requirement ?? planned?.nitrogenRequirement
-      )
-    );
+    setBrand(defaults.brand);
+    setStrain(defaults.strain);
+    setAmount(defaults.amount === undefined ? "" : String(defaults.amount));
+    setNitrogenRequirement(defaults.nitrogenRequirement);
     setNote("");
     setDatetime(new Date());
   }, [forceManual, open, planned, yeastList]);
@@ -162,15 +128,13 @@ export function LogYeastDialog({
     setSelectedYeast(yeast);
     setBrand(yeast.brand);
     setStrain(yeast.name);
-    setNitrogenRequirement(
-      normalizeNitrogenRequirement(yeast.nitrogen_requirement)
-    );
+    setNitrogenRequirement(normalizeNitrogenRequirement(yeast.nitrogen_requirement));
   };
 
-  const actualName = yeastDisplayName(brand === "Other" ? "" : brand, strain);
-  const validPacketWeight = unit !== "units" || (loggedYeastAmountG({
-    amount: parseNumber(amount), unit, meta: { packetWeightG: parseNumber(packetWeightG) },
-  }) ?? 0) > 0;
+  const actualName = yeastPitchName({ brand, strain });
+  const validPacketWeight = hasValidPacketWeight({
+    amount: parseNumber(amount), unit, packetWeightG: parseNumber(packetWeightG),
+  });
   const stockChoice = useBrewStockChoice({
     name: actualName,
     kind: "YEAST",
@@ -178,47 +142,26 @@ export function LogYeastDialog({
     unit,
     meta: { yeastId: selectedYeast?.id },
   });
-  const matchesPlanned =
-    !forceManual &&
-    planned != null &&
-    (selectedYeast?.id === planned.yeastId ||
-      (brand === planned.brand && strain.trim() === planned.strain));
-
   const save = async () => {
-    const trimmedName = actualName.trim();
-    if (!trimmedName || !validPacketWeight) return;
-
     const parsedAmount = amount.trim() ? parseNumber(amount) : undefined;
+    const addition = yeastPitchAddition({
+      planned: planned ?? null,
+      manual: forceManual,
+      brand,
+      strain,
+      yeastId: selectedYeast?.id ?? null,
+      nitrogenRequirement,
+      amount: parsedAmount,
+      unit,
+      packetWeightG: parseNumber(packetWeightG),
+      note,
+      datetime: datetime.toISOString()
+    });
+    if (!addition) return;
 
     setIsSaving(true);
     try {
-      await onSave({
-        inventory: stockChoice.selection(),
-        name: trimmedName,
-        amount:
-          typeof parsedAmount === "number" && Number.isFinite(parsedAmount)
-            ? parsedAmount
-            : undefined,
-        unit,
-        note: note.trim() || undefined,
-        datetime: datetime.toISOString(),
-        kind: "YEAST",
-        source: matchesPlanned ? "recipe_yeast" : "manual_yeast",
-        meta: {
-          packetWeightG: unit === "units" ? parseNumber(packetWeightG) : undefined,
-          yeastId: selectedYeast?.id ?? null,
-          brand: brand === "Other" ? null : brand,
-          strain: strain.trim(),
-          nitrogenRequirement:
-            nitrogenRequirement,
-          plannedName: plannedName(planned),
-          plannedAmount: planned?.plannedAmountG,
-          plannedUnit: planned ? "g" : undefined,
-          plannedYeastId: planned?.yeastId,
-          plannedBrand: planned?.brand,
-          plannedStrain: planned?.strain
-        }
-      });
+      await onSave({ inventory: stockChoice.selection(), ...addition });
     } catch (error) {
       reportBrewInventoryError(error, t);
     } finally {

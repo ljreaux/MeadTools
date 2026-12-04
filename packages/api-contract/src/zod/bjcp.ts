@@ -1,0 +1,10 @@
+import { z } from "zod";
+import { bjcpAnonymousLimits, bjcpClassificationInputSchema, bjcpClassificationResultSchema, bjcpCatalogSchema, bjcpStyleSchema } from "@meadtools/bjcp-domain";
+export const bjcpClassifyRequestBodySchema = bjcpClassificationInputSchema;
+export const bjcpClassifyResponseSchema = bjcpClassificationResultSchema;
+export const bjcpCatalogResponseSchema = bjcpCatalogSchema;
+export const bjcpStylesResponseSchema = z.object({ contractVersion: z.literal(1), edition: z.literal("2026"), rulesVersion: z.string(), styles: z.array(bjcpStyleSchema) });
+export const bjcpErrorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string(), retryAfterSeconds: z.number().int().nonnegative().optional() }) });
+export const bjcpChatSessionResponseSchema = z.object({ token: z.string(), expiresAt: z.iso.datetime(), remainingTurns: z.number().int().min(0).max(bjcpAnonymousLimits.turnsPerSession) });
+export const bjcpChatTurnRequestBodySchema = z.object({ requestId: z.uuid(), message: z.string().trim().min(1).max(2000) }).strict();
+export const bjcpChatTurnResponseSchema = z.object({ requestId: z.uuid(), answer: z.string(), classification: bjcpClassificationResultSchema.nullable(), questions: z.array(z.string()), usage: z.object({ remainingTurns: z.number().int().min(0).max(bjcpAnonymousLimits.turnsPerSession) }), expiresAt: z.iso.datetime() });

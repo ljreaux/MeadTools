@@ -1,8 +1,21 @@
+import { bjcpAgentTools, bjcpToolDefinitions, bjcpToolNames, executeBjcpTool, isBjcpTool, type BjcpCatalogLookup, type BjcpToolExecution, type BjcpToolName } from "./bjcp-tools";
+export * from "./bjcp-tools";
+import {
+  publicReadAgentTools,
+  publicReadToolDefinitions,
+  publicReadToolNames,
+  isPublicReadTool,
+  executePublicReadTool,
+  type PublicReadAdapter,
+  type PublicReadName
+} from "./public-reads";
+export * from "./public-reads";
 import {
   calculatorTools,
   calculatorToolDefinitions,
   calculatorToolNames,
   isCalculatorTool,
+  isHostedCalculatorTool,
   executeCalculatorTool,
   type CalculatorToolName
 } from "./calculator-tools";
@@ -361,7 +374,7 @@ export type CatalogAgentToolExecution =
 export const ingredientSearchAgentTool = {
   name: "search_ingredients" as const,
   description:
-    "Return the complete compact MeadTools ingredient catalog (under 200 entries) with canonical name, category, catalog ID, and Brix. Use it once before drafting with a named fermentable ingredient other than water or honey. Do not use it for culinary or process additions such as spices, vanilla, cocoa nibs, oak, tea, tannin, enzymes, or finings. Choose the best semantic match yourself from the returned list, including plural, regional, or descriptive wording, and use its returned values exactly.",
+    "For BJCP classification, pass edition=2026 and optional query/limit to discover BJCP UUIDs and versioned groups (not brewing integer IDs). With empty input, return the complete compact MeadTools ingredient catalog (under 200 entries) with canonical name, category, catalog ID, and Brix. Use it once before drafting with a named fermentable ingredient other than water or honey. Do not use it for culinary or process additions such as spices, vanilla, cocoa nibs, oak, tea, tannin, enzymes, or finings. Choose the best semantic match yourself from the returned list, including plural, regional, or descriptive wording, and use its returned values exactly.",
   inputSchema: ingredientCatalogInputSchema
 };
 
@@ -480,6 +493,7 @@ export function createWikiAgentTools(
 export const wikiAgentTools = createWikiAgentTools();
 
 export type HostedAgentTool =
+  | (typeof bjcpAgentTools)[number]
   | (typeof calculatorTools)[number]
   | RecipeAgentTool
   | GravityTargetAgentTool
@@ -489,10 +503,13 @@ export type HostedAgentTool =
   | typeof additiveSearchAgentTool
   | typeof yeastSearchAgentTool
   | typeof recordRecipePlanAgentTool
-  | (typeof accountReadAgentTools)[number];
+  | (typeof accountReadAgentTools)[number]
+  | (typeof publicReadAgentTools)[number];
 export const hostedAgentTools: readonly HostedAgentTool[] = [
-  ...calculatorTools,
+  ...calculatorTools.filter((tool) => isHostedCalculatorTool(tool.name)),
+  ...bjcpAgentTools,
   ...accountReadAgentTools,
+  ...publicReadAgentTools,
   recordRecipePlanAgentTool,
   ...recipeAgentTools,
   gravityTargetAgentTool,
@@ -506,7 +523,9 @@ export const hostedAgentTools: readonly HostedAgentTool[] = [
 export type HostedAgentToolDefinition = {
   name:
     | CalculatorToolName
+    | BjcpToolName
     | AccountReadName
+    | PublicReadName
     | RecipeAgentToolName
     | WikiAgentToolName
     | CatalogAgentToolName
@@ -523,8 +542,10 @@ export type HostedAgentToolDefinition = {
  */
 export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
   [
-    ...calculatorToolDefinitions,
+    ...calculatorToolDefinitions.filter((tool) => isHostedCalculatorTool(tool.name)),
+    ...bjcpToolDefinitions,
     ...accountReadToolDefinitions,
+    ...publicReadToolDefinitions,
     {
       name: recordRecipePlanToolName,
       description: descriptionFor(recordRecipePlanToolName),
@@ -633,7 +654,7 @@ export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
       description: descriptionFor("search_ingredients"),
       parameters: {
         type: "object",
-        properties: {},
+        properties: {edition: {type: "string", enum: ["2026"]}, query: {type: "string", maxLength: 160}, limit: {type: "integer", minimum: 1, maximum: 20}},
         additionalProperties: false
       }
     },
@@ -686,8 +707,10 @@ export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
 
 /** Reviewed remote MCP allowlist; private reads require an authenticated adapter. */
 export const mcpAgentToolNames = [
+  ...bjcpToolNames,
   ...calculatorToolNames,
   ...mcpAccountReadToolNames,
+  ...publicReadToolNames,
   "search_ingredients",
   "search_additives",
   "search_yeasts",
@@ -699,8 +722,48 @@ export const mcpAgentToolNames = [
 
 export type McpAgentToolName = (typeof mcpAgentToolNames)[number];
 
+/** Human-readable discovery metadata shared by remote MCP adapters. */
+const mcpToolTitles = {
+  classify_bjcp_mead: "Classify a BJCP mead",
+  lookup_bjcp_styles: "Look up BJCP styles",
+  calculate_juice_sugar: "Calculate juice sugar",
+  calculate_ingredient_volumes: "Calculate ingredient volumes",
+  evaluate_recipe: "Evaluate a fixed recipe",
+  calculate_abv: "Calculate ABV",
+  convert_brix_gravity: "Convert Brix and specific gravity",
+  estimate_original_gravity: "Estimate original gravity",
+  calculate_sulfite: "Calculate sulfite addition",
+  calculate_sorbate: "Calculate sorbate addition",
+  correct_refractometer: "Correct refractometer reading",
+  correct_hydrometer_temperature: "Correct hydrometer temperature",
+  calculate_blend: "Calculate a blend",
+  calculate_priming_sugar: "Calculate priming sugar",
+  calculate_bottling: "Calculate bottling volumes",
+  calculate_bench_trial: "Calculate a bench trial",
+  search_public_recipes: "Search public recipes",
+  get_public_recipe: "Get a public recipe",
+  search_public_brews: "Search public brews",
+  get_public_brew: "Get a public brew",
+  summarize_public_brews: "Summarize public brews",
+  list_brews: "List my brews",
+  get_brew: "Get my brew",
+  get_brew_timeline: "Get my brew timeline",
+  get_brew_sensor_history: "Get my brew sensor history",
+  summarize_brew_sensor_history: "Summarize my brew sensor history",
+  list_recipes: "List my recipes",
+  get_recipe: "Get my recipe",
+  search_ingredients: "Search ingredients",
+  search_additives: "Search additives",
+  search_yeasts: "Search yeasts",
+  search_wiki: "Search the MeadTools wiki",
+  fetch_wiki_page: "Read a MeadTools wiki page",
+  calculate_gravity_target: "Calculate a gravity target",
+  build_recipe_draft: "Build an unsaved recipe draft"
+} satisfies Record<McpAgentToolName, string>;
+
 export const mcpAgentToolDefinitions = [
   ...calculatorToolDefinitions,
+  ...publicReadToolDefinitions,
   ...hostedAgentToolDefinitions.filter(
     (
       definition
@@ -708,9 +771,10 @@ export const mcpAgentToolDefinitions = [
       name: Extract<McpAgentToolName, HostedAgentToolDefinition["name"]>;
     } =>
       !isCalculatorTool(definition.name) &&
+      !isPublicReadTool(definition.name) &&
       mcpAgentToolNames.some((name) => name === definition.name)
   )
-];
+].map((tool) => ({ ...tool, title: mcpToolTitles[tool.name] }));
 
 /** Keep MCP execution on the same validated domain path as hosted chat. */
 export async function executeMcpAgentTool(
@@ -719,15 +783,21 @@ export async function executeMcpAgentTool(
   options: Pick<
     NonNullable<Parameters<typeof executeHostedAgentTool>[2]>,
     "fetcher" | "ingredientLookup" | "additiveLookup" | "yeastLookup"
-  > & { accountReadAdapter?: AccountReadAdapter } = {}
+  > & {
+    accountReadAdapter?: AccountReadAdapter;
+    publicReadAdapter?: PublicReadAdapter;
+    bjcpCatalogLookup?: BjcpCatalogLookup;
+  } = {}
 ): Promise<HostedAgentToolExecution> {
   if (!mcpAgentToolNames.some((name) => name === toolName)) {
     return { status: "unknown_tool", toolName };
   }
+  if (isCalculatorTool(toolName)) return executeCalculatorTool(toolName, input);
   return executeHostedAgentTool(toolName, input, options);
 }
 
 export type HostedAgentToolExecution =
+  | BjcpToolExecution
   | ReturnType<typeof executeCalculatorTool>
   | RecipeAgentToolExecution
   | RecordRecipePlanAgentToolExecution
@@ -735,7 +805,8 @@ export type HostedAgentToolExecution =
   | BrewActionAgentToolExecution
   | CatalogAgentToolExecution
   | WikiAgentToolExecution
-  | Awaited<ReturnType<typeof executeAccountReadTool>>;
+  | Awaited<ReturnType<typeof executeAccountReadTool>>
+  | Awaited<ReturnType<typeof executePublicReadTool>>;
 
 export async function executeHostedAgentTool(
   toolName: string,
@@ -748,9 +819,15 @@ export async function executeHostedAgentTool(
     yeastLookup?: YeastLookup;
     brewActionTarget?: BrewActionTarget;
     accountReadAdapter?: AccountReadAdapter;
+    publicReadAdapter?: PublicReadAdapter;
+    bjcpCatalogLookup?: BjcpCatalogLookup;
   } = {}
 ): Promise<HostedAgentToolExecution> {
-  if (isCalculatorTool(toolName)) return executeCalculatorTool(toolName, input);
+  if (isBjcpTool(toolName) || (toolName === "search_ingredients" && typeof input === "object" && input !== null && "edition" in input)) return executeBjcpTool(toolName, input, options.bjcpCatalogLookup);
+  if (isHostedCalculatorTool(toolName)) return executeCalculatorTool(toolName, input);
+  if (isPublicReadTool(toolName)) {
+    return executePublicReadTool(toolName, input, options.publicReadAdapter);
+  }
   if (isMcpAccountReadTool(toolName)) {
     return executeAccountReadTool(
       toolName as AccountReadName,

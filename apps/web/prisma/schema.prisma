@@ -22,6 +22,11 @@ model brews {
   sb_alert_sent          Boolean?  @default(false)
   fg_alert_sent          Boolean?  @default(false)
   public                 Boolean   @default(false)
+  /// Owner opt-in: public views may show cost totals, never prices or lines.
+  share_cost_summary     Boolean   @default(false)
+
+  cover_image_id String? @db.Uuid
+  cover_image brew_images? @relation("BrewCover", fields: [cover_image_id], references: [id], onDelete: SetNull)
 
   // brew-tracking additions
   stage                   brew_stage   @default(PLANNED)
@@ -31,7 +36,7 @@ model brews {
   gravity_unit_preference gravity_unit @default(SG)
 
   // relations
-  images brew_images[]
+  images brew_images[] @relation("BrewImages")
   entries brew_entries[]
   recipes recipes?       @relation(fields: [recipe_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users   users?         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -39,6 +44,7 @@ model brews {
   logs    logs[]
   equipment equipment[]
 
+  @@index([cover_image_id])
   @@unique([id, user_id])
   @@index([user_id, start_date])
   @@index([recipe_id])
@@ -135,8 +141,14 @@ model recipes {
   version Int   @default(1)
 
   private               Boolean   @default(false)
+  /// Owner opt-in: public views may show cost totals, never prices or lines.
+  share_cost_summary    Boolean   @default(false)
   lastActivityEmailAt   DateTime? @db.Timestamptz(6)
   activityEmailsEnabled Boolean   @default(false)
+
+  cover_image_id String? @db.Uuid
+  cover_image brew_images? @relation("RecipeCover", fields: [cover_image_id], references: [id], onDelete: SetNull)
+  images brew_images[] @relation("RecipeImages")
 
   brews          brews[]
   devices        devices[]
@@ -145,6 +157,7 @@ model recipes {
   ratings        recipe_ratings[]
   daily_activity recipe_daily_activity[]
   chat_drafts    chat_drafts[]
+  @@index([cover_image_id])
 }
 
 model users {
@@ -162,6 +175,8 @@ model users {
   product_updates_opt_in Boolean?
   /// Claimed before SMTP to keep automated sends at most once per release.
   product_updates_last_emailed_date DateTime? @db.Date
+  /// ISO 4217 code for new inventory prices. No conversion between currencies.
+  inventory_currency String? @db.Char(3)
 
   brew_images              brew_images[]
   brews                    brews[]
@@ -190,7 +205,12 @@ model users {
   mcp_tool_usage          mcp_tool_usage[]
   mcp_draft_handoffs      mcp_draft_handoffs[]
   inventory_stock        inventory_stock[]
+  inventory_meads        inventory_meads[]
+  inventory_bottlings    inventory_bottlings[]
+  inventory_labels       inventory_labels[]
+  inventory_locations    inventory_locations[]
   inventory_operations   inventory_operations[]
+  inventory_cost_exclusions inventory_cost_exclusions[]
   equipment              equipment[]
 }
 
@@ -209,15 +229,51 @@ model inventory_stock {
   reconciliation_required Boolean @default(false)
   created_at      DateTime @default(now()) @db.Timestamptz(6)
   updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  mead_id         String? @db.Uuid
+  bottle_size_liters Decimal? @db.Decimal(16, 6)
+  bottle_size_value Decimal? @db.Decimal(16, 6)
+  bottle_size_unit inventory_quantity_unit?
+  storage_version Int @default(0)
+  /// Moving weighted average per stock unit; null means unknown, never zero.
+  unit_cost       Decimal? @db.Decimal(24, 10)
+  cost_currency   String? @db.Char(3)
 
   user         users @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  mead         inventory_meads? @relation(fields: [mead_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  productions inventory_productions[]
   consumptions inventory_consumptions[]
   adjustments  inventory_adjustments[]
+  allocations inventory_allocations[]
+  storage_events inventory_storage_events[]
+  cost_events inventory_cost_events[]
+  labels inventory_label_links[]
 
   // The compound key enforces ownership and preserves the historical stock unit.
   @@unique([id, user_id, unit])
+  @@unique([id, user_id])
   @@index([user_id, archived_at])
   @@index([user_id, catalog, catalog_id])
+  @@unique([mead_id, bottle_size_liters])
+}
+
+/// User-defined finished-mead entry. A single entry may contain several bottle
+/// sizes and receive stock from multiple bottlings; it is not a required lot.
+model inventory_meads {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     Int
+  name        String @db.VarChar(200)
+  notes       String? @db.VarChar(5000)
+  version     Int @default(0)
+  archived_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  stock inventory_stock[]
+  labels inventory_label_links[]
+
+  @@unique([id, user_id])
+  @@index([user_id, archived_at])
 }
 
 /// One request identity per account, including a saved response for retries.
@@ -231,9 +287,83 @@ model inventory_operations {
 
   user        users @relation(fields: [user_id], references: [id], onDelete: Restrict)
   adjustments inventory_adjustments[]
+  storage_events inventory_storage_events[]
+  cost_events inventory_cost_events[]
 
   @@unique([user_id, operation_key])
   @@unique([id, user_id])
+}
+
+model inventory_labels {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  name String @db.VarChar(100)
+  version Int @default(0)
+  archived_at DateTime? @db.Timestamptz(6)
+  user users @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  links inventory_label_links[]
+  @@unique([id, user_id])
+  @@index([user_id, archived_at])
+}
+
+model inventory_label_links {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  label_id String @db.Uuid
+  stock_id String? @db.Uuid
+  mead_id String? @db.Uuid
+  label inventory_labels @relation(fields: [label_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  stock inventory_stock? @relation(fields: [stock_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  mead inventory_meads? @relation(fields: [mead_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([label_id, stock_id])
+  @@unique([label_id, mead_id])
+  @@index([user_id])
+}
+
+model inventory_locations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  name String @db.VarChar(100)
+  parent_id String? @db.Uuid
+  version Int @default(0)
+  archived_at DateTime? @db.Timestamptz(6)
+  user users @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  parent inventory_locations? @relation("location_tree", fields: [parent_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  children inventory_locations[] @relation("location_tree")
+  allocations inventory_allocations[]
+  @@unique([id, user_id])
+  @@index([user_id, archived_at])
+}
+
+model inventory_allocations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  stock_id String @db.Uuid
+  unit inventory_quantity_unit
+  location_id String @db.Uuid
+  position String @default("") @db.VarChar(200)
+  quantity Decimal @db.Decimal(16,6)
+  stock inventory_stock @relation(fields: [stock_id, user_id, unit], references: [id, user_id, unit], onDelete: Restrict, onUpdate: Restrict)
+  location inventory_locations @relation(fields: [location_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([stock_id, location_id, position])
+  @@index([user_id, location_id])
+}
+
+model inventory_storage_events {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  stock_id String @db.Uuid
+  unit inventory_quantity_unit
+  operation_id String @db.Uuid
+  location_path String @db.VarChar(5000)
+  position String @db.VarChar(200)
+  delta Decimal @db.Decimal(16,6)
+  balance_after Decimal @db.Decimal(16,6)
+  reason String @db.VarChar(32)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  stock inventory_stock @relation(fields: [stock_id, user_id, unit], references: [id, user_id, unit], onDelete: Restrict, onUpdate: Restrict)
+  operation inventory_operations @relation(fields: [operation_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  @@index([user_id, stock_id, created_at])
 }
 
 /// Retain the physical-use identity and deduction after entry/brew deletion.
@@ -251,6 +381,14 @@ model inventory_consumptions {
   reversed_at    DateTime? @db.Timestamptz(6)
   created_at     DateTime @default(now()) @db.Timestamptz(6)
   updated_at     DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  /// Stock average snapshotted when deducted; only an explicit recalculation
+  /// or a correction of this use replaces it.
+  unit_cost      Decimal? @db.Decimal(24, 10)
+  cost_currency  String? @db.Char(3)
+  costed_at      DateTime? @db.Timestamptz(6)
+  /// Owner choice for this use only (e.g. reused bottles in one brew). The
+  /// snapshot is kept, so counting the use again restores its cost.
+  cost_excluded  Boolean @default(false)
 
   stock       inventory_stock @relation(fields: [stock_id, user_id, unit], references: [id, user_id, unit], onDelete: Restrict, onUpdate: Restrict)
   adjustments inventory_adjustments[]
@@ -268,6 +406,7 @@ model inventory_adjustments {
   stock_id       String @db.Uuid
   operation_id   String @db.Uuid
   consumption_id String? @db.Uuid
+  bottling_id    String? @db.Uuid
   kind           String @db.VarChar(32)
   delta          Decimal @db.Decimal(16, 6)
   balance_after  Decimal @db.Decimal(16, 6)
@@ -280,9 +419,62 @@ model inventory_adjustments {
   // Audit stock/unit stays unchanged when a use is corrected to a different item.
   consumption inventory_consumptions? @relation(fields: [consumption_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
 
+  bottling inventory_bottlings? @relation(fields: [bottling_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([bottling_id])
   @@unique([operation_id, stock_id])
   @@index([user_id, stock_id, created_at])
   @@index([consumption_id])
+}
+
+/// Append-only price history explaining each stock average. Private to the
+/// owner; never exposed through public recipe or brew views.
+model inventory_cost_events {
+  id                String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           Int
+  stock_id          String @db.Uuid
+  unit              inventory_quantity_unit
+  operation_id      String @db.Uuid
+  /// receipt (priced or unpriced) or valuation (explicit current unit cost).
+  kind              String @db.VarChar(32)
+  balance_before    Decimal @db.Decimal(16, 6)
+  received          Decimal? @db.Decimal(16, 6)
+  price_amount      Decimal? @db.Decimal(16, 4)
+  price_currency    String? @db.Char(3)
+  price_per_value   Decimal? @db.Decimal(16, 6)
+  price_per_unit    inventory_quantity_unit?
+  applied_unit_cost Decimal? @db.Decimal(24, 10)
+  unit_cost_before  Decimal? @db.Decimal(24, 10)
+  currency_before   String? @db.Char(3)
+  unit_cost_after   Decimal? @db.Decimal(24, 10)
+  currency_after    String? @db.Char(3)
+  note              String? @db.VarChar(5000)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  stock     inventory_stock @relation(fields: [stock_id, user_id, unit], references: [id, user_id, unit], onDelete: Restrict, onUpdate: Restrict)
+  operation inventory_operations @relation(fields: [operation_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([operation_id, stock_id])
+  @@index([user_id, stock_id, created_at])
+}
+
+/// Account-wide "never track cost" choices for ingredients (e.g. tap water),
+/// matched by ingredient identity, never by stock item. Applied when costs are
+/// read, so they win over known prices and cover earlier uses; snapshots stay.
+model inventory_cost_exclusions {
+  id         String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    Int
+  /// Display name as chosen; matching uses name_key or the catalog identity.
+  name       String @db.VarChar(200)
+  name_key   String @db.VarChar(200)
+  catalog    String? @db.VarChar(32)
+  catalog_id String? @db.VarChar(200)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Restrict)
+
+  @@unique([user_id, name_key])
+  @@index([user_id])
 }
 
 model equipment {
@@ -333,6 +525,7 @@ enum inventory_stock_category {
   yeast
   additive
   packaging
+  mead
 }
 
 enum equipment_type {
@@ -442,6 +635,7 @@ model premium_stripe_subscriptions {
   subscription_id      String   @unique @db.VarChar(255)
   status               String   @db.VarChar(32)
   cancel_at_period_end Boolean  @default(false)
+  scheduled_interval String? @db.VarChar(8)
   created_at           DateTime @default(now()) @db.Timestamptz(6)
   updated_at           DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
@@ -458,6 +652,10 @@ model premium_stripe_invoices {
   paid_through      DateTime @db.Timestamptz(6)
   amount_paid_cents Int
   refunded_amount_cents Int @default(0)
+  billing_interval String @default("month") @db.VarChar(8)
+  granted_credits Int @default(1000)
+  allowances_stopped_at DateTime? @db.Timestamptz(6)
+  allowances premium_stripe_allowances[]
   payments premium_stripe_payments[]
   payment_recoveries credit_payment_recoveries[]
   created_at        DateTime @default(now()) @db.Timestamptz(6)
@@ -466,6 +664,18 @@ model premium_stripe_invoices {
 
   @@index([user_id, paid_at])
   @@index([subscription_id, paid_at])
+}
+
+/// Monthly credit deliveries paid for by one annual invoice.
+model premium_stripe_allowances {
+  invoice_id String @db.VarChar(255)
+  allowance_index Int
+  due_at DateTime @db.Timestamptz(6)
+  granted_at DateTime? @db.Timestamptz(6)
+  invoice premium_stripe_invoices @relation(fields: [invoice_id], references: [invoice_id], onDelete: Restrict)
+
+  @@id([invoice_id, allowance_index])
+  @@index([granted_at, due_at])
 }
 
 /// Verified invoice-to-payment mapping for subscription refunds and disputes.
@@ -1044,8 +1254,87 @@ model BjcpIngredient {
   label      String?  @unique
   category   String?
   value      String?  @unique
+  classifications BjcpIngredientClassification[]
 
   @@map("bjcp-ingredients")
+}
+
+/// Edition-specific classifications; the legacy ingredient category stays unchanged.
+model BjcpIngredientClassification {
+  ingredient_id String @db.Uuid
+  edition String
+  status String
+  group String?
+  legacy_category String?
+  process_kind String?
+  source_url String?
+  notes String?
+  reviewed_at DateTime? @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  ingredient BjcpIngredient @relation(fields: [ingredient_id], references: [id], onDelete: Restrict)
+
+  @@id([ingredient_id, edition])
+  @@index([edition, status])
+  @@map("bjcp_ingredient_classifications")
+}
+
+/// Short-lived anonymous identity; never related to a MeadTools account.
+model BjcpChatSession {
+  id String @id @default(uuid()) @db.Uuid
+  token_hash String @unique
+  ip_hash String
+  origin String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  expires_at DateTime @db.Timestamptz(6)
+  turn_count Int @default(0)
+  transcript Json @default("[]")
+  turns BjcpChatTurn[]
+
+  @@index([expires_at])
+  @@map("bjcp_chat_sessions")
+}
+
+/// Cost-only admission ledger survives transcript/session deletion. Unknown costs retain their reservation.
+model BjcpChatTurn {
+  id String @id @default(uuid()) @db.Uuid
+  session_id String? @db.Uuid
+  request_id String @db.Uuid
+  request_hash String
+  ip_hash String
+  model String
+  pricing_version String
+  reserved_picousd BigInt
+  actual_picousd BigInt?
+  accounted_at DateTime @default(now()) @db.Timestamptz(6)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  lease_expires_at DateTime @db.Timestamptz(6)
+  completed_at DateTime? @db.Timestamptz(6)
+  response Json?
+  session BjcpChatSession? @relation(fields: [session_id], references: [id], onDelete: SetNull)
+
+  @@unique([session_id, request_id])
+  @@index([created_at])
+  @@index([accounted_at])
+  @@index([lease_expires_at])
+  @@index([ip_hash, lease_expires_at])
+  @@map("bjcp_chat_turns")
+}
+
+/// Expiring admission counters shared by every server instance.
+model BjcpRateBucket {
+  key String @id
+  count Int @default(0)
+  expires_at DateTime @db.Timestamptz(6)
+
+  @@index([expires_at])
+  @@map("bjcp_rate_buckets")
+}
+
+/// Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.
+model BjcpChatControl {
+  id Boolean @id @default(true)
+  enabled Boolean @default(true)
+  @@map("bjcp_chat_control")
 }
 
 model comments {
@@ -1230,7 +1519,9 @@ enum chat_access_mode {
 model brew_images {
   id String @id @db.Uuid
   brew_id String? @db.Uuid
-  original_brew_id String @db.Uuid
+  original_brew_id String? @db.Uuid
+  recipe_id Int?
+  original_recipe_id Int?
   entry_id String? @db.Uuid
   original_entry_id String? @db.Uuid
   user_id Int
@@ -1249,10 +1540,46 @@ model brew_images {
   created_at DateTime @default(now()) @db.Timestamptz(6)
   updated_at DateTime @updatedAt @db.Timestamptz(6)
   entry brew_entries? @relation(fields: [entry_id], references: [id], onDelete: SetNull)
-  brew brews? @relation(fields: [brew_id], references: [id], onDelete: SetNull)
+  brew brews? @relation("BrewImages", fields: [brew_id], references: [id], onDelete: SetNull)
+  recipe recipes? @relation("RecipeImages", fields: [recipe_id], references: [id], onDelete: SetNull)
+  brew_covers brews[] @relation("BrewCover")
+  recipe_covers recipes[] @relation("RecipeCover")
   user users @relation(fields: [user_id], references: [id], onDelete: NoAction)
+  @@index([recipe_id, status])
   @@index([user_id, status])
   @@index([brew_id, status])
   @@index([entry_id, status])
   @@index([status, cleanup_after])
+}
+
+/// Private production provenance survives source entry/brew deletion.
+/// Source IDs deliberately have no cascading FK; source_snapshot retains context.
+model inventory_bottlings {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  brew_id String @db.Uuid
+  entry_id String @unique @db.Uuid
+  source_name String @db.VarChar(200)
+  source_snapshot Json
+  version Int @default(0)
+  reconciliation_required Boolean @default(false)
+  removed_at DateTime? @db.Timestamptz(6)
+  user users @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  outputs inventory_productions[]
+  adjustments inventory_adjustments[]
+  @@unique([id, user_id])
+  @@index([user_id, brew_id])
+}
+
+model inventory_productions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id Int
+  bottling_id String @db.Uuid
+  stock_id String @db.Uuid
+  row_id String @db.Uuid
+  quantity Int
+  bottling inventory_bottlings @relation(fields: [bottling_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  stock inventory_stock @relation(fields: [stock_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([bottling_id, row_id, stock_id])
+  @@index([user_id, stock_id])
 }

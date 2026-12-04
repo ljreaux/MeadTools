@@ -14,7 +14,7 @@ export const DEFAULT_MAX_PROVIDER_CALLS = 14;
 /** Bounds combined model output across tool calls and the final response. */
 export const DEFAULT_MAX_TOTAL_OUTPUT_TOKENS = 8_000;
 /** Limits the serialized provider context for every completion request. */
-export const DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS = 60_000;
+export const DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS = 160_000;
 /** Stops a turn once cumulative provider-reported token usage becomes excessive. */
 export const DEFAULT_MAX_TOTAL_PROVIDER_TOKENS = 100_000;
 
@@ -79,7 +79,7 @@ export function getChatbotConfig(
       environment.CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS,
       DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS,
       8_000,
-      80_000,
+      DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS,
     ),
     maxTotalProviderTokens: parseBoundedInteger(
       environment.CHATBOT_MAX_TOTAL_PROVIDER_TOKENS,

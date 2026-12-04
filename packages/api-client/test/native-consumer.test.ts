@@ -10,6 +10,126 @@ import {
 
 const clientEntryId = "00000000-0000-4000-8000-000000000001";
 
+test("reads and updates release email consent", async () => {
+  const requests: Array<[string, string, string | undefined]> = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.example",
+    getAccessToken: () => "access-token",
+    fetch: async (url, init) => {
+      assert.equal(init.headers.authorization, "Bearer access-token");
+      requests.push([new URL(url).pathname, init.method, init.body]);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ optedIn: false, prompted: init.method === "PATCH" })
+      };
+    }
+  });
+
+  assert.deepEqual(await client.getReleaseEmailPreferences(), { optedIn: false, prompted: false });
+  assert.deepEqual(await client.updateReleaseEmailPreferences({ optedIn: false }), {
+    optedIn: false, prompted: true
+  });
+  assert.deepEqual(requests, [
+    ["/api/account/release-emails", "GET", undefined],
+    ["/api/account/release-emails", "PATCH", '{"optedIn":false}']
+  ]);
+});
+
+test("reads display-only Premium status and prompt credits", async () => {
+  const paidThrough = "2026-12-25T00:00:00.000Z";
+  const free = {
+    entitled: false,
+    membershipExpired: false,
+    premiumEnabled: false,
+    paidThrough: null,
+    paymentRestricted: false
+  };
+  const active = { ...free, entitled: true, premiumEnabled: true, paidThrough };
+  const expired = { ...free, membershipExpired: true };
+  const { membershipExpired: _expiry, ...legacy } = free;
+  const responses = [
+    { path: "/api/account/premium", body: active },
+    { path: "/api/account/premium", body: expired },
+    { path: "/api/account/premium", body: free },
+    { path: "/api/account/premium", body: legacy },
+    { path: "/api/account/premium", body: { ...free, membershipExpired: "yes" } },
+    { path: "/api/account/credits", body: { availableCredits: -17 } },
+    { path: "/api/account/credits", body: { availableCredits: 0 } },
+    { path: "/api/account/credits", body: { availableCredits: 1.5 } }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.example",
+    getAccessToken: () => "access-token",
+    fetch: async (url, init) => {
+      const next = responses.shift();
+      assert.ok(next);
+      assert.equal(url, `https://meadtools.example${next.path}`);
+      assert.equal(init.method, "GET");
+      assert.equal(init.headers.authorization, "Bearer access-token");
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ...next.body, monthlyPriceCents: 500, kofiJoinUrl: "https://ko-fi.com/meadtools"
+        })
+      };
+    }
+  });
+
+  for (const status of [active, expired, free, legacy]) {
+    assert.deepEqual(await client.getPremiumStatus(), status);
+  }
+  await assert.rejects(client.getPremiumStatus(), MeadToolsContractError);
+  assert.deepEqual(await client.getCreditBalance(), { availableCredits: -17 });
+  assert.deepEqual(await client.getCreditBalance(), { availableCredits: 0 });
+  await assert.rejects(client.getCreditBalance(), MeadToolsContractError);
+  assert.equal(responses.length, 0);
+});
+
+test("account profile reads only profile fields and patches username and avatar independently", async () => {
+  const requests: ApiRequestInit[] = [];
+  const user = {
+    email: "maker@example.com",
+    isGoogleUser: true,
+    public_username: null,
+    google_avatar_url: "https://example.com/avatar.png",
+    show_google_avatar: false
+  };
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.example",
+    getAccessToken: () => "access-token",
+    fetch: async (url, init) => {
+      assert.equal(url, "https://meadtools.example/api/auth/account-info");
+      assert.equal(init.headers.authorization, "Bearer access-token");
+      requests.push(init);
+      const extra = { hydro_token: "private", google_id: "provider-id" };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => init.method === "GET"
+          ? { user: { ...user, ...extra }, recipes: [] }
+          : { ...user, ...extra, ...JSON.parse(init.body ?? "{}") }
+      };
+    }
+  });
+
+  assert.deepEqual(await client.getAccountProfile(), user);
+  assert.deepEqual(await client.updateAccountProfile({ public_username: "  Maker  " }), {
+    public_username: "Maker", show_google_avatar: false
+  });
+  assert.deepEqual(await client.updateAccountProfile({ show_google_avatar: false }), {
+    public_username: null, show_google_avatar: false
+  });
+  await assert.rejects(client.updateAccountProfile({ public_username: "  " }), MeadToolsContractError);
+  await assert.rejects(client.updateAccountProfile({}), MeadToolsContractError);
+  assert.deepEqual(requests.map(({ method, body }) => [method, body]), [
+    ["GET", undefined],
+    ["PATCH", '{"public_username":"Maker"}'],
+    ["PATCH", '{"show_google_avatar":false}']
+  ]);
+});
+
 const accountRecipe = {
   id: 12,
   user_id: 7,
@@ -46,7 +166,8 @@ const brewListItem = {
   recipe_name: "Traditional",
   recipe_private: true,
   entry_count: 0,
-  latest_gravity: null
+  latest_gravity: null,
+  cover_image_id: null
 };
 
 function brewDetail(entries: unknown[] = []) {
@@ -218,4 +339,96 @@ test("client rejects an invalid client entry UUID before transport", async () =>
     MeadToolsContractError
   );
   assert.equal(called, false);
+});
+
+test("mobile reads stock and edits or deletes entries through the shared contract", async () => {
+  const stockId = "00000000-0000-4000-8000-0000000000aa";
+  const requests: Array<{ url: string; init: ApiRequestInit }> = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.example",
+    getAccessToken: () => "access-token",
+    fetch: async (url, init) => {
+      requests.push({ url, init });
+      if (url.endsWith("/api/account/inventory")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            can_manage: true,
+            stock: [{
+              id: stockId,
+              name: "Wildflower honey",
+              category: "honey",
+              catalogReference: null,
+              quantity: { value: 12, unit: "lb" },
+              notes: null,
+              reconciliation_required: false
+            }]
+          })
+        };
+      }
+      if (init.method === "PATCH") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            entry: {
+              id: clientEntryId,
+              brew_id: "brew-1",
+              datetime: "2026-07-03T12:30:00.000Z",
+              type: "NOTE",
+              title: null,
+              note: "Edited",
+              gravity: null,
+              temperature: null,
+              temp_units: null,
+              data: null,
+              user_id: 7
+            }
+          })
+        };
+      }
+      if (init.method === "DELETE" && url.endsWith("/linked")) {
+        return {
+          ok: false,
+          status: 409,
+          json: async () => ({ error: "Review the inventory deduction before changing this use", code: "SELECTION_REQUIRED" })
+        };
+      }
+      if (init.method === "DELETE") {
+        return { ok: true, status: 200, json: async () => ({ message: "Entry deleted successfully." }) };
+      }
+      throw new Error(`Unexpected request: ${init.method} ${url}`);
+    }
+  });
+
+  const overview = await client.getInventoryOverview();
+  assert.equal(overview.can_manage, true);
+  assert.equal(overview.stock[0].quantity.unit, "lb");
+  assert.deepEqual(overview.cost_exclusions, []);
+
+  const updated = await client.updateBrewEntry("brew-1", clientEntryId, { note: "Edited" });
+  assert.equal(updated.entry?.note, "Edited");
+  assert.equal(requests.at(-1)?.init.method, "PATCH");
+  assert.deepEqual(JSON.parse(requests.at(-1)?.init.body ?? "{}"), { note: "Edited" });
+
+  const removed = await client.deleteBrewEntry("brew-1", clientEntryId);
+  assert.equal(removed.message, "Entry deleted successfully.");
+  assert.ok(requests.at(-1)?.url.endsWith(`/api/brews/brew-1/entries/${clientEntryId}`));
+
+  // An inventory-linked entry needs the web's review flow; the code is kept.
+  await assert.rejects(client.deleteBrewEntry("brew-1", "linked"), (error) => {
+    assert.ok(error instanceof MeadToolsApiError);
+    assert.equal(error.status, 409);
+    assert.equal((error.body as { code: string }).code, "SELECTION_REQUIRED");
+    return true;
+  });
+
+  // Invalid edits are rejected before transport.
+  const before = requests.length;
+  await assert.rejects(
+    client.updateBrewEntry("brew-1", clientEntryId, { gravity: "1.050" as unknown as number }),
+    MeadToolsContractError
+  );
+  assert.equal(requests.length, before);
 });
