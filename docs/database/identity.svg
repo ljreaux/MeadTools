@@ -1,5 +1,5 @@
 <svg width="985pt" height="1976pt"
- viewBox="0.00 0.00 985.00 1976.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Identity, authentication &amp; MCP"><metadata>{&quot;schema&quot;:&quot;429d157d467fc41f23a07bfe8633943ea40805f1378ae848b85116b61ab9ab73&quot;,&quot;migrations&quot;:&quot;6d4b4e44c1955b758185faa41edb298ce48b925ffc05ac49e3d0c6cd34051344&quot;}</metadata>
+ viewBox="0.00 0.00 985.00 1976.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Identity, authentication &amp; MCP"><metadata>{&quot;schema&quot;:&quot;c3822a9d91b9f60fc0c48ed8f993f8299708c43191b27eaf03156db2403e1c38&quot;,&quot;migrations&quot;:&quot;ca30bbb71bbf4be42bad7f05c70bf5c27397203e06e0763943e3eb09adb0e118&quot;}</metadata>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 1946.8)">
 <polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-1946.8 956.01,-1946.8 956.01,28.8 -28.8,28.8"/>
 <!-- Account&#45;&gt;User -->

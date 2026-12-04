@@ -47,9 +47,17 @@ import {
   attachDeviceToBrewRequestBodySchema,
   attachDeviceToBrewResponseSchema,
   authenticatedRouteErrorResponseSchema,
+  bjcpCatalogResponseSchema,
+  bjcpChatSessionResponseSchema,
+  bjcpChatTurnRequestBodySchema,
+  bjcpChatTurnResponseSchema,
+  bjcpClassifyRequestBodySchema,
+  bjcpClassifyResponseSchema,
+  bjcpErrorResponseSchema,
   bjcpIngredientResponseSchema,
   bjcpIngredientsFetchErrorResponseSchema,
   bjcpIngredientsResponseSchema,
+  bjcpStylesResponseSchema,
   brewBottlingContextSchema,
   brewBottlingSelectionSchema,
   brewContainerChangeSchema,
@@ -534,9 +542,17 @@ export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
 export type AttachDeviceToBrewRequestBody = z.infer<typeof attachDeviceToBrewRequestBodySchema>;
 export type AttachDeviceToBrewResponse = z.infer<typeof attachDeviceToBrewResponseSchema>;
 export type AuthenticatedRouteErrorResponse = z.infer<typeof authenticatedRouteErrorResponseSchema>;
+export type BjcpCatalogResponse = z.infer<typeof bjcpCatalogResponseSchema>;
+export type BjcpChatSessionResponse = z.infer<typeof bjcpChatSessionResponseSchema>;
+export type BjcpChatTurnRequestBody = z.infer<typeof bjcpChatTurnRequestBodySchema>;
+export type BjcpChatTurnResponse = z.infer<typeof bjcpChatTurnResponseSchema>;
+export type BjcpClassifyRequestBody = z.infer<typeof bjcpClassifyRequestBodySchema>;
+export type BjcpClassifyResponse = z.infer<typeof bjcpClassifyResponseSchema>;
+export type BjcpErrorResponse = z.infer<typeof bjcpErrorResponseSchema>;
 export type BjcpIngredientResponse = z.infer<typeof bjcpIngredientResponseSchema>;
 export type BjcpIngredientsFetchErrorResponse = z.infer<typeof bjcpIngredientsFetchErrorResponseSchema>;
 export type BjcpIngredientsResponse = z.infer<typeof bjcpIngredientsResponseSchema>;
+export type BjcpStylesResponse = z.infer<typeof bjcpStylesResponseSchema>;
 export type BrewBottlingContext = z.infer<typeof brewBottlingContextSchema>;
 export type BrewBottlingSelection = z.infer<typeof brewBottlingSelectionSchema>;
 export type BrewContainerChange = z.infer<typeof brewContainerChangeSchema>;

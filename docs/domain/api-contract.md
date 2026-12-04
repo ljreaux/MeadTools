@@ -1,5 +1,21 @@
 # Shared API contract
 
+BJCP classification (#620) adds public `/bjcp/catalog`, `/bjcp/styles`,
+`/bjcp/classify`, and the anonymous `/bjcp/chat/sessions`,
+`/bjcp/chat/sessions/current`, `/bjcp/chat/turns` operations. Classifications
+accept edition 2026 only. Runtime schemas reuse `@meadtools/bjcp-domain`;
+legacy `/bjcp-ingredients` retains every 2015 field and adds optional nullable
+`category2026`. The new namespace is an approved historical-parity exclusion;
+existing endpoint documentation is unchanged. See the
+[BJCP service contract](../bjcp-classification.md) for session lifecycle,
+bounded spending, origin controls and quota responses. Anonymous sessions allow
+an initial description plus two follow-ups; session and turn responses report
+`remainingTurns` between 0 and 3. Classification facts also accept optional
+`polish.intended` (default false) for explicitly stated Polish-mead intent.
+Session creation accepts no request payload. An empty transport stream is valid
+and must behave like an absent body; any nonempty bytes, including `{}` or
+whitespace, remain invalid. Reading an unfinished stream has a bounded deadline.
+
 Ingredient costing (#513) adds authenticated `PUT /account/inventory/currency`,
 `GET`/`POST /brews/{brew_id}/costs` and `GET`/`PATCH /recipes/{id}/costs`.
 Stock creation and receipts accept an optional price: the total paid (tax and

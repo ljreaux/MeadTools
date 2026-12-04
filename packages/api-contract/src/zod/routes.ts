@@ -43,6 +43,7 @@ export const bjcpIngredientResponseSchema = z.object({
   label: z.string().nullable(),
   category: z.string().nullable(),
   value: z.string().nullable(),
+  category2026: z.enum(["pome", "grape", "berry", "stone", "fruit", "spice", "vegetable", "malt", "hops", "experimental", "bochet", "barrel"]).nullable().optional(),
 });
 export const bjcpIngredientsResponseSchema = z.array(
   bjcpIngredientResponseSchema,

@@ -12,7 +12,7 @@ export const CHAT_THREAD_MAX_MESSAGES = 500;
 export const CHAT_THREAD_MAX_CONTENT_BYTES = 1_048_576;
 /** Reserve room for an assistant reply when accepting a new user turn. */
 export const CHAT_THREAD_ASSISTANT_RESERVATION_BYTES = 65_536;
-export const CHAT_PROVIDER_HISTORY_MESSAGES = 16;
+export const CHAT_PROVIDER_HISTORY_MESSAGES = 32;
 /** Covers the compact title request's bounded prompt and 32-token completion. */
 export const CHAT_TITLE_RESERVATION_TOKENS = 2_000;
 /**

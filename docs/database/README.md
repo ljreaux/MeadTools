@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**72 tables · 621 columns · 86 foreign keys · 19 enums.**
+**77 tables · 658 columns · 88 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -16,6 +16,7 @@ The SVGs below are directly viewable in the repository and on GitHub:
 - [Chat & model usage](./chat.svg)
 - [Identity, authentication & MCP](./identity.svg)
 - [Recipes, catalog & community](./recipes.svg)
+- [Other tables](./other.svg)
 
 ![Database overview](./overview.svg)
 
@@ -29,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `429d157d467fc41f23a07bfe8633943ea40805f1378ae848b85116b61ab9ab73`
+Schema SHA-256: `c3822a9d91b9f60fc0c48ed8f993f8299708c43191b27eaf03156db2403e1c38`
 
-Migration-set SHA-256: `6d4b4e44c1955b758185faa41edb298ce48b925ffc05ac49e3d0c6cd34051344`
+Migration-set SHA-256: `ca30bbb71bbf4be42bad7f05c70bf5c27397203e06e0763943e3eb09adb0e118`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -39,7 +40,12 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 
 - [Account](#table-account) — Identity, authentication & MCP
 - [additives](#table-additives) — Recipes, catalog & community
+- [bjcp_chat_control](#table-bjcpchatcontrol) — Other tables
+- [bjcp_chat_sessions](#table-bjcpchatsession) — Other tables
+- [bjcp_chat_turns](#table-bjcpchatturn) — Other tables
 - [bjcp-ingredients](#table-bjcpingredient) — Recipes, catalog & community
+- [bjcp_ingredient_classifications](#table-bjcpingredientclassification) — Other tables
+- [bjcp_rate_buckets](#table-bjcpratebucket) — Other tables
 - [brew_entries](#table-brew_entries) — Brewing & hydrometers
 - [brew_images](#table-brew_images) — Brewing & hydrometers
 - [brews](#table-brews) — Brewing & hydrometers
@@ -159,6 +165,85 @@ Prisma model: `additives`. Area: Recipes, catalog & community.
 
 Primary key: `id`.
 
+<a id="table-bjcpchatcontrol"></a>
+
+### bjcp_chat_control
+
+Prisma model: `BjcpChatControl`. Area: Other tables.
+
+Central default-off kill switch, rechecked before each anonymous model dispatch.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Boolean` | PK | true |
+| `enabled` | `Boolean` |  | false |
+
+Primary key: `id`.
+
+<a id="table-bjcpchatsession"></a>
+
+### bjcp_chat_sessions
+
+Prisma model: `BjcpChatSession`. Area: Other tables.
+
+Short-lived anonymous identity; never related to a MeadTools account.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;uuid&quot;,&quot;args&quot;:[4]} |
+| `token_hash` | `String` | UK |  |
+| `ip_hash` | `String` |  |  |
+| `origin` | `String` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `expires_at` | `Timestamptz(6)` |  |  |
+| `turn_count` | `Int` |  | 0 |
+| `transcript` | `Json` |  | &quot;[]&quot; |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([expires_at])`
+
+<a id="table-bjcpchatturn"></a>
+
+### bjcp_chat_turns
+
+Prisma model: `BjcpChatTurn`. Area: Other tables.
+
+Cost-only admission ledger survives transcript/session deletion. Unknown costs retain their reservation.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;uuid&quot;,&quot;args&quot;:[4]} |
+| `session_id` | `Uuid?` | FK, UK |  |
+| `request_id` | `Uuid` | UK |  |
+| `request_hash` | `String` |  |  |
+| `ip_hash` | `String` |  |  |
+| `model` | `String` |  |  |
+| `pricing_version` | `String` |  |  |
+| `reserved_picousd` | `BigInt` |  |  |
+| `actual_picousd` | `BigInt?` |  |  |
+| `accounted_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `lease_expires_at` | `Timestamptz(6)` |  |  |
+| `completed_at` | `Timestamptz(6)?` |  |  |
+| `response` | `Json?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([session_id, request_id])`
+- `@@index([created_at])`
+- `@@index([accounted_at])`
+- `@@index([lease_expires_at])`
+- `@@index([ip_hash, lease_expires_at])`
+
+Foreign keys:
+
+- (`session_id`) → `BjcpChatSession` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+
 <a id="table-bjcpingredient"></a>
 
 ### bjcp-ingredients
@@ -174,6 +259,58 @@ Prisma model: `BjcpIngredient`. Area: Recipes, catalog & community.
 | `value` | `String?` | UK |  |
 
 Primary key: `id`.
+
+<a id="table-bjcpingredientclassification"></a>
+
+### bjcp_ingredient_classifications
+
+Prisma model: `BjcpIngredientClassification`. Area: Other tables.
+
+Edition-specific classifications; the legacy ingredient category stays unchanged.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `ingredient_id` | `Uuid` | PK, FK |  |
+| `edition` | `String` | PK |  |
+| `status` | `String` |  |  |
+| `group` | `String?` |  |  |
+| `legacy_category` | `String?` |  |  |
+| `process_kind` | `String?` |  |  |
+| `source_url` | `String?` |  |  |
+| `notes` | `String?` |  |  |
+| `reviewed_at` | `Timestamptz(6)?` |  |  |
+| `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+
+Primary key: `ingredient_id`, `edition`.
+
+Declared table indexes/constraints:
+
+- `@@id([ingredient_id, edition])`
+- `@@index([edition, status])`
+
+Foreign keys:
+
+- (`ingredient_id`) → `BjcpIngredient` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
+<a id="table-bjcpratebucket"></a>
+
+### bjcp_rate_buckets
+
+Prisma model: `BjcpRateBucket`. Area: Other tables.
+
+Expiring admission counters shared by every server instance.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `key` | `String` | PK |  |
+| `count` | `Int` |  | 0 |
+| `expires_at` | `Timestamptz(6)` |  |  |
+
+Primary key: `key`.
+
+Declared table indexes/constraints:
+
+- `@@index([expires_at])`
 
 <a id="table-brew_entries"></a>
 

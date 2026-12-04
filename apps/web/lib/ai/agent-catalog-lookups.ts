@@ -10,6 +10,8 @@ import { createPublicReadAdapter } from "@/lib/public-read-adapter";
 import { getIngredientCatalogForChat } from "@/lib/db/ingredients";
 import { getAdditiveCatalogForChat } from "@/lib/db/additives";
 import { searchYeastsForChat } from "@/lib/db/yeasts";
+import { readBjcpCatalog } from "@/lib/bjcp-catalog";
+import type { BjcpCatalogLookup } from "@meadtools/recipe-agent";
 
 function numberOrUndefined(
   value: string | number | null | { toString(): string },
@@ -26,7 +28,9 @@ export const agentCatalogLookups: {
   ingredientLookup: IngredientLookup;
   additiveLookup: AdditiveLookup;
   yeastLookup: YeastLookup;
+  bjcpCatalogLookup: BjcpCatalogLookup;
 } = {
+  bjcpCatalogLookup: readBjcpCatalog,
   get publicReadAdapter() {
     return createPublicReadAdapter();
   },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { runChatTurn, ChatSafetyLimitError } from "./chat-service";
+import { runChatTurn } from "./chat-service";
 import type { ChatCompletionRequest, ChatModelClient } from "./chat-model";
 
 const limits = { userId: 7, maxOutputTokens: 1000, maxToolCalls: 8 };
@@ -68,10 +68,13 @@ test("combined output and provider-token budgets stop the loop without another d
   }
 });
 
-test("oversized context fails before any provider dispatch", async () => {
+test("oversized context returns a recoverable answer before any provider dispatch", async () => {
   const requests: ChatCompletionRequest[] = [];
-  await assert.rejects(runChatTurn({ ...limits, request, maxProviderInputCharacters: 100,
-    client: scripted([], requests) }), ChatSafetyLimitError);
+  const result = await runChatTurn({ ...limits, request, maxProviderInputCharacters: 100,
+    client: scripted([], requests) });
+  assert.match(result.answer, /too much context/i);
+  assert.match(result.answer, /ingredients|new chat/i);
+  assert.equal(result.usage.totalTokens, 0);
   assert.equal(requests.length, 0);
 });
 
@@ -125,4 +128,34 @@ test("an incomplete revision keeps the last successfully calculated draft availa
   assert.equal(incomplete.result.status, "needs_input");
   assert.equal(explained.status, "ok");
   assert.deepEqual(explained.result?.derived, built.result.derived);
+});
+
+ test("context exhaustion after a tool preserves usage and produces a saved answer", async () => {
+  const requests: ChatCompletionRequest[] = [];
+  const result = await runChatTurn({ ...limits, request, maxProviderInputCharacters: 40_000,
+    yeastLookup: async () => Array.from({ length: 100 }, (_, i) => ({ id: i + 1, name: "x".repeat(500), brand: "Lalvin", nitrogenRequirement: "Low", tolerance: 14, lowTemperature: 15, highTemperature: 30 })),
+    client: scripted([{ name: "search_yeasts", input: { query: "71B" } }], requests) });
+  assert.equal(requests.length, 1);
+  assert.match(result.answer, /too much context/i);
+  assert.equal(result.usage.totalTokens, 20);
+  assert.equal(result.toolResults.length, 1);
+});
+
+test("32 retained messages and a context above the old ceiling reach the provider intact", async () => {
+  const { chatRequestSchema } = await import("./chat-service");
+  const { CHAT_PROVIDER_HISTORY_MESSAGES } = await import("@meadtools/chat-domain");
+  assert.equal(CHAT_PROVIDER_HISTORY_MESSAGES, 32);
+  const messages = Array.from({ length: 32 }, (_, index) => ({
+    role: index % 2 ? "user" as const : "assistant" as const,
+    content: `Mead recipe context ${index}: ${"x".repeat(2000)}`,
+  }));
+  const parsed = chatRequestSchema.parse({ messages });
+  assert.equal(chatRequestSchema.safeParse({ messages: [...messages, { role: "user", content: "mead" }] }).success, false);
+  const requests: ChatCompletionRequest[] = [];
+  const result = await runChatTurn({ ...limits, request: parsed,
+    client: scripted(["Here is the explanation of your mead recipe."], requests) });
+  assert.equal(requests.length, 1);
+  assert.ok(JSON.stringify({ messages: requests[0].messages, tools: requests[0].tools }).length > 60_000);
+  assert.deepEqual(requests[0].messages.slice(1), messages);
+  assert.match(result.answer, /explanation/);
 });

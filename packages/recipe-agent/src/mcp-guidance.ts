@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { loadWikiIndex } from "@meadtools/wiki-knowledge";
+import { bjcpCategoryInstructions } from "./bjcp-tools";
 
 /** Server-authored guidance, kept separate from untrusted account text. */
 export const mcpAdviceToolGuidance =
@@ -25,6 +26,7 @@ export const accountReadPresentationInstruction =
 export const publicReadGuidance = "For community discovery use search_public_recipes/search_public_brews and their public detail tools. Public tools never include private owner records. Resolve catalog IDs first; use summarize_public_brews for complete-cohort statistics, never infer them from one page. Recorded lifecycle duration is not fermentation duration. Never label measuredFg or measuredFgSg as finished gravity: they are fermentation FG readings. In recipe-versus-brew comparisons, align them with fermentationTargetFgSg. Show finishedGravitySg separately as a recipe estimate; measured finished/backsweetened gravity and measured ABV are not returned by these public tools. Keep snapshot estimates separate from explicitly measured readings, disclose unknowns and public selection bias, and use returned canonical links. A too_broad result requires narrower metadata criteria.";
 
 export const mcpServerInstructions = [
+  bjcpCategoryInstructions,
   accountReadPresentationInstruction,
   publicReadGuidance,
   "MeadTools provides read-only account tools, unsaved recipe drafting, standalone calculators, catalog lookups, and reviewed wiki retrieval. Use only tools available to this connection; account reads require explicit permission.",

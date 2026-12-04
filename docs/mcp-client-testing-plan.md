@@ -264,3 +264,18 @@ statuses in the earlier matrix. The previously reported Claude model is Sonnet
 were not supplied and are not inferred. No automated real-model evaluation was
 performed. The new canonical-link changes still need PR review and their own
 Preview navigation/private-access smoke check after deployment.
+
+### Saved-recipe spelling recovery (#620)
+
+Refresh tool discovery after this change. An initial `list_recipes` name query
+with no matches returns one owner-scoped browse page, labeled
+`search.mode=broadened_candidates`, with the original `search.requestedQuery`.
+These are candidates rather than confirmed matches. Follow `page.nextCursor`
+with query omitted (`search.continuationQuery=null`), ask the user if names are
+ambiguous, and call `get_recipe` before classifying ingredients and additives.
+The normal page bound and account-read consent remain in effect.
+
+Acceptance checks: retrieve Key Lime Pie and explain the tool's category; search
+Raspberry Cheesecake despite the stored spelling; repeat with a misspelled user
+query; and answer a short “why” follow-up. Runtime checks and scripted model tests
+do not verify that a live client/model chooses these steps.

@@ -353,3 +353,100 @@ test("model-led lookup repair retains unknown history, measured direction and fe
   assert.deepEqual(result.toolResults[1].result, await executeMcpAgentTool("summarize_brew_sensor_history", { id: brewId }, { accountReadAdapter }));
   assert.deepEqual(result.toolResults[2].result, await executeMcpAgentTool("get_brew_timeline", { id: brewId }, { accountReadAdapter }));
 });
+
+test("recipe category requests advertise bounded read/classification tools without research detours", async () => {
+  const requests: ChatCompletionRequest[] = [];
+  await runChatTurn({ userId: 7, maxOutputTokens: 1000, maxToolCalls: 8,
+    accountReadAdapter: adapter(),
+    request: { messages: [{ role: "user", content: "Look at my key lime pie recipe, what bjcp category do you think it would go in" }] },
+    client: scriptedClient(["Please choose the saved recipe."], requests) });
+  const names = requests[0].tools!.map(t => t.function.name);
+  for (const name of ["list_recipes", "get_recipe", "search_ingredients", "classify_bjcp_mead"]) assert.ok(names.includes(name), name);
+  for (const name of ["fetch_wiki_page", "build_recipe_draft", "search_yeasts", "get_brew_sensor_history"]) assert.ok(!names.includes(name), name);
+  assert.ok(JSON.stringify(requests[0]).length < 20_000);
+});
+
+test("saved-recipe classification lets the model explain the tool result", async () => {
+  const requests: ChatCompletionRequest[] = [];
+  const result = await runChatTurn({ ...limits,
+    request: { messages: [{ role: "user", content: "Evaluate my saved recipe and give me its BJCP category." }] },
+    accountReadAdapter: adapter({ getRecipe: async () => ({ id: 8, name: "Cherry vanilla", private: true, dataV2: recipeData() }) }),
+    bjcpCatalogLookup: async () => ({ contractVersion: 1, edition: "2026", catalogVersion: "test", ingredients: [] }),
+    client: scriptedClient([
+      { name: "get_recipe", input: { id: 8 } },
+      { name: "classify_bjcp_mead", input: { contractVersion: 1, edition: "2026", ingredients: [
+        { kind: "custom", name: "Cherry", group: "stone" }, { kind: "custom", name: "Vanilla", group: "spice" },
+      ] } },
+      "Best fit: M3C Fruit and Spice Mead. Cherry supplies the fruit and vanilla supplies the spice; the classifier combines those additions in M3C.",
+    ], requests),
+  });
+  assert.equal(requests.length, 3);
+  assert.match(result.answer, /M3C Fruit and Spice Mead/);
+  assert.match(result.answer, /Cherry supplies the fruit and vanilla supplies the spice/);
+  assert.doesNotMatch(result.answer, /M4D|M4E/);
+  // Recipe reads and the final explanation still fit the former context ceiling.
+  assert.ok(requests.every(r => JSON.stringify(r).length < 60_000));
+  assert.equal(result.usage.requestIds.length, 3);
+});
+
+test("why after a recipe category answer keeps the smaller tools and visible history", async () => {
+  const requests: ChatCompletionRequest[] = [];
+  const messages = [
+    { role: "user" as const, content: "What BJCP category fits my key lime pie recipe?" },
+    { role: "assistant" as const, content: "Best fit: M4F Experimental Mead." },
+    { role: "user" as const, content: "why" },
+  ];
+  const result = await runChatTurn({ ...limits, request: { messages },
+    accountReadAdapter: adapter({ getRecipe: async () => ({ id: 2, name: "Key lime pie", private: true, dataV2: recipeData() }) }),
+    bjcpCatalogLookup: async () => ({ contractVersion: 1, edition: "2026", catalogVersion: "test", ingredients: [] }),
+    client: scriptedClient([
+      { name: "get_recipe", input: { id: 2 } },
+      { name: "classify_bjcp_mead", input: { contractVersion: 1, edition: "2026", ingredients: [{ kind: "custom", name: "Lactose", group: null }] } },
+      "The classifier returned M4F Experimental Mead because lactose is an additional sugar outside the conventional fruit and spice styles.",
+    ], requests) });
+  assert.match(result.answer, /because lactose/);
+  assert.equal(requests.length, 3);
+  assert.deepEqual(requests[0].messages.slice(1), messages);
+  const names = requests[0].tools!.map(t => t.function.name);
+  assert.ok(names.includes("get_recipe"));
+  assert.ok(names.includes("classify_bjcp_mead"));
+  assert.ok(!names.includes("fetch_wiki_page"));
+  assert.ok(!names.includes("get_brew_sensor_history"));
+});
+
+test("hosted recipe search recovers a misspelled name and passes the read ingredients to classification", async () => {
+  const requests: ChatCompletionRequest[] = [];
+  const data = recipeData();
+  data.additives.push({ lineId: "lactose", name: "Lactose", amount: "2", unit: "oz", amountTouched: true, amountDim: "weight" });
+  const source = adapter({
+    listRecipes: async input => input.query ? { rows: [], hasMore: false }
+      : { rows: [{ id: 8, name: "Rapsberry Cheesecake", private: true }], hasMore: false },
+    getRecipe: async id => ({ id, name: "Rapsberry Cheesecake", private: true, dataV2: data }),
+  });
+  let index = 0;
+  const client = scriptedClient([
+    { name: "list_recipes", input: { query: "Raspberry Cheesecake" } },
+    { name: "get_recipe", input: { id: 8 } },
+    { name: "classify_bjcp_mead", input: { contractVersion: 1, edition: "2026", ingredients: [{ kind: "custom", name: "Lactose", group: null }] } },
+    "Best fit: M4F Experimental Mead because the saved recipe contains lactose.",
+  ], requests);
+  const result = await runChatTurn({ ...limits,
+    request: { messages: [{ role: "user", content: "What category would my raspberry cheesecake mead go in and why?" }] },
+    accountReadAdapter: source,
+    bjcpCatalogLookup: async () => ({ contractVersion: 1, edition: "2026", catalogVersion: "test", ingredients: [] }),
+    client: { async complete(request) {
+      if (index++ === 1) {
+        const last = JSON.parse(request.messages.at(-1)!.content!);
+        assert.equal(last.result.search.mode, "broadened_candidates");
+        assert.equal(last.result.items[0].untrustedName, "Rapsberry Cheesecake");
+      }
+      if (index === 3) {
+        const last = JSON.parse(request.messages.at(-1)!.content!);
+        assert.ok(last.result.savedRecipe.inputs.additives.some((item: {name:string}) => item.name === "Lactose"));
+      }
+      return client.complete(request);
+    } },
+  });
+  assert.deepEqual(result.toolResults.map(item => item.toolName), ["list_recipes", "get_recipe", "classify_bjcp_mead"]);
+  assert.match(result.answer, /because the saved recipe contains lactose/);
+});

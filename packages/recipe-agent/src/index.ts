@@ -1,3 +1,5 @@
+import { bjcpAgentTools, bjcpToolDefinitions, bjcpToolNames, executeBjcpTool, isBjcpTool, type BjcpCatalogLookup, type BjcpToolExecution, type BjcpToolName } from "./bjcp-tools";
+export * from "./bjcp-tools";
 import {
   publicReadAgentTools,
   publicReadToolDefinitions,
@@ -372,7 +374,7 @@ export type CatalogAgentToolExecution =
 export const ingredientSearchAgentTool = {
   name: "search_ingredients" as const,
   description:
-    "Return the complete compact MeadTools ingredient catalog (under 200 entries) with canonical name, category, catalog ID, and Brix. Use it once before drafting with a named fermentable ingredient other than water or honey. Do not use it for culinary or process additions such as spices, vanilla, cocoa nibs, oak, tea, tannin, enzymes, or finings. Choose the best semantic match yourself from the returned list, including plural, regional, or descriptive wording, and use its returned values exactly.",
+    "For BJCP classification, pass edition=2026 and optional query/limit to discover BJCP UUIDs and versioned groups (not brewing integer IDs). With empty input, return the complete compact MeadTools ingredient catalog (under 200 entries) with canonical name, category, catalog ID, and Brix. Use it once before drafting with a named fermentable ingredient other than water or honey. Do not use it for culinary or process additions such as spices, vanilla, cocoa nibs, oak, tea, tannin, enzymes, or finings. Choose the best semantic match yourself from the returned list, including plural, regional, or descriptive wording, and use its returned values exactly.",
   inputSchema: ingredientCatalogInputSchema
 };
 
@@ -491,6 +493,7 @@ export function createWikiAgentTools(
 export const wikiAgentTools = createWikiAgentTools();
 
 export type HostedAgentTool =
+  | (typeof bjcpAgentTools)[number]
   | (typeof calculatorTools)[number]
   | RecipeAgentTool
   | GravityTargetAgentTool
@@ -504,6 +507,7 @@ export type HostedAgentTool =
   | (typeof publicReadAgentTools)[number];
 export const hostedAgentTools: readonly HostedAgentTool[] = [
   ...calculatorTools.filter((tool) => isHostedCalculatorTool(tool.name)),
+  ...bjcpAgentTools,
   ...accountReadAgentTools,
   ...publicReadAgentTools,
   recordRecipePlanAgentTool,
@@ -519,6 +523,7 @@ export const hostedAgentTools: readonly HostedAgentTool[] = [
 export type HostedAgentToolDefinition = {
   name:
     | CalculatorToolName
+    | BjcpToolName
     | AccountReadName
     | PublicReadName
     | RecipeAgentToolName
@@ -538,6 +543,7 @@ export type HostedAgentToolDefinition = {
 export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
   [
     ...calculatorToolDefinitions.filter((tool) => isHostedCalculatorTool(tool.name)),
+    ...bjcpToolDefinitions,
     ...accountReadToolDefinitions,
     ...publicReadToolDefinitions,
     {
@@ -648,7 +654,7 @@ export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
       description: descriptionFor("search_ingredients"),
       parameters: {
         type: "object",
-        properties: {},
+        properties: {edition: {type: "string", enum: ["2026"]}, query: {type: "string", maxLength: 160}, limit: {type: "integer", minimum: 1, maximum: 20}},
         additionalProperties: false
       }
     },
@@ -701,6 +707,7 @@ export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
 
 /** Reviewed remote MCP allowlist; private reads require an authenticated adapter. */
 export const mcpAgentToolNames = [
+  ...bjcpToolNames,
   ...calculatorToolNames,
   ...mcpAccountReadToolNames,
   ...publicReadToolNames,
@@ -717,6 +724,8 @@ export type McpAgentToolName = (typeof mcpAgentToolNames)[number];
 
 /** Human-readable discovery metadata shared by remote MCP adapters. */
 const mcpToolTitles = {
+  classify_bjcp_mead: "Classify a BJCP mead",
+  lookup_bjcp_styles: "Look up BJCP styles",
   calculate_juice_sugar: "Calculate juice sugar",
   calculate_ingredient_volumes: "Calculate ingredient volumes",
   evaluate_recipe: "Evaluate a fixed recipe",
@@ -777,6 +786,7 @@ export async function executeMcpAgentTool(
   > & {
     accountReadAdapter?: AccountReadAdapter;
     publicReadAdapter?: PublicReadAdapter;
+    bjcpCatalogLookup?: BjcpCatalogLookup;
   } = {}
 ): Promise<HostedAgentToolExecution> {
   if (!mcpAgentToolNames.some((name) => name === toolName)) {
@@ -787,6 +797,7 @@ export async function executeMcpAgentTool(
 }
 
 export type HostedAgentToolExecution =
+  | BjcpToolExecution
   | ReturnType<typeof executeCalculatorTool>
   | RecipeAgentToolExecution
   | RecordRecipePlanAgentToolExecution
@@ -809,8 +820,10 @@ export async function executeHostedAgentTool(
     brewActionTarget?: BrewActionTarget;
     accountReadAdapter?: AccountReadAdapter;
     publicReadAdapter?: PublicReadAdapter;
+    bjcpCatalogLookup?: BjcpCatalogLookup;
   } = {}
 ): Promise<HostedAgentToolExecution> {
+  if (isBjcpTool(toolName) || (toolName === "search_ingredients" && typeof input === "object" && input !== null && "edition" in input)) return executeBjcpTool(toolName, input, options.bjcpCatalogLookup);
   if (isHostedCalculatorTool(toolName)) return executeCalculatorTool(toolName, input);
   if (isPublicReadTool(toolName)) {
     return executePublicReadTool(toolName, input, options.publicReadAdapter);

@@ -12,6 +12,7 @@ import { seedFinishedMeads } from "./seed-finished-meads";
 import { seedBottlingProduction } from "./seed-bottling-production";
 import { seedInventoryOrganization } from "./seed-inventory-organization";
 import { seedEquipment } from "./seed-equipment";
+import { seedBjcpCatalog } from "./seed-bjcp";
 import bcrypt from "bcrypt";
 import { randomUUID as uuid } from "crypto";
 import ShortUniqueId from "short-unique-id";
@@ -28,6 +29,7 @@ import {
   initialFireworksDeepseekV4FlashPricing,
   initialOpenAIGpt54MiniPricing,
   initialOpenAIGpt56LunaPricing,
+  initialOpenAIGpt6LunaPricing,
 } from "@/lib/billing/credit-pricing";
 
 if (process.env.NODE_ENV === "production") {
@@ -44,6 +46,7 @@ async function main() {
     console.log("Restored the local ChatGPT client registration.");
   }
   await seedCreditBillingDefaults();
+  await seedBjcpCatalog(prisma);
   // Seed users
   const adminEmail = process.env.ADMIN_EMAIL || "";
   const adminPassword = process.env.ADMIN_PASSWORD
@@ -426,6 +429,10 @@ async function createHydrometerLogSeries({
 }
 
 async function clearDb() {
+  await prisma.bjcpChatTurn.deleteMany();
+  await prisma.bjcpChatSession.deleteMany();
+  await prisma.bjcpRateBucket.deleteMany();
+  await prisma.bjcpChatControl.deleteMany();
   await prisma.brew_images.deleteMany();
   // Order matters because of FKs
   await prisma.equipment_assignment_events.deleteMany();
@@ -496,6 +503,7 @@ async function seedCreditBillingDefaults() {
     initialFireworksDeepseekV4FlashPricing,
     initialOpenAIGpt54MiniPricing,
     initialOpenAIGpt56LunaPricing,
+    initialOpenAIGpt6LunaPricing,
   ]) {
     await prisma.credit_pricing_versions.upsert({
       where: {

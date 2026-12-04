@@ -151,7 +151,8 @@
     "tailwindcss-animate": "^1.0.7",
     "use-stick-to-bottom": "^1.1.6",
     "write-excel-file": "^4.1.1",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@meadtools/bjcp-domain": "*"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

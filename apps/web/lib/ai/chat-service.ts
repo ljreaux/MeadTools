@@ -1,6 +1,9 @@
-import { DEFAULT_MAX_TOTAL_PROVIDER_TOKENS } from "./chat-config";
+import type { BjcpCatalogLookup } from "@meadtools/recipe-agent";
+import { DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS, DEFAULT_MAX_TOTAL_PROVIDER_TOKENS } from "./chat-config";
 import {
   executeHostedAgentTool,
+  isBjcpCategoryRequest,
+  bjcpCategoryReadToolNames,
   hostedAgentPolicy,
   isExplicitlyUnrelatedBrewingRequest,
   brewActionTargetFromAccountRead,
@@ -133,13 +136,6 @@ export function runDeterministicChatTurn(options: {
   return undefined;
 }
 
-export class ChatSafetyLimitError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ChatSafetyLimitError";
-  }
-}
-
 const outOfScopeAnswer =
   "I can help with MeadTools, mead recipes, and mead-brewing process questions. What would you like to make or troubleshoot?";
 
@@ -172,6 +168,7 @@ export async function runChatTurn(options: {
   maxTotalOutputTokens?: number;
   maxProviderInputCharacters?: number;
   maxTotalProviderTokens?: number;
+  bjcpCatalogLookup?: BjcpCatalogLookup;
   ingredientLookup?: IngredientLookup;
   additiveLookup?: AdditiveLookup;
   yeastLookup?: YeastLookup;
@@ -193,6 +190,7 @@ export async function runChatTurn(options: {
   });
   if (deterministic) return deterministic;
   const messages = initialMessages(options.request);
+  const categoryRequest = isBjcpCategoryRequest(options.request.messages);
   const toolResults: ChatTurnResult["toolResults"] = [];
   const readCache = new Map<string, Awaited<ReturnType<typeof executeToolCall>>>();
   const usage = emptyUsage();
@@ -206,7 +204,7 @@ export async function runChatTurn(options: {
   const maxTotalOutputTokens =
     options.maxTotalOutputTokens ?? options.maxOutputTokens * 2;
   const maxProviderInputCharacters =
-    options.maxProviderInputCharacters ?? 60_000;
+    options.maxProviderInputCharacters ?? DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS;
   const maxTotalProviderTokens = options.maxTotalProviderTokens ?? DEFAULT_MAX_TOTAL_PROVIDER_TOKENS;
 
   while (true) {
@@ -254,6 +252,7 @@ export async function runChatTurn(options: {
     const tools =
       toolCalls < options.maxToolCalls
         ? hostedAgentToolDefinitions
+            .filter((tool) => !categoryRequest || bjcpCategoryReadToolNames.includes(tool.name))
             .filter((tool) => !isMcpAccountReadTool(tool.name) || options.accountReadAdapter)
             .filter((tool) => !isPublicReadTool(tool.name) || options.publicReadAdapter)
             .map(({ name, description, parameters }) => ({
@@ -265,9 +264,12 @@ export async function runChatTurn(options: {
       serializedProviderInputLength(messages, tools) >
       maxProviderInputCharacters
     ) {
-      throw new ChatSafetyLimitError(
-        "This chat turn grew beyond the safe provider-context limit. Please start a new chat or send a shorter follow-up.",
-      );
+      return resultForSafetyLimit({ provider, usage, model, toolCalls, startedAt,
+        toolResults, recipeDraftInput,
+        message: categoryRequest
+          ? "I couldn’t finish because this request accumulated too much context. I haven’t determined a category. Start a new chat with just the recipe’s ingredients and special processes, or select one saved recipe and ask for its BJCP category."
+          : "I couldn’t finish because this request accumulated too much context. Start a new chat, select one recipe or brew, and ask a narrower question. Your saved records haven’t changed.",
+      });
     }
     await options.onProviderAttempt?.();
     options.onEvent?.({ type: "answer_reset" });
@@ -328,6 +330,7 @@ export async function runChatTurn(options: {
         accountReadAdapter: options.accountReadAdapter,
         publicReadAdapter: options.publicReadAdapter,
         brewActionTarget,
+        bjcpCatalogLookup: options.bjcpCatalogLookup,
         ingredientLookup: options.ingredientLookup,
         additiveLookup: options.additiveLookup,
         yeastLookup: options.yeastLookup,
@@ -385,6 +388,7 @@ async function executeToolCall(options: {
   accountReadAdapter: AccountReadAdapter | undefined;
   publicReadAdapter: PublicReadAdapter | undefined;
   brewActionTarget: ReturnType<typeof brewActionTargetFromAccountRead>;
+  bjcpCatalogLookup: BjcpCatalogLookup | undefined;
   ingredientLookup: IngredientLookup | undefined;
   additiveLookup: AdditiveLookup | undefined;
   yeastLookup: YeastLookup | undefined;
@@ -449,6 +453,7 @@ async function executeToolCall(options: {
   }
   const execution = await executeHostedAgentTool(toolName, input, {
     fetcher: options.wikiFetcher,
+    bjcpCatalogLookup: options.bjcpCatalogLookup,
     ingredientLookup: options.ingredientLookup,
     additiveLookup: options.additiveLookup,
     yeastLookup: options.yeastLookup,
