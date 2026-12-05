@@ -111,12 +111,15 @@ export function DecimalInput({
   label,
   value,
   onChangeText,
-  invalid = false
+  invalid = false,
+  compact = false
 }: {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
   invalid?: boolean;
+  /** A smaller field, for several inputs in one row. */
+  compact?: boolean;
 }) {
   const { colors, styles } = useStyles();
   return (
@@ -127,7 +130,7 @@ export function DecimalInput({
       onChangeText={onChangeText}
       placeholderTextColor={colors.placeholder}
       selectTextOnFocus
-      style={[styles.input, invalid && styles.inputInvalid]}
+      style={[styles.input, compact && styles.inputCompact, invalid && styles.inputInvalid]}
       value={value}
     />
   );
@@ -280,13 +283,16 @@ export function Chips<T extends string>({
   options,
   value,
   onChange,
-  optionLabel
+  optionLabel,
+  compact = false
 }: {
   label: string;
   options: readonly T[];
   value: T | null;
   onChange: (next: T) => void;
   optionLabel: (option: T) => string;
+  /** Shorter chips, matching a compact segmented control. */
+  compact?: boolean;
 }) {
   const { styles } = useStyles();
   return (
@@ -306,9 +312,11 @@ export function Chips<T extends string>({
             accessibilityState={{ checked: selected }}
             key={option}
             onPress={() => onChange(option)}
-            style={[styles.chip, selected && styles.segmentSelected]}
+            style={[styles.chip, compact && styles.chipCompact, selected && styles.segmentSelected]}
           >
-            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{optionLabel(option)}</Text>
+            <Text style={[styles.segmentText, compact && styles.segmentTextCompact, selected && styles.segmentTextSelected]}>
+              {optionLabel(option)}
+            </Text>
           </Pressable>
         );
       })}
@@ -397,6 +405,7 @@ function createStyles(colors: Colors) {
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },
+    chipCompact: { minHeight: 36, paddingHorizontal: spacing.md },
     section: {
       color: colors.textMuted,
       fontSize: typography.size.caption,
@@ -417,6 +426,7 @@ function createStyles(colors: Colors) {
       minHeight: 52,
       paddingHorizontal: spacing.lg
     },
+    inputCompact: { fontSize: typography.size.action + 1, minHeight: 44, paddingHorizontal: spacing.md },
     inputInvalid: { borderColor: colors.error, borderWidth: 2 },
     segments: {
       borderColor: colors.border,

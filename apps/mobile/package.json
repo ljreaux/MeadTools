@@ -10,6 +10,7 @@
     "@meadtools/core": "*",
     "@meadtools/design-tokens": "*",
     "@meadtools/inventory-domain": "*",
+    "@meadtools/recipe-builder": "*",
     "@meadtools/schemas": "*",
     "@tanstack/react-query": "^5.90.7",
     "expo": "~57.0.34",

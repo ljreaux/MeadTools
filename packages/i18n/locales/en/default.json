@@ -2398,7 +2398,26 @@
     "rowOg": "OG {{value}}",
     "rowAbv": "{{value}} ABV",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "builder": {
+      "loading": "Loading your recipe draft…",
+      "emptyIngredients": "Add an ingredient to start building your recipe.",
+      "ingredientSearch": "Search or type a name",
+      "ingredientHint": "Pick a match to fill in its Brix, or keep your own name for a custom ingredient.",
+      "customIngredient": "No matches. This name is kept as a custom ingredient.",
+      "catalogUnavailable": "The ingredient list is unavailable. You can still type ingredient names and Brix.",
+      "weightUnit": "Weight unit",
+      "volumeUnit": "Volume unit",
+      "targetUnit": "Target unit",
+      "moveUp": "Up",
+      "moveDown": "Down",
+      "remove": "Remove",
+      "moveUpNamed": "Move {{name}} up",
+      "moveDownNamed": "Move {{name}} down",
+      "removeNamed": "Remove {{name}}",
+      "resultsEmpty": "Results show once the recipe has a volume and fermentable sugar.",
+      "adjustBacksweetening": "Adjust to a target gravity"
+    }
   },
   "mobileChartMessage": "Please use landscape or a larger device to view this chart.",
   "molasses": "Molasses",
