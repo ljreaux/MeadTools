@@ -62,7 +62,8 @@ export function BuilderButton({
   disabled = false,
   primary = false,
   destructive = false,
-  grow = false
+  grow = false,
+  expanded
 }: {
   label: string;
   accessibilityLabel?: string;
@@ -71,13 +72,15 @@ export function BuilderButton({
   primary?: boolean;
   destructive?: boolean;
   grow?: boolean;
+  /** For a button that shows or hides a section. */
+  expanded?: boolean;
 }) {
   const { styles } = useBuilderStyles();
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, expanded }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

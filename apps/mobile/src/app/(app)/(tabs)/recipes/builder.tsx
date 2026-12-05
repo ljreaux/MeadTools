@@ -12,6 +12,7 @@ import {
   ScaleSection,
   UnitsSection
 } from "@/recipes/builder-sections";
+import { NutrientsSection } from "@/recipes/builder-nutrients";
 import { BuilderButton, BuilderHeading, BuilderText } from "@/recipes/builder-ui";
 import { IngredientCard } from "@/recipes/ingredient-card";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
@@ -71,6 +72,7 @@ export default function RecipeBuilderScreen() {
           <LossSection />
           <ResultsSection />
           <ScaleSection />
+          <NutrientsSection />
         </CalculatorScreen>
       ) : (
         <ActivityIndicator accessibilityLabel={t("mobileRecipes.builder.loading")} style={{ flex: 1 }} />

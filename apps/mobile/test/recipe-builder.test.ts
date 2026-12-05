@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { calculateNutrientDerivedState, syncNutrientAutoFields } from "@meadtools/core/nutrients";
 import {
   applyRecipeBuilderAction,
   createRecipeBuilderState,
@@ -15,6 +16,7 @@ import {
   targetOg
 } from "../src/recipes/builder-targets";
 import { builderUnitDefaults } from "../src/recipes/recipe-builder-units";
+import { nextNutrientData } from "../src/tools/nutrient-edit";
 import { createRecipeDraftStore } from "../src/recipes/recipe-draft-store";
 import { ACCOUNT_A, ACCOUNT_B, createMemoryFileSystem, uuidSequence } from "./support/outbox-fakes";
 
@@ -113,4 +115,62 @@ test("switching the target unit converts the typed value like the web form", () 
   assert.equal(convertTargetText("en", "13.79", "ABV", "SG", "0.996"), "1.1");
   assert.equal(convertTargetText("en", "abc", "SG", "ABV", "0.996"), "abc");
   assert.equal(convertTargetText("en", "1.100", "SG", "SG", "0.996"), "1.100");
+});
+
+const cherry = { id: 15, name: "Cherry, Sweet", sugar_content: "13.63", water_content: "82.2", category: "fruit" };
+
+/** Water 4 gal, honey 3 lb and sweet cherries 5 lb, like the device checks. */
+function fruitRecipe() {
+  let state = createRecipeBuilderState(deps, { weight: "lb", volume: "gal" });
+  const apply = (action: Parameters<typeof applyRecipeBuilderAction>[1]) => {
+    state = applyRecipeBuilderAction(state, action, deps);
+  };
+  const [water, honey] = state.ingredients;
+  apply({ type: "ingredient/setVolumeValue", lineId: water!.lineId, value: "4" });
+  apply({ type: "ingredient/setWeightValue", lineId: honey!.lineId, value: "3" });
+  apply({ type: "ingredient/add" });
+  const fruit = state.ingredients[2]!.lineId;
+  apply({ type: "ingredient/selectCatalog", lineId: fruit, item: cherry });
+  apply({ type: "ingredient/setWeightValue", lineId: fruit, value: "5" });
+  return { state, fruit, apply: (action: Parameters<typeof applyRecipeBuilderAction>[1]) => (apply(action), state) };
+}
+
+const nutrientEdit = (action: Parameters<typeof nextNutrientData>[1]) => ({
+  type: "updateNutrients" as const,
+  update: (current: Parameters<typeof nextNutrientData>[0]) => nextNutrientData(current, action)
+});
+
+test("recipe nutrients follow the primary volume, gravity and fruit offset", () => {
+  const recipe = fruitRecipe();
+  let state = recipe.apply({ type: "updateNutrients", update: syncNutrientAutoFields, silent: true });
+  assert.equal(state.isDirty, true, "the ingredient edits made the draft dirty");
+  state = recipe.apply(nutrientEdit({ type: "setNitrogenRequirement", value: "High" }));
+  state = recipe.apply(nutrientEdit({ type: "toggleNutrient", key: "fermK" }));
+
+  const view = selectRecipeBuilderView(state);
+  const nutrients = view.derived.nutrientValueForRecipe;
+  assert.equal(nutrients.inputs.volume, "4.822");
+  assert.equal(nutrients.inputs.volumeUnits, "gal");
+  assert.equal(Number(nutrients.inputs.sg).toFixed(3), (1 + view.derived.ogPrimary - 0.996).toFixed(3));
+  assert.equal(nutrients.inputs.offsetPpm, view.defaultOffsetPpm);
+  assert.ok(Number(view.defaultOffsetPpm) > 0, "the cherries add a fruit offset");
+  assert.equal(nutrients.selected.nitrogenRequirement, "High");
+  assert.deepEqual(nutrients.selected.selectedNutrients, { fermO: true, fermK: true, dap: false, other: false });
+  assert.equal(syncNutrientAutoFields(nutrients), nutrients, "automatic fields are already filled in");
+  const derived = calculateNutrientDerivedState(nutrients);
+  assert.ok(derived.targetYanPpm > 0 && derived.nutrientAdditions.totalGrams.fermO > 0);
+});
+
+test("changing a primary ingredient resets an edited fruit offset, as on the web", () => {
+  const recipe = fruitRecipe();
+  let state = recipe.apply(nutrientEdit({ type: "setOffsetPpm", value: "10" }));
+  assert.equal(selectRecipeBuilderView(state).derived.nutrientValueForRecipe.inputs.offsetPpm, "10");
+
+  state = recipe.apply({ type: "setFg", fg: "1.000" });
+  assert.equal(selectRecipeBuilderView(state).derived.nutrientValueForRecipe.inputs.offsetPpm, "10", "an FG change keeps it");
+
+  state = recipe.apply({ type: "ingredient/setWeightValue", lineId: recipe.fruit, value: "8" });
+  const view = selectRecipeBuilderView(state);
+  assert.equal(view.derived.nutrientValueForRecipe.inputs.offsetPpm, view.defaultOffsetPpm);
+  assert.notEqual(view.defaultOffsetPpm, "10");
 });
