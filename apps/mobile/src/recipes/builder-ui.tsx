@@ -95,10 +95,16 @@ export function BuilderButton({
   );
 }
 
-/** A plain text field, such as an ingredient name. */
+/** A plain text field, such as an ingredient name or a note. */
 export function BuilderInput(props: TextInputProps) {
   const { colors, styles } = useBuilderStyles();
-  return <TextInput placeholderTextColor={colors.placeholder} style={styles.input} {...props} />;
+  return (
+    <TextInput
+      placeholderTextColor={colors.placeholder}
+      style={[styles.input, props.multiline && styles.inputMultiline]}
+      {...props}
+    />
+  );
 }
 
 /** A calculated value with its label, like the web builder's results. */
@@ -177,6 +183,7 @@ function createStyles(colors: Colors) {
       minHeight: 52,
       paddingHorizontal: spacing.lg
     },
+    inputMultiline: { minHeight: 88, paddingVertical: spacing.md, textAlignVertical: "top" },
     value: { flexBasis: "45%", flexGrow: 1, gap: 2 },
     valueLabel: { color: colors.textMuted, fontSize: typography.size.caption },
     valueText: {

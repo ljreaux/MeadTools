@@ -15,6 +15,7 @@ import {
   maxTargetAbv,
   targetOg
 } from "../src/recipes/builder-targets";
+import { moveItem } from "../src/recipes/move-item";
 import { builderUnitDefaults } from "../src/recipes/recipe-builder-units";
 import { nextNutrientData } from "../src/tools/nutrient-edit";
 import { createRecipeDraftStore } from "../src/recipes/recipe-draft-store";
@@ -173,4 +174,12 @@ test("changing a primary ingredient resets an edited fruit offset, as on the web
   const view = selectRecipeBuilderView(state);
   assert.equal(view.derived.nutrientValueForRecipe.inputs.offsetPpm, view.defaultOffsetPpm);
   assert.notEqual(view.defaultOffsetPpm, "10");
+});
+
+test("moving a line swaps it with its neighbour, like the web's drag list", () => {
+  assert.deepEqual(moveItem(["a", "b", "c"], 0, 1), ["b", "a", "c"]);
+  assert.deepEqual(moveItem(["a", "b", "c"], 2, -1), ["a", "c", "b"]);
+  const original = ["a", "b"];
+  moveItem(original, 0, 1);
+  assert.deepEqual(original, ["a", "b"], "the list is not changed in place");
 });

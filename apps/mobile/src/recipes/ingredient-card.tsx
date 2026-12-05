@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Switch } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -7,12 +6,12 @@ import type { IngredientCatalogItem, IngredientLine, RecipeUnitDefaults } from "
 import { CalculatorField, Chips, DecimalInput } from "@/components/calculator-ui";
 import { catalogLabelKey } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderCard, BuilderColumns, BuilderInput, BuilderRow, BuilderText } from "./builder-ui";
+import { BuilderButton, BuilderCard, BuilderColumns } from "./builder-ui";
+import { CatalogNameField } from "./catalog-name-field";
+import { LineActions } from "./line-actions";
+import { moveItem } from "./move-item";
 import { LINE_VOLUME_UNITS, LINE_WEIGHT_UNITS } from "./recipe-builder-units";
 import { useRecipeBuilder } from "./recipe-builder-provider";
-
-/** How many catalog matches show under the name while typing. */
-const MAX_MATCHES = 6;
 
 export function IngredientCard({
   line,
@@ -36,20 +35,16 @@ export function IngredientCard({
     : line.name;
   const title = displayName || t("mobileRecipes.unnamedIngredient");
 
-  const move = (offset: -1 | 1) => {
-    const next = [...state.ingredients];
-    const [moved] = next.splice(index, 1);
-    next.splice(index + offset, 0, moved!);
-    dispatch({ type: "ingredient/reorder", ingredients: next });
-  };
-
   return (
     <BuilderCard>
-      <IngredientNameField
+      <CatalogNameField
         catalog={catalog}
+        customHint={t("mobileRecipes.builder.customIngredient")}
+        label={t("ingredient")}
         name={displayName}
         onChangeName={(name) => dispatch({ type: "ingredient/setName", lineId, name })}
         onSelect={(item) => dispatch({ type: "ingredient/selectCatalog", lineId, item })}
+        placeholder={t("mobileRecipes.builder.ingredientSearch")}
       />
       <BuilderColumns>
         <CalculatorField label={t("BRIX")}>
@@ -109,88 +104,15 @@ export function IngredientCard({
         })}
         onPress={() => dispatch({ type: "ingredient/fillToNext", lineId })}
       />
-      <BuilderRow>
-        <BuilderButton
-          accessibilityLabel={t("mobileRecipes.builder.moveUpNamed", { name: title })}
-          disabled={index === 0}
-          grow
-          label={t("mobileRecipes.builder.moveUp")}
-          onPress={() => move(-1)}
-        />
-        <BuilderButton
-          accessibilityLabel={t("mobileRecipes.builder.moveDownNamed", { name: title })}
-          disabled={index === count - 1}
-          grow
-          label={t("mobileRecipes.builder.moveDown")}
-          onPress={() => move(1)}
-        />
-        <BuilderButton
-          accessibilityLabel={t("mobileRecipes.builder.removeNamed", { name: title })}
-          destructive
-          grow
-          label={t("mobileRecipes.builder.remove")}
-          onPress={() => dispatch({ type: "ingredient/remove", lineId })}
-        />
-      </BuilderRow>
-    </BuilderCard>
-  );
-}
-
-/**
- * The ingredient name with catalog matches under it, like the web's searchable
- * input: picking a match fills in its Brix and category; any other name is kept
- * as a custom ingredient.
- */
-function IngredientNameField({
-  name,
-  catalog,
-  onChangeName,
-  onSelect
-}: {
-  name: string;
-  catalog: readonly IngredientCatalogItem[];
-  onChangeName: (name: string) => void;
-  onSelect: (item: IngredientCatalogItem) => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const [searching, setSearching] = useState(false);
-  const label = (item: IngredientCatalogItem) => t(catalogLabelKey(item.name), { defaultValue: item.name });
-  const query = name.trim().toLocaleLowerCase(i18n.language);
-  const matches = searching && query
-    ? catalog
-        .filter((item) => {
-          const shown = label(item).toLocaleLowerCase(i18n.language);
-          return shown.includes(query) || item.name.toLocaleLowerCase(i18n.language).includes(query);
-        })
-        .slice(0, MAX_MATCHES)
-    : [];
-
-  return (
-    <CalculatorField label={t("ingredient")}>
-      <BuilderInput
-        accessibilityLabel={t("ingredient")}
-        autoCorrect={false}
-        onBlur={() => setSearching(false)}
-        onChangeText={(text) => {
-          setSearching(true);
-          onChangeName(text);
-        }}
-        placeholder={t("mobileRecipes.builder.ingredientSearch")}
-        value={name}
+      <LineActions
+        count={count}
+        index={index}
+        name={title}
+        onMove={(offset) =>
+          dispatch({ type: "ingredient/reorder", ingredients: moveItem(state.ingredients, index, offset) })
+        }
+        onRemove={() => dispatch({ type: "ingredient/remove", lineId })}
       />
-      {matches.map((item) => (
-        <BuilderButton
-          key={item.id}
-          label={label(item)}
-          onPress={() => {
-            setSearching(false);
-            onSelect(item);
-          }}
-        />
-      ))}
-      {searching && query && matches.length === 0 && catalog.length > 0 ? (
-        <BuilderText kind="muted">{t("mobileRecipes.builder.customIngredient")}</BuilderText>
-      ) : null}
-    </CalculatorField>
+    </BuilderCard>
   );
 }

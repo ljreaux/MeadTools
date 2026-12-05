@@ -2416,7 +2416,13 @@
       "moveDownNamed": "Move {{name}} down",
       "removeNamed": "Remove {{name}}",
       "resultsEmpty": "Results show once the recipe has a volume and fermentable sugar.",
-      "adjustBacksweetening": "Adjust to a target gravity"
+      "adjustBacksweetening": "Adjust to a target gravity",
+      "unnamedAdditive": "Unnamed additive",
+      "customAdditive": "No matches. This name is kept as a custom additive.",
+      "additiveCatalogUnavailable": "The additive list is unavailable. You can still type additive names and amounts.",
+      "additiveUnit": "Additive unit",
+      "phReading": "pH reading",
+      "noteNumber": "Note {{number}}"
     }
   },
   "mobileChartMessage": "Please use landscape or a larger device to view this chart.",
