@@ -34,8 +34,8 @@ coverage.
 ## Independent Vercel project
 
 The maintainer selected **Vercel** and **style-help.meadtools.com**. Configuration
-is prepared in `apps/bjcp-helper/vercel.json`; no live cutover is implied by this
-file. Create a separate project connected to `ljreaux/MeadTools` with:
+is prepared in `apps/bjcp-helper/vercel.json`. The separate Vercel project
+`meadtools-style-helper` is connected to `ljreaux/MeadTools` with:
 
 | Setting | Value |
 | --- | --- |
@@ -141,6 +141,25 @@ unrecognized pure annotations from Zod dependency comments; these are warnings.
 The lockfile preserves all existing package versions (one dependency's dev-only
 metadata changes because the helper consumes it at runtime).
 
-The Vercel project, custom domain, DNS, backend allowed-origin change, and
-Netlify redirect have not been applied or verified. The actual deployed redirect,
-HTTPS and allowed-origin behavior remain cutover checks.
+The independent Vercel project is configured with production branch `main`,
+Node 22, workspace source access, and the helper-specific build settings above.
+Preview uses `https://preview.meadtools.com`; Production is configured to use
+`https://meadtools.com`.
+
+Feature commit `037154014ba54b8dcd1a2eee95f51045a6a6e6bc` has a verified
+[Preview deployment](https://meadtools-style-helper-kmcfwg7mq-larry-reauxs-projects.vercel.app/).
+Both editions load the Preview catalog and classify apple as Cyser; required
+entry clipboard copy, Copy link, saved-form reload and shared-link restore pass
+on HTTPS. The browser retains an apple form on that Preview origin; no database
+records were created. Live chat was not sent or verified.
+
+Vercel classified the first API deployment as Production despite an omitted
+Preview-default target; it was canceled before completion. The successful
+deployment used explicit `staging` (shown as Preview in the dashboard). No
+Production deployment is serving traffic. Keep checking the returned target
+when bootstrapping an undeployed project rather than relying on the default.
+
+The custom domain, DNS, backend allowed-origin change, and Netlify redirect have
+not been applied. Preview chat needs its exact origin explicitly approved before
+integration checks; normal paid-call approval still applies. The actual deployed
+redirect, custom-domain HTTPS and allowed-origin behavior remain cutover checks.
