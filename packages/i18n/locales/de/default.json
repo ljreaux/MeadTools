@@ -148,7 +148,8 @@
         "tutorial": "Tutorial",
         "recipeBuilderDocs": "Rezept-Builder-Dokumentation",
         "wiki": "Met-Wiki",
-        "releaseNotes": "Versionshinweise"
+        "releaseNotes": "Versionshinweise",
+        "bjcpStyleHelper": "BJCP Met-Stilhilfe"
     },
     "additives": {
         "addNew": "Neuen Zusatzstoff hinzufügen",
