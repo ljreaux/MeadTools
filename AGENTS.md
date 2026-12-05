@@ -6,6 +6,7 @@ These rules apply to the whole repository. App directories add their own
 - [`apps/web/AGENTS.md`](apps/web/AGENTS.md) — Next.js web app, including the
   Next.js-managed docs block.
 - [`apps/mobile/AGENTS.md`](apps/mobile/AGENTS.md) — Expo mobile app.
+- [`apps/bjcp-helper/AGENTS.md`](apps/bjcp-helper/AGENTS.md) — React/Vite BJCP helper.
 
 When an app file and this file disagree, the app file wins for work inside that
 app. Each `CLAUDE.md` beside an `AGENTS.md` only imports it (`@AGENTS.md`); put

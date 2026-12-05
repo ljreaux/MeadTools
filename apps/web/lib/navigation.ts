@@ -99,6 +99,11 @@ export const extraLinks = [
     external: true
   },
   {
+    path: "https://style-help.meadtools.com",
+    label: "additionalLinks.bjcpStyleHelper",
+    external: true
+  },
+  {
     path: "/recipe-building",
     label: "additionalLinks.recipeBuilderDocs"
   }

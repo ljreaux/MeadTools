@@ -16,12 +16,14 @@ test("app-local changes affect only their app", () => {
     web: false,
     mobile: true,
     desktop: false,
+    "bjcp-helper": false,
   });
 
   assert.deepEqual(classifyAppImpact(["apps/web/app/page.tsx"]), {
     web: true,
     mobile: false,
     desktop: false,
+    "bjcp-helper": false,
   });
 });
 
@@ -35,6 +37,7 @@ test("shared packages and root dependencies affect every app", () => {
       web: true,
       mobile: true,
       desktop: true,
+      "bjcp-helper": true,
     });
   }
 });
@@ -49,6 +52,7 @@ test("German translation corrections rebuild every app", () => {
       web: true,
       mobile: true,
       desktop: true,
+      "bjcp-helper": true,
     },
   );
 });
@@ -63,6 +67,7 @@ test("German translation corrections rebuild every app even with an app-local ch
       web: true,
       mobile: true,
       desktop: true,
+      "bjcp-helper": true,
     },
   );
 });
@@ -73,7 +78,7 @@ test("a preview source change waits for Weblate when English changes", () => {
       ["apps/web/app/page.tsx", "packages/i18n/locales/en/default.json"],
       { deferForWeblate: true },
     ),
-    { web: false, mobile: false, desktop: false },
+    { web: false, mobile: false, desktop: false, "bjcp-helper": false },
   );
 });
 
@@ -87,7 +92,7 @@ test("a preview schema migration deploys compatible Web code before Weblate", ()
       ],
       { deferForWeblate: true },
     ),
-    { web: true, mobile: false, desktop: false },
+    { web: true, mobile: false, desktop: false, "bjcp-helper": false },
   );
 });
 
@@ -97,7 +102,7 @@ test("a Weblate follow-up releases one complete build", () => {
       deferForWeblate: true,
       isWeblateTranslationBatch: true,
     }),
-    { web: true, mobile: true, desktop: true },
+    { web: true, mobile: true, desktop: true, "bjcp-helper": true },
   );
 });
 
@@ -191,7 +196,7 @@ test("recognizes only an added dated release-note entry", () => {
 test("an English release-note publication on main builds Web", () => {
   assert.deepEqual(
     classifyAppImpact(publicationPaths, { publishesReleaseNotes: true }),
-    { web: true, mobile: false, desktop: false },
+    { web: true, mobile: false, desktop: false, "bjcp-helper": false },
   );
 });
 
@@ -201,21 +206,21 @@ test("the same release-note publication on preview still waits for Weblate", () 
       deferForWeblate: true,
       publishesReleaseNotes: true,
     }),
-    { web: false, mobile: false, desktop: false },
+    { web: false, mobile: false, desktop: false, "bjcp-helper": false },
   );
 });
 
 test("an ordinary English string change on main does not build", () => {
   assert.deepEqual(
     classifyAppImpact(["packages/i18n/locales/en/default.json"]),
-    { web: false, mobile: false, desktop: false },
+    { web: false, mobile: false, desktop: false, "bjcp-helper": false },
   );
   // A dated entry elsewhere in the range does not count without the notes file.
   assert.deepEqual(
     classifyAppImpact(["packages/i18n/locales/en/YeastTable.json"], {
       publishesReleaseNotes: true,
     }),
-    { web: false, mobile: false, desktop: false },
+    { web: false, mobile: false, desktop: false, "bjcp-helper": false },
   );
 });
 
@@ -225,7 +230,7 @@ test("German changes still build every app alongside a publication", () => {
       [...publicationPaths, "packages/i18n/locales/de/default.json"],
       { publishesReleaseNotes: true },
     ),
-    { web: true, mobile: true, desktop: true },
+    { web: true, mobile: true, desktop: true, "bjcp-helper": true },
   );
 });
 
@@ -268,6 +273,7 @@ test("the migration build pause overrides every affected app", () => {
       web: false,
       mobile: false,
       desktop: false,
+      "bjcp-helper": false,
     },
   );
 });
@@ -279,6 +285,7 @@ test("an app manifest and lockfile change affect only that app", () => {
       web: false,
       mobile: true,
       desktop: false,
+      "bjcp-helper": false,
     },
   );
 
@@ -288,6 +295,7 @@ test("an app manifest and lockfile change affect only that app", () => {
       web: true,
       mobile: false,
       desktop: false,
+      "bjcp-helper": false,
     },
   );
 });
@@ -303,6 +311,7 @@ test("multiple app manifests and a lockfile affect each changed app", () => {
       web: true,
       mobile: true,
       desktop: false,
+      "bjcp-helper": false,
     },
   );
 });
@@ -317,6 +326,7 @@ test("unexplained lockfile changes safely affect every app", () => {
       web: true,
       mobile: true,
       desktop: true,
+      "bjcp-helper": true,
     });
   }
 });
@@ -337,6 +347,7 @@ test("documentation and workflow-only changes do not rebuild apps", () => {
       web: false,
       mobile: false,
       desktop: false,
+      "bjcp-helper": false,
     },
   );
 });
@@ -346,4 +357,20 @@ test("rejects unknown targets", () => {
     () => isTargetAffected("watch", ["apps/watch/app.tsx"]),
     /Unknown target/,
   );
+});
+
+test("helper-only changes build and validate the independent helper", () => {
+  for (const file of ["apps/bjcp-helper/src/App.tsx", "apps/bjcp-helper/vercel.json", "apps/bjcp-helper/package.json"]) {
+    assert.deepEqual(classifyAppImpact([file]), {
+      web: false, mobile: false, desktop: false, "bjcp-helper": true,
+    });
+  }
+  assert.equal(classifyAppImpact(["packages/bjcp-domain/src/styles.ts"])["bjcp-helper"], true);
+  assert.equal(classifyAppImpact(["apps/bjcp-helper/src/App.tsx"], { buildsPaused: true })["bjcp-helper"], false);
+});
+
+test("helper manifest explains its workspace lockfile change", () => {
+  assert.deepEqual(classifyAppImpact(["apps/bjcp-helper/package.json", "package-lock.json"]), {
+    web: false, mobile: false, desktop: false, "bjcp-helper": true,
+  });
 });

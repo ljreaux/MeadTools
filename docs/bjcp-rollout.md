@@ -37,7 +37,12 @@ in use; this PR adds no new connection string or cron secret.
 
 ## Helper frontend configuration
 
-The separately maintained helper uses public `VITE_MEADTOOLS_API_URL`, set to
+The selected destination is `https://style-help.meadtools.com`, served by a
+separate Vercel project. The Netlify URL remains the current origin until
+cutover is verified. Follow [the migration checklist](bjcp-helper-migration.md)
+for independent builds, origin approval, saved forms, redirects and rollback.
+
+The helper in `apps/bjcp-helper` uses public `VITE_MEADTOOLS_API_URL`, set to
 the backend origin without `/api`. Local testing uses `http://localhost:3000`.
 Preview testing must target the intended MeadTools preview; production uses
 the production backend. The matching helper origin must be approved by that
