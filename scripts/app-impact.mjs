@@ -4,12 +4,13 @@ import { appendFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-const TARGETS = ["web", "mobile", "desktop"];
+const TARGETS = ["web", "mobile", "desktop", "bjcp-helper"];
 
 const APP_DIRECTORIES = {
   web: "apps/web/",
   mobile: "apps/mobile/",
   desktop: "apps/desktop/",
+  "bjcp-helper": "apps/bjcp-helper/",
 };
 
 const SHARED_PATHS = [
@@ -45,6 +46,7 @@ const TARGET_CONFIGURATION = {
   web: ["vercel.json"],
   mobile: [],
   desktop: [],
+  "bjcp-helper": [],
 };
 
 function matchesPath(changedPath, candidate) {

@@ -42,7 +42,8 @@ MeadTools runs locally using Next.js 16, PostgreSQL, and Docker for a consistent
 The recommended setup uses a Dockerized Postgres database and a one-command bootstrap script so new developers can get up and running quickly.
 
 The repository is an npm workspace: the production Next.js application lives
-in `apps/web`, while reusable domain, schema, contract, and API client packages
+in `apps/web`; the independent React/Vite BJCP helper lives in
+[`apps/bjcp-helper`](apps/bjcp-helper/README.md). Reusable domain, schema, contract, and API client packages
 live in `packages`.
 
 ---
