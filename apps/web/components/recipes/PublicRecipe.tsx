@@ -56,7 +56,7 @@ function PublicRecipe({
   const hasBrewCovers = publicBrews.some((brew) => brew.cover_image_id);
   const {
     derived: { nutrientValueForRecipe },
-    meta: { setNutrients }
+    meta: { setNutrients, updateNutrients }
   } = useRecipe();
   return (
     <div
@@ -100,6 +100,7 @@ function PublicRecipe({
           mode="controlled"
           value={nutrientValueForRecipe}
           onChange={setNutrients}
+          onUpdate={updateNutrients}
         >
           {isRecipeHydrated ? (
             <RecipePdf
