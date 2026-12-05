@@ -35,6 +35,14 @@ export default function RecipesLayout() {
         <Stack.Screen name="[id]" options={{ title: t("mobileRecipes.detailTitle") }} />
         <Stack.Screen name="builder" options={{ title: t("recipeBuilder.homeHeading") }} />
         <Stack.Screen
+          name="save"
+          options={({ route }) => ({
+            presentation: "modal",
+            title: t((route.params as { copy?: string } | undefined)?.copy === "1" ? "changesForm.saveAs" : "recipeForm.title"),
+            headerLeft: () => <HeaderButton label={t("cancel")} onPress={() => router.back()} />
+          })}
+        />
+        <Stack.Screen
           name="primary-targets"
           options={{
             presentation: "modal",

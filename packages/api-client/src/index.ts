@@ -58,6 +58,10 @@ import {
   createBrewEntryRequestBodySchema,
   createBrewRequestBodySchema,
   createBrewResponseSchema,
+  createRecipeRequestBodySchema,
+  createRecipeResponseSchema,
+  updateRecipeRequestBodySchema,
+  updateRecipeResponseSchema,
   createBrewEntryResponseSchema,
   createInventoryStockRequestBodySchema,
   creditBalanceResponseSchema,
@@ -123,6 +127,9 @@ import {
   type CreateBrewEntryRequestBody,
   type CreateBrewRequestBody,
   type CreateBrewResponse,
+  type CreateRecipeRequestBody,
+  type CreateRecipeResponse,
+  type UpdateRecipeRequestBody,
   type CreateInventoryStockRequestBody,
   type CreditBalanceResponse,
   type UpdateBrewRequestBody,
@@ -755,6 +762,41 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       return { ...parsed.data.recipe, dataV2: stored };
     },
 
+    /**
+     * Saves a new recipe for the signed-in account. The request is checked
+     * against the contract but sent as given, and the saved `dataV2` comes
+     * back as stored, like `getRecipe`: the contract would normalize it.
+     */
+    async createRecipe(input: CreateRecipeRequestBody): Promise<SavedRecipe> {
+      if (!createRecipeRequestBodySchema.safeParse(input).success) {
+        throw new MeadToolsContractError("Recipe does not match the MeadTools API contract", input);
+      }
+      const body = await request("/api/recipes", { method: "POST", body: JSON.stringify(input) });
+      const parsed = createRecipeResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Created recipe does not match the MeadTools API contract", body);
+      }
+      const stored = (body as { recipe: { dataV2: unknown } }).recipe.dataV2;
+      return { ...parsed.data.recipe, dataV2: stored };
+    },
+
+    /** Saves changes to an owned recipe; only the fields given change. Sent as given, like `createRecipe`. */
+    async updateRecipe(recipeId: number, input: UpdateRecipeRequestBody): Promise<SavedRecipe> {
+      if (!updateRecipeRequestBodySchema.safeParse(input).success) {
+        throw new MeadToolsContractError("Recipe changes do not match the MeadTools API contract", input);
+      }
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}`, {
+        method: "PATCH",
+        body: JSON.stringify(input)
+      });
+      const parsed = updateRecipeResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Updated recipe does not match the MeadTools API contract", body);
+      }
+      const stored = (body as { dataV2: unknown }).dataV2;
+      return { ...parsed.data, dataV2: stored };
+    },
+
     /** Permanently deletes an owned brew, its entries and its hydrometer logs. */
     async deleteBrew(brewId: string): Promise<DeleteBrewSuccessResponse> {
       const body = await request(`/api/brews/${encodeURIComponent(brewId)}`, {
@@ -1131,6 +1173,11 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
 
 /** A recipe with its plan (`dataV2`) exactly as stored on the server. */
 export type RecipeSource = Omit<GetRecipeResponse["recipe"], "dataV2"> & {
+  dataV2: unknown;
+};
+
+/** A recipe just saved, with its plan (`dataV2`) exactly as stored. */
+export type SavedRecipe = Omit<CreateRecipeResponse["recipe"], "dataV2"> & {
   dataV2: unknown;
 };
 

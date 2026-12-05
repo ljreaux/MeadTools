@@ -19,6 +19,9 @@ import { moveItem } from "../src/recipes/move-item";
 import { builderUnitDefaults } from "../src/recipes/recipe-builder-units";
 import { nextNutrientData } from "../src/tools/nutrient-edit";
 import { createRecipeDraftStore } from "../src/recipes/recipe-draft-store";
+import { recipeSaveFailure } from "../src/recipes/recipe-save-failure";
+import { ConnectionError } from "../src/api/errors";
+import { MeadToolsApiError, MeadToolsContractError } from "@meadtools/api-client";
 import { ACCOUNT_A, ACCOUNT_B, createMemoryFileSystem, uuidSequence } from "./support/outbox-fakes";
 
 const deps: RecipeBuilderDeps = { createLineId: uuidSequence() };
@@ -83,6 +86,31 @@ test("a damaged or outdated draft reads as missing, and clear removes it", async
   await store.write(ACCOUNT_A, editedDraft());
   await store.clear(ACCOUNT_A);
   assert.equal(await store.read(ACCOUNT_A), null);
+});
+
+test("changes to a saved recipe are kept per recipe, apart from the new-recipe draft", async () => {
+  const { fileSystem, files } = createMemoryFileSystem();
+  const store = createRecipeDraftStore(fileSystem);
+  const newDraft = editedDraft();
+  const edit = { data: editedDraft(), name: "Plain Traditional", private: true, notify: false };
+  await store.write(ACCOUNT_A, newDraft);
+  await store.writeEdit(ACCOUNT_A, 12, edit);
+
+  assert.deepEqual([...files.keys()].sort(), [
+    "v1/user-7-https_preview_meadtools_example/builder.json",
+    "v1/user-7-https_preview_meadtools_example/recipe-12.json"
+  ]);
+  assert.deepEqual(await store.readEdit(ACCOUNT_A, 12), edit);
+  assert.equal(await store.readEdit(ACCOUNT_A, 13), null);
+  assert.equal(await store.readEdit(ACCOUNT_B, 12), null, "another account never sees the changes");
+  assert.deepEqual(await store.read(ACCOUNT_A), newDraft, "the new-recipe draft is untouched");
+
+  files.set("v1/user-7-https_preview_meadtools_example/recipe-12.json", JSON.stringify({ version: 1, ...edit, name: 3 }));
+  assert.equal(await store.readEdit(ACCOUNT_A, 12), null);
+  await store.writeEdit(ACCOUNT_A, 12, edit);
+  await store.clearEdit(ACCOUNT_A, 12);
+  assert.equal(await store.readEdit(ACCOUNT_A, 12), null);
+  assert.deepEqual(await store.read(ACCOUNT_A), newDraft);
 });
 
 test("new recipes follow the device's measurement system", () => {
@@ -182,4 +210,13 @@ test("moving a line swaps it with its neighbour, like the web's drag list", () =
   const original = ["a", "b"];
   moveItem(original, 0, 1);
   assert.deepEqual(original, ["a", "b"], "the list is not changed in place");
+});
+
+test("a failed save says why, so the kept draft can be saved again", () => {
+  assert.equal(recipeSaveFailure(new ConnectionError(new TypeError("Network request failed"))), "offline");
+  assert.equal(recipeSaveFailure(new MeadToolsApiError(401, { error: "Unauthorized" })), "session");
+  assert.equal(recipeSaveFailure(new MeadToolsApiError(404, { error: "Recipe not found" })), "missing");
+  assert.equal(recipeSaveFailure(new MeadToolsApiError(403, { error: "You are not authorized to update this recipe" })), "missing");
+  assert.equal(recipeSaveFailure(new MeadToolsApiError(500, { error: "Failed to update recipe" })), "failed");
+  assert.equal(recipeSaveFailure(new MeadToolsContractError("bad", {})), "failed");
 });

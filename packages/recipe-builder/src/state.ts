@@ -1154,3 +1154,31 @@ function setPrimaryTargetsWithRatios(
 
   return edit(state, { ingredients: next });
 }
+
+/* --------------------------------- Saving -------------------------------- */
+
+/**
+ * The stored recipe (`dataV2`) for builder data, in the web's save shape:
+ * every builder field, `version: 2`, and the flags. Pass `advanced` only when
+ * the recipe has the flag; it is left out otherwise, as on the web.
+ */
+export function recipeDataForSave(
+  data: RecipeBuilderData,
+  flags: { private: boolean; advanced?: boolean }
+): RecipeData {
+  return {
+    version: 2,
+    unitDefaults: data.unitDefaults,
+    ingredients: data.ingredients,
+    fg: data.fg,
+    additives: data.additives,
+    stabilizers: data.stabilizers,
+    notes: data.notes,
+    nutrients: data.nutrients,
+    lossAdjustment: data.lossAdjustment,
+    flags: {
+      private: flags.private,
+      ...(flags.advanced === undefined ? {} : { advanced: flags.advanced })
+    }
+  };
+}

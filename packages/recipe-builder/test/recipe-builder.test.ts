@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   applyRecipeBuilderAction,
   createRecipeBuilderState,
+  recipeDataForSave,
   selectRecipeBuilderView,
   type RecipeBuilderAction,
   type RecipeBuilderDeps,
@@ -543,5 +544,22 @@ describe("hydrate, reset and dirty tracking", () => {
     assert.equal(recipeData.version, 2);
     assert.equal(recipeData.ingredients, state.ingredients);
     assert.deepEqual(recipeData.lossAdjustment, state.lossInput);
+  });
+});
+
+describe("recipeDataForSave", () => {
+  it("stores every builder field with version 2 and the web's flags", () => {
+    const { state } = setup();
+    const view = selectRecipeBuilderView(state);
+    const saved = recipeDataForSave(view.data, { private: true });
+    assert.deepEqual(Object.keys(saved), [
+      "version", "unitDefaults", "ingredients", "fg", "additives", "stabilizers",
+      "notes", "nutrients", "lossAdjustment", "flags"
+    ]);
+    assert.deepEqual(saved, { version: 2, ...view.data, flags: { private: true } });
+    assert.deepEqual(recipeDataForSave(view.data, { private: false, advanced: true }).flags, {
+      private: false,
+      advanced: true
+    });
   });
 });
