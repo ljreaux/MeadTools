@@ -38,6 +38,7 @@ services:
     volumes:
       - weblate-data:/app/data
       - weblate-cache:/app/cache
+      - ./settings-production.py:/app/data/settings-override.py:ro
 
   caddy:
     image: caddy:2.10.2-alpine

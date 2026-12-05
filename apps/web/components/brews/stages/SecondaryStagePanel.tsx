@@ -1,4 +1,7 @@
 "use client";
+import {
+  type StabilizerPlan,
+} from "@meadtools/brew-domain/stabilizer-plan";
 import { useBrewStockChoice } from "../BrewStockField";
 import { inventoryEntryLines } from "@meadtools/inventory-domain";
 import type { BrewInventorySelection } from "@meadtools/api-contract/contracts";
@@ -39,10 +42,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { BREW_ENTRY_TYPE } from "@/lib/brewEnums";
 import { entryPayload } from "@/lib/utils/entryPayload";
 import { calculateRecipeStabilizerResults } from "@meadtools/core/derived";
-import { L_TO_VOLUME, VOLUME_TO_L, WEIGHT_TO_KG } from "@meadtools/core/recipe";
+import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import {
   roundEditableAmount,
   scaleAdditiveSuggestions,
@@ -50,20 +52,14 @@ import {
   type ScaledAdditiveSuggestion,
   type ScaledIngredientSuggestion,
 } from "@meadtools/brew-domain/scaling";
-import { calcABV } from "@meadtools/core/gravity";
 import {
-  getEntryTimestamp,
-  getLatestTimestamp,
-  getMeasuredSecondaryVolumeState,
-  hasVolumeRecordOnOrAfter,
-  needsSupplementalStabilizers,
-} from "@/lib/brews/stabilizerVolume";
+  secondaryStageState,
+  supplementalStabilizerAdditions,
+} from "@meadtools/brew-domain/stage-panels";
 import { isValidNumber, parseNumber } from "@/lib/utils/validateInput";
 import type {
   IngredientLine,
   RecipeUnitDefaults,
-  VolumeUnit,
-  WeightUnit,
 } from "@/types/recipeData";
 import type { StagePanelProps } from "../stageConfig";
 import {
@@ -74,16 +70,12 @@ import {
   type PlannedAdditionDialogItem,
 } from "./additionDialogShared";
 import {
-  buildAdditiveLines,
-  buildIngredientLines,
-  buildNoteLines,
   formatGravity,
   formatLoggedAmount,
   formatNumber,
   formatVolume,
   getAdditiveAmount,
   getIngredientAmount,
-  latestLoggedItem,
   LogRecipeNoteDialog,
   StatusTile,
   WarningsPanel,
@@ -95,446 +87,12 @@ type AdditionKind = "INGREDIENT" | "OTHER";
 
 type PlannedSecondaryAddition = PlannedAdditionDialogItem;
 
-type StabilizerPlan = {
-  volumeL: number;
-  volumeSource: "current" | "effective_recipe";
-  baseVolumeL: number;
-  secondaryVolumeL: number;
-  adjustedTotalVolumeL: number;
-  secondaryVolumeSource: "none" | "logged" | "planned" | "mixed";
-  secondaryVolumePartiallyPlanned: boolean;
-  abv: number;
-  abvSource: "logged_og_fg" | "recipe";
-  baseAbv: number;
-  dilutedAbv: number;
-  defaultPh: string;
-  phSource: "latest_logged" | "recipe" | "default";
-  stabilizerType: "kmeta" | "nameta";
-  volumeUnit: RecipeUnitDefaults["volume"];
-};
-
-type StabilizerDose = {
-  sorbate: number;
-  sulfite: number;
-  campden: number;
-};
-
-type SupplementalStabilizerPlan = {
-  required: StabilizerDose;
-  logged: {
-    sorbate: number;
-    sulfite: number;
-    campden: number;
-  };
-  additional: {
-    sorbate: number;
-    sulfite: number;
-    campden: number;
-  };
-  stabilizerType: "kmeta" | "nameta";
-  sulfiteForm: "powder" | "campden";
-};
-
-const SUPPLEMENTAL_GRAM_THRESHOLD = 0.01;
-const SUPPLEMENTAL_CAMPDEN_THRESHOLD = 0.01;
-const SUPPLEMENTAL_VOLUME_THRESHOLD_L = 0.04;
-
 function fmtVolumeWithZero(
   liters?: number | null,
   unit: RecipeUnitDefaults["volume"] = "gal",
   locale?: string,
 ) {
   return formatVolume(liters, unit, locale, { allowZero: true });
-}
-
-function getEntryTime(
-  entry: StagePanelProps["ctx"]["brew"]["entries"][number],
-) {
-  return getEntryTimestamp(entry) ?? 0;
-}
-
-function latestLoggedPh(ctx: StagePanelProps["ctx"]) {
-  const entry = ctx.brew.entries
-    .filter(
-      (item) =>
-        item.type === BREW_ENTRY_TYPE.PH &&
-        typeof (item.data as any)?.ph === "number",
-    )
-    .sort((a, b) => getEntryTime(b) - getEntryTime(a))[0];
-
-  const ph = (entry?.data as any)?.ph;
-  return typeof ph === "number" && Number.isFinite(ph) ? ph : null;
-}
-
-const weightUnits = new Set<WeightUnit>(["kg", "g", "lb", "oz"]);
-const volumeUnits = new Set<VolumeUnit>([
-  "L",
-  "mL",
-  "gal",
-  "qt",
-  "pt",
-  "fl_oz",
-  "imp_gal",
-  "imp_qt",
-  "imp_pt",
-  "imp_fl_oz",
-]);
-
-function normalizeWeightUnit(unit?: string | null): WeightUnit | null {
-  const value = unit?.trim();
-  if (!value) return null;
-  if (value === "lbs") return "lb";
-  return weightUnits.has(value as WeightUnit) ? (value as WeightUnit) : null;
-}
-
-function normalizeVolumeUnit(unit?: string | null): VolumeUnit | null {
-  const value = unit?.trim();
-  if (!value) return null;
-  if (value === "liter" || value === "liters") return "L";
-  if (value === "ml") return "mL";
-  if (value === "quarts") return "qt";
-  if (value === "floz") return "fl_oz";
-  return volumeUnits.has(value as VolumeUnit) ? (value as VolumeUnit) : null;
-}
-
-function plannedSecondaryVolumeL(line: IngredientLine) {
-  const amount = parseNumber(line.amounts.volume.value);
-  const unit = normalizeVolumeUnit(line.amounts.volume.unit);
-  if (!Number.isFinite(amount) || amount <= 0 || !unit) return null;
-  return amount * VOLUME_TO_L[unit];
-}
-
-function loggedSecondaryVolumeL(
-  line: IngredientLine,
-  addition?: {
-    amount: number | null;
-    unit: string | null;
-    meta: Record<string, any> | null;
-  } | null,
-) {
-  if (
-    !addition ||
-    typeof addition.amount !== "number" ||
-    !Number.isFinite(addition.amount) ||
-    addition.amount <= 0
-  ) {
-    return null;
-  }
-
-  const volumeUnit = normalizeVolumeUnit(addition.unit);
-  if (volumeUnit) return addition.amount * VOLUME_TO_L[volumeUnit];
-
-  const weightUnit = normalizeWeightUnit(addition.unit);
-  const sg = toIngredientSg(line);
-  if (weightUnit && sg != null) {
-    return (addition.amount * WEIGHT_TO_KG[weightUnit]) / sg;
-  }
-
-  if (addition.meta?.actualBasis === "volume") {
-    const metaUnit = normalizeVolumeUnit(addition.meta?.plannedVolumeUnit);
-    const metaAmount =
-      typeof addition.meta?.plannedVolumeAmount === "number"
-        ? addition.meta.plannedVolumeAmount
-        : null;
-    if (
-      metaUnit &&
-      metaAmount != null &&
-      Number.isFinite(metaAmount) &&
-      metaAmount > 0
-    )
-      return metaAmount * VOLUME_TO_L[metaUnit];
-  }
-
-  return null;
-}
-
-function toIngredientSg(line: IngredientLine) {
-  const brix = parseNumber(line.brix);
-  if (!Number.isFinite(brix)) return null;
-  const sg =
-    1.00001 +
-    0.0038661 * brix +
-    1.3488 * 10 ** -5 * brix ** 2 +
-    4.3074 * 10 ** -8 * brix ** 3;
-  return Number.isFinite(sg) && sg > 0 ? sg : null;
-}
-
-function getSecondaryVolumeBreakdown(ctx: StagePanelProps["ctx"]) {
-  let loggedVolumeL = 0;
-  let plannedVolumeL = 0;
-  let loggedCount = 0;
-  let plannedCount = 0;
-  let fallbackCount = 0;
-
-  for (const line of ctx.recipe.secondaryIngredients) {
-    if (!(line.name ?? "").trim()) continue;
-    const logged = latestLoggedItem(
-      ctx.recipe.actual.additionsByRecipeIngredientId[String(line.lineId)],
-    );
-    const loggedVolume = loggedSecondaryVolumeL(line, logged);
-    if (loggedVolume != null) {
-      loggedVolumeL += loggedVolume;
-      loggedCount += 1;
-      continue;
-    }
-
-    const plannedVolume = plannedSecondaryVolumeL(line);
-    if (plannedVolume != null) {
-      plannedVolumeL += plannedVolume;
-      plannedCount += 1;
-      if (logged) fallbackCount += 1;
-    }
-  }
-
-  const source =
-    loggedCount > 0 && plannedCount > 0
-      ? "mixed"
-      : loggedCount > 0
-        ? "logged"
-        : plannedCount > 0
-          ? "planned"
-          : "none";
-
-  return {
-    loggedVolumeL,
-    plannedVolumeL,
-    totalVolumeL: loggedVolumeL + plannedVolumeL,
-    source,
-    partiallyPlanned: plannedCount > 0,
-    fallbackCount,
-  } as const;
-}
-
-function getStabilizerPlan(
-  ctx: StagePanelProps["ctx"],
-  locale?: string,
-): StabilizerPlan | null {
-  const currentVolume = ctx.brew.current_volume_liters;
-  const baseVolumeL =
-    typeof currentVolume === "number" &&
-    Number.isFinite(currentVolume) &&
-    currentVolume > 0
-      ? currentVolume
-      : null;
-
-  if (baseVolumeL == null) return null;
-
-  const og =
-    ctx.recipe.actual.originalGravity?.gravity ??
-    ctx.recipe.derived?.gravity.ogPrimary ??
-    null;
-  const fg =
-    ctx.recipe.actual.finalGravity?.gravity ??
-    (ctx.recipe.recipeData?.fg != null
-      ? parseNumber(String(ctx.recipe.recipeData.fg))
-      : null);
-  const hasLoggedOgFg = Boolean(
-    ctx.recipe.actual.originalGravity && ctx.recipe.actual.finalGravity,
-  );
-  const loggedAbv =
-    typeof og === "number" &&
-    Number.isFinite(og) &&
-    typeof fg === "number" &&
-    Number.isFinite(fg)
-      ? calcABV(og, fg)
-      : null;
-  const abv =
-    typeof loggedAbv === "number" && Number.isFinite(loggedAbv)
-      ? loggedAbv
-      : null;
-
-  if (abv == null) return null;
-
-  const secondaryVolume = getSecondaryVolumeBreakdown(ctx);
-  const initialStabilizer = getLoggedStabilizerAdditions(ctx).find(
-    (addition) => addition.meta?.supplemental !== true,
-  );
-  const initialBaseVolumeL =
-    typeof initialStabilizer?.meta?.baseVolumeLiters === "number" &&
-    Number.isFinite(initialStabilizer.meta.baseVolumeLiters)
-      ? initialStabilizer.meta.baseVolumeLiters
-      : baseVolumeL;
-  const initialBaseAbv =
-    typeof initialStabilizer?.meta?.baseAbv === "number" &&
-    Number.isFinite(initialStabilizer.meta.baseAbv)
-      ? initialStabilizer.meta.baseAbv
-      : abv;
-  const secondaryIngredientIds = ctx.recipe.secondaryIngredients
-    .filter((line) => (line.name ?? "").trim())
-    .map((line) => String(line.lineId));
-  const measuredSecondaryVolume = getMeasuredSecondaryVolumeState({
-    entries: ctx.brew.entries,
-    secondaryIngredientIds,
-    allSecondaryIngredientsLogged:
-      secondaryVolume.source === "logged" && secondaryIngredientIds.length > 0,
-  });
-  const adjustedTotalVolumeL = measuredSecondaryVolume.hasMeasuredVolume
-    ? baseVolumeL
-    : baseVolumeL + secondaryVolume.totalVolumeL;
-  const dilutedAbv =
-    adjustedTotalVolumeL > 0
-      ? (initialBaseAbv * initialBaseVolumeL) / adjustedTotalVolumeL
-      : initialBaseAbv;
-
-  const latestPh = latestLoggedPh(ctx);
-  const recipePh = ctx.recipe.stabilizerPlan?.phReading?.trim();
-  const defaultPh =
-    typeof latestPh === "number" && Number.isFinite(latestPh)
-      ? formatNumber(latestPh, 2, locale)
-      : recipePh
-        ? recipePh
-        : "3.6";
-
-  return {
-    volumeL: adjustedTotalVolumeL,
-    volumeSource: "current",
-    baseVolumeL,
-    secondaryVolumeL: secondaryVolume.totalVolumeL,
-    adjustedTotalVolumeL,
-    secondaryVolumeSource: secondaryVolume.source,
-    secondaryVolumePartiallyPlanned: secondaryVolume.partiallyPlanned,
-    abv: dilutedAbv,
-    abvSource: hasLoggedOgFg && loggedAbv != null ? "logged_og_fg" : "recipe",
-    baseAbv: initialBaseAbv,
-    dilutedAbv,
-    defaultPh,
-    phSource:
-      latestPh != null ? "latest_logged" : recipePh ? "recipe" : "default",
-    stabilizerType: ctx.recipe.stabilizerPlan?.type ?? "kmeta",
-    volumeUnit:
-      ctx.recipe.recipeData?.unitDefaults.volume ??
-      ctx.recipe.derived?.volume.unit ??
-      "gal",
-  };
-}
-
-function getLoggedStabilizerAdditions(ctx: StagePanelProps["ctx"]) {
-  return ctx.recipe.actual.additions.filter(
-    (addition) =>
-      addition.meta?.stabilizer === true &&
-      addition.meta?.stage === "SECONDARY",
-  );
-}
-
-function getLatestLoggedStabilizer(
-  additions: ReturnType<typeof getLoggedStabilizerAdditions>,
-) {
-  return latestLoggedItem(additions);
-}
-
-function needsVolumeReadingAfterStabilizers(
-  ctx: StagePanelProps["ctx"],
-  additions: ReturnType<typeof getLoggedStabilizerAdditions>,
-) {
-  const initialStabilizerAdditions = additions.filter(
-    (addition) => addition.meta?.supplemental !== true,
-  );
-
-  if (initialStabilizerAdditions.length === 0) return false;
-
-  const latestStabilizerTime = getLatestTimestamp(initialStabilizerAdditions);
-
-  if (latestStabilizerTime == null) return true;
-
-  return !hasVolumeRecordOnOrAfter(ctx.brew.entries, latestStabilizerTime);
-}
-
-function getSupplementalStabilizerPlan(
-  ctx: StagePanelProps["ctx"],
-  plan: StabilizerPlan | null,
-): SupplementalStabilizerPlan | null {
-  if (!plan) return null;
-
-  const additions = getLoggedStabilizerAdditions(ctx);
-  if (additions.length === 0) return null;
-
-  const latest = getLatestLoggedStabilizer(additions);
-  const latestSecondaryVolumeL =
-    typeof latest?.meta?.secondaryVolumeLiters === "number" &&
-    Number.isFinite(latest.meta.secondaryVolumeLiters)
-      ? latest.meta.secondaryVolumeLiters
-      : null;
-  const latestAdjustedTotalVolumeL =
-    typeof latest?.meta?.adjustedTotalVolumeLiters === "number" &&
-    Number.isFinite(latest.meta.adjustedTotalVolumeLiters)
-      ? latest.meta.adjustedTotalVolumeLiters
-      : null;
-  if (
-    !needsSupplementalStabilizers({
-      currentSecondaryVolumeL: plan.secondaryVolumeL,
-      currentAdjustedVolumeL: plan.adjustedTotalVolumeL,
-      latestSecondaryVolumeL,
-      latestAdjustedVolumeL: latestAdjustedTotalVolumeL,
-      thresholdL: SUPPLEMENTAL_VOLUME_THRESHOLD_L,
-    })
-  ) {
-    return null;
-  }
-
-  const stabilizerType =
-    latest?.meta?.stabilizerType === "nameta" ||
-    latest?.meta?.stabilizerType === "kmeta"
-      ? latest.meta.stabilizerType
-      : plan.stabilizerType;
-  const sulfiteForm =
-    latest?.meta?.sulfiteForm === "campden" ? "campden" : "powder";
-  const ph =
-    typeof latest?.meta?.ph === "number" && Number.isFinite(latest.meta.ph)
-      ? String(latest.meta.ph)
-      : plan.defaultPh;
-  const requiredVolumeL = plan.volumeL;
-  const required = calculateRecipeStabilizerResults({
-    addingStabilizers: true,
-    phReading: ph,
-    stabilizerType,
-    totalVolumeL: requiredVolumeL,
-    abv: plan.abv,
-  });
-
-  const logged = additions.reduce(
-    (acc, addition) => {
-      const kind = addition.meta?.stabilizerKind;
-      const amount =
-        typeof addition.amount === "number" && Number.isFinite(addition.amount)
-          ? addition.amount
-          : 0;
-      const unit = addition.unit ?? "";
-
-      if (kind === "sorbate") {
-        acc.sorbate += amount;
-      } else if (kind === "sulfite") {
-        if (unit === "tablets" || addition.meta?.sulfiteForm === "campden") {
-          acc.campden += amount;
-        } else {
-          acc.sulfite += amount;
-        }
-      }
-
-      return acc;
-    },
-    { sorbate: 0, sulfite: 0, campden: 0 },
-  );
-
-  const additional = {
-    sorbate: Math.max(0, required.sorbate - logged.sorbate),
-    sulfite: Math.max(0, required.sulfite - logged.sulfite),
-    campden: Math.max(0, required.campden - logged.campden),
-  };
-  const needsSorbate = additional.sorbate > SUPPLEMENTAL_GRAM_THRESHOLD;
-  const needsSulfite =
-    sulfiteForm === "campden"
-      ? additional.campden > SUPPLEMENTAL_CAMPDEN_THRESHOLD
-      : additional.sulfite > SUPPLEMENTAL_GRAM_THRESHOLD;
-
-  if (!needsSorbate && !needsSulfite) return null;
-
-  return {
-    required,
-    logged,
-    additional,
-    stabilizerType,
-    sulfiteForm,
-  };
 }
 
 export function SecondaryStagePanel({
@@ -571,18 +129,14 @@ export function SecondaryStagePanel({
     (() => void | Promise<void>) | null
   >(null);
 
-  const secondaryLines = React.useMemo(
-    () => buildIngredientLines(ctx.recipe.secondaryIngredients),
-    [ctx.recipe.secondaryIngredients],
+  const locale = i18n.resolvedLanguage;
+  const state = React.useMemo(
+    () => secondaryStageState(ctx.recipe, ctx.brew, (ph) => formatNumber(ph, 2, locale)),
+    [ctx.recipe, ctx.brew, locale],
   );
-  const secondaryNotes = React.useMemo(
-    () => buildNoteLines(ctx.recipe.secondaryNotes),
-    [ctx.recipe.secondaryNotes],
-  );
-  const additiveLines = React.useMemo(
-    () => buildAdditiveLines(ctx.recipe.additives),
-    [ctx.recipe.additives],
-  );
+  const secondaryLines = state.ingredients;
+  const secondaryNotes = state.notes;
+  const additiveLines = state.additives;
   const loggedIngredientIds = React.useMemo(
     () => new Set(ctx.recipe.actual.loggedRecipeIngredientIds),
     [ctx.recipe.actual.loggedRecipeIngredientIds],
@@ -591,18 +145,9 @@ export function SecondaryStagePanel({
     () => new Set(ctx.recipe.actual.loggedRecipeAdditiveIds),
     [ctx.recipe.actual.loggedRecipeAdditiveIds],
   );
-  const loggedNoteIds = React.useMemo(
-    () => new Set(ctx.recipe.actual.loggedRecipeSecondaryNoteIds),
-    [ctx.recipe.actual.loggedRecipeSecondaryNoteIds],
-  );
 
   const canEdit = status === "current" && !readOnly;
-  const recipeBaseVolumeL =
-    typeof ctx.recipe.derived?.volume.totalL === "number" &&
-    Number.isFinite(ctx.recipe.derived.volume.totalL)
-      ? ctx.recipe.derived.volume.totalL
-      : null;
-  const locale = i18n.resolvedLanguage;
+  const recipeBaseVolumeL = state.recipeBaseVolumeL;
   const fmtNumber = (value?: number | null, decimals = 2) =>
     formatNumber(value, decimals, locale);
   const fmtGravity = (value?: number | null) => formatGravity(value, locale);
@@ -613,38 +158,21 @@ export function SecondaryStagePanel({
   const fmtLoggedAmount = (
     addition?: { amount: number | null; unit: string | null } | null,
   ) => formatLoggedAmount(addition, locale);
-  const missingSecondary = secondaryLines.filter(
-    (line) => !loggedIngredientIds.has(String(line.line.lineId)),
-  );
-  const missingAdditives = additiveLines.filter(
-    (line) => !loggedAdditiveIds.has(String(line.line.lineId)),
-  );
-  const ingredientDoneCount = secondaryLines.length - missingSecondary.length;
-  const additiveDoneCount = additiveLines.length - missingAdditives.length;
-  const notesDoneCount = secondaryNotes.filter((item) =>
-    loggedNoteIds.has(String(item.note.lineId)),
-  ).length;
-  const hasCurrentVolume =
-    typeof ctx.brew.current_volume_liters === "number" &&
-    Number.isFinite(ctx.brew.current_volume_liters) &&
-    ctx.brew.current_volume_liters > 0;
-  const canScaleSuggestions =
-    canEdit &&
-    hasCurrentVolume &&
-    recipeBaseVolumeL != null &&
-    recipeBaseVolumeL > 0;
-  const readyForBulkAge = hasCurrentVolume;
-  const stabilizerPlan = getStabilizerPlan(ctx, locale);
-  const usesRecipeStabilizers = Boolean(ctx.recipe.stabilizerPlan?.enabled);
-  const loggedStabilizerAdditions = getLoggedStabilizerAdditions(ctx);
-  const hasLoggedStabilizers = loggedStabilizerAdditions.length > 0;
-  const needsVolumeReading =
-    hasLoggedStabilizers &&
-    needsVolumeReadingAfterStabilizers(ctx, loggedStabilizerAdditions);
-  const supplementalStabilizerPlan =
-    usesRecipeStabilizers && hasLoggedStabilizers
-      ? getSupplementalStabilizerPlan(ctx, stabilizerPlan)
-      : null;
+  const missingSecondary = state.missingIngredients;
+  const missingAdditives = state.missingAdditives;
+  const ingredientDoneCount = state.ingredientsDone;
+  const additiveDoneCount = state.additivesDone;
+  const notesDoneCount = state.notesDone;
+  const hasCurrentVolume = state.hasCurrentVolume;
+  const canScaleSuggestions = canEdit && state.canScale;
+  const readyForBulkAge = state.readyForBulkAge;
+  const {
+    stabilizerPlan,
+    usesRecipeStabilizers,
+    hasLoggedStabilizers,
+    needsVolumeReading,
+    supplemental: supplementalStabilizerPlan,
+  } = state;
 
   const getScaledIngredientSuggestion = (lineId: string) =>
     scaledSecondarySuggestions.get(String(lineId));
@@ -812,98 +340,14 @@ export function SecondaryStagePanel({
     setLoggingSupplementalStabilizers(true);
 
     try {
-      const sulfiteName =
-        supplementalStabilizerPlan.sulfiteForm === "campden"
-          ? "Campden tablets"
-          : supplementalStabilizerPlan.stabilizerType === "kmeta"
-            ? "Potassium metabisulfite"
-            : "Sodium metabisulfite";
-      const sulfiteAmount =
-        supplementalStabilizerPlan.sulfiteForm === "campden"
-          ? supplementalStabilizerPlan.additional.campden
-          : supplementalStabilizerPlan.additional.sulfite;
-      const sulfiteUnit =
-        supplementalStabilizerPlan.sulfiteForm === "campden" ? "tablets" : "g";
-      const inputs = [
-        supplementalStabilizerPlan.additional.sorbate >
-        SUPPLEMENTAL_GRAM_THRESHOLD
-          ? {
-              name: "Potassium sorbate",
-              amount: supplementalStabilizerPlan.additional.sorbate,
-              unit: "g",
-              kind: "OTHER" as const,
-              source: "manual" as const,
-              note: t(
-                "brews.secondary.supplementalStabilizerNote",
-                "Supplemental stabilizer addition after secondary dilution changed.",
-              ),
-              meta: {
-                stage: "SECONDARY",
-                stabilizer: true,
-                supplemental: true,
-                stabilizerKind: "sorbate",
-                stabilizerType: supplementalStabilizerPlan.stabilizerType,
-                volumeLiters: stabilizerPlan.volumeL,
-                adjustedTotalVolumeLiters: stabilizerPlan.adjustedTotalVolumeL,
-                secondaryVolumeLiters: stabilizerPlan.secondaryVolumeL,
-                abv: stabilizerPlan.abv,
-                dilutedAbv: stabilizerPlan.dilutedAbv,
-                recalculatedRequiredAmount:
-                  supplementalStabilizerPlan.required.sorbate,
-                priorLoggedAmount: supplementalStabilizerPlan.logged.sorbate,
-                additionalAmount: supplementalStabilizerPlan.additional.sorbate,
-                calculatedUnit: "g",
-                plannedAmount: supplementalStabilizerPlan.additional.sorbate,
-                plannedUnit: "g",
-              },
-            }
-          : null,
-        sulfiteAmount >
-        (supplementalStabilizerPlan.sulfiteForm === "campden"
-          ? SUPPLEMENTAL_CAMPDEN_THRESHOLD
-          : SUPPLEMENTAL_GRAM_THRESHOLD)
-          ? {
-              name: sulfiteName,
-              amount: sulfiteAmount,
-              unit: sulfiteUnit,
-              kind: "OTHER" as const,
-              source: "manual" as const,
-              note: t(
-                "brews.secondary.supplementalStabilizerNote",
-                "Supplemental stabilizer addition after secondary dilution changed.",
-              ),
-              meta: {
-                stage: "SECONDARY",
-                stabilizer: true,
-                supplemental: true,
-                stabilizerKind: "sulfite",
-                sulfiteForm: supplementalStabilizerPlan.sulfiteForm,
-                stabilizerType: supplementalStabilizerPlan.stabilizerType,
-                volumeLiters: stabilizerPlan.volumeL,
-                adjustedTotalVolumeLiters: stabilizerPlan.adjustedTotalVolumeL,
-                secondaryVolumeLiters: stabilizerPlan.secondaryVolumeL,
-                abv: stabilizerPlan.abv,
-                dilutedAbv: stabilizerPlan.dilutedAbv,
-                recalculatedRequiredAmount:
-                  supplementalStabilizerPlan.sulfiteForm === "campden"
-                    ? supplementalStabilizerPlan.required.campden
-                    : supplementalStabilizerPlan.required.sulfite,
-                priorLoggedAmount:
-                  supplementalStabilizerPlan.sulfiteForm === "campden"
-                    ? supplementalStabilizerPlan.logged.campden
-                    : supplementalStabilizerPlan.logged.sulfite,
-                additionalAmount: sulfiteAmount,
-                calculatedUnit: sulfiteUnit,
-                plannedAmount: sulfiteAmount,
-                plannedUnit: sulfiteUnit,
-                sulfiteAmount: supplementalStabilizerPlan.required.sulfite,
-                sulfiteUnit: "g",
-                campdenAmount: supplementalStabilizerPlan.required.campden,
-                campdenUnit: "tablets",
-              },
-            }
-          : null,
-      ].filter((input): input is NonNullable<typeof input> => Boolean(input));
+      const inputs = supplementalStabilizerAdditions(
+        supplementalStabilizerPlan,
+        stabilizerPlan,
+        t(
+          "brews.secondary.supplementalStabilizerNote",
+          "Supplemental stabilizer addition after secondary dilution changed.",
+        ),
+      );
 
       if (inputs.length > 0) await helpers.addAdditions(inputs);
     } catch (error) {
@@ -945,15 +389,11 @@ export function SecondaryStagePanel({
         />
       </div>
 
-      {ctx.recipe.recipeData?.lossAdjustment?.secondary?.enabled &&
-      ctx.recipe.derived ? (
+      {state.plannedBottling ? (
         <div className="rounded-md border border-border bg-background/40 px-3 py-3 text-sm">
           <div className="font-medium">
             {t("brews.secondary.plannedBottlingVolume")}:{" "}
-            {fmtVolume(
-              ctx.recipe.derived.volume.bottlingL,
-              ctx.recipe.derived.volume.unit,
-            )}
+            {fmtVolume(state.plannedBottling.liters, state.plannedBottling.unit)}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {t("brews.secondary.bottlingLossDisclaimer")}
@@ -1181,14 +621,8 @@ export function SecondaryStagePanel({
               {secondaryLines.length ? (
                 <ul className="space-y-1">
                   {secondaryLines.map((item) => {
-                    const isLogged = loggedIngredientIds.has(
-                      String(item.line.lineId),
-                    );
-                    const loggedAddition = latestLoggedItem(
-                      ctx.recipe.actual.additionsByRecipeIngredientId[
-                        String(item.line.lineId)
-                      ],
-                    );
+                    const isLogged = item.isLogged;
+                    const loggedAddition = item.logged;
                     const { amount, unit } = getSecondaryIngredientAmount(
                       item.line,
                     );
@@ -1196,10 +630,7 @@ export function SecondaryStagePanel({
                     return (
                       <WorkRow
                         key={item.line.lineId}
-                        title={getBrewItemLabel(
-                          t,
-                          loggedAddition?.name || item.name,
-                        )}
+                        title={getBrewItemLabel(t, item.name)}
                         detail={display.detail}
                         amount={
                           fmtLoggedAmount(loggedAddition) ?? display.amount
@@ -1215,7 +646,7 @@ export function SecondaryStagePanel({
                                 "brews.secondary.logIngredient",
                                 "Log secondary ingredient",
                               ),
-                              name: item.name,
+                              name: item.recipeName,
                               kind: "INGREDIENT",
                               source: "recipe_ingredient",
                               amount,
@@ -1272,14 +703,8 @@ export function SecondaryStagePanel({
               {additiveLines.length ? (
                 <ul className="space-y-1">
                   {additiveLines.map((item) => {
-                    const isLogged = loggedAdditiveIds.has(
-                      String(item.line.lineId),
-                    );
-                    const loggedAddition = latestLoggedItem(
-                      ctx.recipe.actual.additionsByRecipeAdditiveId[
-                        String(item.line.lineId)
-                      ],
-                    );
+                    const isLogged = item.isLogged;
+                    const loggedAddition = item.logged;
                     const { amount, unit } = getSecondaryAdditiveAmount(
                       item.line.lineId,
                       getAdditiveAmount(item.line),
@@ -1287,10 +712,7 @@ export function SecondaryStagePanel({
                     return (
                       <WorkRow
                         key={item.line.lineId}
-                        title={getBrewItemLabel(
-                          t,
-                          loggedAddition?.name || item.name,
-                        )}
+                        title={getBrewItemLabel(t, item.name)}
                         amount={
                           fmtLoggedAmount(loggedAddition) ??
                           getSecondaryAdditiveDisplay(item)
@@ -1305,7 +727,7 @@ export function SecondaryStagePanel({
                               "brews.secondary.logAdditive",
                               "Log additive",
                             ),
-                            name: item.name,
+                            name: item.recipeName,
                             kind: "OTHER",
                             source: "recipe_additive",
                             amount,
@@ -1343,7 +765,7 @@ export function SecondaryStagePanel({
             {secondaryNotes.length ? (
               <ul className="space-y-1">
                 {secondaryNotes.map((item) => {
-                  const isLogged = loggedNoteIds.has(String(item.note.lineId));
+                  const isLogged = item.isLogged;
                   return (
                     <WorkRow
                       key={item.note.lineId}

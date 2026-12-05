@@ -1,0 +1,33 @@
+{
+  "title": "December 2026 release candidate (internal draft)",
+  "summary": "Proposed December updates for Web, hosted Chat, and API integrations. Mobile source code is included as preview progress. Confirm production availability before publishing any item.",
+  "products": {
+    "web": {
+      "items": [
+        "Track finished meads and bottle sizes in inventory, organize bottles with storage locations and labels, and add finished stock when recording a bottling.",
+        "Use Premium cover images on saved recipes and brews.",
+        "Track ingredient prices with Premium and estimate recipe and brew costs from inventory.",
+        "The candidate adds an annual Premium option that delivers included chat credits monthly. Confirm the production Stripe price and sales configuration before announcing annual purchases.",
+        "Add a MeadTools web app manifest and updated home-screen icons, and improve the layout of several calculators in German."
+      ]
+    },
+    "mobilePreview": {
+      "items": [
+        "Preview progress covers native navigation and accessibility, calculators, brew management and offline entries, stage panels, photos and QR codes, saved recipes and PDFs, account and Premium views, inventory and equipment, and hydrometer management and charts. The December production build and store rollout are skipped."
+      ]
+    },
+    "chat": {
+      "items": [
+        "Hosted Chat is generally available to eligible active accounts. This candidate improves the phone composer, adds a full-screen view and retry, and clarifies that conversations are text-only.",
+        "Hosted Chat gains a larger default context limit, clearer context-limit messages, and better recovery when recipe search fails. Verify the effective production context limit before citing a number."
+      ]
+    },
+    "api": {
+      "items": [
+        "MCP adds discovery and analysis tools for public recipes and brews, ingredient volume lookup, and deterministic recipe evaluation.",
+        "HTTP and MCP add shared, versioned BJCP 2026 style classification while retaining the existing 2015 catalog behavior. Verify production configuration and client discovery before announcing availability.",
+        "Marketplace submission materials and a separate anonymous BJCP helper are included in the candidate. Marketplace listing and helper availability remain unconfirmed."
+      ]
+    }
+  }
+}

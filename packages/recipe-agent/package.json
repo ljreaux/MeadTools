@@ -17,7 +17,8 @@
     "zod": "^4.0.0",
     "@meadtools/core": "*",
     "@meadtools/schemas": "*",
-    "@meadtools/api-contract": "*"
+    "@meadtools/api-contract": "*",
+    "@meadtools/bjcp-domain": "*"
   },
   "devDependencies": {
     "@types/node": "^20.17.14",

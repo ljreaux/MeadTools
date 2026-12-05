@@ -6,9 +6,11 @@ import {
   accountInfoNotFoundErrorResponseSchema,
   accountInfoResponseSchema,
   accountInfoUnauthorizedErrorResponseSchema,
+  accountProfileResponseSchema,
   accountRecipeOwnerResponseSchema,
   accountRecipeResponseSchema,
   accountUserResponseSchema,
+  acknowledgeBottlingChangeRequestBodySchema,
   additiveAmountDimSchema,
   additiveByIdPathParamsSchema,
   additiveByIdResponseSchema,
@@ -45,11 +47,24 @@ import {
   attachDeviceToBrewRequestBodySchema,
   attachDeviceToBrewResponseSchema,
   authenticatedRouteErrorResponseSchema,
+  bjcpCatalogResponseSchema,
+  bjcpChatSessionResponseSchema,
+  bjcpChatTurnRequestBodySchema,
+  bjcpChatTurnResponseSchema,
+  bjcpClassifyRequestBodySchema,
+  bjcpClassifyResponseSchema,
+  bjcpErrorResponseSchema,
   bjcpIngredientResponseSchema,
   bjcpIngredientsFetchErrorResponseSchema,
   bjcpIngredientsResponseSchema,
+  bjcpStylesResponseSchema,
+  brewBottlingContextSchema,
+  brewBottlingSelectionSchema,
   brewContainerChangeSchema,
   brewContainerErrorResponseSchema,
+  brewCostPathParamsSchema,
+  brewCostReadResponseSchema,
+  brewCostResponseSchema,
   brewCreateErrorResponseSchema,
   brewDeleteErrorResponseSchema,
   brewDetailNotFoundErrorResponseSchema,
@@ -92,6 +107,7 @@ import {
   brewRecipeSnapshotResponseSchema,
   brewResponseSchema,
   brewSnapshotUpdateErrorResponseSchema,
+  brewStageConflictErrorResponseSchema,
   brewStageResponseSchema,
   brewUpdateErrorResponseSchema,
   brewValidationErrorResponseSchema,
@@ -122,6 +138,8 @@ import {
   contactSendErrorResponseSchema,
   contactSuccessResponseSchema,
   contactValidationErrorResponseSchema,
+  costQueryParamsSchema,
+  coverImageResponseSchema,
   createAdditiveFailureErrorResponseSchema,
   createAdditiveRequestBodySchema,
   createAdditiveValidationErrorResponseSchema,
@@ -142,6 +160,7 @@ import {
   createCreditCheckoutRequestBodySchema,
   createCreditCheckoutResponseSchema,
   createEquipmentRequestBodySchema,
+  createFinishedMeadRequestBodySchema,
   createIngredientFailureErrorResponseSchema,
   createIngredientRequestBodySchema,
   createInventoryStockRequestBodySchema,
@@ -150,6 +169,7 @@ import {
   createRecipeCommentResponseSchema,
   createRecipeCommentValidationErrorResponseSchema,
   createRecipeFailureErrorResponseSchema,
+  createRecipeImageRequestBodySchema,
   createRecipeRequestBodySchema,
   createRecipeResponseSchema,
   createRecipeValidationErrorResponseSchema,
@@ -198,6 +218,12 @@ import {
   equipmentOverviewResponseSchema,
   equipmentPathParamsSchema,
   equipmentUnexpectedErrorResponseSchema,
+  finishedMeadBottleSchema,
+  finishedMeadHistoryResponseSchema,
+  finishedMeadItemSchema,
+  finishedMeadMutationResponseSchema,
+  finishedMeadOverviewResponseSchema,
+  finishedMeadPathParamsSchema,
   getRecipeResponseSchema,
   goFermTypeSchema,
   gravityUnitResponseSchema,
@@ -236,7 +262,22 @@ import {
   ingredientsFetchErrorResponseSchema,
   ingredientsResponseSchema,
   invalidRecipeIdErrorResponseSchema,
+  inventoryAllocationSchema,
+  inventoryBottleCostSchema,
+  inventoryBottlingPathParamsSchema,
+  inventoryCostExclusionSchema,
+  inventoryCostExclusionsResponseSchema,
+  inventoryCostLineSchema,
+  inventoryCostSummarySchema,
+  inventoryCurrencyResponseSchema,
+  inventoryLabelSchema,
+  inventoryLocationSchema,
+  inventoryOrganizationMutationResponseSchema,
+  inventoryOrganizationResponseSchema,
+  inventoryOrganizedStockSchema,
   inventoryOverviewResponseSchema,
+  inventoryPurchasePriceSchema,
+  inventoryStockCostSchema,
   inventoryStockErrorResponseSchema,
   inventoryStockHistoryResponseSchema,
   inventoryStockItemSchema,
@@ -245,6 +286,8 @@ import {
   inventoryStockPathParamsSchema,
   inventoryStockReconciliationSchema,
   inventoryStockUnexpectedErrorResponseSchema,
+  inventoryStorageHistoryResponseSchema,
+  inventoryStorageSourceSchema,
   inventoryTransferErrorResponseSchema,
   inventoryTransferRequestBodySchema,
   inventoryTransferResponseSchema,
@@ -276,13 +319,19 @@ import {
   nutrientDataResponseSchema,
   nutrientDerivedStateResponseSchema,
   nutrientInputsResponseSchema,
+  nutrientPresetFetchErrorResponseSchema,
+  nutrientPresetListResponseSchema,
+  nutrientPresetResponseSchema,
   nutrientScheduleTypeSchema,
   nutrientSelectedResponseSchema,
   nutrientSettingsResponseSchema,
   nutrientVolumeUnitSchema,
   premiumAccessResponseSchema,
+  premiumCheckoutRequestBodySchema,
   premiumCheckoutResponseSchema,
   premiumErrorResponseSchema,
+  premiumPlanChangeRequestBodySchema,
+  premiumPlanChangeResponseSchema,
   premiumPortalResponseSchema,
   publicBrewDetailResponseSchema,
   publicBrewEntriesByStageResponseSchema,
@@ -294,6 +343,8 @@ import {
   publicBrewNotFoundErrorResponseSchema,
   publicBrewOwnerResponseSchema,
   publicBrewValidationErrorResponseSchema,
+  publicCostSummaryResponseSchema,
+  publicCostSummarySchema,
   publicRecipeBrewPathParamsSchema,
   publicRecipeBrewResponseSchema,
   publicRecipeBrewsPathParamsSchema,
@@ -303,6 +354,7 @@ import {
   publicRecipesFetchErrorResponseSchema,
   publicRecipesPageResponseSchema,
   publicRecipesQueryParamsSchema,
+  publicUsernameInputSchema,
   raptPillCloudErrorResponseSchema,
   raptPillCloudIngestRequestBodySchema,
   raptPillRegisterErrorResponseSchema,
@@ -322,6 +374,9 @@ import {
   recipeCommentsFetchErrorResponseSchema,
   recipeCommentsPageResponseSchema,
   recipeCommentsValidationErrorResponseSchema,
+  recipeCostPathParamsSchema,
+  recipeCostReadResponseSchema,
+  recipeCostResponseSchema,
   recipeDataV2ResponseSchema,
   recipeDerivedByIdValidationErrorResponseSchema,
   recipeDerivedFailureErrorResponseSchema,
@@ -331,9 +386,13 @@ import {
   recipeDetailResponseSchema,
   recipeFetchErrorResponseSchema,
   recipeForbiddenErrorResponseSchema,
+  recipeImagePathParamsSchema,
+  recipeImagesPathParamsSchema,
   recipeNotFoundErrorResponseSchema,
   recipeOwnerResponseSchema,
   recipePathParamsSchema,
+  recipePdfQueryParamsSchema,
+  recipePdfResponseSchema,
   recipeRatingAggregateResponseSchema,
   recipeRatingResponseSchema,
   recipeStabilizerResultsResponseSchema,
@@ -363,6 +422,7 @@ import {
   resolveCreditPaymentRecoveryRequestBodySchema,
   resolveCreditPaymentRecoveryResponseSchema,
   selectedNutrientsResponseSchema,
+  setCoverImageRequestBodySchema,
   stabilizersResponseSchema,
   startHydrometerBrewRequestBodySchema,
   startHydrometerBrewResponseSchema,
@@ -375,9 +435,12 @@ import {
   updateAccountInfoRequestBodySchema,
   updateAccountInfoResponseSchema,
   updateAccountInfoValidationErrorResponseSchema,
+  updateAccountProfileInputSchema,
+  updateAccountProfileResultSchema,
   updateAdditiveFailureErrorResponseSchema,
   updateAdditiveRequestBodySchema,
   updateAdminUserRequestBodySchema,
+  updateBrewCostRequestBodySchema,
   updateBrewEntryRequestBodySchema,
   updateBrewEntryResponseSchema,
   updateBrewImageRequestBodySchema,
@@ -387,6 +450,7 @@ import {
   updateChatConversationRequestBodySchema,
   updateChatConversationResponseSchema,
   updateEquipmentRequestBodySchema,
+  updateFinishedMeadRequestBodySchema,
   updateHydrometerBrewRecipeOrAlertsResponseSchema,
   updateHydrometerBrewRequestBodySchema,
   updateHydrometerBrewResponseSchema,
@@ -394,11 +458,16 @@ import {
   updateHydrometerLogRequestBodySchema,
   updateIngredientFailureErrorResponseSchema,
   updateIngredientRequestBodySchema,
+  updateInventoryCostExclusionsRequestBodySchema,
+  updateInventoryCurrencyRequestBodySchema,
+  updateInventoryOrganizationRequestBodySchema,
   updateInventoryStockRequestBodySchema,
+  updateInventoryStorageRequestBodySchema,
   updateRecipeCommentFailureErrorResponseSchema,
   updateRecipeCommentRequestBodySchema,
   updateRecipeCommentResponseSchema,
   updateRecipeCommentValidationErrorResponseSchema,
+  updateRecipeCostRequestBodySchema,
   updateRecipeFailureErrorResponseSchema,
   updateRecipeForbiddenErrorResponseSchema,
   updateRecipeRequestBodySchema,
@@ -432,9 +501,11 @@ export type AccountInfoFetchErrorResponse = z.infer<typeof accountInfoFetchError
 export type AccountInfoNotFoundErrorResponse = z.infer<typeof accountInfoNotFoundErrorResponseSchema>;
 export type AccountInfoResponse = z.infer<typeof accountInfoResponseSchema>;
 export type AccountInfoUnauthorizedErrorResponse = z.infer<typeof accountInfoUnauthorizedErrorResponseSchema>;
+export type AccountProfileResponse = z.infer<typeof accountProfileResponseSchema>;
 export type AccountRecipeOwnerResponse = z.infer<typeof accountRecipeOwnerResponseSchema>;
 export type AccountRecipeResponse = z.infer<typeof accountRecipeResponseSchema>;
 export type AccountUserResponse = z.infer<typeof accountUserResponseSchema>;
+export type AcknowledgeBottlingChangeRequestBody = z.infer<typeof acknowledgeBottlingChangeRequestBodySchema>;
 export type AdditiveAmountDim = z.infer<typeof additiveAmountDimSchema>;
 export type AdditiveByIdPathParams = z.infer<typeof additiveByIdPathParamsSchema>;
 export type AdditiveByIdResponse = z.infer<typeof additiveByIdResponseSchema>;
@@ -471,11 +542,24 @@ export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
 export type AttachDeviceToBrewRequestBody = z.infer<typeof attachDeviceToBrewRequestBodySchema>;
 export type AttachDeviceToBrewResponse = z.infer<typeof attachDeviceToBrewResponseSchema>;
 export type AuthenticatedRouteErrorResponse = z.infer<typeof authenticatedRouteErrorResponseSchema>;
+export type BjcpCatalogResponse = z.infer<typeof bjcpCatalogResponseSchema>;
+export type BjcpChatSessionResponse = z.infer<typeof bjcpChatSessionResponseSchema>;
+export type BjcpChatTurnRequestBody = z.infer<typeof bjcpChatTurnRequestBodySchema>;
+export type BjcpChatTurnResponse = z.infer<typeof bjcpChatTurnResponseSchema>;
+export type BjcpClassifyRequestBody = z.infer<typeof bjcpClassifyRequestBodySchema>;
+export type BjcpClassifyResponse = z.infer<typeof bjcpClassifyResponseSchema>;
+export type BjcpErrorResponse = z.infer<typeof bjcpErrorResponseSchema>;
 export type BjcpIngredientResponse = z.infer<typeof bjcpIngredientResponseSchema>;
 export type BjcpIngredientsFetchErrorResponse = z.infer<typeof bjcpIngredientsFetchErrorResponseSchema>;
 export type BjcpIngredientsResponse = z.infer<typeof bjcpIngredientsResponseSchema>;
+export type BjcpStylesResponse = z.infer<typeof bjcpStylesResponseSchema>;
+export type BrewBottlingContext = z.infer<typeof brewBottlingContextSchema>;
+export type BrewBottlingSelection = z.infer<typeof brewBottlingSelectionSchema>;
 export type BrewContainerChange = z.infer<typeof brewContainerChangeSchema>;
 export type BrewContainerErrorResponse = z.infer<typeof brewContainerErrorResponseSchema>;
+export type BrewCostPathParams = z.infer<typeof brewCostPathParamsSchema>;
+export type BrewCostReadResponse = z.infer<typeof brewCostReadResponseSchema>;
+export type BrewCostResponse = z.infer<typeof brewCostResponseSchema>;
 export type BrewCreateErrorResponse = z.infer<typeof brewCreateErrorResponseSchema>;
 export type BrewDeleteErrorResponse = z.infer<typeof brewDeleteErrorResponseSchema>;
 export type BrewDetailNotFoundErrorResponse = z.infer<typeof brewDetailNotFoundErrorResponseSchema>;
@@ -519,6 +603,7 @@ export type BrewRecipeSnapshotResponse = z.infer<typeof brewRecipeSnapshotRespon
 export type BrewResponse = z.infer<typeof brewResponseSchema>;
 export type BrewSnapshotUpdateErrorResponse = z.infer<typeof brewSnapshotUpdateErrorResponseSchema>;
 export type BrewsResponse = z.infer<typeof brewsResponseSchema>;
+export type BrewStageConflictErrorResponse = z.infer<typeof brewStageConflictErrorResponseSchema>;
 export type BrewStageResponse = z.infer<typeof brewStageResponseSchema>;
 export type BrewUpdateErrorResponse = z.infer<typeof brewUpdateErrorResponseSchema>;
 export type BrewValidationErrorResponse = z.infer<typeof brewValidationErrorResponseSchema>;
@@ -548,6 +633,8 @@ export type ContactRequestBody = z.infer<typeof contactRequestBodySchema>;
 export type ContactSendErrorResponse = z.infer<typeof contactSendErrorResponseSchema>;
 export type ContactSuccessResponse = z.infer<typeof contactSuccessResponseSchema>;
 export type ContactValidationErrorResponse = z.infer<typeof contactValidationErrorResponseSchema>;
+export type CostQueryParams = z.infer<typeof costQueryParamsSchema>;
+export type CoverImageResponse = z.infer<typeof coverImageResponseSchema>;
 export type CreateAdditiveFailureErrorResponse = z.infer<typeof createAdditiveFailureErrorResponseSchema>;
 export type CreateAdditiveRequestBody = z.infer<typeof createAdditiveRequestBodySchema>;
 export type CreateAdditiveValidationErrorResponse = z.infer<typeof createAdditiveValidationErrorResponseSchema>;
@@ -568,6 +655,7 @@ export type CreateChatCreditGrantResponse = z.infer<typeof createChatCreditGrant
 export type CreateCreditCheckoutRequestBody = z.infer<typeof createCreditCheckoutRequestBodySchema>;
 export type CreateCreditCheckoutResponse = z.infer<typeof createCreditCheckoutResponseSchema>;
 export type CreateEquipmentRequestBody = z.infer<typeof createEquipmentRequestBodySchema>;
+export type CreateFinishedMeadRequestBody = z.infer<typeof createFinishedMeadRequestBodySchema>;
 export type CreateIngredientFailureErrorResponse = z.infer<typeof createIngredientFailureErrorResponseSchema>;
 export type CreateIngredientRequestBody = z.infer<typeof createIngredientRequestBodySchema>;
 export type CreateInventoryStockRequestBody = z.infer<typeof createInventoryStockRequestBodySchema>;
@@ -576,6 +664,7 @@ export type CreateRecipeCommentRequestBody = z.infer<typeof createRecipeCommentR
 export type CreateRecipeCommentResponse = z.infer<typeof createRecipeCommentResponseSchema>;
 export type CreateRecipeCommentValidationErrorResponse = z.infer<typeof createRecipeCommentValidationErrorResponseSchema>;
 export type CreateRecipeFailureErrorResponse = z.infer<typeof createRecipeFailureErrorResponseSchema>;
+export type CreateRecipeImageRequestBody = z.infer<typeof createRecipeImageRequestBodySchema>;
 export type CreateRecipeRequestBody = z.infer<typeof createRecipeRequestBodySchema>;
 export type CreateRecipeResponse = z.infer<typeof createRecipeResponseSchema>;
 export type CreateRecipeValidationErrorResponse = z.infer<typeof createRecipeValidationErrorResponseSchema>;
@@ -624,6 +713,12 @@ export type EquipmentNotFoundErrorResponse = z.infer<typeof equipmentNotFoundErr
 export type EquipmentOverviewResponse = z.infer<typeof equipmentOverviewResponseSchema>;
 export type EquipmentPathParams = z.infer<typeof equipmentPathParamsSchema>;
 export type EquipmentUnexpectedErrorResponse = z.infer<typeof equipmentUnexpectedErrorResponseSchema>;
+export type FinishedMeadBottle = z.infer<typeof finishedMeadBottleSchema>;
+export type FinishedMeadHistoryResponse = z.infer<typeof finishedMeadHistoryResponseSchema>;
+export type FinishedMeadItem = z.infer<typeof finishedMeadItemSchema>;
+export type FinishedMeadMutationResponse = z.infer<typeof finishedMeadMutationResponseSchema>;
+export type FinishedMeadOverviewResponse = z.infer<typeof finishedMeadOverviewResponseSchema>;
+export type FinishedMeadPathParams = z.infer<typeof finishedMeadPathParamsSchema>;
 export type GetRecipeResponse = z.infer<typeof getRecipeResponseSchema>;
 export type GoFermType = z.infer<typeof goFermTypeSchema>;
 export type GravityUnitResponse = z.infer<typeof gravityUnitResponseSchema>;
@@ -662,7 +757,22 @@ export type IngredientResponse = z.infer<typeof ingredientResponseSchema>;
 export type IngredientsFetchErrorResponse = z.infer<typeof ingredientsFetchErrorResponseSchema>;
 export type IngredientsResponse = z.infer<typeof ingredientsResponseSchema>;
 export type InvalidRecipeIdErrorResponse = z.infer<typeof invalidRecipeIdErrorResponseSchema>;
+export type InventoryAllocation = z.infer<typeof inventoryAllocationSchema>;
+export type InventoryBottleCost = z.infer<typeof inventoryBottleCostSchema>;
+export type InventoryBottlingPathParams = z.infer<typeof inventoryBottlingPathParamsSchema>;
+export type InventoryCostExclusion = z.infer<typeof inventoryCostExclusionSchema>;
+export type InventoryCostExclusionsResponse = z.infer<typeof inventoryCostExclusionsResponseSchema>;
+export type InventoryCostLine = z.infer<typeof inventoryCostLineSchema>;
+export type InventoryCostSummary = z.infer<typeof inventoryCostSummarySchema>;
+export type InventoryCurrencyResponse = z.infer<typeof inventoryCurrencyResponseSchema>;
+export type InventoryLabel = z.infer<typeof inventoryLabelSchema>;
+export type InventoryLocation = z.infer<typeof inventoryLocationSchema>;
+export type InventoryOrganizationMutationResponse = z.infer<typeof inventoryOrganizationMutationResponseSchema>;
+export type InventoryOrganizationResponse = z.infer<typeof inventoryOrganizationResponseSchema>;
+export type InventoryOrganizedStock = z.infer<typeof inventoryOrganizedStockSchema>;
 export type InventoryOverviewResponse = z.infer<typeof inventoryOverviewResponseSchema>;
+export type InventoryPurchasePrice = z.infer<typeof inventoryPurchasePriceSchema>;
+export type InventoryStockCost = z.infer<typeof inventoryStockCostSchema>;
 export type InventoryStockErrorResponse = z.infer<typeof inventoryStockErrorResponseSchema>;
 export type InventoryStockHistoryResponse = z.infer<typeof inventoryStockHistoryResponseSchema>;
 export type InventoryStockItem = z.infer<typeof inventoryStockItemSchema>;
@@ -671,6 +781,8 @@ export type InventoryStockNotFoundResponse = z.infer<typeof inventoryStockNotFou
 export type InventoryStockPathParams = z.infer<typeof inventoryStockPathParamsSchema>;
 export type InventoryStockReconciliation = z.infer<typeof inventoryStockReconciliationSchema>;
 export type InventoryStockUnexpectedErrorResponse = z.infer<typeof inventoryStockUnexpectedErrorResponseSchema>;
+export type InventoryStorageHistoryResponse = z.infer<typeof inventoryStorageHistoryResponseSchema>;
+export type InventoryStorageSource = z.infer<typeof inventoryStorageSourceSchema>;
 export type InventoryTransferErrorResponse = z.infer<typeof inventoryTransferErrorResponseSchema>;
 export type InventoryTransferRequestBody = z.infer<typeof inventoryTransferRequestBodySchema>;
 export type InventoryTransferResponse = z.infer<typeof inventoryTransferResponseSchema>;
@@ -702,13 +814,19 @@ export type NutrientAmountsByKeyResponse = z.infer<typeof nutrientAmountsByKeyRe
 export type NutrientDataResponse = z.infer<typeof nutrientDataResponseSchema>;
 export type NutrientDerivedStateResponse = z.infer<typeof nutrientDerivedStateResponseSchema>;
 export type NutrientInputsResponse = z.infer<typeof nutrientInputsResponseSchema>;
+export type NutrientPresetFetchErrorResponse = z.infer<typeof nutrientPresetFetchErrorResponseSchema>;
+export type NutrientPresetListResponse = z.infer<typeof nutrientPresetListResponseSchema>;
+export type NutrientPresetResponse = z.infer<typeof nutrientPresetResponseSchema>;
 export type NutrientScheduleType = z.infer<typeof nutrientScheduleTypeSchema>;
 export type NutrientSelectedResponse = z.infer<typeof nutrientSelectedResponseSchema>;
 export type NutrientSettingsResponse = z.infer<typeof nutrientSettingsResponseSchema>;
 export type NutrientVolumeUnit = z.infer<typeof nutrientVolumeUnitSchema>;
 export type PremiumAccessResponse = z.infer<typeof premiumAccessResponseSchema>;
+export type PremiumCheckoutRequestBody = z.infer<typeof premiumCheckoutRequestBodySchema>;
 export type PremiumCheckoutResponse = z.infer<typeof premiumCheckoutResponseSchema>;
 export type PremiumErrorResponse = z.infer<typeof premiumErrorResponseSchema>;
+export type PremiumPlanChangeRequestBody = z.infer<typeof premiumPlanChangeRequestBodySchema>;
+export type PremiumPlanChangeResponse = z.infer<typeof premiumPlanChangeResponseSchema>;
 export type PremiumPortalResponse = z.infer<typeof premiumPortalResponseSchema>;
 export type PublicBrewDetailResponse = z.infer<typeof publicBrewDetailResponseSchema>;
 export type PublicBrewEntriesByStageResponse = z.infer<typeof publicBrewEntriesByStageResponseSchema>;
@@ -720,6 +838,8 @@ export type PublicBrewLogResponse = z.infer<typeof publicBrewLogResponseSchema>;
 export type PublicBrewNotFoundErrorResponse = z.infer<typeof publicBrewNotFoundErrorResponseSchema>;
 export type PublicBrewOwnerResponse = z.infer<typeof publicBrewOwnerResponseSchema>;
 export type PublicBrewValidationErrorResponse = z.infer<typeof publicBrewValidationErrorResponseSchema>;
+export type PublicCostSummary = z.infer<typeof publicCostSummarySchema>;
+export type PublicCostSummaryResponse = z.infer<typeof publicCostSummaryResponseSchema>;
 export type PublicRecipeBrewPathParams = z.infer<typeof publicRecipeBrewPathParamsSchema>;
 export type PublicRecipeBrewResponse = z.infer<typeof publicRecipeBrewResponseSchema>;
 export type PublicRecipeBrewsPathParams = z.infer<typeof publicRecipeBrewsPathParamsSchema>;
@@ -729,6 +849,7 @@ export type PublicRecipeOwnerResponse = z.infer<typeof publicRecipeOwnerResponse
 export type PublicRecipesFetchErrorResponse = z.infer<typeof publicRecipesFetchErrorResponseSchema>;
 export type PublicRecipesPageResponse = z.infer<typeof publicRecipesPageResponseSchema>;
 export type PublicRecipesQueryParams = z.infer<typeof publicRecipesQueryParamsSchema>;
+export type PublicUsernameInput = z.infer<typeof publicUsernameInputSchema>;
 export type RaptPillCloudErrorResponse = z.infer<typeof raptPillCloudErrorResponseSchema>;
 export type RaptPillCloudIngestRequestBody = z.infer<typeof raptPillCloudIngestRequestBodySchema>;
 export type RaptPillRegisterErrorResponse = z.infer<typeof raptPillRegisterErrorResponseSchema>;
@@ -748,6 +869,9 @@ export type RecipeCommentResponse = z.infer<typeof recipeCommentResponseSchema>;
 export type RecipeCommentsFetchErrorResponse = z.infer<typeof recipeCommentsFetchErrorResponseSchema>;
 export type RecipeCommentsPageResponse = z.infer<typeof recipeCommentsPageResponseSchema>;
 export type RecipeCommentsValidationErrorResponse = z.infer<typeof recipeCommentsValidationErrorResponseSchema>;
+export type RecipeCostPathParams = z.infer<typeof recipeCostPathParamsSchema>;
+export type RecipeCostReadResponse = z.infer<typeof recipeCostReadResponseSchema>;
+export type RecipeCostResponse = z.infer<typeof recipeCostResponseSchema>;
 export type RecipeDataV2Response = z.infer<typeof recipeDataV2ResponseSchema>;
 export type RecipeDerivedByIdValidationErrorResponse = z.infer<typeof recipeDerivedByIdValidationErrorResponseSchema>;
 export type RecipeDerivedFailureErrorResponse = z.infer<typeof recipeDerivedFailureErrorResponseSchema>;
@@ -757,9 +881,13 @@ export type RecipeDerivedValidationErrorResponse = z.infer<typeof recipeDerivedV
 export type RecipeDetailResponse = z.infer<typeof recipeDetailResponseSchema>;
 export type RecipeFetchErrorResponse = z.infer<typeof recipeFetchErrorResponseSchema>;
 export type RecipeForbiddenErrorResponse = z.infer<typeof recipeForbiddenErrorResponseSchema>;
+export type RecipeImagePathParams = z.infer<typeof recipeImagePathParamsSchema>;
+export type RecipeImagesPathParams = z.infer<typeof recipeImagesPathParamsSchema>;
 export type RecipeNotFoundErrorResponse = z.infer<typeof recipeNotFoundErrorResponseSchema>;
 export type RecipeOwnerResponse = z.infer<typeof recipeOwnerResponseSchema>;
 export type RecipePathParams = z.infer<typeof recipePathParamsSchema>;
+export type RecipePdfQueryParams = z.infer<typeof recipePdfQueryParamsSchema>;
+export type RecipePdfResponse = z.infer<typeof recipePdfResponseSchema>;
 export type RecipeRatingAggregateResponse = z.infer<typeof recipeRatingAggregateResponseSchema>;
 export type RecipeRatingResponse = z.infer<typeof recipeRatingResponseSchema>;
 export type RecipeStabilizerResultsResponse = z.infer<typeof recipeStabilizerResultsResponseSchema>;
@@ -789,6 +917,7 @@ export type ResetPasswordValidationErrorResponse = z.infer<typeof resetPasswordV
 export type ResolveCreditPaymentRecoveryRequestBody = z.infer<typeof resolveCreditPaymentRecoveryRequestBodySchema>;
 export type ResolveCreditPaymentRecoveryResponse = z.infer<typeof resolveCreditPaymentRecoveryResponseSchema>;
 export type SelectedNutrientsResponse = z.infer<typeof selectedNutrientsResponseSchema>;
+export type SetCoverImageRequestBody = z.infer<typeof setCoverImageRequestBodySchema>;
 export type StabilizersResponse = z.infer<typeof stabilizersResponseSchema>;
 export type StartHydrometerBrewRequestBody = z.infer<typeof startHydrometerBrewRequestBodySchema>;
 export type StartHydrometerBrewResponse = z.infer<typeof startHydrometerBrewResponseSchema>;
@@ -801,9 +930,12 @@ export type UpdateAccountInfoErrorResponse = z.infer<typeof updateAccountInfoErr
 export type UpdateAccountInfoRequestBody = z.infer<typeof updateAccountInfoRequestBodySchema>;
 export type UpdateAccountInfoResponse = z.infer<typeof updateAccountInfoResponseSchema>;
 export type UpdateAccountInfoValidationErrorResponse = z.infer<typeof updateAccountInfoValidationErrorResponseSchema>;
+export type UpdateAccountProfileInput = z.infer<typeof updateAccountProfileInputSchema>;
+export type UpdateAccountProfileResult = z.infer<typeof updateAccountProfileResultSchema>;
 export type UpdateAdditiveFailureErrorResponse = z.infer<typeof updateAdditiveFailureErrorResponseSchema>;
 export type UpdateAdditiveRequestBody = z.infer<typeof updateAdditiveRequestBodySchema>;
 export type UpdateAdminUserRequestBody = z.infer<typeof updateAdminUserRequestBodySchema>;
+export type UpdateBrewCostRequestBody = z.infer<typeof updateBrewCostRequestBodySchema>;
 export type UpdateBrewEntryRequestBody = z.infer<typeof updateBrewEntryRequestBodySchema>;
 export type UpdateBrewEntryResponse = z.infer<typeof updateBrewEntryResponseSchema>;
 export type UpdateBrewImageRequestBody = z.infer<typeof updateBrewImageRequestBodySchema>;
@@ -813,6 +945,7 @@ export type UpdateChatAccessAdministrationRequestBody = z.infer<typeof updateCha
 export type UpdateChatConversationRequestBody = z.infer<typeof updateChatConversationRequestBodySchema>;
 export type UpdateChatConversationResponse = z.infer<typeof updateChatConversationResponseSchema>;
 export type UpdateEquipmentRequestBody = z.infer<typeof updateEquipmentRequestBodySchema>;
+export type UpdateFinishedMeadRequestBody = z.infer<typeof updateFinishedMeadRequestBodySchema>;
 export type UpdateHydrometerBrewRecipeOrAlertsResponse = z.infer<typeof updateHydrometerBrewRecipeOrAlertsResponseSchema>;
 export type UpdateHydrometerBrewRequestBody = z.infer<typeof updateHydrometerBrewRequestBodySchema>;
 export type UpdateHydrometerBrewResponse = z.infer<typeof updateHydrometerBrewResponseSchema>;
@@ -820,11 +953,16 @@ export type UpdateHydrometerDeviceRequestBody = z.infer<typeof updateHydrometerD
 export type UpdateHydrometerLogRequestBody = z.infer<typeof updateHydrometerLogRequestBodySchema>;
 export type UpdateIngredientFailureErrorResponse = z.infer<typeof updateIngredientFailureErrorResponseSchema>;
 export type UpdateIngredientRequestBody = z.infer<typeof updateIngredientRequestBodySchema>;
+export type UpdateInventoryCostExclusionsRequestBody = z.infer<typeof updateInventoryCostExclusionsRequestBodySchema>;
+export type UpdateInventoryCurrencyRequestBody = z.infer<typeof updateInventoryCurrencyRequestBodySchema>;
+export type UpdateInventoryOrganizationRequestBody = z.infer<typeof updateInventoryOrganizationRequestBodySchema>;
 export type UpdateInventoryStockRequestBody = z.infer<typeof updateInventoryStockRequestBodySchema>;
+export type UpdateInventoryStorageRequestBody = z.infer<typeof updateInventoryStorageRequestBodySchema>;
 export type UpdateRecipeCommentFailureErrorResponse = z.infer<typeof updateRecipeCommentFailureErrorResponseSchema>;
 export type UpdateRecipeCommentRequestBody = z.infer<typeof updateRecipeCommentRequestBodySchema>;
 export type UpdateRecipeCommentResponse = z.infer<typeof updateRecipeCommentResponseSchema>;
 export type UpdateRecipeCommentValidationErrorResponse = z.infer<typeof updateRecipeCommentValidationErrorResponseSchema>;
+export type UpdateRecipeCostRequestBody = z.infer<typeof updateRecipeCostRequestBodySchema>;
 export type UpdateRecipeFailureErrorResponse = z.infer<typeof updateRecipeFailureErrorResponseSchema>;
 export type UpdateRecipeForbiddenErrorResponse = z.infer<typeof updateRecipeForbiddenErrorResponseSchema>;
 export type UpdateRecipeRequestBody = z.infer<typeof updateRecipeRequestBodySchema>;

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const baselineCanonicalSha256 =
-  "f74c9658d870d8999ec69e025def506caf66742f9d3bf6b3ed086ff049b45dd1";
+  "3dd4f8ebdfa234313710c330b8953de8fe686c1f6b24237c404baf00a56f1ce4";
 const retainedHistoricalPathsCanonicalSha256 =
   "04af6c89cd661d8d14053ee217d9121e02a835ba0241109c2bb55b21ec2d347e";
 
@@ -45,7 +45,7 @@ test("public OpenAPI excludes operational, hosted chat, and app-only account rou
   assert.deepEqual(Object.keys(document.paths).filter((path) => internalNamespace.test(path)), []);
   assert.equal(document.paths["/release-emails/unsubscribe"], undefined);
 
-  for (const path of ["/auth/login", "/account/equipment", "/account/inventory"]) {
+  for (const path of ["/auth/login", "/account/equipment", "/account/inventory", "/account/inventory/meads"]) {
     assert.ok(document.paths[path], `${path} should remain available in the public reference`);
   }
 });
@@ -146,7 +146,7 @@ test("generated OpenAPI document matches the reviewed Zod baseline", async () =>
   );
 });
 
-test("approved API additions preserve retained historical endpoint documentation", async () => {
+test("approved API changes preserve the retained historical endpoint documentation", async () => {
   const documentUrl = new URL(
     "../../../apps/web/public/openapi.json",
     import.meta.url,
@@ -160,11 +160,19 @@ test("approved API additions preserve retained historical endpoint documentation
         requestBody?: { required?: boolean; content: Record<string, unknown> };
         responses?: Record<string, unknown>;
       };
-      patch?: { responses?: Record<string, unknown> };
-      delete?: { requestBody?: unknown; responses?: Record<string, unknown> };
+      patch?: { description?: string; responses?: Record<string, unknown> };
+      delete?: { description?: string; requestBody?: unknown; responses?: Record<string, unknown> };
     }>;
   };
   const pathsWithoutApprovedAdditions = structuredClone(document.paths);
+  // #620 adds an explicitly reviewed public BJCP namespace.
+  for (const path of ["/bjcp/catalog", "/bjcp/styles", "/bjcp/classify", "/bjcp/chat/sessions", "/bjcp/chat/sessions/current", "/bjcp/chat/turns"]) delete pathsWithoutApprovedAdditions[path];
+  // Bottling adds private reviewed output selections to the existing entry writes.
+  pathsWithoutApprovedAdditions["/brews/{brew_id}/entries"].post!.description = "Adds a timeline entry to a brew. STAGE_CHANGE entries are handled by updating the brew stage and return the refreshed brew.";
+  pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/{entry_id}"].patch!.description = "Updates a timeline entry for a brew. Stage change entries only allow datetime and note edits.";
+  pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/{entry_id}"].delete!.description = "Deletes a timeline entry for a brew. Stage change entries cannot be deleted through this endpoint.";
+  delete pathsWithoutApprovedAdditions["/account/inventory/bottlings/{bottling_id}"];
+
   // Inventory keeps legacy requests valid and adds explicit deduction choices,
   // typed failures and an optional DELETE body. Compare older path docs below.
   for (const [path, method] of [
@@ -243,11 +251,24 @@ test("approved API additions preserve retained historical endpoint documentation
     ?.responses?.["409"];
   delete pathsWithoutApprovedAdditions["/nutrient-presets"];
   delete pathsWithoutApprovedAdditions["/brews/{brew_id}/inventory"];
+  delete pathsWithoutApprovedAdditions["/brews/{brew_id}/cover"];
+  delete pathsWithoutApprovedAdditions["/recipes/{id}/cover"];
+  delete pathsWithoutApprovedAdditions["/recipes/{id}/images"];
+  delete pathsWithoutApprovedAdditions["/recipes/{id}/images/{image_id}"];
   delete pathsWithoutApprovedAdditions["/brews/{brew_id}/images"];
   delete pathsWithoutApprovedAdditions["/brews/{brew_id}/images/{image_id}"];
   delete pathsWithoutApprovedAdditions["/account/inventory"];
   delete pathsWithoutApprovedAdditions["/account/inventory/transfer"];
   delete pathsWithoutApprovedAdditions["/account/inventory/{stock_id}"];
+  delete pathsWithoutApprovedAdditions["/account/inventory/meads"];
+  delete pathsWithoutApprovedAdditions["/account/inventory/meads/{mead_id}"];
+  delete pathsWithoutApprovedAdditions["/account/inventory/organization"];
+  delete pathsWithoutApprovedAdditions["/account/inventory/storage/{stock_id}"];
+  // Ingredient costing (#513): private prices/estimates and opt-in public totals.
+  delete pathsWithoutApprovedAdditions["/account/inventory/currency"];
+  delete pathsWithoutApprovedAdditions["/account/inventory/cost-exclusions"];
+  delete pathsWithoutApprovedAdditions["/brews/{brew_id}/costs"];
+  delete pathsWithoutApprovedAdditions["/recipes/{id}/costs"];
   delete pathsWithoutApprovedAdditions["/account/equipment"];
   delete pathsWithoutApprovedAdditions["/account/equipment/{equipment_id}"];
   delete pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/batch"];

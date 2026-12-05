@@ -23,6 +23,7 @@ jobs:
     outputs:
       web: ${{ steps.impact.outputs.web }}
       mobile: ${{ steps.impact.outputs.mobile }}
+      bjcp-helper: ${{ steps.impact.outputs.bjcp-helper }}
 
     steps:
       - name: Check out repository
@@ -162,6 +163,9 @@ jobs:
       - name: Typecheck mobile app
         run: npm run mobile:typecheck
 
+      - name: Lint mobile app
+        run: npm run mobile:lint
+
       - name: Test mobile runtime configuration
         run: npm test --workspace @meadtools/mobile
 
@@ -178,3 +182,28 @@ jobs:
           EAS_BUILD_PROFILE: preview
           EXPO_NO_DOTENV: "1"
         run: npm exec --workspace @meadtools/mobile -- expo export --platform android
+
+  bjcp-helper:
+    name: Build, lint, typecheck, and test BJCP helper
+    needs: impact
+    if: needs.impact.outputs.bjcp-helper == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Typecheck helper
+        run: npm run typecheck --workspace @meadtools/bjcp-helper
+      - name: Lint helper
+        run: npm run lint --workspace @meadtools/bjcp-helper
+      - name: Test helper and shared BJCP domain without model calls
+        run: npm test --workspace @meadtools/bjcp-helper && npm run test:bjcp-domain
+      - name: Build static helper
+        run: npm run build --workspace @meadtools/bjcp-helper

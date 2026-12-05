@@ -6,8 +6,13 @@ import RECIPES from "./seed-data/recipes_rows.json";
 import COMMENTS from "./seed-data/comments_rows.json";
 import RATINGS from "./seed-data/recipe_ratings_rows.json";
 import prisma from "../lib/prisma";
+import { loadLocalChatGptClient } from "./local-chatgpt-client";
 import { seedInventory } from "./seed-inventory";
+import { seedFinishedMeads } from "./seed-finished-meads";
+import { seedBottlingProduction } from "./seed-bottling-production";
+import { seedInventoryOrganization } from "./seed-inventory-organization";
 import { seedEquipment } from "./seed-equipment";
+import { seedBjcpCatalog } from "./seed-bjcp";
 import bcrypt from "bcrypt";
 import { randomUUID as uuid } from "crypto";
 import ShortUniqueId from "short-unique-id";
@@ -24,6 +29,7 @@ import {
   initialFireworksDeepseekV4FlashPricing,
   initialOpenAIGpt54MiniPricing,
   initialOpenAIGpt56LunaPricing,
+  initialOpenAIGpt6LunaPricing,
 } from "@/lib/billing/credit-pricing";
 
 if (process.env.NODE_ENV === "production") {
@@ -32,9 +38,15 @@ if (process.env.NODE_ENV === "production") {
 }
 async function main() {
   assertSeedSafe();
+  const chatGptClient = loadLocalChatGptClient(process.env.DATABASE_URL);
   // Drop and recreate tables is unnecessary; Prisma migrations handle this.
   await clearDb();
+  if (chatGptClient) {
+    await prisma.mcp_oauth_clients.create({ data: chatGptClient });
+    console.log("Restored the local ChatGPT client registration.");
+  }
   await seedCreditBillingDefaults();
+  await seedBjcpCatalog(prisma);
   // Seed users
   const adminEmail = process.env.ADMIN_EMAIL || "";
   const adminPassword = process.env.ADMIN_PASSWORD
@@ -239,6 +251,9 @@ async function main() {
   await generateBrewEntries();
   await seedEquipment(prisma, hydrometerSeedUser.id);
   await seedInventory(prisma, hydrometerSeedUser.id);
+  await seedFinishedMeads(prisma, hydrometerSeedUser.id);
+  await seedInventoryOrganization(prisma, hydrometerSeedUser.id);
+  await seedBottlingProduction(prisma, hydrometerSeedUser.id);
   console.log("Ingredient and packaging stock seeded for the user account");
   console.log("Equipment seeded for Key Lime Pie, traditional mead and spare supplies");
 }
@@ -414,14 +429,28 @@ async function createHydrometerLogSeries({
 }
 
 async function clearDb() {
+  await prisma.bjcpChatTurn.deleteMany();
+  await prisma.bjcpChatSession.deleteMany();
+  await prisma.bjcpRateBucket.deleteMany();
+  await prisma.bjcpChatControl.deleteMany();
   await prisma.brew_images.deleteMany();
   // Order matters because of FKs
   await prisma.equipment_assignment_events.deleteMany();
   await prisma.equipment.deleteMany();
+  await prisma.inventory_productions.deleteMany();
+  await prisma.inventory_label_links.deleteMany();
+  await prisma.inventory_storage_events.deleteMany();
+  await prisma.inventory_allocations.deleteMany();
+  await prisma.inventory_labels.deleteMany();
+  await prisma.inventory_locations.deleteMany();
   await prisma.inventory_adjustments.deleteMany();
+  await prisma.inventory_cost_events.deleteMany();
+  await prisma.inventory_cost_exclusions.deleteMany();
+  await prisma.inventory_bottlings.deleteMany();
   await prisma.inventory_consumptions.deleteMany();
   await prisma.inventory_operations.deleteMany();
   await prisma.inventory_stock.deleteMany();
+  await prisma.inventory_meads.deleteMany();
   await prisma.credit_payment_recoveries.deleteMany();
   await prisma.mcp_tool_usage.deleteMany();
   await prisma.mcp_tool_leases.deleteMany();
@@ -474,6 +503,7 @@ async function seedCreditBillingDefaults() {
     initialFireworksDeepseekV4FlashPricing,
     initialOpenAIGpt54MiniPricing,
     initialOpenAIGpt56LunaPricing,
+    initialOpenAIGpt6LunaPricing,
   ]) {
     await prisma.credit_pricing_versions.upsert({
       where: {
@@ -988,10 +1018,11 @@ async function seedCompletedKeyLimePieEntries(brew: {
           kind: "INGREDIENT",
           source: "recipe_ingredient",
           name: "Key Lime Juice",
-          amount: 2.0972,
-          unit: "lb",
+          // Juices are logged by volume, matching the recipe's volume basis.
+          amount: 0.25,
+          unit: "gal",
           recipeIngredientId: "gbl0yyixla",
-          meta: { stage: "SECONDARY" },
+          meta: { stage: "SECONDARY", basis: "volume", volumeUnit: "gal", volumeAmount: 0.25 },
         } as Prisma.JsonObject,
       },
       {

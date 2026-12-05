@@ -36,6 +36,26 @@ function completion(options: {
   };
 }
 
+test("hosted classification preserves the requested explanation after the deterministic tool call", async () => {
+  const requests: FireworksCompletionRequest[] = [];
+  const explanation = "Best fit: [M1A Dry Mead](https://www.bjcp.org/style/2026/M1/M1A/dry-mead/). You described dry mead made only from honey and water, with no special flavor ingredients or processes.";
+  const result = await runChatTurn({
+    client: { complete: async request => {
+      requests.push(request);
+      return requests.length === 1
+        ? completion({ id: "classify", toolCalls: [{ id: "bjcp", name: "classify_bjcp_mead", arguments: { contractVersion: 1, edition: "2026", ingredients: [], attributes: { sweetness: "dry" } } }] })
+        : completion({ id: "answer", content: explanation });
+    } },
+    userId: 7, request: chatRequestSchema.parse({ messages: [{ role: "user", content: "Which BJCP category fits my dry honey-and-water mead and why?" }] }),
+    maxOutputTokens: 1000, maxToolCalls: 2,
+    bjcpCatalogLookup: async () => ({ contractVersion: 1, edition: "2026", catalogVersion: "test", ingredients: [] }),
+  });
+  assert.equal(result.answer, explanation);
+  assert.equal(requests.length, 2);
+  const toolMessage = requests[1].messages.find(message => message.role === "tool");
+  assert.ok(toolMessage && JSON.parse(toolMessage.content!).result.recommendation.code === "M1A");
+});
+
 test("medium reasoning reaches tool requests and stops when the tool budget is exhausted", async () => {
   const requests: FireworksCompletionRequest[] = [];
   const result = await runChatTurn({

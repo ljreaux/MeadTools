@@ -42,7 +42,8 @@ MeadTools runs locally using Next.js 16, PostgreSQL, and Docker for a consistent
 The recommended setup uses a Dockerized Postgres database and a one-command bootstrap script so new developers can get up and running quickly.
 
 The repository is an npm workspace: the production Next.js application lives
-in `apps/web`, while reusable domain, schema, contract, and API client packages
+in `apps/web`; the independent React/Vite BJCP helper lives in
+[`apps/bjcp-helper`](apps/bjcp-helper/README.md). Reusable domain, schema, contract, and API client packages
 live in `packages`.
 
 ---
@@ -113,6 +114,13 @@ If you prefer to run steps individually:
 
 ## Database
 
+The [database ERD and data dictionary](docs/database/README.md) cover every
+Prisma table, column, key and declared relationship. Open
+[the offline interactive viewer](docs/database/erd.html) locally in a browser
+for table search, zoom and focused diagrams, or view the committed SVGs on
+GitHub. Regenerate with `npm run db:erd`; verify with `npm run db:erd:check`.
+
+
 MeadTools uses PostgreSQL locally via Docker.
 
 - The database is fully disposable
@@ -130,6 +138,13 @@ npm run db:reset
 
 WARNING: This deletes all local data.  
 The command is protected by an environment guard and will not run against production databases.
+
+To keep an existing ChatGPT developer connection through a local reset, run
+`npm run db:pin-chatgpt-client --workspace @meadtools/web -- <client-id>` once
+with the registered OAuth client ID. The reset restores the pinned registration
+from an ignored file outside the Docker volume. Sign in and consent again in
+ChatGPT after resetting to get a new OAuth session. Pin the replacement ID if
+you recreate the plugin.
 
 ---
 
@@ -175,6 +190,9 @@ Contributions are welcome.
 - Follow existing code style (default Prettier config)
 - Document new features
 - Test changes locally before submitting
+- Using an AI coding agent? Repository rules for agents are in
+  [`AGENTS.md`](AGENTS.md); optional skills, plugins and MCP servers that help
+  are listed in [`docs/agent-tooling.md`](docs/agent-tooling.md)
 
 #### MDX Content Pages
 

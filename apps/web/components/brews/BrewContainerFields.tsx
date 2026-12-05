@@ -1,7 +1,20 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { groupEquipment } from "@meadtools/inventory-domain";
+import {
+  activeContainerGroups,
+  addContainerGroup,
+  addableContainerGroups,
+  brewContainerIds,
+  buildContainerChange,
+  containerSummary,
+  containersChanged,
+  eligibleUnits,
+  removeContainerGroup,
+  setUnlabeledCount,
+  toggleContainerUnit,
+  vesselGroups,
+} from "@meadtools/inventory-domain";
 import type { BrewContainerChange } from "@meadtools/api-contract/contracts";
 import { useParams } from "next/navigation";
 import { useBrewInventory } from "./BrewInventoryProvider";
@@ -43,9 +56,7 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
   useEffect(() => {
     if (!open) operation.current = null;
   }, [open]);
-  const current = (inventory?.equipment?.equipment ?? [])
-    .filter((unit) => unit.brew?.id === brewId)
-    .map((unit) => unit.id);
+  const current = brewContainerIds(inventory?.equipment?.equipment ?? [], brewId);
   const selected = draft?.ids ?? current;
   function setDraft(ids: string[]) {
     setDraftState((previous) => ({
@@ -58,39 +69,23 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
     setIncludedGroups([]);
     setEditing(expanded);
   }
-  const groups = groupEquipment(
-    (inventory?.equipment?.equipment ?? []).filter(
-      (unit) => unit.type === "vessel",
-    ),
-  );
+  const groups = vesselGroups(inventory?.equipment?.equipment ?? []);
   const signature = JSON.stringify([draft?.expected ?? current, selected]);
   function change(): BrewContainerChange | undefined {
-    if (
-      !inventory?.canManage ||
-      draft === null ||
-      JSON.stringify([...current].sort()) ===
-        JSON.stringify([...selected].sort())
-    )
+    const canManage = inventory?.canManage === true;
+    if (!canManage || draft === null || !containersChanged(current, selected))
       return undefined;
     if (operation.current?.signature !== signature)
       operation.current = { signature, id: crypto.randomUUID() };
-    return {
-      operation_id: operation.current.id,
-      expected_ids: draft.expected,
-      equipment_ids: selected,
-    };
+    return buildContainerChange({
+      canManage,
+      current,
+      draft: { expected: draft.expected, ids: selected },
+      operationId: operation.current.id,
+    });
   }
-  const active = groups.filter(
-    (group) =>
-      group.units.some((unit) => selected.includes(unit.id)) ||
-      includedGroups.includes(group.id),
-  );
-  const options = groups
-    .filter(
-      (group) =>
-        !active.some((value) => value.id === group.id) &&
-        group.units.some((unit) => !unit.brew || unit.brew.id === brewId),
-    )
+  const active = activeContainerGroups(groups, selected, includedGroups);
+  const options = addableContainerGroups(groups, active, brewId)
     .map((group) => ({
       id: group.id,
       label: `${group.item.name}${group.item.capacity ? ` · ${group.item.capacity.value} ${t(`equipment.units.${group.item.capacity.unit}`)}` : ""} · ${t("equipment.groupAvailability", { available: group.available, total: group.total })}`,
@@ -116,14 +111,8 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
       </div>
       {!editing ? (
         <p className="text-sm text-muted-foreground">
-          {active
-            .filter((group) =>
-              group.units.some((unit) => selected.includes(unit.id)),
-            )
-            .map(
-              (group) =>
-                `${group.item.name} × ${group.units.filter((unit) => selected.includes(unit.id)).length}`,
-            )
+          {containerSummary(active, selected)
+            .map(({ name, count }) => `${name} × ${count}`)
             .join(", ") || t("brewInventory.noContainers")}
         </p>
       ) : null}
@@ -134,9 +123,7 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
       ) : editing ? (
         <>
           {active.map((group) => {
-            const eligible = group.units.filter(
-              (unit) => !unit.brew || unit.brew.id === brewId,
-            );
+            const eligible = eligibleUnits(group, brewId);
             const unlabeled = eligible.filter((unit) => !unit.label);
             const labeled = eligible.filter((unit) => unit.label);
             const count = unlabeled.filter((unit) =>
@@ -168,11 +155,7 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
                       setIncludedGroups((previous) =>
                         previous.filter((id) => id !== group.id),
                       );
-                      setDraft(
-                        selected.filter(
-                          (id) => !group.units.some((unit) => unit.id === id),
-                        ),
-                      );
+                      setDraft(removeContainerGroup(selected, group));
                     }}
                   >
                     {t("equipment.remove")}
@@ -203,26 +186,13 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
                             ? previous
                             : [...previous, group.id],
                         );
-                        const next = Number(event.target.value);
-                        if (
-                          Number.isInteger(next) &&
-                          next >= 0 &&
-                          next <= unlabeled.length
-                        )
-                          setDraft([
-                            ...selected.filter(
-                              (id) => !unlabeled.some((unit) => unit.id === id),
-                            ),
-                            ...unlabeled
-                              .filter((unit) => selected.includes(unit.id))
-                              .concat(
-                                unlabeled.filter(
-                                  (unit) => !selected.includes(unit.id),
-                                ),
-                              )
-                              .slice(0, next)
-                              .map((unit) => unit.id),
-                          ]);
+                        const next = setUnlabeledCount(
+                          selected,
+                          group,
+                          brewId,
+                          Number(event.target.value),
+                        );
+                        if (next) setDraft(next);
                       }}
                     />
                   </div>
@@ -257,9 +227,11 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
                                       : [...previous, group.id],
                                   );
                                   setDraft(
-                                    checked
-                                      ? [...selected, unit.id]
-                                      : selected.filter((id) => id !== unit.id),
+                                    toggleContainerUnit(
+                                      selected,
+                                      unit.id,
+                                      Boolean(checked),
+                                    ),
                                   );
                                 }}
                               />
@@ -289,12 +261,8 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
                 placeholder={t("brewInventory.addContainer")}
                 onSelect={(option) => {
                   const group = groups.find((group) => group.id === option.id)!;
-                  const unit =
-                    group.units.find((unit) => !unit.brew && !unit.label) ??
-                    group.units.find(
-                      (unit) => !unit.brew || unit.brew.id === brewId,
-                    );
-                  if (unit) setDraft([...selected, unit.id]);
+                  const next = addContainerGroup(selected, group, brewId);
+                  if (next.length > selected.length) setDraft(next);
                   setQuery("");
                 }}
               />
@@ -314,10 +282,7 @@ export function useBrewContainerChoice(open: boolean, expanded = false) {
     field: open ? field : null,
     change,
     reset,
-    changePending:
-      draft !== null &&
-      JSON.stringify([...current].sort()) !==
-        JSON.stringify([...selected].sort()),
+    changePending: draft !== null && containersChanged(current, selected),
     valid:
       !inventory?.canManage ||
       draft === null ||
