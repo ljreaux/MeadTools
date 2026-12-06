@@ -63,3 +63,25 @@ test("public recipe cost summary reads only the owner's shared totals", async ()
   await assert.rejects(api.getPublicRecipeCostSummary(42), MeadToolsContractError);
   assert.deepEqual(seen, Array(3).fill("/api/recipes/42/costs?public=true"));
 });
+
+test("public brew cost summary reads only the owner's shared totals", async () => {
+  const summary = {
+    basis: "recorded_usage", totals: [{ currency: "USD", amount: 31.2 }], complete: false,
+    mixed_currencies: false, per_liter: 1.65, volume_liters: 18.9, per_bottle: null,
+    missing: { unmatched: 1, unpriced: 0, ambiguous: 0, incompatible: 0 }
+  };
+  const bodies: unknown[] = [{ summary }, { summary: null }, { summary: { basis: "secret" } }];
+  const seen: string[] = [];
+  const api = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url) => {
+      const { pathname, search } = new URL(url);
+      seen.push(`${pathname}${search}`);
+      return { ok: true, status: 200, json: async () => bodies.shift() };
+    }
+  });
+  assert.deepEqual((await api.getPublicBrewCostSummary("brew-1"))?.totals, summary.totals);
+  assert.equal(await api.getPublicBrewCostSummary("brew-1"), null);
+  await assert.rejects(api.getPublicBrewCostSummary("brew-1"), MeadToolsContractError);
+  assert.deepEqual(seen, Array(3).fill("/api/brews/brew-1/costs?public=true"));
+});

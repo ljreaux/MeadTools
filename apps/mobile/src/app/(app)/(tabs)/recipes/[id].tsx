@@ -25,6 +25,7 @@ import {
 } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { BuilderButton } from "@/recipes/builder-ui";
+import { PublicRecipeBrews } from "@/recipes/public-recipe-brews";
 import { publicRecipeAuthor } from "@/recipes/public-recipes";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { copiedRecipeDraft, recipeCopyKey } from "@/recipes/recipe-copy";
@@ -220,6 +221,8 @@ function RecipeContents({
       />
       <RecipePlan data={data} recipe={derived} />
       {view.kind === "owned" ? <RecipeCosts recipeId={recipeId} /> : <PublicRecipeCosts recipeId={recipeId} />}
+      {/* Brews shared from this recipe, as on the web; a private recipe has none. */}
+      {view.kind === "public" || !view.details.private ? <PublicRecipeBrews recipeId={recipeId} /> : null}
     </>
   );
 }

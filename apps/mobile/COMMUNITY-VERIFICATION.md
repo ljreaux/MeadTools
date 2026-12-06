@@ -60,3 +60,39 @@ Not covered:
 - Ratings, public brews and comments on the recipe page are
   [#637](https://github.com/ljreaux/MeadTools/issues/637) to
   [#639](https://github.com/ljreaux/MeadTools/issues/639).
+
+## Public brews on a recipe ([#637](https://github.com/ljreaux/MeadTools/issues/637))
+
+December 6, 2026. Same setup as #635 and #636. **First Traditional Mead** by
+oziggle (public, one public brew, **First Mead - Guy/Owen**) was compared with
+the local web app's recipe and public brew pages. For photos, one of the test
+account's own brews on its public recipe was made public for the test, given a
+test photo as its cover from the Mobile owner's Photos section, then put back
+afterwards (private again, photo removed, no cover).
+
+| Check | Result |
+| --- | --- |
+| Public brews section | Pass on both. After the recipe's other cards, **Public brews** with the web's description lists each shared brew with its name, stage and brewer (**First Mead - Guy/Owen**, "Complete · by oziggle"). A cover column appears only when some brew has a cover, as on the web. |
+| Shared brew page | Pass on both. The row opens **Shared brew**, read-only: name, stage, **Read only**, "by oziggle", start date and batch, and **Recipe: First Traditional Mead**, which goes back to the recipe already open (Android kept its scroll position). No add entry, stage, settings or photo controls. |
+| Timeline | Pass on both. Stage changes, packaging (3.75 L · 5 packages), volume, tasting notes and readings, newest first, in the same wording as the owner's timeline. |
+| Charts | Pass on both. The manual readings chart shows SG and °C, with the original and final gravity marks. **Wireless hydrometer readings** says no readings are associated with the brew, as the web does: the server never shares wireless readings on a public brew (it always returns none). |
+| Details | Pass on both, the same as the web: batch #1, Jul 14, 2026 7:23 AM to Oct 5, 2026 11:11 PM, 3.75 L, latest gravity 1.002, 33 entries; recipe estimated OG 1.088, estimated FG 0.996, OG 1.088, FG 1.002, 11.37% ABV, 5.00 L. No cost card, since the owner does not share cost totals. |
+| Photos | Pass on iOS. The brew's cover shows as a banner under the header, and the Photos tab lists the photos with **Current cover** under the cover, with no add-photo controls; opening a photo shows only **Close**. The server log showed `cover?public=true` and `images/{id}?public=true`. Android: a brew without photos shows **No photos yet.** and no controls. |
+| Unavailable brew | Pass on both. An unknown brew id on a public recipe shows **Brew unavailable** at once (one request; a 404 is not retried). The test brew, once private again, shows the same message on Android. |
+| Private brews and private recipes | Pass on the server. With the test brew public on a private recipe, and then private on a public recipe, the public brew list the Mobile section reads came back empty and the brew read returned 404 (checked against the local API directly). On a device, only the private-brew page was seen (above). |
+
+Checks: Mobile tests (203), Mobile typecheck and lint, i18n tests, `@meadtools/api-client` tests (49) and typecheck, and the iOS and Android exports all pass.
+
+Not covered:
+
+- The web's read-only **Brew tracker** stage panel on the public brew page
+  is not part of #637's scope and is not on Mobile.
+- A wireless readings chart with data: the server returns no wireless
+  readings for public brews, so only the empty message can show. The chart
+  reuses the owner's chart; its temperature unit choice has a unit test.
+- Photos stored by Production show **Try loading again** locally, because the
+  local server cannot reach Production photo storage (503); a photo uploaded
+  locally loads.
+- Opening a `meadtools://recipes/{id}` link while a different recipe was
+  already open in the Recipes tab showed the open recipe (seen once on iOS
+  during this test; the shared brew's recipe link was not affected).

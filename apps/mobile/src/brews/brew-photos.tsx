@@ -18,10 +18,20 @@ import { photoAccess, photoErrorCode, preparePhotoUpload } from "./brew-photos-l
 
 type Stage = "idle" | "processing" | "uploading";
 
+// Public reads get their own entries; refreshing by brew clears both.
 const keys = {
-  images: (userId: unknown, brewId: string) => ["brew-images", userId, brewId] as const,
-  cover: (userId: unknown, brewId: string) => ["brew-cover", userId, brewId] as const,
-  access: (userId: unknown, brewId: string) => ["brew-image-access", userId, brewId] as const
+  images: (userId: unknown, brewId: string, publicView = false) => ["brew-images", userId, brewId, publicView] as const,
+  cover: (userId: unknown, brewId: string, publicView = false) => ["brew-cover", userId, brewId, publicView] as const,
+  access: (userId: unknown, brewId: string, publicView = false) => ["brew-image-access", userId, brewId, publicView] as const
+};
+
+/** What another brewer's public photos allow: looking only. */
+const READ_ONLY_ACCESS: ReturnType<typeof photoAccess> = {
+  canUpload: false,
+  atLimit: false,
+  premiumRequired: false,
+  uploadsUnavailable: false,
+  canSetCover: false
 };
 
 /**
@@ -35,19 +45,19 @@ export function useRefreshBrewPhotos(brewId: string | undefined) {
     if (!brewId) return Promise.resolve();
     return Promise.all(
       [keys.images, keys.cover, keys.access].map((key) =>
-        queryClient.invalidateQueries({ queryKey: key(session?.id, brewId) })
+        queryClient.invalidateQueries({ queryKey: key(session?.id, brewId).slice(0, 3) })
       )
     );
   };
 }
 
 /** A short-lived signed URL for one photo. URLs are never stored or shared. */
-function usePhotoUrl(brewId: string, imageId: string, variant: "image" | "thumbnail") {
+function usePhotoUrl(brewId: string, imageId: string, variant: "image" | "thumbnail", publicView: boolean) {
   const api = useApiClient();
   const { session } = useSession();
   return useQuery({
-    queryKey: [...keys.access(session?.id, brewId), imageId, variant],
-    queryFn: () => api.getBrewImageAccess(brewId, imageId, variant),
+    queryKey: [...keys.access(session?.id, brewId, publicView), imageId, variant],
+    queryFn: () => api.getBrewImageAccess(brewId, imageId, variant, { public: publicView }),
     staleTime: 30_000,
     gcTime: 0,
     retry: 1
@@ -59,17 +69,19 @@ function Photo({
   image,
   variant,
   style,
-  label
+  label,
+  publicView
 }: {
   brewId: string;
   image: BrewImageResponse;
   variant: "image" | "thumbnail";
   style: object;
   label: string;
+  publicView: boolean;
 }) {
   const { colors } = useThemeColors();
   const { t } = useTranslation();
-  const access = usePhotoUrl(brewId, image.id, variant);
+  const access = usePhotoUrl(brewId, image.id, variant, publicView);
   const [failed, setFailed] = useState<string | null>(null);
   if (access.isError || (access.data && failed === access.data.url)) {
     return (
@@ -106,15 +118,18 @@ function Photo({
   );
 }
 
-/** The brew's cover photo, shown after the brew detail header as on the web. */
-export function BrewCover({ brewId }: { brewId: string }) {
+/**
+ * The brew's cover photo, shown after the brew detail header as on the web.
+ * `publicView` reads another brewer's public brew; the server rechecks it.
+ */
+export function BrewCover({ brewId, publicView = false }: { brewId: string; publicView?: boolean }) {
   const api = useApiClient();
   const { session } = useSession();
   const online = useIsOnline();
   const { t } = useTranslation();
   const cover = useQuery({
-    queryKey: keys.cover(session?.id, brewId),
-    queryFn: () => api.getBrewCover(brewId),
+    queryKey: keys.cover(session?.id, brewId, publicView),
+    queryFn: () => api.getBrewCover(brewId, { public: publicView }),
     enabled: online,
     retry: 1
   });
@@ -127,6 +142,7 @@ export function BrewCover({ brewId }: { brewId: string }) {
       variant="image"
       style={coverStyle}
       label={image.caption || t("coverImages.title")}
+      publicView={publicView}
     />
   );
 }
@@ -136,9 +152,10 @@ const coverStyle = { width: "100%", aspectRatio: 16 / 9, borderRadius: radii.lg 
 /**
  * The web's brew Photos section on Mobile: the gallery, adding a photo from
  * the camera or library (optionally as the cover), choosing or removing the
- * cover, and removing photos. Online only.
+ * cover, and removing photos. Online only. `publicView` shows another
+ * brewer's public photos with none of the owner's controls.
  */
-export function BrewPhotos({ brewId }: { brewId: string }) {
+export function BrewPhotos({ brewId, publicView = false }: { brewId: string; publicView?: boolean }) {
   const api = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
@@ -155,23 +172,25 @@ export function BrewPhotos({ brewId }: { brewId: string }) {
   const [busy, setBusy] = useState(false);
 
   const images = useQuery({
-    queryKey: keys.images(session?.id, brewId),
-    queryFn: () => api.listBrewImages(brewId),
+    queryKey: keys.images(session?.id, brewId, publicView),
+    queryFn: () => api.listBrewImages(brewId, { public: publicView }),
     enabled: online,
     retry: 1
   });
   const cover = useQuery({
-    queryKey: keys.cover(session?.id, brewId),
-    queryFn: () => api.getBrewCover(brewId),
+    queryKey: keys.cover(session?.id, brewId, publicView),
+    queryFn: () => api.getBrewCover(brewId, { public: publicView }),
     enabled: online,
     retry: 1
   });
   const list = images.data?.images ?? [];
-  const access = photoAccess({
-    canUpload: images.data?.can_upload ?? false,
-    canSetCover: cover.data?.can_set ?? false,
-    imageCount: list.length
-  });
+  const access = publicView
+    ? READ_ONLY_ACCESS
+    : photoAccess({
+        canUpload: images.data?.can_upload ?? false,
+        canSetCover: cover.data?.can_set ?? false,
+        imageCount: list.length
+      });
   const coverId = cover.data?.image?.id ?? null;
 
   async function refresh() {
@@ -354,7 +373,7 @@ export function BrewPhotos({ brewId }: { brewId: string }) {
                     onPress={() => setSelected(image)}
                     style={styles.tile}
                   >
-                    <Photo brewId={brewId} image={image} variant="thumbnail" style={styles.thumb} label={label} />
+                    <Photo brewId={brewId} image={image} variant="thumbnail" style={styles.thumb} label={label} publicView={publicView} />
                     {image.id === coverId ? <Text style={styles.badge}>{t("coverImages.selected")}</Text> : null}
                   </Pressable>
                 );
@@ -377,9 +396,10 @@ export function BrewPhotos({ brewId }: { brewId: string }) {
               variant="image"
               style={{ width: "100%", aspectRatio: selected.width / selected.height, borderRadius: radii.lg }}
               label={selected.caption || t("brewImages.photoAlt")}
+              publicView={publicView}
             />
             {selected.caption ? <Text style={styles.body}>{selected.caption}</Text> : null}
-            {selected.id === coverId ? (
+            {publicView ? null : selected.id === coverId ? (
               <Pressable
                 accessibilityRole="button"
                 disabled={busy}
@@ -398,14 +418,16 @@ export function BrewPhotos({ brewId }: { brewId: string }) {
                 <Text style={styles.primaryText}>{t("coverImages.usePhoto")}</Text>
               </Pressable>
             ) : null}
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={() => confirmRemove(selected)}
-              style={[styles.button, styles.danger, busy && styles.disabled]}
-            >
-              <Text style={[styles.buttonText, { color: colors.error }]}>{t("brewImages.remove")}</Text>
-            </Pressable>
+            {publicView ? null : (
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => confirmRemove(selected)}
+                style={[styles.button, styles.danger, busy && styles.disabled]}
+              >
+                <Text style={[styles.buttonText, { color: colors.error }]}>{t("brewImages.remove")}</Text>
+              </Pressable>
+            )}
             <Pressable accessibilityRole="button" onPress={() => setSelected(null)} style={styles.button}>
               <Text style={styles.buttonText}>{t("mobileBrews.photos.close")}</Text>
             </Pressable>

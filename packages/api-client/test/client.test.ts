@@ -825,6 +825,82 @@ test("brew images: list, upload with a stable operation ID, access, remove and c
   assert.equal(calls.length, 6);
 });
 
+test("public brew photos, cover and access read with public=true", async () => {
+  const brewId = "11111111-1111-4111-8111-111111111111";
+  const imageId = "22222222-2222-4222-8222-222222222222";
+  const image = {
+    id: imageId, caption: "Day 3", entry_id: null, entry_title: null, entry_datetime: null, entry_hidden: false,
+    width: 1200, height: 900, size_bytes: 180000, created_at: "2026-11-28T00:00:00.000Z"
+  };
+  const paths: string[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url) => {
+      const path = new URL(url).pathname + new URL(url).search;
+      paths.push(path);
+      const body = path.includes("/cover")
+        ? { image, can_set: false }
+        : path.includes(`/images/${imageId}`)
+          ? { url: "https://storage.example.test/a.webp", expires_at: "2026-11-28T00:01:00.000Z" }
+          : { images: [image], can_upload: false, used_bytes: 0, allowance_bytes: 262144000 };
+      return { ok: true, status: 200, json: async () => body };
+    }
+  });
+
+  assert.deepEqual((await client.listBrewImages(brewId, { public: true })).images, [image]);
+  assert.deepEqual((await client.getBrewCover(brewId, { public: true })).image, image);
+  await client.getBrewImageAccess(brewId, imageId, "thumbnail", { public: true });
+  await client.getBrewImageAccess(brewId, imageId, "image", { public: true });
+  assert.deepEqual(paths, [
+    `/api/brews/${brewId}/images?public=true`,
+    `/api/brews/${brewId}/cover?public=true`,
+    `/api/brews/${brewId}/images/${imageId}?public=true&variant=thumbnail`,
+    `/api/brews/${brewId}/images/${imageId}?public=true&variant=image`
+  ]);
+});
+
+test("lists a public recipe's public brews and reads one read-only", async () => {
+  const brewId = "44444444-4444-4444-8444-444444444444";
+  const listItem = {
+    id: brewId, name: "First Mead", start_date: "2026-01-02T00:00:00.000Z", end_date: null, stage: "PRIMARY",
+    batch_number: 1, current_volume_liters: 18.9, gravity_unit_preference: "SG", public: true,
+    recipe_id: 42, recipe_name: "Traditional", entry_count: 1, latest_gravity: 1.05, cover_image_id: null,
+    owner: { displayName: "brewer" }
+  };
+  const entry = {
+    id: "55555555-5555-4555-8555-555555555555", datetime: "2026-01-03T00:00:00.000Z", type: "GRAVITY",
+    title: null, note: null, gravity: 1.05, temperature: null, temp_units: null, data: null
+  };
+  const detail = {
+    ...listItem, recipe_snapshot: null, entries: [entry], entries_by_stage: [{ stage: "PRIMARY", entries: [entry] }],
+    logs: [{ datetime: "2026-01-03T01:00:00.000Z", temperature: 20, temp_units: "C", battery: null, gravity: 1.049, calculated_gravity: null }]
+  };
+  const bodies: unknown[] = [{ brews: [listItem] }, { brews: [] }, { brew: detail }, { brews: [{ id: brewId }] }, { brew: { ...detail, logs: "none" } }];
+  const paths: string[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      assert.equal(init.method, "GET");
+      paths.push(new URL(url).pathname);
+      return { ok: true, status: 200, json: async () => bodies.shift() };
+    }
+  });
+
+  assert.deepEqual(await client.listPublicRecipeBrews(42), [listItem]);
+  // A private recipe lists no brews.
+  assert.deepEqual(await client.listPublicRecipeBrews(43), []);
+  assert.deepEqual(await client.getPublicRecipeBrew(42, brewId), detail);
+  await assert.rejects(client.listPublicRecipeBrews(42), MeadToolsContractError);
+  await assert.rejects(client.getPublicRecipeBrew(42, brewId), MeadToolsContractError);
+  assert.deepEqual(paths, [
+    "/api/recipes/42/brews",
+    "/api/recipes/43/brews",
+    `/api/recipes/42/brews/${brewId}`,
+    "/api/recipes/42/brews",
+    `/api/recipes/42/brews/${brewId}`
+  ]);
+});
+
 test("brew image errors keep the server's error code", async () => {
   const client = createMeadToolsApiClient({
     baseUrl: "https://meadtools.test",

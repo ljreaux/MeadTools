@@ -29,18 +29,69 @@ export function RecipeCoverThumbnail({
   size?: number;
 }) {
   const api = useApiClient();
-  const { colors } = useThemeColors();
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const cover = useQuery({
-    queryKey: ["recipe-cover-thumbnail", recipeId, coverId, publicView],
-    staleTime: ACCESS_STALE_MS,
-    retry: false,
-    queryFn: async () => {
-      try {
+  return (
+    <CoverThumbnail
+      queryKey={["recipe-cover-thumbnail", recipeId, coverId, publicView]}
+      cacheKey={`recipe-cover-thumbnail:${coverId}`}
+      size={size}
+      read={async () => {
         const image = await api.getRecipeCover(recipeId, { public: publicView });
         if (!image) return null;
         const { url } = await api.getRecipeImageAccess(recipeId, image.id, { public: publicView, variant: "thumbnail" });
         return url;
+      }}
+    />
+  );
+}
+
+/** The same small cover for a brew, as in the web's public brews list. */
+export function BrewCoverThumbnail({
+  brewId,
+  coverId,
+  publicView = false,
+  size = 56
+}: {
+  brewId: string;
+  coverId: string;
+  publicView?: boolean;
+  size?: number;
+}) {
+  const api = useApiClient();
+  return (
+    <CoverThumbnail
+      queryKey={["brew-cover-thumbnail", brewId, coverId, publicView]}
+      cacheKey={`brew-cover-thumbnail:${coverId}`}
+      size={size}
+      read={async () => {
+        const { image } = await api.getBrewCover(brewId, { public: publicView });
+        if (!image) return null;
+        const { url } = await api.getBrewImageAccess(brewId, image.id, "thumbnail", { public: publicView });
+        return url;
+      }}
+    />
+  );
+}
+
+function CoverThumbnail({
+  queryKey,
+  cacheKey,
+  size,
+  read
+}: {
+  queryKey: readonly unknown[];
+  cacheKey: string;
+  size: number;
+  read: () => Promise<string | null>;
+}) {
+  const { colors } = useThemeColors();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const cover = useQuery({
+    queryKey,
+    staleTime: ACCESS_STALE_MS,
+    retry: false,
+    queryFn: async () => {
+      try {
+        return await read();
       } catch (error) {
         if (error instanceof MeadToolsApiError && (error.status === 403 || error.status === 404)) return null;
         throw error;
@@ -55,7 +106,7 @@ export function RecipeCoverThumbnail({
     <Image
       accessible={false}
       // The URL changes on every read; the cover id names the same picture.
-      source={{ uri: url, cacheKey: `recipe-cover-thumbnail:${coverId}` }}
+      source={{ uri: url, cacheKey }}
       cachePolicy="memory"
       contentFit="cover"
       onError={() => setFailedUrl(url)}

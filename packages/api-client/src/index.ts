@@ -71,6 +71,8 @@ import {
   deleteBrewEntrySuccessResponseSchema,
   deleteBrewSuccessResponseSchema,
   getRecipeResponseSchema,
+  publicRecipeBrewResponseSchema,
+  publicRecipeBrewsResponseSchema,
   publicRecipesPageResponseSchema,
   recipePdfResponseSchema,
   type RecipePdfQueryParams,
@@ -103,6 +105,8 @@ import {
   type InventoryCostExclusionsResponse,
   type InventoryCurrencyResponse,
   type RecipeCostResponse,
+  type PublicBrewDetailResponse,
+  type PublicBrewListItemResponse,
   type PublicCostSummary,
   type UpdateBrewCostRequestBody,
   type UpdateInventoryCostExclusionsRequestBody,
@@ -653,6 +657,29 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       return parsed.data;
     },
 
+    /** Brews their owners made public on a public recipe; empty for a private recipe. */
+    async listPublicRecipeBrews(recipeId: number): Promise<PublicBrewListItemResponse[]> {
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/brews`, { method: "GET" });
+      const parsed = publicRecipeBrewsResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Public recipe brews response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.brews;
+    },
+
+    /** One public brew's read-only tracker data; 404 once it is private or removed. */
+    async getPublicRecipeBrew(recipeId: number, brewId: string): Promise<PublicBrewDetailResponse> {
+      const body = await request(
+        `/api/recipes/${encodeURIComponent(String(recipeId))}/brews/${encodeURIComponent(brewId)}`,
+        { method: "GET" }
+      );
+      const parsed = publicRecipeBrewResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Public recipe brew response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.brew;
+    },
+
     /**
      * The recipe's cover, or null. Pass `{ public: true }` for a recipe the
      * account does not own; the server then checks current public visibility.
@@ -690,8 +717,9 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     },
 
     /** The brew's photos, whether new uploads are allowed, and the account's storage use. */
-    async listBrewImages(brewId: string) {
-      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/images`, { method: "GET" });
+    async listBrewImages(brewId: string, options: { public?: boolean } = {}) {
+      const query = options.public ? "?public=true" : "";
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/images${query}`, { method: "GET" });
       const parsed = brewImagesResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Brew images response does not match the MeadTools API contract", body);
@@ -730,9 +758,17 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     },
 
     /** A short-lived URL for one photo, as the full image or the gallery thumbnail. Never store it. */
-    async getBrewImageAccess(brewId: string, imageId: string, variant: "image" | "thumbnail" = "image") {
+    async getBrewImageAccess(
+      brewId: string,
+      imageId: string,
+      variant: "image" | "thumbnail" = "image",
+      options: { public?: boolean } = {}
+    ) {
+      const params = new URLSearchParams();
+      if (options.public) params.set("public", "true");
+      params.set("variant", variant);
       const body = await request(
-        `/api/brews/${encodeURIComponent(brewId)}/images/${encodeURIComponent(imageId)}?variant=${variant}`,
+        `/api/brews/${encodeURIComponent(brewId)}/images/${encodeURIComponent(imageId)}?${params}`,
         { method: "GET" }
       );
       const parsed = brewImageAccessResponseSchema.safeParse(body);
@@ -743,8 +779,9 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     },
 
     /** The brew's cover photo (or null) and whether the account may choose one. */
-    async getBrewCover(brewId: string) {
-      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/cover`, { method: "GET" });
+    async getBrewCover(brewId: string, options: { public?: boolean } = {}) {
+      const query = options.public ? "?public=true" : "";
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/cover${query}`, { method: "GET" });
       const parsed = coverImageResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Brew cover response does not match the MeadTools API contract", body);
@@ -1126,6 +1163,11 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     async getPublicRecipeCostSummary(recipeId: number): Promise<PublicCostSummary | null> {
       const body = await request(`/api/recipes/${encodeURIComponent(recipeId)}/costs?public=true`, { method: "GET" });
       return parseInventoryPayload(publicCostSummaryResponseSchema, body, "Public recipe cost summary").summary;
+    },
+
+    async getPublicBrewCostSummary(brewId: string): Promise<PublicCostSummary | null> {
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/costs?public=true`, { method: "GET" });
+      return parseInventoryPayload(publicCostSummaryResponseSchema, body, "Public brew cost summary").summary;
     },
 
     async getEquipment(): Promise<EquipmentOverviewResponse> {

@@ -81,14 +81,36 @@ function RecipeCostSummary({ summary }: { summary: InventoryCostSummary }) {
  * on the web's public recipe page. Nothing shows when they share none.
  */
 export function PublicRecipeCosts({ recipeId }: { recipeId: number }) {
+  const api = useApiClient();
+  return (
+    <PublicCostCard
+      queryKey={["public-recipe-costs", recipeId]}
+      read={() => api.getPublicRecipeCostSummary(recipeId)}
+    />
+  );
+}
+
+/** The same shared totals for a public brew, as on the web's public brew page. */
+export function PublicBrewCosts({ brewId }: { brewId: string }) {
+  const api = useApiClient();
+  return (
+    <PublicCostCard
+      queryKey={["public-brew-costs", brewId]}
+      read={() => api.getPublicBrewCostSummary(brewId)}
+    />
+  );
+}
+
+function PublicCostCard({
+  queryKey,
+  read
+}: {
+  queryKey: readonly unknown[];
+  read: () => Promise<PublicCostSummary | null>;
+}) {
   const { t } = useTranslation();
   const { styles } = useRecipeStyles();
-  const api = useApiClient();
-  const summary = useQuery({
-    queryKey: ["public-recipe-costs", recipeId],
-    queryFn: () => api.getPublicRecipeCostSummary(recipeId),
-    retry: false
-  });
+  const summary = useQuery({ queryKey, queryFn: read, retry: false });
 
   // Like the web, a missing or failed summary leaves the section out.
   if (!summary.data) return null;

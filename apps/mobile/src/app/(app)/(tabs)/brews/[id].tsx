@@ -40,6 +40,7 @@ import {
   type BrewTab
 } from "@/brews/brew-detail-ui";
 import { BrewCover, BrewPhotos, useRefreshBrewPhotos } from "@/brews/brew-photos";
+import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summary";
 import { BrewContainers, useRefreshBrewContainers } from "@/brews/brew-containers";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -106,7 +107,6 @@ export default function BrewScreen() {
     liters === null
       ? t("mobileBrews.notRecorded")
       : `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(liters * (L_TO_VOLUME[volumeUnit] ?? 1))} ${t(`units.${volumeUnit}`, { defaultValue: volumeUnit })}`;
-  const timelineNumber = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
 
   function formatGravity(value: number | null, unit: "SG" | "BRIX") {
     if (value === null) return t("mobileBrews.notRecorded");
@@ -124,31 +124,6 @@ export default function BrewScreen() {
         <Text style={styles.metricValue}>{value}</Text>
       </View>
     );
-  }
-
-  function formatTimelineDetail(item: BrewTimelineItem): string | null {
-    const detail = item.detail;
-    if (!detail) return null;
-    switch (detail.kind) {
-      case "gravity":
-        return `${t(`mobileBrews.timeline.roles.${detail.role}`)}: ${formatGravity(detail.value, brew?.gravity_unit_preference ?? "SG")}`;
-      case "temperature":
-        return `${timelineNumber.format(detail.value)} °${detail.unit}`;
-      case "ph":
-        return `pH ${timelineNumber.format(detail.value)}`;
-      case "volume":
-        return `${timelineNumber.format(detail.value)} ${detail.unit}${detail.packages !== null
-          ? ` · ${t("mobileBrews.timeline.packages", { count: detail.packages })}` : ""}`;
-      case "addition": {
-        const amount = detail.amount === null ? null :
-          `${timelineNumber.format(detail.amount)}${detail.unit ? ` ${detail.unit}` : ""}`;
-        return [detail.name, amount].filter(Boolean).join(" · ") || null;
-      }
-      case "stage":
-        return detail.to
-          ? `${detail.from ? `${t(`brewStage.${detail.from}`)} → ` : ""}${t(`brewStage.${detail.to}`)}`
-          : null;
-    }
   }
 
   function toneColor(tone: DeliveryTone) {
@@ -222,35 +197,17 @@ export default function BrewScreen() {
 
   function renderTimelineRow({ item: row }: { item: TimelineRow }) {
     const item: BrewTimelineItem = row.item;
-    const date = new Date(item.datetime);
-    const timestamp = Number.isNaN(date.getTime())
-      ? t("mobileBrews.timeline.dateUnavailable")
-      : new Intl.DateTimeFormat(i18n.language, {
-          dateStyle: "medium", timeStyle: "short"
-        }).format(date);
-    const typeKey = `mobileBrews.timeline.types.${item.type}`;
-    const typeLabel = t(typeKey, { defaultValue: t("mobileBrews.timeline.activity") });
-    const detail = formatTimelineDetail(item);
-    const showTitle = item.title && !detail && item.title !== typeLabel;
-
     const pressable = row.kind !== "local" && Boolean(outbox) && Boolean(brew);
     const content = (
       <>
         {/* Screen readers read an entry's summary as one item. Pressable rows
             already group their content; local rows keep their delivery
             buttons reachable outside the summary. */}
-        <View accessible={!pressable} style={styles.timelineSummary}>
-          <View style={styles.timelineTop}>
-            <Text style={styles.timelineType}>
-              {typeLabel}
-              {item.stage ? <Text style={styles.timelineStage}>{` · ${t(`brewStage.${item.stage}`)}`}</Text> : null}
-            </Text>
-            <Text style={styles.timelineDate}>{timestamp}</Text>
-          </View>
-          {detail ? <Text style={styles.timelineDetail}>{detail}</Text> : null}
-          {showTitle ? <Text style={styles.timelineDetail}>{item.title}</Text> : null}
-          {item.note ? <Text style={styles.timelineNote}>{item.note}</Text> : null}
-        </View>
+        <BrewTimelineSummary
+          item={item}
+          gravityUnit={brew?.gravity_unit_preference ?? "SG"}
+          accessible={!pressable}
+        />
         {row.kind === "local" ? renderDelivery(row) : null}
       </>
     );
@@ -584,22 +541,7 @@ function createStyles(colors: typeof colorThemes.light) {
     ingredientRow: { flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
     ingredientName: { color: colors.text, flex: 1, fontSize: typography.size.body },
     timelineHeader: { gap: spacing.md, marginBottom: spacing.md },
-    timelineRow: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      gap: spacing.xs,
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm
-    },
-    timelineSummary: { gap: spacing.xs },
-    timelineTop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: spacing.sm },
-    timelineType: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    timelineDate: { color: colors.textMuted, fontSize: typography.size.caption },
-    timelineStage: { color: colors.textMuted, fontSize: typography.size.caption, fontWeight: typography.weight.regular },
-    timelineDetail: { color: colors.text, fontSize: typography.size.body },
-    timelineNote: { color: colors.textMuted, fontSize: typography.size.body },
+    timelineRow: timelineStyles(colors).row,
     retryButton: {
       borderRadius: radii.md,
       backgroundColor: colors.accent,
