@@ -81,6 +81,15 @@ type Props =
       mode: "controlled";
       value: NutrientData;
       onChange: (next: NutrientData, meta?: { silent?: boolean }) => void;
+      /**
+       * Applies an edit to the owner's latest nutrients. When given, edits use
+       * it instead of `onChange(updater(value))`, so an edit from an earlier
+       * render (such as a repeated effect) can't overwrite newer data.
+       */
+      onUpdate?: (
+        update: (current: NutrientData) => NutrientData,
+        meta?: { silent?: boolean }
+      ) => void;
       children: React.ReactNode;
     };
 
@@ -113,6 +122,10 @@ export function NutrientProvider(props: Props) {
       opts?: { silent?: boolean }
     ) => {
       if (controlled) {
+        if (props.onUpdate) {
+          props.onUpdate(updater, opts);
+          return;
+        }
         const next = updater(props.value);
         props.onChange(next, opts);
         return;

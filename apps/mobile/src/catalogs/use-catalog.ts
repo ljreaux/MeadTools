@@ -17,7 +17,8 @@ const catalogStore = () => (store ??= createCatalogStore(createExpoDocumentFileS
 const fetchers: { [N in CatalogName]: (client: MeadToolsApiClient) => Promise<CatalogData[N]> } = {
   yeasts: (client) => client.listYeasts(),
   ingredients: (client) => client.listIngredients(),
-  nutrientPresets: (client) => client.listNutrientPresets()
+  nutrientPresets: (client) => client.listNutrientPresets(),
+  additives: (client) => client.listAdditives()
 };
 
 function catalogQuery<N extends CatalogName>(

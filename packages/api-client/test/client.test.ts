@@ -396,6 +396,106 @@ test("starts a brew from a recipe and validates the created brew", async () => {
   );
 });
 
+test("saves new recipes and recipe changes as given, returning the stored plan", async () => {
+  // A stored plan the contract would normalize: numeric YAN contributions.
+  const storedPlan = JSON.parse(
+    readFileSync(new URL("./fixtures/stored-recipe-plan.json", import.meta.url), "utf8")
+  );
+  const record = {
+    id: 7,
+    user_id: 2,
+    name: "Plain Traditional",
+    recipeData: "",
+    yanFromSource: null,
+    yanContribution: "",
+    nutrientData: "",
+    advanced: false,
+    nuteInfo: null,
+    primaryNotes: [],
+    secondaryNotes: [],
+    dataV2: storedPlan,
+    version: 2,
+    private: true,
+    lastActivityEmailAt: null,
+    activityEmailsEnabled: false,
+    cover_image_id: null
+  };
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+  let responseBody: unknown = { recipe: record };
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : undefined });
+      return { ok: true, status: 201, json: async () => responseBody };
+    }
+  });
+
+  const created = await client.createRecipe({ name: "Plain Traditional", dataV2: storedPlan, private: true });
+  assert.equal(created.id, 7);
+  assert.deepEqual(created.dataV2, storedPlan);
+  // Sent exactly as given, not as the contract would normalize it.
+  assert.deepEqual(requests[0], {
+    url: "https://meadtools.test/api/recipes",
+    method: "POST",
+    body: { name: "Plain Traditional", dataV2: storedPlan, private: true }
+  });
+
+  responseBody = { ...record, name: "Renamed" };
+  const updated = await client.updateRecipe(7, { name: "Renamed", dataV2: recipe });
+  assert.equal(updated.name, "Renamed");
+  assert.deepEqual(updated.dataV2, storedPlan);
+  assert.deepEqual(requests[1], {
+    url: "https://meadtools.test/api/recipes/7",
+    method: "PATCH",
+    body: { name: "Renamed", dataV2: recipe }
+  });
+
+  // Bad input never reaches the server.
+  await assert.rejects(client.createRecipe({ name: "No plan" } as never), MeadToolsContractError);
+  await assert.rejects(client.updateRecipe(7, { private: "yes" } as never), MeadToolsContractError);
+  assert.equal(requests.length, 2);
+
+  responseBody = { recipe: { id: 7 } };
+  await assert.rejects(client.createRecipe({ name: "x", dataV2: recipe }), MeadToolsContractError);
+  responseBody = { id: 7 };
+  await assert.rejects(client.updateRecipe(7, { name: "x" }), MeadToolsContractError);
+});
+
+test("opens an MCP recipe draft by its ID and checks the handoff format", async () => {
+  const draft = {
+    version: 1,
+    name: "Simple traditional",
+    recipeData: recipe,
+    warnings: ["Check the honey's sugar content."],
+    assumptions: ["Water fills the batch."]
+  };
+  const draftId = "6f1c2a10-1d2b-4c3d-8e4f-5a6b7c8d9e0f";
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+  let response: { ok: boolean; status: number; body: unknown } = { ok: true, status: 200, body: draft };
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : undefined });
+      return { ok: response.ok, status: response.status, json: async () => response.body };
+    }
+  });
+
+  assert.deepEqual(await client.openRecipeDraft(draftId), draft);
+  assert.deepEqual(requests, [{ url: "https://meadtools.test/mcp/draft", method: "POST", body: draftId }]);
+
+  // Expired, unknown and other accounts' drafts.
+  response = { ok: false, status: 404, body: { error: "Draft unavailable." } };
+  await assert.rejects(
+    client.openRecipeDraft(draftId),
+    (error: unknown) => error instanceof MeadToolsApiError && error.status === 404
+  );
+
+  response = { ok: true, status: 200, body: { ...draft, version: 2 } };
+  await assert.rejects(client.openRecipeDraft(draftId), MeadToolsContractError);
+  response = { ok: true, status: 200, body: { ...draft, extra: true } };
+  await assert.rejects(client.openRecipeDraft(draftId), MeadToolsContractError);
+});
+
 test("updates brew settings and validates the request and response", async () => {
   const updated = {
     id: "2b1f0a52-7c1e-4a43-9d6c-5d8e0f2a9b11",

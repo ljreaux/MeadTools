@@ -1,7 +1,9 @@
 import {
+  additivesResponseSchema,
   ingredientsResponseSchema,
   nutrientPresetListResponseSchema,
   yeastsResponseSchema,
+  type AdditivesResponse,
   type IngredientsResponse,
   type NutrientPresetListResponse,
   type YeastsResponse
@@ -9,20 +11,22 @@ import {
 
 import type { OutboxFileSystem } from "../outbox/entry-outbox-store";
 
-/** Public catalogs the calculators read; none of them is account data. */
+/** Public catalogs the calculators and recipe builder read; none of them is account data. */
 export type CatalogData = {
   yeasts: YeastsResponse;
   ingredients: IngredientsResponse;
   nutrientPresets: NutrientPresetListResponse;
+  additives: AdditivesResponse;
 };
 export type CatalogName = keyof CatalogData;
 
-export const CATALOG_NAMES = ["yeasts", "ingredients", "nutrientPresets"] as const satisfies readonly CatalogName[];
+export const CATALOG_NAMES = ["yeasts", "ingredients", "nutrientPresets", "additives"] as const satisfies readonly CatalogName[];
 
 const SCHEMAS = {
   yeasts: yeastsResponseSchema,
   ingredients: ingredientsResponseSchema,
-  nutrientPresets: nutrientPresetListResponseSchema
+  nutrientPresets: nutrientPresetListResponseSchema,
+  additives: additivesResponseSchema
 } as const;
 
 export type CachedCatalog<N extends CatalogName> = {

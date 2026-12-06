@@ -42,6 +42,7 @@ const nextConfig: NextConfig = {
     "@meadtools/core",
     "@meadtools/i18n",
     "@meadtools/schemas",
+    "@meadtools/recipe-builder",
     "@meadtools/recipe-workflows",
     "@meadtools/recipe-agent",
     "@meadtools/premium-domain",
