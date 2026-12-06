@@ -51,12 +51,15 @@ export function useRecipeSave() {
     }
   }
 
-  /** Saves a new recipe and returns its id, or null when it was not saved. */
-  const saveNew = async (details: RecipeDetails) => {
+  /**
+   * Saves a new recipe and returns its id, or null when it was not saved.
+   * `advanced` keeps an opened draft's flag, as the web does.
+   */
+  const saveNew = async (details: RecipeDetails, options?: { advanced?: boolean }) => {
     const result = await run(details, async (name) => {
       const created = await apiClient.createRecipe({
         name,
-        dataV2: recipeDataForSave(view.data, { private: details.private }),
+        dataV2: recipeDataForSave(view.data, { private: details.private, advanced: options?.advanced }),
         private: details.private,
         activityEmailsEnabled: details.notify
       });

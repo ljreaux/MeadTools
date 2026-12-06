@@ -30,7 +30,13 @@ import { createExpoDocumentFileSystem } from "@/outbox/expo-outbox-file-system";
 import { useSession } from "@/providers/app-providers";
 
 import { builderUnitDefaults } from "./recipe-builder-units";
-import { createRecipeDraftStore, type RecipeDraftStore, type RecipeEditDraft } from "./recipe-draft-store";
+import {
+  createRecipeDraftStore,
+  type OpenedRecipeDraft,
+  type RecipeDraftDetails,
+  type RecipeDraftStore,
+  type RecipeEditDraft
+} from "./recipe-draft-store";
 
 const deps: RecipeBuilderDeps = { createLineId: () => Crypto.randomUUID() };
 const reducer = (state: RecipeBuilderState, action: RecipeBuilderAction) =>
@@ -46,7 +52,10 @@ const SAVE_DELAY_MS = 400;
 /** A saved recipe's details as the builder edits them. */
 export type RecipeDetails = Omit<RecipeEditDraft, "data">;
 
-/** What the builder is working on: a new recipe, or one of the account's saved recipes. */
+/**
+ * What the builder is working on: a new recipe, one of the account's saved
+ * recipes, or a draft opened from MeadTools chat or MCP.
+ */
 export type RecipeBuilderTarget =
   | { kind: "new" }
   | {
@@ -58,6 +67,12 @@ export type RecipeBuilderTarget =
       saved: RecipeEditDraft;
       /** True when unsaved changes from an earlier visit were restored. */
       restored: boolean;
+    }
+  | {
+      kind: "draft";
+      /** Where the draft's edits are kept on the device (`recipeDraftKey`). */
+      key: string;
+      details: RecipeDraftDetails;
     };
 
 /** A saved recipe to open in the builder. */
@@ -84,13 +99,28 @@ type RecipeBuilderContextValue = {
   /** Puts the edited recipe back as last saved. */
   discardChanges: () => void;
   /**
-   * Leaves the saved recipe for the new-recipe draft. Unsaved changes are
-   * dropped unless `keepChanges`, which leaves them on the device for the
-   * next visit. Does nothing for a new recipe.
+   * Opens a chat or MCP draft. Edits kept on the device for `key` open
+   * instead of the draft, so opening the same link again picks up where the
+   * brewer left off; otherwise `resolve` fetches or reads the draft. A failed
+   * `resolve` leaves the builder as it was and rejects.
    */
-  stopEditing: (options?: { keepChanges?: boolean }) => void;
+  openDraft: (key: string, resolve: () => Promise<OpenedRecipeDraft>) => Promise<void>;
+  /**
+   * Leaves the saved recipe or opened draft for the new-recipe draft.
+   * Unsaved changes, or the draft's kept copy, are dropped unless
+   * `keepChanges`, which leaves them on the device for the next visit. Does
+   * nothing for a new recipe. With `session`, it does nothing unless that
+   * is still the open session, so a builder screen closing late cannot close
+   * a recipe or draft opened after it.
+   */
+  stopEditing: (options?: { keepChanges?: boolean; session?: number }) => void;
   /** Whether a saved recipe is open right now, even before the next render. */
   isEditingNow: () => boolean;
+  /**
+   * Identifies the recipe, draft or new recipe open right now, even before
+   * the next render. Each open starts a new session.
+   */
+  currentSession: () => number;
 };
 
 const RecipeBuilderContext = createContext<RecipeBuilderContextValue | null>(null);
@@ -167,7 +197,9 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
     const store = draftStore();
     const save = target.kind === "new"
       ? () => void store.write(account, draft).catch(() => {})
-      : isDirty
+      : target.kind === "draft"
+        ? () => void store.writeDraft(account, target.key, { details: target.details, data: draft }).catch(() => {})
+        : isDirty
         ? () => void store.writeEdit(account, target.recipeId, { data: draft, ...target.details }).catch(() => {})
         : () => void store.clearEdit(account, target.recipeId).catch(() => {});
     if (pending.current) clearTimeout(pending.current.timer);
@@ -192,6 +224,8 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
 
   // Opening another recipe while one is loading keeps only the latest.
   const loadId = useRef(0);
+  // The load that opened the current target; see `currentSession`.
+  const session = useRef(0);
 
   const startEditing = useCallback(async (recipe: EditableRecipe) => {
     flush();
@@ -212,6 +246,7 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
       saved,
       restored: kept !== null
     });
+    session.current = id;
     setReady(true);
   }, [account, flush, persist]);
 
@@ -257,17 +292,38 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
     });
   }, [target]);
 
-  const stopEditing = useCallback((options?: { keepChanges?: boolean }) => {
+  const openDraft = useCallback(async (key: string, resolve: () => Promise<OpenedRecipeDraft>) => {
+    flush();
+    const id = ++loadId.current;
+    setReady(false);
+    try {
+      const kept = persist && account ? await draftStore().readDraft(account, key).catch(() => null) : null;
+      const opened = kept ?? (await resolve());
+      if (id !== loadId.current) return;
+      dispatch({ type: "hydrate", data: opened.data });
+      setTarget({ kind: "draft", key, details: opened.details });
+      session.current = id;
+    } finally {
+      if (id === loadId.current) setReady(true);
+    }
+  }, [account, flush, persist]);
+
+  const stopEditing = useCallback((options?: { keepChanges?: boolean; session?: number }) => {
     const target = targetRef.current;
-    if (target.kind !== "edit") return;
+    if (target.kind === "new") return;
+    if (options?.session !== undefined && options.session !== session.current) return;
     targetRef.current = { kind: "new" };
-    ++loadId.current;
+    session.current = ++loadId.current;
     if (options?.keepChanges) {
       flush();
     } else {
       if (pending.current) clearTimeout(pending.current.timer);
       pending.current = null;
-      if (persist && account) void draftStore().clearEdit(account, target.recipeId).catch(() => {});
+      if (persist && account) {
+        const store = draftStore();
+        void (target.kind === "edit" ? store.clearEdit(account, target.recipeId) : store.clearDraft(account, target.key))
+          .catch(() => {});
+      }
     }
     setTarget({ kind: "new" });
     if (!persist || !account) {
@@ -289,10 +345,14 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
   }, [account, flush, persist, reset]);
 
   const isEditingNow = useCallback(() => targetRef.current.kind === "edit", []);
+  const currentSession = useCallback(() => session.current, []);
 
   const value = useMemo(
-    () => ({ state, view, dispatch, ready, reset, target, startEditing, setDetails, markSaved, discardChanges, stopEditing, isEditingNow }),
-    [state, view, ready, reset, target, startEditing, setDetails, markSaved, discardChanges, stopEditing, isEditingNow]
+    () => ({
+      state, view, dispatch, ready, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow,
+      currentSession
+    }),
+    [state, view, ready, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow, currentSession]
   );
   return <RecipeBuilderContext value={value}>{children}</RecipeBuilderContext>;
 }

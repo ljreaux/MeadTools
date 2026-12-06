@@ -17,6 +17,7 @@ import {
 import { AdditivesSection, NotesSection, StabilizersSection } from "@/recipes/builder-extras";
 import { NutrientsSection } from "@/recipes/builder-nutrients";
 import { BuilderButton, BuilderHeading, BuilderText } from "@/recipes/builder-ui";
+import { DraftRecipeCard } from "@/recipes/draft-recipe-card";
 import { EditRecipeCard } from "@/recipes/edit-recipe-card";
 import { IngredientCard } from "@/recipes/ingredient-card";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
@@ -30,7 +31,7 @@ export default function RecipeBuilderScreen() {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const navigation = useNavigation();
-  const { state, dispatch, ready, reset, target, stopEditing, isEditingNow } = useRecipeBuilder();
+  const { state, dispatch, ready, reset, target, stopEditing, isEditingNow, currentSession } = useRecipeBuilder();
   const recipeSave = useRecipeSave();
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const catalog = useCatalog("ingredients");
@@ -40,8 +41,12 @@ export default function RecipeBuilderScreen() {
 
   // Closing the builder leaves the saved recipe for the new-recipe draft.
   // Changes not saved or discarded (the app closed the screen) stay on the
-  // device for the next visit.
-  useEffect(() => () => stopEditing({ keepChanges: true }), [stopEditing]);
+  // device for the next visit. Only the recipe or draft this screen opened
+  // with closes, not one a link opened over it.
+  useEffect(() => {
+    const session = currentSession();
+    return () => stopEditing({ keepChanges: true, session });
+  }, [currentSession, stopEditing]);
 
   const problemMessage = (problem: RecipeSaveProblem) =>
     t(problem === "nameRequired" ? "nameRequired" : recipeSaveFailureKey(problem));
@@ -92,14 +97,18 @@ export default function RecipeBuilderScreen() {
     <>
       <Stack.Screen
         options={{
-          title: t(editing ? "mobileRecipes.editRecipe" : "recipeBuilder.homeHeading"),
+          title: t(editing ? "mobileRecipes.editRecipe" : target.kind === "draft" ? "draftHandoff.title" : "recipeBuilder.homeHeading"),
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: !ready || saving }}
               disabled={!ready || saving}
               hitSlop={8}
-              onPress={() => (editing ? void saveChanges() : router.push("/recipes/save"))}
+              onPress={() =>
+                editing
+                  ? void saveChanges()
+                  : router.push(target.kind === "draft" ? { pathname: "/recipes/save", params: { draft: "1" } } : "/recipes/save")
+              }
               style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8, opacity: !ready || saving ? 0.5 : 1 }}
             >
               <Text style={{ color: colors.text, fontSize: 17 }}>{saving ? t("saving") : t("save")}</Text>
@@ -116,6 +125,7 @@ export default function RecipeBuilderScreen() {
               recipeSave={recipeSave}
             />
           ) : null}
+          {target.kind === "draft" ? <DraftRecipeCard /> : null}
           <UnitsSection />
           <InitialDetailsSection />
           <BuilderHeading>{t("recipeBuilder.labels.ingredients")}</BuilderHeading>
@@ -146,9 +156,9 @@ export default function RecipeBuilderScreen() {
           <StabilizersSection />
           <AdditivesSection />
           <NotesSection />
-          {editing ? null : (
+          {target.kind === "new" ? (
             <BuilderButton destructive label={t("recipeBuilder.reset")} onPress={confirmReset} />
-          )}
+          ) : null}
         </CalculatorScreen>
       ) : (
         <ActivityIndicator accessibilityLabel={t("mobileRecipes.builder.loading")} style={{ flex: 1 }} />

@@ -461,6 +461,41 @@ test("saves new recipes and recipe changes as given, returning the stored plan",
   await assert.rejects(client.updateRecipe(7, { name: "x" }), MeadToolsContractError);
 });
 
+test("opens an MCP recipe draft by its ID and checks the handoff format", async () => {
+  const draft = {
+    version: 1,
+    name: "Simple traditional",
+    recipeData: recipe,
+    warnings: ["Check the honey's sugar content."],
+    assumptions: ["Water fills the batch."]
+  };
+  const draftId = "6f1c2a10-1d2b-4c3d-8e4f-5a6b7c8d9e0f";
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+  let response: { ok: boolean; status: number; body: unknown } = { ok: true, status: 200, body: draft };
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : undefined });
+      return { ok: response.ok, status: response.status, json: async () => response.body };
+    }
+  });
+
+  assert.deepEqual(await client.openRecipeDraft(draftId), draft);
+  assert.deepEqual(requests, [{ url: "https://meadtools.test/mcp/draft", method: "POST", body: draftId }]);
+
+  // Expired, unknown and other accounts' drafts.
+  response = { ok: false, status: 404, body: { error: "Draft unavailable." } };
+  await assert.rejects(
+    client.openRecipeDraft(draftId),
+    (error: unknown) => error instanceof MeadToolsApiError && error.status === 404
+  );
+
+  response = { ok: true, status: 200, body: { ...draft, version: 2 } };
+  await assert.rejects(client.openRecipeDraft(draftId), MeadToolsContractError);
+  response = { ok: true, status: 200, body: { ...draft, extra: true } };
+  await assert.rejects(client.openRecipeDraft(draftId), MeadToolsContractError);
+});
+
 test("updates brew settings and validates the request and response", async () => {
   const updated = {
     id: "2b1f0a52-7c1e-4a43-9d6c-5d8e0f2a9b11",

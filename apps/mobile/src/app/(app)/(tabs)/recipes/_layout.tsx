@@ -34,6 +34,7 @@ export default function RecipesLayout() {
         />
         <Stack.Screen name="[id]" options={{ title: t("mobileRecipes.detailTitle") }} />
         <Stack.Screen name="builder" options={{ title: t("recipeBuilder.homeHeading") }} />
+        <Stack.Screen name="draft" options={{ title: t("draftHandoff.title") }} />
         <Stack.Screen
           name="save"
           options={({ route }) => ({

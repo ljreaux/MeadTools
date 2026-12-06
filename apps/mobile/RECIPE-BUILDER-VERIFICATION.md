@@ -32,3 +32,34 @@ Not covered:
   generic **The recipe could not be saved** message, not the session message.
 - The recipe list keeps its cached summary after an edit made on the web
   until it is refreshed.
+
+## Recipe draft links ([#629](https://github.com/ljreaux/MeadTools/issues/629))
+
+December 5, 2026. Same devices and setup as #628. MCP drafts were test rows
+in the local database (one valid, one expired, one for another account); the
+chat-style link carried a draft built with the shared draft builder.
+
+| Check | Result |
+| --- | --- |
+| MCP draft link, Android | Pass. `meadtools://recipe-draft#mcp-…` opened **Recipe draft** with the draft name, the unsaved notice and the draft's warning. Honey (79.6 Brix, 7.528246 lb, 0.637542 gal) and water matched the web, as did OG 1.088, 11% ABV, FG 1.005 and 3 gal. |
+| MCP draft link, iOS | Pass. Same draft and results as Android. |
+| Same results as the web | Pass. The local web app opened the same link with identical ingredient values and results. |
+| Edits kept on the device | Pass on Android. Honey changed to 8 lb, Back, then opening the link again showed 8 lb. The plain **Recipe Builder** still showed the new-recipe draft. |
+| Link over an open builder | Pass on iOS. With **Recipe Builder** open, the link opened the draft over the recipe list: Back went to the list, and **Recipe Builder** then showed the new-recipe draft. |
+| Save, iOS | Pass. **Save** prefilled **MCP Traditional**; saved as private and opened its page (OG 1.088, FG 1.005, 11% ABV, 3 gal). The stored `dataV2` matched the draft's recipe data, with the calculated nutrient inputs and loss setting the web's draft builder also saves. The draft's kept copy was removed. |
+| Expired and other-account drafts, iOS | Pass. Both showed **This draft has expired or was made for another account. Ask for a new draft link.** **Back to recipes** returned to the existing recipe list. |
+| Invalid link, iOS | Pass. `#mcp-not-a-uuid` showed **This draft link is invalid, unsupported or too large. Ask for a new draft link.** |
+| Chat draft link (token in the link), iOS | Pass. A 2,645-character link opened from Safari showed **Link Raspberry Melomel** with its warning and assumption; honey 12.160858 lb, OG 1.091, 12% ABV and 5 gal matched the web. Hermes decoded the link. `xcrun simctl openurl` cuts links at 2,047 characters, so long links were opened from a web page instead. |
+| Chat draft link, Android | Pass. The full 2,645-character link opened **Link Raspberry Melomel** with its warning and assumption; raspberry, honey and water values, OG 1.091, 12% ABV and 5 gal matched the web. |
+| Save, Android | Pass. Saved the chat draft as private with its name prefilled; it opened its recipe page. The stored `dataV2` matched the link's recipe data plus the calculated nutrient inputs and loss setting the web's draft builder keeps for the same draft. The kept copy was removed. |
+| Another account's draft, Android | Pass. Signed in to a second account, the first account's MCP link showed the expired or other-account message, and the first account's kept copy did not open. |
+| Offline, Android | Pass. In airplane mode the link showed **The draft could not be opened. Check your connection and try again.** with **Try again**; back online, Try again opened the draft. |
+| Link over an open builder, Android | Pass. With **Recipe Builder** open, the link opened the draft; Back went to the recipe list and **Recipe Builder** showed the new-recipe draft. |
+| Recheck after the draft screen's lint fix, iOS | Pass. A valid MCP draft opened **Recipe draft**; `#mcp-not-a-uuid` showed the invalid-link message and another account's expired draft the expired or other-account message. **Try again** after an offline failure was not rechecked. |
+
+Not covered:
+
+- The **Your session expired** message (a 401 from the draft endpoint) is
+  covered by unit tests only. As in #628, an expired refresh token makes
+  `/api/auth/refresh` answer 500, which shows the generic **could not be
+  opened** message instead.

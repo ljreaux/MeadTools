@@ -1,4 +1,5 @@
 import type { CreateBrewImageRequestBody } from "@meadtools/api-contract/contracts";
+import { draftHandoffSchema, type DraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 import {
   brewImageAccessResponseSchema,
   brewImageMutationResponseSchema,
@@ -795,6 +796,21 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       }
       const stored = (body as { dataV2: unknown }).dataV2;
       return { ...parsed.data, dataV2: stored };
+    },
+
+    /**
+     * An unsaved recipe draft made for the signed-in account through MCP, by
+     * the ID in its builder link. The website resolves the same link at
+     * `POST /mcp/draft`, outside the `/api` contract. Missing, expired and
+     * other accounts' drafts answer 404. The draft is checked against the
+     * shared handoff format and returned as the server sent it.
+     */
+    async openRecipeDraft(draftId: string): Promise<DraftHandoff> {
+      const body = await request("/mcp/draft", { method: "POST", body: JSON.stringify(draftId) });
+      if (!draftHandoffSchema.safeParse(body).success) {
+        throw new MeadToolsContractError("Recipe draft does not match the MeadTools draft format", body);
+      }
+      return body as DraftHandoff;
     },
 
     /** Permanently deletes an owned brew, its entries and its hydrometer logs. */

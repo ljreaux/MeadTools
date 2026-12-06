@@ -9,23 +9,27 @@ import { RecipeDetailsFields, RecipeSaveProblemText } from "@/recipes/recipe-det
 import { useRecipeSave } from "@/recipes/use-recipe-save";
 
 /**
- * Saves the builder's recipe as a new recipe: the web's "Save Recipe" dialog,
- * or "Save as New Recipe" (`copy`) while a saved recipe is being edited.
+ * Saves the builder's recipe as a new recipe: the web's "Save Recipe" dialog
+ * (also for an opened chat or MCP draft), or "Save as New Recipe" (`copy`)
+ * while a saved recipe is being edited.
  */
 export default function SaveRecipeScreen() {
   const { t } = useTranslation();
   const { copy } = useLocalSearchParams<{ copy?: string }>();
-  const { ready, reset, stopEditing } = useRecipeBuilder();
+  const { ready, reset, stopEditing, target } = useRecipeBuilder();
   const { saveNew, saving, problem, clearProblem } = useRecipeSave();
-  const [details, setDetails] = useState<RecipeDetails>({ name: "", private: false, notify: false });
+  const draft = target.kind === "draft" ? target.details : null;
+  // A chat or MCP draft starts with its own name, as on the web.
+  const [details, setDetails] = useState<RecipeDetails>({ name: draft?.name ?? "", private: false, notify: false });
   const isCopy = copy === "1";
 
   async function submit() {
-    const recipeId = await saveNew(details);
+    const recipeId = await saveNew(details, { advanced: draft?.advanced });
     if (recipeId === null) return;
-    // As on the web: a new recipe clears the builder, and a copy leaves the
-    // edited recipe without saving its changes there.
-    if (isCopy) stopEditing();
+    // As on the web: a new recipe clears the builder, a copy leaves the
+    // edited recipe without saving its changes there, and a saved draft is
+    // removed from the device while the brewer's own draft stays.
+    if (isCopy || draft) stopEditing();
     else reset();
     router.back();
     router.replace({ pathname: "/recipes/[id]", params: { id: String(recipeId) } });

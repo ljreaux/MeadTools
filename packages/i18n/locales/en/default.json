@@ -2439,6 +2439,19 @@
         "missing": "This recipe is no longer in your account. Save it as a new recipe instead.",
         "failed": "The recipe could not be saved. Review it and try again."
       }
+    },
+    "draft": {
+      "opening": "Opening the recipe draft…",
+      "unsaved": "This recipe is unsaved. Review and edit it below, then save it to your account. Your edits stay on this device; open the link again to come back to them.",
+      "tryAgain": "Try again",
+      "backToRecipes": "Back to recipes",
+      "errors": {
+        "invalid": "This draft link is invalid, unsupported or too large. Ask for a new draft link.",
+        "unavailable": "This draft has expired or was made for another account. Ask for a new draft link.",
+        "offline": "The draft could not be opened. Check your connection and try again.",
+        "session": "Your session expired. Sign in again to open this draft.",
+        "failed": "The draft could not be opened. Try again later."
+      }
     }
   },
   "mobileChartMessage": "Please use landscape or a larger device to view this chart.",

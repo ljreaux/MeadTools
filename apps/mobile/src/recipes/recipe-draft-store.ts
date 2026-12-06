@@ -12,9 +12,22 @@ export type RecipeEditDraft = {
   notify: boolean;
 };
 
+/** An opened recipe draft from MeadTools chat or MCP, as the builder shows it. */
+export type RecipeDraftDetails = {
+  name: string;
+  warnings: string[];
+  assumptions: string[];
+  /** The draft's `advanced` flag, kept when it is saved, as on the web. */
+  advanced?: boolean;
+};
+
+/** An opened recipe draft and the builder data with its edits. */
+export type OpenedRecipeDraft = { details: RecipeDraftDetails; data: RecipeBuilderData };
+
 /**
- * The unsaved recipe builder draft, kept on the device for one account, and
- * unsaved changes to the account's saved recipes, one file per recipe.
+ * The unsaved recipe builder draft, kept on the device for one account,
+ * unsaved changes to the account's saved recipes, one file per recipe, and
+ * opened chat or MCP drafts, one file per draft link.
  */
 export type RecipeDraftStore = {
   read(account: OutboxAccount): Promise<RecipeBuilderData | null>;
@@ -23,6 +36,9 @@ export type RecipeDraftStore = {
   readEdit(account: OutboxAccount, recipeId: number): Promise<RecipeEditDraft | null>;
   writeEdit(account: OutboxAccount, recipeId: number, draft: RecipeEditDraft): Promise<void>;
   clearEdit(account: OutboxAccount, recipeId: number): Promise<void>;
+  readDraft(account: OutboxAccount, key: string): Promise<OpenedRecipeDraft | null>;
+  writeDraft(account: OutboxAccount, key: string, draft: OpenedRecipeDraft): Promise<void>;
+  clearDraft(account: OutboxAccount, key: string): Promise<void>;
 };
 
 const VERSION = 1;
@@ -32,6 +48,12 @@ const editPath = (account: OutboxAccount, recipeId: number) =>
   [`v${VERSION}`, outboxAccountKey(account), `recipe-${recipeId}.json`];
 const editTempPath = (account: OutboxAccount, recipeId: number) =>
   [`v${VERSION}`, outboxAccountKey(account), `recipe-${recipeId}.json.tmp`];
+/** Draft keys come from `recipeDraftKey`; anything else is refused. */
+const DRAFT_KEY = /^(?:mcp|link)-[A-Za-z0-9-]{1,64}$/;
+const openedDraftPath = (account: OutboxAccount, key: string) => {
+  if (!DRAFT_KEY.test(key)) throw new Error("Invalid recipe draft key");
+  return [`v${VERSION}`, outboxAccountKey(account), `draft-${key}.json`];
+};
 
 /** The draft fields, checked like stored recipe data; nutrients are required. */
 const draftSchema = recipeDataV2Schema
@@ -95,6 +117,37 @@ export function createRecipeDraftStore(fileSystem: OutboxFileSystem): RecipeDraf
 
     async clearEdit(account, recipeId) {
       await fileSystem.remove(editPath(account, recipeId));
+    },
+
+    async readDraft(account, key) {
+      const file = await readFile(openedDraftPath(account, key));
+      if (!file) return null;
+      const data = parseData(file.data);
+      const details = file.details as Partial<RecipeDraftDetails> | undefined;
+      const strings = (value: unknown): value is string[] =>
+        Array.isArray(value) && value.every((item) => typeof item === "string");
+      if (
+        !data ||
+        !details ||
+        typeof details.name !== "string" ||
+        !strings(details.warnings) ||
+        !strings(details.assumptions) ||
+        (details.advanced !== undefined && typeof details.advanced !== "boolean")
+      ) {
+        return null;
+      }
+      return { details: details as RecipeDraftDetails, data };
+    },
+
+    async writeDraft(account, key, draft) {
+      const [version, folder, name] = openedDraftPath(account, key);
+      const temp = [version!, folder!, `${name}.tmp`];
+      await fileSystem.write(temp, JSON.stringify({ version: VERSION, ...draft }));
+      await fileSystem.move(temp, openedDraftPath(account, key));
+    },
+
+    async clearDraft(account, key) {
+      await fileSystem.remove(openedDraftPath(account, key));
     }
   };
 }
