@@ -3,6 +3,7 @@ import { Pressable, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
 import { RecipeBuilderProvider } from "@/recipes/recipe-builder-provider";
 
 export const unstable_settings = { anchor: "index" };
@@ -11,7 +12,9 @@ function HeaderButton({ label, onPress }: { label: string; onPress: () => void }
   const { colors } = useThemeColors();
   return (
     <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
-      <Text style={{ color: colors.text, fontSize: 17 }}>{label}</Text>
+      <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={{ color: colors.text, fontSize: 17 }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

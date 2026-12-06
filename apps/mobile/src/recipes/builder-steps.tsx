@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols";
+import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -8,7 +9,7 @@ import type { RecipeDataV2 } from "@meadtools/schemas";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderRow } from "./builder-ui";
+import { BuilderButton, BuilderRow, PINNED_TEXT_MAX_SCALE } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 import { summarizeDerivedRecipe } from "./recipe-summary";
 
@@ -68,10 +69,18 @@ export function ResultsBar() {
       ) : null}
       {stats.map((stat) => (
         <View key={stat.key} style={styles.stat}>
-          <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} style={styles.value}>
+          <Text
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE}
+            minimumFontScale={0.7}
+            numberOfLines={1}
+            style={styles.value}
+          >
             {stat.value ?? "—"}
           </Text>
-          <Text numberOfLines={1} style={styles.label}>{stat.label}</Text>
+          <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} numberOfLines={1} style={styles.label}>
+            {stat.label}
+          </Text>
         </View>
       ))}
     </View>
@@ -83,12 +92,22 @@ export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (s
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
+  const scrollRef = useRef<ScrollView>(null);
+  const tabX = useRef<Partial<Record<BuilderStep, number>>>({});
+  // Keeps the selected tab in view when the tabs are wider than the screen:
+  // on a step change, and once the tabs are first laid out.
+  const showTab = (x: number, animated: boolean) => scrollRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated });
+  useEffect(() => {
+    const x = tabX.current[value];
+    if (x !== undefined) scrollRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated: true });
+  }, [value]);
   return (
     <ScrollView
       accessibilityLabel={t("mobileRecipes.builder.stepsLabel")}
       accessibilityRole="tablist"
       contentContainerStyle={styles.tabs}
       horizontal
+      ref={scrollRef}
       showsHorizontalScrollIndicator={false}
       style={styles.tabsScroll}
     >
@@ -99,10 +118,15 @@ export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (s
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             key={step}
+            onLayout={(event) => {
+              const first = tabX.current[step] === undefined;
+              tabX.current[step] = event.nativeEvent.layout.x;
+              if (first && selected) showTab(event.nativeEvent.layout.x, false);
+            }}
             onPress={() => onChange(step)}
             style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && styles.pressed]}
           >
-            <Text style={[styles.tabText, selected && styles.tabTextSelected]}>
+            <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={[styles.tabText, selected && styles.tabTextSelected]}>
               {t(`mobileRecipes.builder.steps.${step}`)}
             </Text>
           </Pressable>

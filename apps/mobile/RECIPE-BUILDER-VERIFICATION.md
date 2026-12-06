@@ -84,3 +84,28 @@ December 5, 2026. Same devices and setup as #628.
 | Step scroll | Pass on iOS and Android. A step opens at its top, also after scrolling far down a longer step. |
 
 Not covered: German text in the tabs and results bar waits for translations.
+
+## UI review ([#630](https://github.com/ljreaux/MeadTools/issues/630))
+
+December 6, 2026. Same devices and setup as #628. Largest text sizes were
+iOS **AX5** (accessibility extra extra extra large) and Android font size
+2.0. Device settings were set back afterwards.
+
+| Check | Result |
+| --- | --- |
+| Largest text, iOS | Pass after fixes. Ingredients (rows, an opened row), Nutrients, Stabilizers, Additives, Notes, Recipe settings and the sulfite calculator. The header Save, results bar and step tabs stop growing at 1.5× so the steps keep room to scroll. From 1.35×, side-by-side parts stack: columns, result values, Back and Next, switch labels, amount fields (the unit moves under the number), and row amounts (under the name). Labels wrap between words. |
+| Largest text, Android | Pass after the same fixes: header, results bar, tabs, switches, ingredient rows, Nutrients and the Stabilizers footer. |
+| Selected step tab | Pass. The tab strip scrolls the selected step into view when it opens and on each step change, also when the tabs are wider than the screen. |
+| Normal text size | Pass. Layout unchanged: units sit beside their numbers and the results bar keeps one row. |
+| Dark mode, Android | Pass. Ingredients, an opened row, the row menu, the unit picker, Nutrients, Stabilizers, Additives, Notes and Recipe settings. |
+| Labels and roles, Android | Pass after fixes. Checked on every step from the accessibility tree: steps are tabs with the selected one marked; the results bar, result cards and calculated values each read as one summary; ingredient and additive rows read name, Brix and amounts as one button with their ⋮ menus named after the line; switches have their labels, with the inner switch hidden; segmented choices are radio buttons with the choice checked; amount fields name their line and unit; unit pickers say the current unit. **More info** read as ", More info", and the Android unit sheet read the selected unit as "✓ g". Both now read the plain label, and the selected unit is marked by its state. |
+| Labels and roles, iOS | Same props as Android (checked in code). The row and unit menus are the native iOS action sheet. |
+| Offline save, iOS | Pass. The API was cut by stopping a local pass-through proxy, so Metro kept running. Header **Save** showed **The recipe could not be saved. Check your connection and try again. Your recipe is still on this device.** as an alert and in the edit card, and kept the changes. **Save as New Recipe** showed the same message and kept its form (cancelled, no copy made). With the proxy back, **Save Changes** saved and the header read **Saved**. The test recipe's name was then set back. The proxy and its temporary git-ignored API setting were removed afterwards. |
+
+Not covered:
+
+- Live VoiceOver and TalkBack gestures (swiping through each step), which
+  can't be automated here. Labels, roles and states were checked instead.
+- At Android font size 2.0 the app's tab bar shortens **Recipes** and
+  **Inventory**. The calculators' shared amount rows still keep the unit
+  beside the number at large text. Both are outside the recipe builder.

@@ -87,6 +87,8 @@ export function MenuSheet({
               <ScrollView style={{ maxHeight: 420 }}>
                 {actions.map((action) => (
                   <Pressable
+                    // The check mark is drawn only; the selected state says it.
+                    accessibilityLabel={action.label}
                     accessibilityRole="button"
                     accessibilityState={{ selected: action.selected }}
                     key={action.label}

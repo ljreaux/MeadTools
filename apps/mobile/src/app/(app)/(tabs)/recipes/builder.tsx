@@ -17,7 +17,8 @@ import {
   BuilderIconButton,
   BuilderInfo,
   BuilderLink,
-  BuilderText
+  BuilderText,
+  PINNED_TEXT_MAX_SCALE
 } from "@/recipes/builder-ui";
 import { DraftRecipeCard } from "@/recipes/draft-recipe-card";
 import { EditRecipeCard } from "@/recipes/edit-recipe-card";
@@ -137,7 +138,9 @@ export default function RecipeBuilderScreen() {
               }
               style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8, opacity: !ready || saving ? 0.5 : 1 }}
             >
-              <Text style={{ color: colors.text, fontSize: 17 }}>{saving ? t("saving") : justSaved ? t("mobileRecipes.builder.saved") : t("save")}</Text>
+              <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={{ color: colors.text, fontSize: 17 }}>
+                {saving ? t("saving") : justSaved ? t("mobileRecipes.builder.saved") : t("save")}
+              </Text>
             </Pressable>
             </View>
           )

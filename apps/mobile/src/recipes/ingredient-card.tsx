@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { parseNumber } from "@meadtools/core/numeric";
 import type { IngredientCatalogItem, IngredientLine, RecipeUnitDefaults } from "@meadtools/recipe-builder";
 
-import { CalculatorField, DecimalInput, Grow, InputRow } from "@/components/calculator-ui";
+import { CalculatorField, DecimalInput } from "@/components/calculator-ui";
 import { catalogLabelKey, formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderColumns, BuilderLine } from "./builder-ui";
+import { BuilderAmountRow, BuilderButton, BuilderColumns, BuilderLine } from "./builder-ui";
 import { CatalogNameField } from "./catalog-name-field";
 import { LineMenuButton, UnitPicker } from "./line-menu";
 import { neighbourInGroup, swapItems } from "./move-item";
@@ -118,42 +118,46 @@ export function IngredientCard({
       </BuilderColumns>
       {/* Weight and volume each get a full row, so long amounts fit beside their unit. */}
       <CalculatorField label={t("recipeBuilder.labels.weight")}>
-        <InputRow>
-          <Grow>
+        <BuilderAmountRow
+          field={
             <DecimalInput
               compact
               label={`${title}, ${t("recipeBuilder.labels.weight")}, ${label(line.amounts.weight.unit)}`}
               onChangeText={(value) => dispatch({ type: "ingredient/setWeightValue", lineId, value })}
               value={line.amounts.weight.value}
             />
-          </Grow>
-          <UnitPicker
-            label={t("mobileRecipes.builder.weightUnit")}
-            onChange={(unit) => dispatch({ type: "ingredient/setWeightUnit", lineId, unit })}
-            optionLabel={label}
-            options={LINE_WEIGHT_UNITS}
-            value={line.amounts.weight.unit}
-          />
-        </InputRow>
+          }
+          unit={
+            <UnitPicker
+              label={t("mobileRecipes.builder.weightUnit")}
+              onChange={(unit) => dispatch({ type: "ingredient/setWeightUnit", lineId, unit })}
+              optionLabel={label}
+              options={LINE_WEIGHT_UNITS}
+              value={line.amounts.weight.unit}
+            />
+          }
+        />
       </CalculatorField>
       <CalculatorField label={t("recipeBuilder.labels.volume")}>
-        <InputRow>
-          <Grow>
+        <BuilderAmountRow
+          field={
             <DecimalInput
               compact
               label={`${title}, ${t("recipeBuilder.labels.volume")}, ${label(line.amounts.volume.unit)}`}
               onChangeText={(value) => dispatch({ type: "ingredient/setVolumeValue", lineId, value })}
               value={line.amounts.volume.value}
             />
-          </Grow>
-          <UnitPicker
-            label={t("mobileRecipes.builder.volumeUnit")}
-            onChange={(unit) => dispatch({ type: "ingredient/setVolumeUnit", lineId, unit })}
-            optionLabel={label}
-            options={LINE_VOLUME_UNITS}
-            value={line.amounts.volume.unit}
-          />
-        </InputRow>
+          }
+          unit={
+            <UnitPicker
+              label={t("mobileRecipes.builder.volumeUnit")}
+              onChange={(unit) => dispatch({ type: "ingredient/setVolumeUnit", lineId, unit })}
+              optionLabel={label}
+              options={LINE_VOLUME_UNITS}
+              value={line.amounts.volume.unit}
+            />
+          }
+        />
       </CalculatorField>
       <BuilderButton
         label={t(line.secondary ? "toNextTotalVolume" : "toNextBatchVolume", {

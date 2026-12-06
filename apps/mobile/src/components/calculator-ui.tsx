@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { isImplausibleAbv } from "@meadtools/core/extra-calculators";
@@ -206,6 +206,10 @@ export type ResultValue = { label: string; value: string | null };
  * The calculator's answer, shown above the inputs so the keyboard never covers
  * it. A `null` value is shown as a dash until every input is a number.
  */
+
+/** From this text scale, side-by-side parts stack (like the brew list's heading). */
+const STACK_TEXT_SCALE = 1.35;
+
 export function ResultCard({
   title,
   values,
@@ -219,6 +223,9 @@ export function ResultCard({
 }) {
   const { styles } = useStyles();
   const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
+  // With large text the values sit one per row, so labels wrap between words.
+  const stacked = fontScale >= STACK_TEXT_SCALE;
   const shown = values.map((item) => ({ ...item, text: item.value ?? "—" }));
   const summary = [
     title,
@@ -237,9 +244,16 @@ export function ResultCard({
       style={[styles.result, tone === "error" && styles.resultError]}
     >
       {title ? <Text style={styles.resultTitle}>{title}</Text> : null}
-      <View style={styles.resultValues}>
+      <View style={[styles.resultValues, stacked && styles.resultValuesStacked]}>
         {shown.map((item, index) => (
-          <View key={item.label} style={[styles.resultItem, index > 0 && styles.resultDivider]}>
+          <View
+            key={item.label}
+            style={[
+              styles.resultItem,
+              stacked && styles.resultItemStacked,
+              index > 0 && (stacked ? styles.resultDividerStacked : styles.resultDivider)
+            ]}
+          >
             <Text adjustsFontSizeToFit numberOfLines={1} style={styles.resultValue}>
               {item.text}
             </Text>
@@ -347,15 +361,18 @@ export function CalculatorSwitch({
   disabled?: boolean;
 }) {
   const { styles } = useStyles();
+  const { fontScale } = useWindowDimensions();
+  // With large text the switch sits under its label, so long words keep the full width.
+  const stacked = fontScale >= STACK_TEXT_SCALE;
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
-      style={styles.switchRow}
+      style={[styles.switchRow, stacked && styles.switchRowStacked]}
     >
-      <Text style={[styles.label, styles.grow]}>{label}</Text>
+      <Text style={[styles.label, !stacked && styles.grow]}>{label}</Text>
       <Switch
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -395,6 +412,7 @@ function createStyles(colors: Colors) {
     warning: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
     row: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
     switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+    switchRowStacked: { alignItems: "flex-start", flexDirection: "column", gap: spacing.sm },
     chips: { gap: spacing.sm, paddingVertical: spacing.xs },
     chip: {
       backgroundColor: colors.surface,
@@ -467,6 +485,9 @@ function createStyles(colors: Colors) {
     resultValues: { flexDirection: "row" },
     resultItem: { alignItems: "center", flex: 1, gap: spacing.xs, paddingHorizontal: spacing.sm },
     resultDivider: { borderLeftColor: colors.border, borderLeftWidth: 1 },
+    resultValuesStacked: { flexDirection: "column", gap: spacing.sm },
+    resultItemStacked: { flex: 0, paddingTop: spacing.sm },
+    resultDividerStacked: { borderTopColor: colors.border, borderTopWidth: 1 },
     resultValue: {
       color: colors.text,
       fontSize: typography.size.title,

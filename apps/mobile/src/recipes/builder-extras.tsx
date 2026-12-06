@@ -11,14 +11,13 @@ import {
   CalculatorNote,
   CalculatorSwitch,
   DecimalInput,
-  Grow,
-  InputRow,
   ResultCard
 } from "@/components/calculator-ui";
 import { MetabisulfiteField } from "@/components/stabilizer-fields";
 import { formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
 
 import {
+  BuilderAmountRow,
   BuilderButton,
   BuilderGroupLabel,
   BuilderInfo,
@@ -220,22 +219,24 @@ function AdditiveCard({
         placeholder={t("mobileRecipes.builder.ingredientSearch")}
       />
       <CalculatorField label={t("PDF.addAmount")}>
-        <InputRow>
-          <Grow>
+        <BuilderAmountRow
+          field={
             <DecimalInput
               label={`${title}, ${t("PDF.addAmount")}, ${unitLabel}`}
               onChangeText={(amount) => dispatch({ type: "additive/setAmount", lineId, amount })}
               value={line.amount}
             />
-          </Grow>
-          <UnitPicker
-            label={t("mobileRecipes.builder.additiveUnit")}
-            onChange={(unit) => dispatch({ type: "additive/setUnit", lineId, unit })}
-            optionLabel={(unit) => t(ADDITIVE_UNIT_LABELS[unit])}
-            options={ADDITIVE_UNITS}
-            value={(ADDITIVE_UNITS as readonly string[]).includes(line.unit) ? (line.unit as (typeof ADDITIVE_UNITS)[number]) : null}
-          />
-        </InputRow>
+          }
+          unit={
+            <UnitPicker
+              label={t("mobileRecipes.builder.additiveUnit")}
+              onChange={(unit) => dispatch({ type: "additive/setUnit", lineId, unit })}
+              optionLabel={(unit) => t(ADDITIVE_UNIT_LABELS[unit])}
+              options={ADDITIVE_UNITS}
+              value={(ADDITIVE_UNITS as readonly string[]).includes(line.unit) ? (line.unit as (typeof ADDITIVE_UNITS)[number]) : null}
+            />
+          }
+        />
       </CalculatorField>
     </BuilderLine>
   );

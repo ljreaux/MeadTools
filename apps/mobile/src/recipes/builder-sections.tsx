@@ -6,14 +6,7 @@ import { useTranslation } from "react-i18next";
 import { isValidNumber, parseNumber } from "@meadtools/core/numeric";
 import { isValidLossPercentage } from "@meadtools/core/loss";
 
-import {
-  CalculatorField,
-  CalculatorSwitch,
-  DecimalInput,
-  Grow,
-  InputRow,
-  Segmented
-} from "@/components/calculator-ui";
+import { CalculatorField, CalculatorSwitch, DecimalInput, Segmented } from "@/components/calculator-ui";
 import { calculatorInputText, formatCalculatorResult, readCalculatorNumber } from "@/tools/calculator-input";
 
 import {
@@ -25,6 +18,7 @@ import {
   type TargetUnit
 } from "./builder-targets";
 import {
+  BuilderAmountRow,
   BuilderButton,
   BuilderCard,
   BuilderHeading,
@@ -99,18 +93,20 @@ export function TargetGravityField({
   const name = t(unit === "ABV" ? "placeholder.abv" : "placeholder.og");
   return (
     <CalculatorField label={name} hint={invalid ? null : message} warning={invalid ? message : null}>
-      <InputRow>
-        <Grow>
+      <BuilderAmountRow
+        field={
           <DecimalInput invalid={invalid} label={`${name}, ${t(unit)}`} onChangeText={(text) => onChange(text, unit)} value={value} />
-        </Grow>
-        <Segmented
-          label={t("mobileRecipes.builder.targetUnit")}
-          onChange={(next) => onChange(convertTargetText(i18n.language, value, unit, next, fg), next)}
-          optionLabel={(option) => t(option)}
-          options={TARGET_UNITS}
-          value={unit}
-        />
-      </InputRow>
+        }
+        unit={
+          <Segmented
+            label={t("mobileRecipes.builder.targetUnit")}
+            onChange={(next) => onChange(convertTargetText(i18n.language, value, unit, next, fg), next)}
+            optionLabel={(option) => t(option)}
+            options={TARGET_UNITS}
+            value={unit}
+          />
+        }
+      />
     </CalculatorField>
   );
 }
