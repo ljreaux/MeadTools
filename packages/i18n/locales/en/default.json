@@ -2346,6 +2346,28 @@
     "saveUsername": "Save username",
     "usernameRequired": "Enter a public username."
   },
+  "mobileCommunity": {
+    "scope": "Show recipes",
+    "scopes": {
+      "mine": "Mine",
+      "public": "Public"
+    },
+    "search": "Search by recipe or brewer",
+    "publicCount_one": "{{count, number}} public recipe",
+    "publicCount_other": "{{count, number}} public recipes",
+    "matchCount_one": "{{count, number}} match",
+    "matchCount_other": "{{count, number}} matches",
+    "empty": "No public recipes yet.",
+    "noMatches": "No public recipes match your search.",
+    "listError": "Could not load public recipes.",
+    "loadingMore": "Loading more recipes…",
+    "loadMoreError": "Could not load more recipes.",
+    "anonymous": "Anonymous",
+    "rowFg": "FG {{value}}",
+    "noRatings": "No ratings yet",
+    "ratingSummary_one": "Average {{average}} out of 5 from {{count, number}} rating",
+    "ratingSummary_other": "Average {{average}} out of 5 from {{count, number}} ratings"
+  },
   "mobileNav": {
     "brews": "Brews",
     "recipes": "Recipes",

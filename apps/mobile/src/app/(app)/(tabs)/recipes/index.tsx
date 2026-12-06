@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -10,6 +10,8 @@ import { spacing } from "@meadtools/design-tokens";
 import { Segmented } from "@/components/calculator-ui";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { PublicRecipeList } from "@/recipes/public-recipe-list";
+import { RECIPE_SCOPES, type RecipeScope } from "@/recipes/public-recipes";
 import {
   queryRecipeList,
   RECIPE_SORTS,
@@ -19,6 +21,26 @@ import {
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
 export default function RecipesScreen() {
+  const { t } = useTranslation();
+  const [scope, setScope] = useState<RecipeScope>("mine");
+  const scopeSwitch = (
+    <Segmented
+      compact
+      label={t("mobileCommunity.scope")}
+      onChange={setScope}
+      optionLabel={(option) => t(`mobileCommunity.scopes.${option}`)}
+      options={RECIPE_SCOPES}
+      value={scope}
+    />
+  );
+
+  return scope === "public"
+    ? <PublicRecipeList header={scopeSwitch} />
+    : <MyRecipeList header={scopeSwitch} />;
+}
+
+/** The account's own recipes, searched and sorted on the device. */
+function MyRecipeList({ header }: { header: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { colors, styles } = useRecipeStyles();
   const apiClient = useApiClient();
@@ -64,45 +86,50 @@ export default function RecipesScreen() {
       refreshing={recipes.isRefetching}
       onRefresh={() => void recipes.refetch()}
       // Long recipe lists keep search and sort in reach while scrolling.
-      stickyHeaderIndices={total ? [0] : undefined}
+      stickyHeaderIndices={[0]}
       // Android's default clipping detaches every row beneath a sticky header,
       // leaving the list blank.
       removeClippedSubviews={false}
       initialNumToRender={12}
       windowSize={9}
-      ListHeaderComponent={total ? (
+      ListHeaderComponent={
         <View style={[listStyles.controls, { backgroundColor: colors.background }]}>
-          <TextInput
-            accessibilityLabel={searchLabel}
-            autoCapitalize="none"
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-            onChangeText={(value) => changeQuery(() => setSearch(value))}
-            placeholder={searchLabel}
-            placeholderTextColor={colors.placeholder}
-            returnKeyType="search"
-            style={styles.search}
-            value={search}
-          />
-          <View style={listStyles.toolbar}>
-            <Text accessibilityLiveRegion="polite" style={[styles.caption, listStyles.count]}>
-              {narrowed
-                ? t("mobileRecipes.searchCount", { shown: matches.length, total })
-                : t("mobileRecipes.count", { count: total })}
-            </Text>
-            <View style={listStyles.sort}>
-              <Segmented
-                compact
-                label={t("mobileRecipes.sort")}
-                onChange={(value) => changeQuery(() => setSort(value))}
-                optionLabel={(option) => t(`mobileRecipes.sorts.${option}`)}
-                options={RECIPE_SORTS}
-                value={sort}
+          {header}
+          {total ? (
+            <>
+              <TextInput
+                accessibilityLabel={searchLabel}
+                autoCapitalize="none"
+                autoCorrect={false}
+                clearButtonMode="while-editing"
+                onChangeText={(value) => changeQuery(() => setSearch(value))}
+                placeholder={searchLabel}
+                placeholderTextColor={colors.placeholder}
+                returnKeyType="search"
+                style={styles.search}
+                value={search}
               />
-            </View>
-          </View>
+              <View style={listStyles.toolbar}>
+                <Text accessibilityLiveRegion="polite" style={[styles.caption, listStyles.count]}>
+                  {narrowed
+                    ? t("mobileRecipes.searchCount", { shown: matches.length, total })
+                    : t("mobileRecipes.count", { count: total })}
+                </Text>
+                <View style={listStyles.sort}>
+                  <Segmented
+                    compact
+                    label={t("mobileRecipes.sort")}
+                    onChange={(value) => changeQuery(() => setSort(value))}
+                    optionLabel={(option) => t(`mobileRecipes.sorts.${option}`)}
+                    options={RECIPE_SORTS}
+                    value={sort}
+                  />
+                </View>
+              </View>
+            </>
+          ) : null}
         </View>
-      ) : null}
+      }
       ListEmptyComponent={
         total && narrowed ? (
           <View style={styles.card}>

@@ -489,6 +489,11 @@ owner's account clears any cover that references it in the same transaction, so
 a non-null value always names a live image. The generic recipe update ignores
 `cover_image_id`; covers change only through the cover endpoints.
 
+The Mobile public recipe list (#635) documents the optional `cover_image_id`
+that `GET /recipes/public` items already returned, so list rows can show
+covers. The response is otherwise unchanged; older servers that omit it still
+validate. Mobile reads public covers and thumbnails with `public=true`.
+
 Annual Premium (#538) adds optional JSON `{interval: "month" | "year"}` to
 `POST /account/premium/stripe/checkout`; an omitted body still selects monthly.
 Unknown intervals and supplied price/account fields return 400. Account Premium

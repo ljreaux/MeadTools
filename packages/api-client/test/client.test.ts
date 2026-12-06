@@ -641,7 +641,7 @@ test("reads recipe covers and temporary photo access through authenticated endpo
       assert.equal(init.method, "GET");
       const path = new URL(url).pathname + new URL(url).search;
       paths.push(path);
-      const body = path === "/api/recipes/7/cover"
+      const body = path.startsWith("/api/recipes/7/cover")
         ? { image, can_set: false }
         : path === "/api/recipes/8/cover"
           ? { image: null, can_set: false }
@@ -653,11 +653,69 @@ test("reads recipe covers and temporary photo access through authenticated endpo
   assert.deepEqual(await client.getRecipeCover(7), image);
   assert.equal(await client.getRecipeCover(8), null);
   assert.deepEqual(await client.getRecipeImageAccess(7, imageId), access);
+  assert.deepEqual(await client.getRecipeCover(7, { public: true }), image);
+  assert.deepEqual(await client.getRecipeImageAccess(7, imageId, { public: true, variant: "thumbnail" }), access);
   assert.deepEqual(paths, [
     "/api/recipes/7/cover",
     "/api/recipes/8/cover",
-    `/api/recipes/7/images/${imageId}`
+    `/api/recipes/7/images/${imageId}`,
+    "/api/recipes/7/cover?public=true",
+    `/api/recipes/7/images/${imageId}?public=true&variant=thumbnail`
   ]);
+});
+
+test("lists public recipes a page at a time with an optional search", async () => {
+  const recipe = {
+    id: 12,
+    user_id: 3,
+    name: "Shared Traditional",
+    recipeData: "",
+    yanFromSource: null,
+    yanContribution: "",
+    nutrientData: "",
+    advanced: false,
+    nuteInfo: null,
+    primaryNotes: [],
+    secondaryNotes: [],
+    dataV2: null,
+    version: 2,
+    private: false,
+    lastActivityEmailAt: null,
+    activityEmailsEnabled: false,
+    cover_image_id: null,
+    users: { public_username: "brewer", active: true },
+    public_username: "brewer",
+    averageRating: 4.5,
+    numberOfRatings: 2
+  };
+  const page = { recipes: [recipe], totalCount: 21, totalPages: 3, page: 2, limit: 10 };
+  const urls: string[] = [];
+  let body: unknown = page;
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      assert.equal(init.method, "GET");
+      urls.push(url);
+      return { ok: true, status: 200, json: async () => body };
+    }
+  });
+
+  assert.deepEqual(await client.listPublicRecipes({ page: 2, limit: 10, query: "  mel & co  " }), page);
+  await client.listPublicRecipes({ query: "   " });
+  await client.listPublicRecipes();
+  assert.deepEqual(urls, [
+    "https://meadtools.test/api/recipes/public?page=2&limit=10&query=mel+%26+co",
+    "https://meadtools.test/api/recipes/public",
+    "https://meadtools.test/api/recipes/public"
+  ]);
+
+  // Older servers omit the cover id.
+  const { cover_image_id: _omitted, ...withoutCover } = recipe;
+  body = { ...page, recipes: [withoutCover] };
+  assert.equal((await client.listPublicRecipes()).recipes[0]?.cover_image_id, undefined);
+
+  body = { recipes: [{ id: 12 }], totalCount: 1, totalPages: 1, page: 1, limit: 10 };
+  await assert.rejects(client.listPublicRecipes(), MeadToolsContractError);
 });
 
 test("uses the signed-in recipe cost estimate and rejects a public summary response", async () => {
