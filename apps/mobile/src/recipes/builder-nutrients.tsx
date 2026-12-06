@@ -17,7 +17,7 @@ import {
 import { nextNutrientData } from "@/tools/nutrient-edit";
 import { useNutrientCalculatorFor } from "@/tools/use-nutrient-calculator";
 
-import { BuilderButton, BuilderHeading } from "./builder-ui";
+import { BuilderButton } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 
 /**
@@ -27,19 +27,24 @@ import { useRecipeBuilder } from "./recipe-builder-provider";
  */
 export function useRecipeNutrients() {
   const { view, dispatch } = useRecipeBuilder();
-  const data = view.derived.nutrientValueForRecipe;
-  const calc = useNutrientCalculatorFor(data, (action: NutrientAction) =>
+  return useNutrientCalculatorFor(view.derived.nutrientValueForRecipe, (action: NutrientAction) =>
     dispatch({ type: "updateNutrients", update: (current) => nextNutrientData(current, action) })
   );
+}
 
-  // Recipe changes move the volume and SG, so keep the automatic fields (max
-  // g/L, the YAN split and the yeast amount) current, silently, as the web does.
+/**
+ * Recipe changes move the volume and SG, so this keeps the nutrients'
+ * automatic fields (max g/L, the YAN split and the yeast amount) current,
+ * silently, as the web does. The builder runs it on every step, so a recipe
+ * saved before the nutrients step is opened stores the same values.
+ */
+export function useNutrientAutoSync() {
+  const { view, dispatch } = useRecipeBuilder();
+  const data = view.derived.nutrientValueForRecipe;
   const needsSync = syncNutrientAutoFields(data) !== data;
   useEffect(() => {
     if (needsSync) dispatch({ type: "updateNutrients", update: syncNutrientAutoFields, silent: true });
   }, [needsSync, data, dispatch]);
-
-  return calc;
 }
 
 export function NutrientsSection() {
@@ -49,7 +54,6 @@ export function NutrientsSection() {
 
   return (
     <>
-      <BuilderHeading>{t("nutesHeading")}</BuilderHeading>
       <CalculatorSection title={t("batchDetails")} />
       <BatchFields calc={calc} embedded />
       <CalculatorSection title={t("yeastDetails")} />

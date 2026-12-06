@@ -63,3 +63,24 @@ Not covered:
   covered by unit tests only. As in #628, an expired refresh token makes
   `/api/auth/refresh` answer 500, which shows the generic **could not be
   opened** message instead.
+
+## UI cleanup ([#630](https://github.com/ljreaux/MeadTools/issues/630))
+
+December 5, 2026. Same devices and setup as #628.
+
+| Check | Result |
+| --- | --- |
+| Results bar | Pass on iOS and Android. OG, FG, ABV and volume stay above every step and update while typing (15 lb honey and 4.7 gal water: 1.088, 0.996, 12.2%, 5.97 gal). Honey alone (OG 1.415) shows the warning mark. |
+| Steps | Pass. Ingredients, Nutrients, Stabilizers, Additives and Notes open from the tabs or the Back and Next buttons. |
+| Ingredient rows | Pass on iOS and Android. Rows show the name, Brix, weight and volume; empty amounts show nothing. Tapping a row opens its fields and closes the open one. |
+| Row menu | Pass. iOS shows a native action sheet, Android a bottom sheet. Move up and Move down stay within Primary or Secondary and are hidden at the group's ends; Move to secondary moves the line under **Secondary ingredients**. |
+| Unit picker | Pass on iOS and Android. lb → kg converted 39.224 lb to 17.792 kg. Android marks the current unit. |
+| Recipe settings | Pass. The header button and the **Recipe settings** row open units, losses, scaling and Reset Recipe. |
+| Dark mode | Pass on iOS. |
+| Edit a saved recipe | Pass on iOS and Android. Edit opened at the Ingredients step with the edit card, and the results bar matched the recipe page. Changing the estimated FG updated the bar. |
+| Save from another step | Pass on iOS and Android. **Save** in the header saved from Stabilizers and Nutrients; the header then reads **Saved** and the edit card says **Recipe updated successfully.** The recipe page showed the new FG and Back did not ask. |
+| Leave prompt | Pass on iOS and Android, from the header Back and Android's system Back. **Keep editing** stayed, **Discard changes** left the saved recipe unchanged and reopened it without the edit, and **Save Changes** saved and left. Both test recipes were set back to their original FG. |
+| Draft card | Pass on iOS and Android. A local test MCP draft opened **Recipe draft** with its name, unsaved notice and warning at the top of Ingredients. iOS **Save** prefilled the draft's name (cancelled). The test rows were deleted afterwards. |
+| Step scroll | Pass on iOS and Android. A step opens at its top, also after scrolling far down a longer step. |
+
+Not covered: German text in the tabs and results bar waits for translations.

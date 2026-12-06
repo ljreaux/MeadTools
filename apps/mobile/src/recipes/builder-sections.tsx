@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, Text } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { isValidNumber, parseNumber } from "@meadtools/core/numeric";
@@ -28,11 +28,13 @@ import {
   BuilderButton,
   BuilderCard,
   BuilderHeading,
+  BuilderInfo,
   BuilderRow,
   BuilderText,
   BuilderValue,
   useBuilderStyles
 } from "./builder-ui";
+import { UnitPicker } from "./line-menu";
 import { DEFAULT_VOLUME_UNITS, DEFAULT_WEIGHT_UNITS } from "./recipe-builder-units";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 
@@ -45,28 +47,31 @@ export function UnitsSection() {
   const { t } = useTranslation();
   const { state, dispatch } = useRecipeBuilder();
   const label = useUnitLabel();
+  const { styles } = useBuilderStyles();
   const { unitDefaults } = state;
   return (
     <BuilderCard>
       <BuilderHeading>{t("UNITS")}</BuilderHeading>
-      <CalculatorField label={t("recipeBuilder.labels.weight")}>
-        <Segmented
+      <View style={styles.lineRow}>
+        <Text style={[styles.body, { flex: 1 }]}>{t("recipeBuilder.labels.weight")}</Text>
+        <UnitPicker
           label={t("recipeBuilder.labels.weight")}
           onChange={(weight) => dispatch({ type: "setUnitDefaults", unitDefaults: { ...unitDefaults, weight } })}
           optionLabel={label}
           options={DEFAULT_WEIGHT_UNITS}
           value={unitDefaults.weight === "kg" ? "kg" : "lb"}
         />
-      </CalculatorField>
-      <CalculatorField label={t("nuteVolume")}>
-        <Segmented
+      </View>
+      <View style={styles.lineRow}>
+        <Text style={[styles.body, { flex: 1 }]}>{t("nuteVolume")}</Text>
+        <UnitPicker
           label={t("nuteVolume")}
           onChange={(volume) => dispatch({ type: "setUnitDefaults", unitDefaults: { ...unitDefaults, volume } })}
           optionLabel={label}
           options={DEFAULT_VOLUME_UNITS}
           value={unitDefaults.volume === "L" ? "L" : "gal"}
         />
-      </CalculatorField>
+      </View>
     </BuilderCard>
   );
 }
@@ -155,7 +160,9 @@ export function InitialDetailsSection() {
       </Pressable>
       {open ? (
         <>
-          <BuilderText kind="muted">{t("tipText.desiredDetailsForm")}</BuilderText>
+          <BuilderInfo>
+            <BuilderText kind="muted">{t("tipText.desiredDetailsForm")}</BuilderText>
+          </BuilderInfo>
           <TargetGravityField
             fg={state.fg}
             invalid={abvInvalid}
@@ -249,8 +256,10 @@ export function LossSection() {
           {estimatedLossPercentage === null ? (
             <BuilderText kind="muted">{t("recipeBuilder.loss.unavailable")}</BuilderText>
           ) : null}
-          <BuilderText kind="muted">{t("recipeBuilder.loss.shortDisclaimer")}</BuilderText>
-          <BuilderText kind="muted">{t("recipeBuilder.loss.disclaimer")}</BuilderText>
+          <BuilderInfo>
+            <BuilderText kind="muted">{t("recipeBuilder.loss.shortDisclaimer")}</BuilderText>
+            <BuilderText kind="muted">{t("recipeBuilder.loss.disclaimer")}</BuilderText>
+          </BuilderInfo>
         </>
       ) : null}
       <CalculatorSwitch
@@ -277,8 +286,10 @@ export function LossSection() {
           <BuilderText>
             {t("recipeBuilder.loss.bottlingVolume", { volume: volume(derived.bottlingVolume), unit })}
           </BuilderText>
-          <BuilderText kind="muted">{t("recipeBuilder.loss.secondaryShortDisclaimer")}</BuilderText>
-          <BuilderText kind="muted">{t("recipeBuilder.loss.secondaryDisclaimer")}</BuilderText>
+          <BuilderInfo>
+            <BuilderText kind="muted">{t("recipeBuilder.loss.secondaryShortDisclaimer")}</BuilderText>
+            <BuilderText kind="muted">{t("recipeBuilder.loss.secondaryDisclaimer")}</BuilderText>
+          </BuilderInfo>
         </>
       ) : null}
     </BuilderCard>
@@ -320,13 +331,8 @@ export function ResultsSection() {
   return (
     <BuilderCard tone={og === "serious" || alcohol === "serious" ? "error" : "normal"}>
       <BuilderHeading>{t("results")}</BuilderHeading>
+      {/* OG and ABV are in the results bar above every step. */}
       <BuilderRow>
-        <BuilderValue label={t("recipeBuilder.resultsLabels.estOG")} value={formatCalculatorResult(locale, ogPrimary, 3, true)} />
-        <BuilderValue
-          label={t("recipeBuilder.resultsLabels.abv")}
-          unit={t("recipeBuilder.percent")}
-          value={formatCalculatorResult(locale, abv, 2)}
-        />
         <BuilderValue
           label={t("recipeBuilder.resultsLabels.totalPrimary")}
           unit={label(volumeUnit)}

@@ -15,7 +15,7 @@ import {
   maxTargetAbv,
   targetOg
 } from "../src/recipes/builder-targets";
-import { moveItem } from "../src/recipes/move-item";
+import { moveItem, neighbourInGroup, swapItems } from "../src/recipes/move-item";
 import { builderUnitDefaults } from "../src/recipes/recipe-builder-units";
 import { nextNutrientData } from "../src/tools/nutrient-edit";
 import { createRecipeDraftStore } from "../src/recipes/recipe-draft-store";
@@ -210,6 +210,26 @@ test("moving a line swaps it with its neighbour, like the web's drag list", () =
   const original = ["a", "b"];
   moveItem(original, 0, 1);
   assert.deepEqual(original, ["a", "b"], "the list is not changed in place");
+});
+
+test("an ingredient moves within its primary or secondary group", () => {
+  const lines = [
+    { id: "honey", secondary: false },
+    { id: "fruit", secondary: true },
+    { id: "water", secondary: false },
+    { id: "oak", secondary: true }
+  ];
+  const sameGroup = (a: { secondary: boolean }, b: { secondary: boolean }) => a.secondary === b.secondary;
+  assert.equal(neighbourInGroup(lines, 2, -1, sameGroup), 0, "water skips the fruit to reach honey");
+  assert.equal(neighbourInGroup(lines, 0, -1, sameGroup), null, "honey is first in primary");
+  assert.equal(neighbourInGroup(lines, 1, 1, sameGroup), 3);
+  assert.equal(neighbourInGroup(lines, 3, 1, sameGroup), null, "oak is last in secondary");
+  assert.deepEqual(
+    swapItems(lines, 0, 2).map((line) => line.id),
+    ["water", "fruit", "honey", "oak"],
+    "the secondary lines keep their places"
+  );
+  assert.deepEqual(lines.map((line) => line.id), ["honey", "fruit", "water", "oak"], "the list is not changed in place");
 });
 
 test("a failed save says why, so the kept draft can be saved again", () => {

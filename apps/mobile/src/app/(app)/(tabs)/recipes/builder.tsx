@@ -1,22 +1,24 @@
 import { router, Stack, useNavigation } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, Text } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useCatalog } from "@/catalogs/use-catalog";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import {
-  InitialDetailsSection,
-  LossSection,
-  ResultsSection,
-  ScaleSection,
-  UnitsSection
-} from "@/recipes/builder-sections";
+import { InitialDetailsSection, ResultsSection } from "@/recipes/builder-sections";
 import { AdditivesSection, NotesSection, StabilizersSection } from "@/recipes/builder-extras";
-import { NutrientsSection } from "@/recipes/builder-nutrients";
-import { BuilderButton, BuilderHeading, BuilderText } from "@/recipes/builder-ui";
+import { NutrientsSection, useNutrientAutoSync } from "@/recipes/builder-nutrients";
+import { ResultsBar, StepFooter, StepTabs, type BuilderStep } from "@/recipes/builder-steps";
+import {
+  BuilderButton,
+  BuilderGroupLabel,
+  BuilderIconButton,
+  BuilderInfo,
+  BuilderLink,
+  BuilderText
+} from "@/recipes/builder-ui";
 import { DraftRecipeCard } from "@/recipes/draft-recipe-card";
 import { EditRecipeCard } from "@/recipes/edit-recipe-card";
 import { IngredientCard } from "@/recipes/ingredient-card";
@@ -31,13 +33,32 @@ export default function RecipeBuilderScreen() {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const navigation = useNavigation();
-  const { state, dispatch, ready, reset, target, stopEditing, isEditingNow, currentSession } = useRecipeBuilder();
+  const { state, dispatch, ready, target, stopEditing, isEditingNow, currentSession } = useRecipeBuilder();
   const recipeSave = useRecipeSave();
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const catalog = useCatalog("ingredients");
   const ingredients = catalog.data?.data ?? [];
   const editing = target.kind === "edit";
   const { saving } = recipeSave;
+  const justSaved = editing && savedAt !== null && !state.isDirty;
+  const [step, setStep] = useState<BuilderStep>("ingredients");
+  const scrollRef = useRef<ScrollView>(null);
+  // One ingredient's fields are open at a time; a newly added one opens.
+  const [openLine, setOpenLine] = useState<string | null>(null);
+  const [knownLines, setKnownLines] = useState(() => new Set(state.ingredients.map((line) => line.lineId)));
+  const addedLine = state.ingredients.find((line) => !knownLines.has(line.lineId));
+  if (addedLine) {
+    setKnownLines(new Set(state.ingredients.map((line) => line.lineId)));
+    // Lines replaced all at once (a reset or a target batch) stay closed.
+    setOpenLine(state.ingredients.length === knownLines.size + 1 ? addedLine.lineId : null);
+  }
+  useNutrientAutoSync();
+
+  // A new step starts at its top. Scrolling after it renders, since the
+  // previous step's offset would otherwise carry over to a long step.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [step]);
 
   // Closing the builder leaves the saved recipe for the new-recipe draft.
   // Changes not saved or discarded (the app closed the screen) stay on the
@@ -55,7 +76,11 @@ export default function RecipeBuilderScreen() {
   const saveChanges = async () => {
     const problem = await recipeSave.saveChanges();
     if (problem) Alert.alert(t("errorLabel"), problemMessage(problem));
-    else setSavedAt(Date.now());
+    else {
+      setSavedAt(Date.now());
+      // The edit card's confirmation is only on the Ingredients step.
+      AccessibilityInfo.announceForAccessibility(t("recipeUpdate"));
+    }
     return problem === null;
   };
 
@@ -87,18 +112,19 @@ export default function RecipeBuilderScreen() {
     ]);
   });
 
-  const confirmReset = () =>
-    Alert.alert(t("recipeBuilder.reset"), t("recipeBuilder.resetConfirmation"), [
-      { text: t("cancel"), style: "cancel" },
-      { text: t("reset"), style: "destructive", onPress: reset }
-    ]);
-
   return (
     <>
       <Stack.Screen
         options={{
           title: t(editing ? "mobileRecipes.editRecipe" : target.kind === "draft" ? "draftHandoff.title" : "recipeBuilder.homeHeading"),
           headerRight: () => (
+            <View style={{ alignItems: "center", flexDirection: "row" }}>
+            <BuilderIconButton
+              disabled={!ready}
+              icon={{ ios: "slider.horizontal.3", android: "tune" }}
+              label={t("mobileRecipes.builder.settings")}
+              onPress={() => router.push("/recipes/builder-settings")}
+            />
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: !ready || saving }}
@@ -111,55 +137,83 @@ export default function RecipeBuilderScreen() {
               }
               style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8, opacity: !ready || saving ? 0.5 : 1 }}
             >
-              <Text style={{ color: colors.text, fontSize: 17 }}>{saving ? t("saving") : t("save")}</Text>
+              <Text style={{ color: colors.text, fontSize: 17 }}>{saving ? t("saving") : justSaved ? t("mobileRecipes.builder.saved") : t("save")}</Text>
             </Pressable>
+            </View>
           )
         }}
       />
       {ready ? (
-        <CalculatorScreen>
-          {editing ? (
-            <EditRecipeCard
-              justSaved={savedAt !== null && !state.isDirty}
-              onSave={() => void saveChanges()}
-              recipeSave={recipeSave}
-            />
-          ) : null}
-          {target.kind === "draft" ? <DraftRecipeCard /> : null}
-          <UnitsSection />
-          <InitialDetailsSection />
-          <BuilderHeading>{t("recipeBuilder.labels.ingredients")}</BuilderHeading>
-          <BuilderText kind="muted">{t("mobileRecipes.builder.ingredientHint")}</BuilderText>
-          {catalog.isError ? <BuilderText kind="muted">{t("mobileRecipes.builder.catalogUnavailable")}</BuilderText> : null}
-          {state.ingredients.length === 0 ? (
-            <BuilderText kind="muted">{t("mobileRecipes.builder.emptyIngredients")}</BuilderText>
-          ) : null}
-          {state.ingredients.map((line, index) => (
-            <IngredientCard
-              catalog={ingredients}
-              count={state.ingredients.length}
-              index={index}
-              key={line.lineId}
-              line={line}
-              unitDefaults={state.unitDefaults}
-            />
-          ))}
-          <BuilderButton
-            disabled={state.ingredients.length >= MAX_INGREDIENTS}
-            label={t("recipeBuilder.addNew")}
-            onPress={() => dispatch({ type: "ingredient/add" })}
-          />
-          <LossSection />
-          <ResultsSection />
-          <ScaleSection />
-          <NutrientsSection />
-          <StabilizersSection />
-          <AdditivesSection />
-          <NotesSection />
-          {target.kind === "new" ? (
-            <BuilderButton destructive label={t("recipeBuilder.reset")} onPress={confirmReset} />
-          ) : null}
-        </CalculatorScreen>
+        <View style={{ flex: 1, backgroundColor: colors.background }}>
+          <ResultsBar />
+          <StepTabs onChange={setStep} value={step} />
+          <CalculatorScreen scrollRef={scrollRef}>
+            {step === "ingredients" ? (
+              <>
+                {editing ? (
+                  <EditRecipeCard
+                    justSaved={justSaved}
+                    onSave={() => void saveChanges()}
+                    recipeSave={recipeSave}
+                  />
+                ) : null}
+                {target.kind === "draft" ? <DraftRecipeCard /> : null}
+                <InitialDetailsSection />
+                <BuilderInfo>
+                  <BuilderText kind="muted">{t("mobileRecipes.builder.ingredientHint")}</BuilderText>
+                </BuilderInfo>
+                {catalog.isError ? <BuilderText kind="muted">{t("mobileRecipes.builder.catalogUnavailable")}</BuilderText> : null}
+                {state.ingredients.length === 0 ? (
+                  <BuilderText kind="muted">{t("mobileRecipes.builder.emptyIngredients")}</BuilderText>
+                ) : null}
+                {([false, true] as const).map((secondary) => {
+                  const lines = state.ingredients
+                    .map((line, index) => ({ line, index }))
+                    .filter(({ line }) => line.secondary === secondary);
+                  if (lines.length === 0) return null;
+                  return (
+                    <View key={String(secondary)}>
+                      <BuilderGroupLabel>{t(secondary ? "PDF.secondary" : "PDF.primary")}</BuilderGroupLabel>
+                      <View style={{ marginTop: 16 }}>
+                        {lines.map(({ line, index }) => (
+                          <IngredientCard
+                            catalog={ingredients}
+                            expanded={openLine === line.lineId}
+                            index={index}
+                            key={line.lineId}
+                            line={line}
+                            onToggle={() => setOpenLine((current) => (current === line.lineId ? null : line.lineId))}
+                            unitDefaults={state.unitDefaults}
+                          />
+                        ))}
+                      </View>
+                    </View>
+                  );
+                })}
+                <BuilderButton
+                  disabled={state.ingredients.length >= MAX_INGREDIENTS}
+                  label={t("recipeBuilder.addNew")}
+                  onPress={() => dispatch({ type: "ingredient/add" })}
+                />
+                <BuilderLink
+                  detail={t("mobileRecipes.builder.settingsSummary")}
+                  onPress={() => router.push("/recipes/builder-settings")}
+                  title={t("mobileRecipes.builder.settings")}
+                />
+                <ResultsSection />
+              </>
+            ) : step === "nutrients" ? (
+              <NutrientsSection />
+            ) : step === "stabilizers" ? (
+              <StabilizersSection />
+            ) : step === "additives" ? (
+              <AdditivesSection />
+            ) : (
+              <NotesSection />
+            )}
+            <StepFooter onChange={setStep} value={step} />
+          </CalculatorScreen>
+        </View>
       ) : (
         <ActivityIndicator accessibilityLabel={t("mobileRecipes.builder.loading")} style={{ flex: 1 }} />
       )}

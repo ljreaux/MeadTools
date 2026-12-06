@@ -44,6 +44,14 @@ export default function RecipesLayout() {
           })}
         />
         <Stack.Screen
+          name="builder-settings"
+          options={{
+            presentation: "modal",
+            title: t("mobileRecipes.builder.settings"),
+            headerRight: () => <HeaderButton label={t("mobileRecipes.builder.done")} onPress={() => router.back()} />
+          }}
+        />
+        <Stack.Screen
           name="primary-targets"
           options={{
             presentation: "modal",

@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Linking } from "react-native";
+import { useMemo, useState } from "react";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { AdditiveCatalogItem, AdditiveLine, NoteLine, Notes } from "@meadtools/recipe-builder";
@@ -10,16 +10,25 @@ import {
   CalculatorLink,
   CalculatorNote,
   CalculatorSwitch,
-  Chips,
   DecimalInput,
+  Grow,
+  InputRow,
   ResultCard
 } from "@/components/calculator-ui";
 import { MetabisulfiteField } from "@/components/stabilizer-fields";
-import { formatCalculatorResult } from "@/tools/calculator-input";
+import { formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderCard, BuilderHeading, BuilderInput, BuilderText } from "./builder-ui";
+import {
+  BuilderButton,
+  BuilderGroupLabel,
+  BuilderInfo,
+  BuilderInput,
+  BuilderLine,
+  BuilderText,
+  useBuilderStyles
+} from "./builder-ui";
 import { CatalogNameField } from "./catalog-name-field";
-import { LineActions } from "./line-actions";
+import { LineMenuButton, UnitPicker, type LineMenuAction } from "./line-menu";
 import { moveItem } from "./move-item";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 
@@ -59,9 +68,10 @@ export function StabilizersSection() {
 
   return (
     <>
-      <BuilderHeading>{t("stabilizersHeading")}</BuilderHeading>
-      <CalculatorNote>{t("tipText.stabilizers")}</CalculatorNote>
-      <CalculatorLink label={t("tipText.linkText")} onPress={() => void Linking.openURL(STABILIZATION_WIKI_URL)} />
+      <BuilderInfo>
+        <CalculatorNote>{t("tipText.stabilizers")}</CalculatorNote>
+        <CalculatorLink label={t("tipText.linkText")} onPress={() => void Linking.openURL(STABILIZATION_WIKI_URL)} />
+      </BuilderInfo>
       <CalculatorSwitch
         label={t("adding")}
         onValueChange={(next) => dispatch({ type: "stabilizers/setAdding", adding: next })}
@@ -124,13 +134,29 @@ export function AdditivesSection() {
     [catalog.data]
   );
 
+  // One additive's fields are open at a time; a new additive opens.
+  const [openLine, setOpenLine] = useState<string | null>(null);
+  const [known, setKnown] = useState(() => new Set(state.additives.map((line) => line.lineId)));
+  const added = state.additives.find((line) => !known.has(line.lineId));
+  if (added) {
+    setKnown(new Set(state.additives.map((line) => line.lineId)));
+    setOpenLine(added.lineId);
+  }
+
   return (
     <>
-      <BuilderHeading>{t("additivesHeading")}</BuilderHeading>
       {catalog.isError ? <BuilderText kind="muted">{t("mobileRecipes.builder.additiveCatalogUnavailable")}</BuilderText> : null}
       {state.additives.length === 0 ? <BuilderText kind="muted">{t("additives.empty")}</BuilderText> : null}
       {state.additives.map((line, index) => (
-        <AdditiveCard catalog={additives} count={state.additives.length} index={index} key={line.lineId} line={line} />
+        <AdditiveCard
+          catalog={additives}
+          count={state.additives.length}
+          expanded={openLine === line.lineId}
+          index={index}
+          key={line.lineId}
+          line={line}
+          onToggle={() => setOpenLine((current) => (current === line.lineId ? null : line.lineId))}
+        />
       ))}
       <BuilderButton
         disabled={state.additives.length >= MAX_LINES}
@@ -145,14 +171,18 @@ function AdditiveCard({
   line,
   index,
   count,
-  catalog
+  catalog,
+  expanded,
+  onToggle
 }: {
   line: AdditiveLine;
   index: number;
   count: number;
   catalog: readonly AdditiveCatalogItem[];
+  expanded: boolean;
+  onToggle: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { state, dispatch } = useRecipeBuilder();
   const { lineId } = line;
   const title = line.name.trim() || t("mobileRecipes.builder.unnamedAdditive");
@@ -160,8 +190,26 @@ function AdditiveCard({
     // A name that is exactly a catalog additive fills in its dosage, as on the web.
     dispatch({ type: "additive/setName", lineId, name, catalogItem: catalog.find((item) => item.name === name) });
 
+  const unitLabel = t(ADDITIVE_UNIT_LABELS[line.unit as keyof typeof ADDITIVE_UNIT_LABELS] ?? line.unit);
+  const amount = line.amount.trim() ? `${localizeDecimalText(i18n.language, line.amount)} ${unitLabel}` : null;
+
   return (
-    <BuilderCard>
+    <BuilderLine
+      accessibilityLabel={[title, amount].filter(Boolean).join(", ")}
+      amount={amount}
+      expanded={expanded}
+      menu={
+        <LineMenuButton
+          actions={moveActions(t, index, count, (offset) =>
+            dispatch({ type: "additive/reorder", additives: moveItem(state.additives, index, offset) }),
+          () => dispatch({ type: "additive/remove", lineId })
+          )}
+          name={title}
+        />
+      }
+      onToggle={onToggle}
+      title={title}
+    >
       <CatalogNameField
         catalog={catalog}
         customHint={t("mobileRecipes.builder.customAdditive")}
@@ -172,29 +220,40 @@ function AdditiveCard({
         placeholder={t("mobileRecipes.builder.ingredientSearch")}
       />
       <CalculatorField label={t("PDF.addAmount")}>
-        <DecimalInput
-          label={`${title}, ${t("PDF.addAmount")}, ${t(ADDITIVE_UNIT_LABELS[line.unit as keyof typeof ADDITIVE_UNIT_LABELS] ?? line.unit)}`}
-          onChangeText={(amount) => dispatch({ type: "additive/setAmount", lineId, amount })}
-          value={line.amount}
-        />
-        <Chips
-          compact
-          label={t("mobileRecipes.builder.additiveUnit")}
-          onChange={(unit) => dispatch({ type: "additive/setUnit", lineId, unit })}
-          optionLabel={(unit) => t(ADDITIVE_UNIT_LABELS[unit])}
-          options={ADDITIVE_UNITS}
-          value={(ADDITIVE_UNITS as readonly string[]).includes(line.unit) ? (line.unit as (typeof ADDITIVE_UNITS)[number]) : null}
-        />
+        <InputRow>
+          <Grow>
+            <DecimalInput
+              label={`${title}, ${t("PDF.addAmount")}, ${unitLabel}`}
+              onChangeText={(amount) => dispatch({ type: "additive/setAmount", lineId, amount })}
+              value={line.amount}
+            />
+          </Grow>
+          <UnitPicker
+            label={t("mobileRecipes.builder.additiveUnit")}
+            onChange={(unit) => dispatch({ type: "additive/setUnit", lineId, unit })}
+            optionLabel={(unit) => t(ADDITIVE_UNIT_LABELS[unit])}
+            options={ADDITIVE_UNITS}
+            value={(ADDITIVE_UNITS as readonly string[]).includes(line.unit) ? (line.unit as (typeof ADDITIVE_UNITS)[number]) : null}
+          />
+        </InputRow>
       </CalculatorField>
-      <LineActions
-        count={count}
-        index={index}
-        name={title}
-        onMove={(offset) => dispatch({ type: "additive/reorder", additives: moveItem(state.additives, index, offset) })}
-        onRemove={() => dispatch({ type: "additive/remove", lineId })}
-      />
-    </BuilderCard>
+    </BuilderLine>
   );
+}
+
+/** Move up, Move down and Remove for a line, for its ⋮ menu. */
+function moveActions(
+  t: (key: string) => string,
+  index: number,
+  count: number,
+  onMove: (offset: -1 | 1) => void,
+  onRemove: () => void
+): LineMenuAction[] {
+  return [
+    ...(index > 0 ? [{ label: t("mobileRecipes.builder.moveUp"), onPress: () => onMove(-1) }] : []),
+    ...(index < count - 1 ? [{ label: t("mobileRecipes.builder.moveDown"), onPress: () => onMove(1) }] : []),
+    { label: t("mobileRecipes.builder.remove"), destructive: true, onPress: onRemove }
+  ];
 }
 
 const NOTE_GROUPS = [
@@ -208,12 +267,11 @@ export function NotesSection() {
 
   return (
     <>
-      <BuilderHeading>{t("notes.title")}</BuilderHeading>
       {NOTE_GROUPS.map(({ group, title }) => {
         const notes = state.notes[group];
         return (
-          <BuilderCard key={group}>
-            <BuilderHeading>{t(title)}</BuilderHeading>
+          <View key={group} style={{ gap: 16 }}>
+            <BuilderGroupLabel>{t(title)}</BuilderGroupLabel>
             {notes.length === 0 ? <BuilderText kind="muted">{t("emptyNotes")}</BuilderText> : null}
             {notes.map((note, index) => (
               <NoteCard count={notes.length} group={group} groupTitle={t(title)} index={index} key={note.lineId} note={note} />
@@ -224,7 +282,7 @@ export function NotesSection() {
               label={t("newNote")}
               onPress={() => dispatch({ type: "note/add", group })}
             />
-          </BuilderCard>
+          </View>
         );
       })}
     </>
@@ -245,12 +303,24 @@ function NoteCard({
   count: number;
 }) {
   const { t } = useTranslation();
+  const { styles } = useBuilderStyles();
   const { state, dispatch } = useRecipeBuilder();
   const { lineId } = note;
-  const name = `${groupTitle}, ${t("mobileRecipes.builder.noteNumber", { number: index + 1 })}`;
+  const number = t("mobileRecipes.builder.noteNumber", { number: index + 1 });
+  const name = `${groupTitle}, ${number}`;
 
   return (
-    <>
+    <View style={[styles.line, noteStyles.note]}>
+      <View style={styles.lineRow}>
+        <Text accessibilityRole="header" style={[styles.lineTitle, noteStyles.title]}>{number}</Text>
+        <LineMenuButton
+          actions={moveActions(t, index, count, (offset) =>
+            dispatch({ type: "note/reorder", group, notes: moveItem(state.notes[group], index, offset) }),
+          () => dispatch({ type: "note/remove", group, lineId })
+          )}
+          name={name}
+        />
+      </View>
       <CalculatorField label={t("notes.note")}>
         <BuilderInput
           accessibilityLabel={`${name}, ${t("notes.note")}`}
@@ -269,13 +339,11 @@ function NoteCard({
           value={note.content[1]}
         />
       </CalculatorField>
-      <LineActions
-        count={count}
-        index={index}
-        name={name}
-        onMove={(offset) => dispatch({ type: "note/reorder", group, notes: moveItem(state.notes[group], index, offset) })}
-        onRemove={() => dispatch({ type: "note/remove", group, lineId })}
-      />
-    </>
+    </View>
   );
 }
+
+const noteStyles = StyleSheet.create({
+  note: { gap: 12, paddingBottom: 4 },
+  title: { flex: 1 }
+});
