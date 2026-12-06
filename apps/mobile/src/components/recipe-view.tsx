@@ -13,11 +13,14 @@ export function RecipeLoadStatus({
   loading = false,
   error,
   message,
+  unavailableMessage,
   retry
 }: {
   loading?: boolean;
   error?: unknown;
   message: string;
+  /** Replaces the saved-recipes wording when the server answers 403 or 404. */
+  unavailableMessage?: string;
   retry?: () => void;
 }) {
   const { colors, styles } = useRecipeStyles();
@@ -29,7 +32,7 @@ export function RecipeLoadStatus({
   let description = message;
   if (loading) description = t("mobileRecipes.loading");
   else if (expired) description = t("mobileRecipes.sessionExpired");
-  else if (unavailable) description = t("mobileRecipes.unavailable");
+  else if (unavailable) description = unavailableMessage ?? t("mobileRecipes.unavailable");
   else if (isConnectionError(error)) description = t("mobileRecipes.offline");
 
   return (

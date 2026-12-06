@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { InventoryCostSummary } from "@meadtools/api-contract/contracts";
+import type { InventoryCostSummary, PublicCostSummary } from "@meadtools/api-contract/contracts";
 import { VOLUME_TO_L } from "@meadtools/core/recipe";
 
 import { useRecipeStyles } from "@/components/recipe-view";
@@ -61,13 +61,54 @@ export function RecipeCosts({ recipeId }: { recipeId: number }) {
 }
 
 function RecipeCostSummary({ summary }: { summary: InventoryCostSummary }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { styles } = useRecipeStyles();
 
   if (!summary.lines.length) {
     return <Text style={styles.muted}>{t("inventoryCosts.noRecipeLines")}</Text>;
   }
 
+  return (
+    <>
+      <Text style={styles.muted}>{t("inventoryCosts.recipeHelp")}</Text>
+      <CostTotals summary={summary} />
+    </>
+  );
+}
+
+/**
+ * The cost totals another brewer chose to share on their public recipe, as
+ * on the web's public recipe page. Nothing shows when they share none.
+ */
+export function PublicRecipeCosts({ recipeId }: { recipeId: number }) {
+  const { t } = useTranslation();
+  const { styles } = useRecipeStyles();
+  const api = useApiClient();
+  const summary = useQuery({
+    queryKey: ["public-recipe-costs", recipeId],
+    queryFn: () => api.getPublicRecipeCostSummary(recipeId),
+    retry: false
+  });
+
+  // Like the web, a missing or failed summary leaves the section out.
+  if (!summary.data) return null;
+  return (
+    <View style={styles.card}>
+      <Text accessibilityRole="header" style={styles.heading}>{t("inventoryCosts.publicTitle")}</Text>
+      <Text style={styles.muted}>{t(`inventoryCosts.basis.${summary.data.basis}`)}</Text>
+      <CostTotals summary={summary.data} />
+      <Text style={styles.muted}>{t("inventoryCosts.publicHelp")}</Text>
+    </View>
+  );
+}
+
+function CostTotals({
+  summary
+}: {
+  summary: Pick<PublicCostSummary, "totals" | "complete" | "mixed_currencies" | "per_liter" | "volume_liters">;
+}) {
+  const { t, i18n } = useTranslation();
+  const { styles } = useRecipeStyles();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const money = (amount: number, currency: string) =>
     new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount);
@@ -78,7 +119,6 @@ function RecipeCostSummary({ summary }: { summary: InventoryCostSummary }) {
 
   return (
     <>
-      <Text style={styles.muted}>{t("inventoryCosts.recipeHelp")}</Text>
       {summary.totals.length ? (
         summary.totals.map(({ amount, currency }) => (
           <Text key={currency} style={styles.title}>{money(amount, currency)}</Text>

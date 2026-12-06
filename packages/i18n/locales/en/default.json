@@ -2366,7 +2366,12 @@
     "rowFg": "FG {{value}}",
     "noRatings": "No ratings yet",
     "ratingSummary_one": "Average {{average}} out of 5 from {{count, number}} rating",
-    "ratingSummary_other": "Average {{average}} out of 5 from {{count, number}} ratings"
+    "ratingSummary_other": "Average {{average}} out of 5 from {{count, number}} ratings",
+    "unavailable": "This recipe is private or no longer available.",
+    "copy": {
+      "title": "Recipe copy",
+      "unsaved": "This is an unsaved copy of a recipe by {{public_username}}. Review and edit it below, then save it to your account. Your edits stay on this device, so you can come back to them from the recipe's page."
+    }
   },
   "mobileNav": {
     "brews": "Brews",

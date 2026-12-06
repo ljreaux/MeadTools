@@ -4,13 +4,15 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import type { RecipeSource } from "@meadtools/api-client";
 import { calculateRecipeDerivedState, type RecipeDerivedState } from "@meadtools/core/derived";
 import { parseNumber } from "@meadtools/core/numeric";
 import { spacing } from "@meadtools/design-tokens";
 import type { RecipeBuilderData } from "@meadtools/recipe-builder";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 
-import { RecipeCosts } from "@/components/recipe-costs";
+import { RatingMugs } from "@/components/rating-mugs";
+import { PublicRecipeCosts, RecipeCosts } from "@/components/recipe-costs";
 import { RecipeCover } from "@/components/recipe-cover";
 import { RecipePdfActions } from "@/components/recipe-pdf-actions";
 import { RecipePlan } from "@/components/recipe-plan";
@@ -23,7 +25,9 @@ import {
 } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { BuilderButton } from "@/recipes/builder-ui";
+import { publicRecipeAuthor } from "@/recipes/public-recipes";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
+import { copiedRecipeDraft, recipeCopyKey } from "@/recipes/recipe-copy";
 import { summarizeDerivedRecipe } from "@/recipes/recipe-summary";
 import {
   catalogLabelKey,
@@ -45,6 +49,10 @@ export default function RecipeDetailScreen() {
     enabled: Boolean(session) && validId
   });
   const ownedRecipe = !recipe.isError && recipe.data?.user_id === session?.id
+    ? recipe.data
+    : null;
+  // Another brewer's recipe opens read-only, as on the web's public page.
+  const publicRecipe = !recipe.isError && recipe.data && !ownedRecipe && !recipe.data.private
     ? recipe.data
     : null;
 
@@ -74,18 +82,25 @@ export default function RecipeDetailScreen() {
           <RecipeContents
             storedData={ownedRecipe.dataV2}
             recipeId={ownedRecipe.id}
-            details={{
-              name: ownedRecipe.name,
-              private: ownedRecipe.private,
-              notify: ownedRecipe.activityEmailsEnabled
+            view={{
+              kind: "owned",
+              details: {
+                name: ownedRecipe.name,
+                private: ownedRecipe.private,
+                notify: ownedRecipe.activityEmailsEnabled
+              }
             }}
           />
         </>
+      ) : publicRecipe ? (
+        <PublicRecipeDetails recipe={publicRecipe} />
       ) : (
         <RecipeLoadStatus
           loading={validId && recipe.isPending}
           error={recipe.error}
-          message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileRecipes.unavailable")}
+          message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileCommunity.unavailable")}
+          // The recipe may be another brewer's private recipe, not only a deleted one.
+          unavailableMessage={t("mobileCommunity.unavailable")}
           retry={() => void recipe.refetch()}
         />
       )}
@@ -93,18 +108,58 @@ export default function RecipeDetailScreen() {
   );
 }
 
+/**
+ * Another brewer's public recipe: who shared it, its ratings and cover, then
+ * the same recipe sections as an owned recipe, read-only.
+ */
+function PublicRecipeDetails({ recipe }: { recipe: RecipeSource }) {
+  const { t } = useTranslation();
+  const { styles } = useRecipeStyles();
+  const author = publicRecipeAuthor(recipe);
+  const name = recipe.name.trim() || t("untitledRecipe");
+
+  return (
+    <>
+      <View style={{ gap: spacing.sm }}>
+        <Text accessibilityRole="header" style={styles.title}>{name}</Text>
+        <Text style={styles.caption}>
+          {t("byUser", { public_username: author ?? t("mobileCommunity.anonymous") })}
+        </Text>
+        <RatingMugs average={recipe.averageRating ?? 0} count={recipe.ratings.length} size={20} />
+      </View>
+      {recipe.cover_image_id ? (
+        <RecipeCover
+          key={`${recipe.id}:${recipe.cover_image_id}`}
+          recipeId={recipe.id}
+          coverId={recipe.cover_image_id}
+          publicView
+        />
+      ) : null}
+      <RecipeContents
+        storedData={recipe.dataV2}
+        recipeId={recipe.id}
+        view={{ kind: "public", name: recipe.name, author }}
+      />
+    </>
+  );
+}
+
+type RecipeContentsView =
+  | { kind: "owned"; details: { name: string; private: boolean; notify: boolean } }
+  | { kind: "public"; name: string; author: string | null };
+
 function RecipeContents({
   storedData,
   recipeId,
-  details
+  view
 }: {
   storedData: unknown;
   recipeId: number;
-  details: { name: string; private: boolean; notify: boolean };
+  view: RecipeContentsView;
 }) {
   const { t } = useTranslation();
   const { styles } = useRecipeStyles();
-  const { startEditing } = useRecipeBuilder();
+  const { startEditing, openDraft } = useRecipeBuilder();
   const [opening, setOpening] = useState(false);
   const parsed = recipeDataV2Schema.safeParse(storedData);
   if (!parsed.success) {
@@ -118,11 +173,18 @@ function RecipeContents({
   const data = parsed.data;
   const derived = calculateRecipeDerivedState(data);
 
-  async function edit() {
+  async function openInBuilder() {
     setOpening(true);
     try {
-      // The builder edits the recipe as the contract reads it, like the web.
-      await startEditing({ id: recipeId, data: data as RecipeBuilderData, ...details });
+      if (view.kind === "owned") {
+        // The builder edits the recipe as the contract reads it, like the web.
+        await startEditing({ id: recipeId, data: data as RecipeBuilderData, ...view.details });
+      } else {
+        // An unsaved copy to save to the account, like the web's Save a copy.
+        await openDraft(recipeCopyKey(recipeId), async () =>
+          copiedRecipeDraft({ id: recipeId, name: view.name, data, author: view.author })
+        );
+      }
       router.push("/recipes/builder");
     } finally {
       setOpening(false);
@@ -131,8 +193,22 @@ function RecipeContents({
 
   return (
     <>
-      <BuilderButton disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void edit()} primary />
-      <RecipePdfActions recipeId={recipeId} />
+      {view.kind === "owned" ? (
+        <>
+          <BuilderButton disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void openInBuilder()} primary />
+          <RecipePdfActions recipeId={recipeId} />
+        </>
+      ) : (
+        <>
+          <BuilderButton disabled={opening} label={t("saveCopy")} onPress={() => void openInBuilder()} primary />
+          <BuilderButton
+            label={t("brews.create.action")}
+            onPress={() =>
+              router.push({ pathname: "/new-brew", params: { recipeId: String(recipeId), recipeName: view.name } })
+            }
+          />
+        </>
+      )}
       <RecipeTargets data={data} derived={derived} />
       <RecipeListSection
         title={t("PDF.primary")}
@@ -143,7 +219,7 @@ function RecipeContents({
         ingredients={data.ingredients.filter((line) => line.secondary)}
       />
       <RecipePlan data={data} recipe={derived} />
-      <RecipeCosts recipeId={recipeId} />
+      {view.kind === "owned" ? <RecipeCosts recipeId={recipeId} /> : <PublicRecipeCosts recipeId={recipeId} />}
     </>
   );
 }

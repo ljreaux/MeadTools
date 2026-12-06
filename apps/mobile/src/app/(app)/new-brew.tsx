@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -37,6 +37,17 @@ function failureFor(error: unknown): CreateFailure {
   return "failed";
 }
 
+/** The recipe a recipe page asked to brew, when its id is valid. */
+function presetRecipe(
+  params: { recipeId?: string; recipeName?: string },
+  untitled: string
+): NewBrewRecipeOption | null {
+  const id = typeof params.recipeId === "string" && /^[1-9]\d*$/.test(params.recipeId) ? Number(params.recipeId) : NaN;
+  if (!Number.isSafeInteger(id)) return null;
+  const name = typeof params.recipeName === "string" ? params.recipeName.trim() : "";
+  return { id, name: name || untitled };
+}
+
 export default function NewBrewScreen() {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -45,10 +56,13 @@ export default function NewBrewScreen() {
   const { session } = useSession();
   const queryClient = useQueryClient();
   const online = useIsOnline();
+  // A recipe page (another brewer's public recipe) opens this for one recipe.
+  const params = useLocalSearchParams<{ recipeId?: string; recipeName?: string }>();
+  const preset = presetRecipe(params, t("untitledRecipe"));
 
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<NewBrewRecipeOption | null>(null);
-  const [nameDraft, setNameDraft] = useState("");
+  const [selected, setSelected] = useState<NewBrewRecipeOption | null>(preset);
+  const [nameDraft, setNameDraft] = useState(preset?.name ?? "");
   const [failure, setFailure] = useState<CreateFailure | null>(null);
   // A second tap before the first request settles must not start a second brew.
   const inFlight = useRef(false);
@@ -56,7 +70,7 @@ export default function NewBrewScreen() {
   const recipesQuery = useQuery({
     queryKey: ["recipes", session?.id],
     queryFn: () => apiClient.listRecipes(),
-    enabled: Boolean(session),
+    enabled: Boolean(session) && !preset,
     select: (recipes): NewBrewRecipeOption[] =>
       recipes.map((recipe) => ({
         id: recipe.id,
@@ -164,13 +178,17 @@ export default function NewBrewScreen() {
           accessibilityRole="button"
           disabled={busy}
           onPress={() => {
+            if (preset) {
+              router.back();
+              return;
+            }
             setSelected(null);
             setFailure(null);
           }}
           style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
         >
           <Text style={styles.textButtonLabel}>
-            {t("mobileBrews.newBrew.chooseAnother")}
+            {preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")}
           </Text>
         </Pressable>
       </ScrollView>

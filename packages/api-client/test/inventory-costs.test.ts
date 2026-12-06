@@ -40,3 +40,26 @@ test("inventory cost routes preserve owner-only mixed totals and explicit exclus
   ]);
   assert.deepEqual(JSON.parse(seen[4][1].body!), { action: "recalculate", operation_id: id });
 });
+
+test("public recipe cost summary reads only the owner's shared totals", async () => {
+  const summary = {
+    basis: "recipe_estimate", totals: [{ currency: "USD", amount: 18.5 }], complete: true,
+    mixed_currencies: false, per_liter: 0.98, volume_liters: 18.9, per_bottle: null,
+    missing: { unmatched: 0, unpriced: 0, ambiguous: 0, incompatible: 0 }
+  };
+  const bodies: unknown[] = [{ summary }, { summary: null }, { summary: { totals: "18.50" } }];
+  const seen: string[] = [];
+  const api = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url) => {
+      const { pathname, search } = new URL(url);
+      seen.push(`${pathname}${search}`);
+      return { ok: true, status: 200, json: async () => bodies.shift() };
+    }
+  });
+  assert.deepEqual((await api.getPublicRecipeCostSummary(42))?.totals, summary.totals);
+  // The brewer shares no totals, or the recipe is private.
+  assert.equal(await api.getPublicRecipeCostSummary(42), null);
+  await assert.rejects(api.getPublicRecipeCostSummary(42), MeadToolsContractError);
+  assert.deepEqual(seen, Array(3).fill("/api/recipes/42/costs?public=true"));
+});

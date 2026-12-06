@@ -35,8 +35,8 @@ export function mergePublicRecipePages(pages: readonly Pick<PublicRecipesPageRes
 }
 
 /** The owner's public username, or `null` to show "Anonymous" like the web. */
-export function publicRecipeAuthor(recipe: Pick<PublicRecipe, "public_username">) {
-  const name = recipe.public_username.trim();
+export function publicRecipeAuthor(recipe: { public_username: string | null }) {
+  const name = recipe.public_username?.trim() ?? "";
   return name || null;
 }
 

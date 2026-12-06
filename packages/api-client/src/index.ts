@@ -34,6 +34,7 @@ import {
   inventoryCostExclusionsResponseSchema,
   inventoryCurrencyResponseSchema,
   recipeCostResponseSchema,
+  publicCostSummaryResponseSchema,
   updateBrewCostRequestBodySchema,
   updateInventoryCostExclusionsRequestBodySchema,
   updateInventoryCurrencyRequestBodySchema,
@@ -102,6 +103,7 @@ import {
   type InventoryCostExclusionsResponse,
   type InventoryCurrencyResponse,
   type RecipeCostResponse,
+  type PublicCostSummary,
   type UpdateBrewCostRequestBody,
   type UpdateInventoryCostExclusionsRequestBody,
   type UpdateInventoryCurrencyRequestBody,
@@ -1115,6 +1117,15 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     async getRecipeCosts(recipeId: number): Promise<RecipeCostResponse> {
       const body = await request(`/api/recipes/${encodeURIComponent(recipeId)}/costs`, { method: "GET" });
       return parseInventoryPayload(recipeCostResponseSchema, body, "Recipe cost estimate");
+    },
+
+    /**
+     * The cost totals the owner of a public recipe chose to share, or null
+     * when they share none or the recipe is private. Never lines or prices.
+     */
+    async getPublicRecipeCostSummary(recipeId: number): Promise<PublicCostSummary | null> {
+      const body = await request(`/api/recipes/${encodeURIComponent(recipeId)}/costs?public=true`, { method: "GET" });
+      return parseInventoryPayload(publicCostSummaryResponseSchema, body, "Public recipe cost summary").summary;
     },
 
     async getEquipment(): Promise<EquipmentOverviewResponse> {

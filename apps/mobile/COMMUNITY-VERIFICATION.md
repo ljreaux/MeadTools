@@ -27,8 +27,36 @@ Not covered:
 - A cover on another account's public recipe: both test covers belong to
   the signed-in account. The list reads every cover with `public=true`, the
   same request it would send for another brewer's recipe.
-- Opening another brewer's recipe still shows the "unavailable" screen; the
-  public recipe page is [#636](https://github.com/ljreaux/MeadTools/issues/636).
+- Opening another brewer's recipe: covered by
+  [#636](https://github.com/ljreaux/MeadTools/issues/636) below.
 - On iOS, changing the text size while the Public list is open left the rows
   already on screen at the old size until the list was reopened (seen once
   before the mugs started following text size; not rechecked).
+
+## View a public recipe ([#636](https://github.com/ljreaux/MeadTools/issues/636))
+
+December 6, 2026. Same setup as #635: both development clients signed in to a
+local test account, against the local development server and database. Two
+recipes from other accounts were used: **Mobile Recovered** (public, no public
+username, with a test cover) and **Avalon's Oath** by BraveNewTarkil (public,
+no cover). The local web app's recipe page was open for comparison.
+
+| Check | Result |
+| --- | --- |
+| Public view | Pass on both. Another account's public recipe opens read-only: name, "by BraveNewTarkil" (or **by Anonymous** when the brewer has no public username), the rating mugs, then **Save a Copy of this Recipe** and **Create brew**. Edit, PDF and the owner's cost card are not shown; the issue keeps PDF print and share on owned recipes, and the server's PDF route only serves the owner. |
+| Same values as the web | Pass on both. iOS, Mobile Recovered: OG 1.101, FG 0.996, 13.98% ABV, finished 0.996, 6.039 gal, the same as the web. Android, Avalon's Oath: 1.231 gal, OG 1.093, FG 0.996, finished (backsweetened) 1.014, 10.16% ABV, matching the web page's recipe PDF. Ingredients, nutrients, stabilizers, additives and notes all show. |
+| Cover | Pass on iOS. Mobile Recovered shows its cover banner; the server log showed `cover?public=true` and `images/{id}?public=true`. Avalon's Oath has no cover and shows none. |
+| Shared cost totals | Pass on iOS. With the owner's **share cost summary** turned on for the test (turned off again afterwards), the recipe showed the shared cost card read from `costs?public=true` (**No priced ingredients**, Incomplete, with the help text, since the owner has no prices). With it off, no cost card shows. |
+| Save a copy | Pass on both. **Save a Copy of this Recipe** opens the builder as **Recipe copy**, with a card saying it is an unsaved copy of a recipe by the brewer (or Anonymous) and that edits stay on the device; the results match the original. On iOS, **Save** opened the save form with the recipe's name; saved as private, the copy opened as the account's own private recipe (with Edit and PDF), saved to the account (seen in the database). |
+| Create brew | Pass on both. **Create brew** opens the new-brew screen at the confirm step, **Create a brew from Avalon's Oath.**, with the name filled in. iOS: **Start** created batch 1 for the signed-in account (seen in the database) and opened the brew. Android: **Cancel** went back to the recipe. |
+| Private recipe | Pass on iOS. Opening another account's private recipe by link shows **This recipe is private or no longer available.** |
+
+Checks: Mobile tests (199), Mobile typecheck and lint, i18n tests, `@meadtools/api-client` tests (46) and typecheck, and the iOS and Android exports all pass.
+
+Not covered:
+
+- Shared cost totals with priced ingredients: the test owner has no
+  inventory prices. The card uses the same totals as the owner's cost card.
+- Ratings, public brews and comments on the recipe page are
+  [#637](https://github.com/ljreaux/MeadTools/issues/637) to
+  [#639](https://github.com/ljreaux/MeadTools/issues/639).
