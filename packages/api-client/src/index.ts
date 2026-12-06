@@ -73,6 +73,7 @@ import {
   getRecipeResponseSchema,
   publicRecipeBrewResponseSchema,
   publicRecipeBrewsResponseSchema,
+  rateRecipeResponseSchema,
   publicRecipesPageResponseSchema,
   recipePdfResponseSchema,
   type RecipePdfQueryParams,
@@ -107,6 +108,7 @@ import {
   type RecipeCostResponse,
   type PublicBrewDetailResponse,
   type PublicBrewListItemResponse,
+  type RateRecipeResponse,
   type PublicCostSummary,
   type UpdateBrewCostRequestBody,
   type UpdateInventoryCostExclusionsRequestBody,
@@ -665,6 +667,25 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
         throw new MeadToolsContractError("Public recipe brews response does not match the MeadTools API contract", body);
       }
       return parsed.data.brews;
+    },
+
+    /**
+     * Rates another brewer's recipe 1 to 5 mugs, or changes the account's
+     * rating. Returns the recipe's new average, count and this rating.
+     */
+    async rateRecipe(recipeId: number, rating: number): Promise<RateRecipeResponse["rating"]> {
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        throw new RangeError("A recipe rating is a whole number of mugs from 1 to 5");
+      }
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/ratings`, {
+        method: "POST",
+        body: JSON.stringify({ rating })
+      });
+      const parsed = rateRecipeResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe rating response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.rating;
     },
 
     /** One public brew's read-only tracker data; 404 once it is private or removed. */

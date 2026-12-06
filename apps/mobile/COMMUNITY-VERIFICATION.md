@@ -96,3 +96,32 @@ Not covered:
 - Opening a `meadtools://recipes/{id}` link while a different recipe was
   already open in the Recipes tab showed the open recipe (seen once on iOS
   during this test; the shared brew's recipe link was not affected).
+
+## Ratings ([#638](https://github.com/ljreaux/MeadTools/issues/638))
+
+December 6, 2026. Same setup as #635 to #637. Both development clients were
+signed in to the same local test account; the local web app was signed in to
+a second local account. **First Traditional Mead** by oziggle (public, no
+ratings, recipe activity emails off) was rated, and the test ratings were
+deleted afterwards so the recipe has no ratings again.
+
+| Check | Result |
+| --- | --- |
+| Rating card | Pass on both. Under the recipe's mugs, **Leave a rating** with "Choose 1 to 5 mugs, then save. You can change your rating later.", five mugs and **Save rating**, which stays disabled until a different rating is chosen. |
+| Rate | Pass on iOS. Choosing 4 mugs and saving showed **Saving rating…**, then **Thanks for your 4 mug rating.**; the recipe's mugs changed to 4.0 with **(1)** and the card to **Your rating**, "You rated this recipe 4 mugs. Choose again to change it." The database had one rating of 4 from the account. |
+| Change a rating | Pass on Android. The rating saved on iOS showed as selected. Changing it to 2 mugs kept the count at **(1)** and moved the average to 2.0 (the database row was updated, not added). |
+| Same values as the web | Pass. The web recipe page read "Average 2.0 out of 5 from 1 rating". After the second account rated 5 mugs on the web ("Average 3.5 out of 5 from 2 ratings"), Mobile read **Average 3.5 out of 5 from 2 ratings** with the account's 2 mugs still selected. |
+| Offline, Android | Pass. In airplane mode, saving 4 mugs showed **You're offline. Connect to save your rating.** and kept the 4 mugs chosen; back online, **Save rating** saved it and the average read 4.5 from 2 ratings at once. |
+| Owner | Pass on iOS. On the account's own public recipe the mugs show the average (4.0, **(1)**, as on the web's owner page) and there is no rating card: owners don't rate their own recipes. |
+| Screen readers | Pass on Android (accessibility tree read with uiautomator): each mug is a radio button labelled "1 mug" to "5 mugs", the account's rating is checked, Save is disabled until the choice changes, and the recipe's mugs read "Average 3.5 out of 5 from 2 ratings". The success message is sent as a screen reader announcement and sits in a polite live region. iOS uses the same roles and labels. |
+
+Checks: Mobile tests (205), Mobile typecheck and lint, i18n tests, `@meadtools/api-client` tests (50) and typecheck, and the iOS and Android exports all pass.
+
+Not covered:
+
+- VoiceOver and TalkBack were not run with the screen reader on; the
+  Android accessibility tree was checked instead, and iOS shares the same
+  roles, labels and states.
+- A group label for the five mugs: React Native does not expose a label on
+  a container that is not itself focusable, so the card's heading and hint
+  give the mugs their context instead.

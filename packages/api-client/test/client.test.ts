@@ -913,3 +913,29 @@ test("brew image errors keep the server's error code", async () => {
     (error: unknown) => error instanceof MeadToolsApiError && error.status === 403 && (error.body as { code?: string }).code === "PREMIUM_REQUIRED"
   );
 });
+
+test("rates a recipe 1 to 5 mugs and returns its new average and count", async () => {
+  const calls: Array<{ method?: string; path: string; body: unknown }> = [];
+  const bodies: unknown[] = [
+    { rating: { recipe_id: 42, averageRating: 4.5, numberOfRatings: 2, userRating: 5 } },
+    { rating: { recipe_id: 42, averageRating: "4.5" } }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      calls.push({ method: init.method, path: new URL(url).pathname, body: JSON.parse(String(init.body)) });
+      return { ok: true, status: 201, json: async () => bodies.shift() };
+    }
+  });
+
+  assert.deepEqual(await client.rateRecipe(42, 5), { recipe_id: 42, averageRating: 4.5, numberOfRatings: 2, userRating: 5 });
+  await assert.rejects(client.rateRecipe(42, 4), MeadToolsContractError);
+  // Only whole mugs from 1 to 5 reach the server.
+  for (const rating of [0, 6, 2.5, Number.NaN]) {
+    await assert.rejects(client.rateRecipe(42, rating), RangeError);
+  }
+  assert.deepEqual(calls, [
+    { method: "POST", path: "/api/recipes/42/ratings", body: { rating: 5 } },
+    { method: "POST", path: "/api/recipes/42/ratings", body: { rating: 4 } }
+  ]);
+});

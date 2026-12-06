@@ -22,7 +22,7 @@ const MUG_FILL_PATHS = [MUG_PATHS[3], "M5 8h12v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z
 /** Mugs grow with larger text, up to twice their size, so they stay readable beside it. */
 const MUG_MAX_SCALE = 2;
 
-function Mug({ color, size, filled = false }: { color: string; size: number; filled?: boolean }) {
+export function Mug({ color, size, filled = false }: { color: string; size: number; filled?: boolean }) {
   return (
     <Svg fill="none" height={size} stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} viewBox="0 0 24 24" width={size}>
       {filled ? MUG_FILL_PATHS.map((d) => <Path d={d} fill={color} fillOpacity={0.35} key={`fill-${d}`} stroke="none" />) : null}

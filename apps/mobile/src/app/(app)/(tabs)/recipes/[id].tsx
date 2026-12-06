@@ -27,6 +27,7 @@ import { useApiClient, useSession } from "@/providers/app-providers";
 import { BuilderButton } from "@/recipes/builder-ui";
 import { PublicRecipeBrews } from "@/recipes/public-recipe-brews";
 import { publicRecipeAuthor } from "@/recipes/public-recipes";
+import { RateRecipe } from "@/recipes/rate-recipe";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { copiedRecipeDraft, recipeCopyKey } from "@/recipes/recipe-copy";
 import { summarizeDerivedRecipe } from "@/recipes/recipe-summary";
@@ -72,6 +73,8 @@ export default function RecipeDetailScreen() {
             <Text style={[styles.pill, ownedRecipe.private && styles.pillPrivate]}>
               {t(ownedRecipe.private ? "brews.visibility.private" : "brews.visibility.public")}
             </Text>
+            {/* As on the web's owner page: the average, but owners don't rate their own recipes. */}
+            <RatingMugs average={ownedRecipe.averageRating ?? 0} count={ownedRecipe.ratings.length} size={20} />
           </View>
           {ownedRecipe.cover_image_id !== null ? (
             <RecipeCover
@@ -128,6 +131,7 @@ function PublicRecipeDetails({ recipe }: { recipe: RecipeSource }) {
         </Text>
         <RatingMugs average={recipe.averageRating ?? 0} count={recipe.ratings.length} size={20} />
       </View>
+      <RateRecipe recipe={recipe} />
       {recipe.cover_image_id ? (
         <RecipeCover
           key={`${recipe.id}:${recipe.cover_image_id}`}

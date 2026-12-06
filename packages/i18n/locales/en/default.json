@@ -2374,7 +2374,17 @@
     "copy": {
       "title": "Recipe copy",
       "unsaved": "This is an unsaved copy of a recipe by {{public_username}}. Review and edit it below, then save it to your account. Your edits stay on this device, so you can come back to them from the recipe's page."
-    }
+    },
+    "rateTitle": "Your rating",
+    "rateHint": "Choose 1 to 5 mugs, then save. You can change your rating later.",
+    "mugs_one": "{{count}} mug",
+    "mugs_other": "{{count}} mugs",
+    "yourRating_one": "You rated this recipe {{count}} mug. Choose again to change it.",
+    "yourRating_other": "You rated this recipe {{count}} mugs. Choose again to change it.",
+    "saveRating": "Save rating",
+    "savingRating": "Saving rating…",
+    "rateError": "Could not save your rating. Try again.",
+    "rateOffline": "You're offline. Connect to save your rating."
   },
   "mobileNav": {
     "brews": "Brews",
