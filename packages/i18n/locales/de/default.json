@@ -2721,6 +2721,31 @@
                         ]
                     }
                 }
+            },
+            "2026-12-07": {
+                "title": "Veröffentlichung Dezember 2026",
+                "summary": "Verfolge fertiges Met von der Abfüllung bis zur Lagerung, personalisiere gespeicherte Rezepte und Ansätze mit Premium-Covern und erkunde die BJCP-Met-Richtlinien 2026 im neuen Style Helper.",
+                "products": {
+                    "web": {
+                        "items": [
+                            "Füge fertiges Met dem Inventar hinzu, wenn du eine Abfüllung erfasst. Verfolge Flaschengrößen, Lagerorte und Etiketten, damit du findest, was du abgefüllt hast.",
+                            "Mit Premium kannst du gespeicherten Rezepten und Ansätzen Coverbilder hinzufügen, Zutatpreise erfassen und diese nutzen, um Rezept- und Ansatzkosten abzuschätzen.",
+                            "Füge MeadTools mit einem aktualisierten App-Symbol zu deinem Startbildschirm hinzu. Mehrere Rechner haben außerdem verbesserte Layouts auf Deutsch.",
+                            "Öffne den BJCP Met Style Helper direkt aus MeadTools, um die Richtlinien von 2015 und 2026 zu erkunden."
+                        ]
+                    },
+                    "chat": {
+                        "items": [
+                            "Hosted Chat ist jetzt für berechtigte, aktive Konten allgemein verfügbar. Dieses Update verbessert den Nachrichten-Editor auf Smartphones und fügt eine Vollbildansicht sowie eine Schaltfläche zum erneuten Senden hinzu.",
+                            "Hosted Chat zeigt klarere Meldungen, wenn eine Unterhaltung ihr Kontextlimit erreicht, und geht besser mit fehlgeschlagenen Rezeptsuchen um."
+                        ]
+                    },
+                    "api": {
+                        "items": [
+                            "Die öffentliche BJCP-API stellt jetzt die Met-Stil- und Zutatenkataloge 2026 bereit, einschließlich Stilreferenzen und Anforderungen an Einträge."
+                        ]
+                    }
+                }
             }
         }
     },
