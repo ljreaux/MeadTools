@@ -1,4 +1,9 @@
 import prisma from "../prisma";
+import {
+  commentPageOrderBy,
+  commentPageQuery,
+  splitCommentPage
+} from "../comment-page-cursor";
 import { logRecipeActivity } from "./activityEmailUpdates";
 
 function sanitizeRating(n: number): 1 | 2 | 3 | 4 | 5 {
@@ -329,12 +334,11 @@ export async function listRootCommentsForRecipe(opts: {
     parent_id: null as null
   };
 
-  const [raw, totalCount] = await Promise.all([
+  const [fetched, totalCount] = await Promise.all([
     prisma.comments.findMany({
       where,
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      orderBy: [{ created_at: order }],
+      ...commentPageQuery(cursor, limit),
+      orderBy: commentPageOrderBy(order),
       select: {
         id: true,
         recipe_id: true,
@@ -358,11 +362,7 @@ export async function listRootCommentsForRecipe(opts: {
     prisma.comments.count({ where })
   ]);
 
-  let nextCursor: string | null = null;
-  if (raw.length > limit) {
-    nextCursor = raw[limit]!.id;
-    raw.splice(limit);
-  }
+  const { rows: raw, nextCursor } = splitCommentPage(fetched, limit);
 
   const data: RootCommentRow[] = raw.map((c) => {
     const masked = maskCommentForDeleted(c);
@@ -424,12 +424,11 @@ export async function listRepliesForParent(opts: {
     parent_id
   };
 
-  const [raw, totalCount] = await Promise.all([
+  const [fetched, totalCount] = await Promise.all([
     prisma.comments.findMany({
       where,
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      orderBy: [{ created_at: order }],
+      ...commentPageQuery(cursor, limit),
+      orderBy: commentPageOrderBy(order),
       select: {
         id: true,
         recipe_id: true,
@@ -453,11 +452,7 @@ export async function listRepliesForParent(opts: {
     prisma.comments.count({ where })
   ]);
 
-  let nextCursor: string | null = null;
-  if (raw.length > limit) {
-    nextCursor = raw[limit]!.id;
-    raw.splice(limit);
-  }
+  const { rows: raw, nextCursor } = splitCommentPage(fetched, limit);
 
   const data: ReplyRow[] = raw.map((c) => ({
     id: c.id,
