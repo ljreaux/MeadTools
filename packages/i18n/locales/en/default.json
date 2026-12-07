@@ -512,6 +512,31 @@
       "api": "API and integrations"
     },
     "entries": {
+      "2026-12-07": {
+        "title": "December 2026 release",
+        "summary": "Track finished mead from bottling to storage, personalize saved recipes and brews with Premium covers, and explore the 2026 BJCP mead guidelines in the new Style Helper.",
+        "products": {
+          "web": {
+            "items": [
+              "Add finished mead to inventory when you record a bottling. Track bottle sizes, storage locations, and labels so you can find what you bottled.",
+              "With Premium, add cover images to saved recipes and brews, track ingredient prices, and use them to estimate recipe and brew costs.",
+              "Add MeadTools to your home screen with an updated app icon. Several calculators also have improved layouts in German.",
+              "Open the BJCP Mead Style Helper directly from MeadTools to explore the 2015 and 2026 guidelines."
+            ]
+          },
+          "chat": {
+            "items": [
+              "Hosted Chat is generally available to eligible active accounts. This update improves the message composer on phones and adds a full-screen view and a retry option.",
+              "Hosted Chat gives clearer messages when a conversation reaches its context limit and handles recipe search failures more gracefully."
+            ]
+          },
+          "api": {
+            "items": [
+              "The public BJCP API now serves the 2026 mead style and ingredient catalogs, including style references and entry requirements."
+            ]
+          }
+        }
+      },
       "2026-10-05": {
         "title": "October 2026 initial release",
         "summary": "This release improves brew tracking and account controls on the web, adds a release-note archive, and updates the MeadTools API.",
