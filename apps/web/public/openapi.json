@@ -13599,6 +13599,11 @@
           "activityEmailsEnabled": {
             "type": "boolean"
           },
+          "cover_image_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "users": {
             "allOf": [
               {

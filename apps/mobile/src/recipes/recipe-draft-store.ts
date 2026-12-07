@@ -19,6 +19,8 @@ export type RecipeDraftDetails = {
   assumptions: string[];
   /** The draft's `advanced` flag, kept when it is saved, as on the web. */
   advanced?: boolean;
+  /** Set when the draft is an unsaved copy of another brewer's public recipe. */
+  copyOf?: { recipeId: number; author: string | null };
 };
 
 /** An opened recipe draft and the builder data with its edits. */
@@ -49,7 +51,7 @@ const editPath = (account: OutboxAccount, recipeId: number) =>
 const editTempPath = (account: OutboxAccount, recipeId: number) =>
   [`v${VERSION}`, outboxAccountKey(account), `recipe-${recipeId}.json.tmp`];
 /** Draft keys come from `recipeDraftKey`; anything else is refused. */
-const DRAFT_KEY = /^(?:mcp|link)-[A-Za-z0-9-]{1,64}$/;
+const DRAFT_KEY = /^(?:(?:mcp|link)-[A-Za-z0-9-]{1,64}|copy-[1-9][0-9]{0,15})$/;
 const openedDraftPath = (account: OutboxAccount, key: string) => {
   if (!DRAFT_KEY.test(key)) throw new Error("Invalid recipe draft key");
   return [`v${VERSION}`, outboxAccountKey(account), `draft-${key}.json`];
@@ -132,7 +134,8 @@ export function createRecipeDraftStore(fileSystem: OutboxFileSystem): RecipeDraf
         typeof details.name !== "string" ||
         !strings(details.warnings) ||
         !strings(details.assumptions) ||
-        (details.advanced !== undefined && typeof details.advanced !== "boolean")
+        (details.advanced !== undefined && typeof details.advanced !== "boolean") ||
+        (details.copyOf !== undefined && !copySource(details.copyOf))
       ) {
         return null;
       }
@@ -150,4 +153,10 @@ export function createRecipeDraftStore(fileSystem: OutboxFileSystem): RecipeDraf
       await fileSystem.remove(openedDraftPath(account, key));
     }
   };
+}
+
+function copySource(value: unknown): value is NonNullable<RecipeDraftDetails["copyOf"]> {
+  if (!value || typeof value !== "object") return false;
+  const { recipeId, author } = value as { recipeId?: unknown; author?: unknown };
+  return Number.isSafeInteger(recipeId) && (recipeId as number) > 0 && (author === null || typeof author === "string");
 }

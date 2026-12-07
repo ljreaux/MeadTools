@@ -34,6 +34,7 @@ import {
   inventoryCostExclusionsResponseSchema,
   inventoryCurrencyResponseSchema,
   recipeCostResponseSchema,
+  publicCostSummaryResponseSchema,
   updateBrewCostRequestBodySchema,
   updateInventoryCostExclusionsRequestBodySchema,
   updateInventoryCurrencyRequestBodySchema,
@@ -70,6 +71,14 @@ import {
   deleteBrewEntrySuccessResponseSchema,
   deleteBrewSuccessResponseSchema,
   getRecipeResponseSchema,
+  publicRecipeBrewResponseSchema,
+  publicRecipeBrewsResponseSchema,
+  rateRecipeResponseSchema,
+  createRecipeCommentResponseSchema,
+  deleteRecipeCommentResponseSchema,
+  recipeCommentsPageResponseSchema,
+  updateRecipeCommentResponseSchema,
+  publicRecipesPageResponseSchema,
   recipePdfResponseSchema,
   type RecipePdfQueryParams,
   inventoryOverviewResponseSchema,
@@ -101,6 +110,13 @@ import {
   type InventoryCostExclusionsResponse,
   type InventoryCurrencyResponse,
   type RecipeCostResponse,
+  type PublicBrewDetailResponse,
+  type PublicBrewListItemResponse,
+  type RateRecipeResponse,
+  type DeleteRecipeCommentResponse,
+  type RecipeCommentResponse,
+  type RecipeCommentsPageResponse,
+  type PublicCostSummary,
   type UpdateBrewCostRequestBody,
   type UpdateInventoryCostExclusionsRequestBody,
   type UpdateInventoryCurrencyRequestBody,
@@ -151,6 +167,7 @@ import {
   type UpdateInventoryStockRequestBody,
   type LoginRequestBody,
   type LoginSuccessResponse,
+  type PublicRecipesPageResponse,
   type RecipeDataV2Input,
   type RecipeDerivedStateResponseBody,
   type RefreshTokenRequestBody,
@@ -257,6 +274,26 @@ async function requestHeaders(options: MeadToolsApiClientOptions) {
   }
 
   return headers;
+}
+
+/** Page options for a recipe's comments or replies; the server allows 1 to 100 per page. */
+export type RecipeCommentPageInput = { limit?: number; cursor?: string | null; order?: "asc" | "desc" };
+
+function commentPageQuery(input: RecipeCommentPageInput) {
+  const params = new URLSearchParams();
+  if (input.limit !== undefined) params.set("limit", String(input.limit));
+  if (input.cursor) params.set("cursor", input.cursor);
+  if (input.order) params.set("order", input.order);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+function parseCommentsPage(body: unknown): RecipeCommentsPageResponse {
+  const parsed = recipeCommentsPageResponseSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new MeadToolsContractError("Recipe comments response does not match the MeadTools API contract", body);
+  }
+  return parsed.data;
 }
 
 function parseHydrometerResponse<T>(schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } }, value: unknown): T {
@@ -629,8 +666,144 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       return parsed.data;
     },
 
-    async getRecipeCover(recipeId: number) {
-      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/cover`, {
+    /**
+     * One page of public recipes, newest first, optionally narrowed by recipe
+     * name or owner username. Pages start at 1; the server allows 1 to 50
+     * recipes per page and returns an empty page past the end.
+     */
+    async listPublicRecipes(input: { page?: number; limit?: number; query?: string } = {}): Promise<PublicRecipesPageResponse> {
+      const params = new URLSearchParams();
+      if (input.page !== undefined) params.set("page", String(input.page));
+      if (input.limit !== undefined) params.set("limit", String(input.limit));
+      const search = input.query?.trim();
+      if (search) params.set("query", search);
+      const query = params.toString();
+      const body = await request(`/api/recipes/public${query ? `?${query}` : ""}`, { method: "GET" });
+      const parsed = publicRecipesPageResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Public recipes response does not match the MeadTools API contract", body);
+      }
+      return parsed.data;
+    },
+
+    /** Brews their owners made public on a public recipe; empty for a private recipe. */
+    async listPublicRecipeBrews(recipeId: number): Promise<PublicBrewListItemResponse[]> {
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/brews`, { method: "GET" });
+      const parsed = publicRecipeBrewsResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Public recipe brews response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.brews;
+    },
+
+    /**
+     * Rates another brewer's recipe 1 to 5 mugs, or changes the account's
+     * rating. Returns the recipe's new average, count and this rating.
+     */
+    async rateRecipe(recipeId: number, rating: number): Promise<RateRecipeResponse["rating"]> {
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        throw new RangeError("A recipe rating is a whole number of mugs from 1 to 5");
+      }
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/ratings`, {
+        method: "POST",
+        body: JSON.stringify({ rating })
+      });
+      const parsed = rateRecipeResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe rating response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.rating;
+    },
+
+    /**
+     * One page of a recipe's top-level comments, oldest first unless
+     * `order` is "desc". Deleted comments stay in the list with empty text.
+     * `totalCount` counts the top-level comments; pass `nextCursor` back as
+     * `cursor` for the next page.
+     */
+    async listRecipeComments(
+      recipeId: number,
+      input: RecipeCommentPageInput = {}
+    ): Promise<RecipeCommentsPageResponse> {
+      const body = await request(
+        `/api/recipes/${encodeURIComponent(String(recipeId))}/comments/roots${commentPageQuery(input)}`,
+        { method: "GET" }
+      );
+      return parseCommentsPage(body);
+    },
+
+    /** One page of the replies to a recipe comment, in the same shape and order options. */
+    async listRecipeCommentReplies(
+      recipeId: number,
+      commentId: string,
+      input: RecipeCommentPageInput = {}
+    ): Promise<RecipeCommentsPageResponse> {
+      const body = await request(
+        `/api/recipes/${encodeURIComponent(String(recipeId))}/comments/${encodeURIComponent(commentId)}/replies${commentPageQuery(input)}`,
+        { method: "GET" }
+      );
+      return parseCommentsPage(body);
+    },
+
+    /** Posts a comment on a recipe as the account, or a reply when `parentId` is given. */
+    async createRecipeComment(
+      recipeId: number,
+      input: { comment: string; parentId?: string | null }
+    ): Promise<RecipeCommentResponse> {
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/comments`, {
+        method: "POST",
+        body: JSON.stringify({ comment: input.comment, parent_id: input.parentId ?? null })
+      });
+      const parsed = createRecipeCommentResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe comment response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.comment;
+    },
+
+    /** Changes the text of one of the account's own comments. */
+    async updateRecipeComment(commentId: string, comment: string): Promise<RecipeCommentResponse> {
+      const body = await request(`/api/comments/${encodeURIComponent(commentId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ comment })
+      });
+      const parsed = updateRecipeCommentResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe comment response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.comment;
+    },
+
+    /** Deletes one of the account's own comments; its replies stay, under a placeholder. */
+    async deleteRecipeComment(commentId: string): Promise<DeleteRecipeCommentResponse["deleted"]> {
+      const body = await request(`/api/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" });
+      const parsed = deleteRecipeCommentResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe comment delete response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.deleted;
+    },
+
+    /** One public brew's read-only tracker data; 404 once it is private or removed. */
+    async getPublicRecipeBrew(recipeId: number, brewId: string): Promise<PublicBrewDetailResponse> {
+      const body = await request(
+        `/api/recipes/${encodeURIComponent(String(recipeId))}/brews/${encodeURIComponent(brewId)}`,
+        { method: "GET" }
+      );
+      const parsed = publicRecipeBrewResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Public recipe brew response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.brew;
+    },
+
+    /**
+     * The recipe's cover, or null. Pass `{ public: true }` for a recipe the
+     * account does not own; the server then checks current public visibility.
+     */
+    async getRecipeCover(recipeId: number, options: { public?: boolean } = {}) {
+      const query = options.public ? "?public=true" : "";
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/cover${query}`, {
         method: "GET"
       });
       const parsed = coverImageResponseSchema.safeParse(body);
@@ -640,10 +813,19 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       return parsed.data.image;
     },
 
-    async getRecipeImageAccess(recipeId: number, imageId: string) {
+    /** A short-lived URL for a recipe photo; `public` as for `getRecipeCover`. */
+    async getRecipeImageAccess(
+      recipeId: number,
+      imageId: string,
+      options: { public?: boolean; variant?: "image" | "thumbnail" } = {}
+    ) {
       const id = encodeURIComponent(String(recipeId));
       const image = encodeURIComponent(imageId);
-      const body = await request(`/api/recipes/${id}/images/${image}`, { method: "GET" });
+      const params = new URLSearchParams();
+      if (options.public) params.set("public", "true");
+      if (options.variant === "thumbnail") params.set("variant", "thumbnail");
+      const query = params.toString();
+      const body = await request(`/api/recipes/${id}/images/${image}${query ? `?${query}` : ""}`, { method: "GET" });
       const parsed = brewImageAccessResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Recipe image access response does not match the MeadTools API contract", body);
@@ -652,8 +834,9 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     },
 
     /** The brew's photos, whether new uploads are allowed, and the account's storage use. */
-    async listBrewImages(brewId: string) {
-      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/images`, { method: "GET" });
+    async listBrewImages(brewId: string, options: { public?: boolean } = {}) {
+      const query = options.public ? "?public=true" : "";
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/images${query}`, { method: "GET" });
       const parsed = brewImagesResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Brew images response does not match the MeadTools API contract", body);
@@ -692,9 +875,17 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     },
 
     /** A short-lived URL for one photo, as the full image or the gallery thumbnail. Never store it. */
-    async getBrewImageAccess(brewId: string, imageId: string, variant: "image" | "thumbnail" = "image") {
+    async getBrewImageAccess(
+      brewId: string,
+      imageId: string,
+      variant: "image" | "thumbnail" = "image",
+      options: { public?: boolean } = {}
+    ) {
+      const params = new URLSearchParams();
+      if (options.public) params.set("public", "true");
+      params.set("variant", variant);
       const body = await request(
-        `/api/brews/${encodeURIComponent(brewId)}/images/${encodeURIComponent(imageId)}?variant=${variant}`,
+        `/api/brews/${encodeURIComponent(brewId)}/images/${encodeURIComponent(imageId)}?${params}`,
         { method: "GET" }
       );
       const parsed = brewImageAccessResponseSchema.safeParse(body);
@@ -705,8 +896,9 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     },
 
     /** The brew's cover photo (or null) and whether the account may choose one. */
-    async getBrewCover(brewId: string) {
-      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/cover`, { method: "GET" });
+    async getBrewCover(brewId: string, options: { public?: boolean } = {}) {
+      const query = options.public ? "?public=true" : "";
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/cover${query}`, { method: "GET" });
       const parsed = coverImageResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Brew cover response does not match the MeadTools API contract", body);
@@ -1079,6 +1271,20 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     async getRecipeCosts(recipeId: number): Promise<RecipeCostResponse> {
       const body = await request(`/api/recipes/${encodeURIComponent(recipeId)}/costs`, { method: "GET" });
       return parseInventoryPayload(recipeCostResponseSchema, body, "Recipe cost estimate");
+    },
+
+    /**
+     * The cost totals the owner of a public recipe chose to share, or null
+     * when they share none or the recipe is private. Never lines or prices.
+     */
+    async getPublicRecipeCostSummary(recipeId: number): Promise<PublicCostSummary | null> {
+      const body = await request(`/api/recipes/${encodeURIComponent(recipeId)}/costs?public=true`, { method: "GET" });
+      return parseInventoryPayload(publicCostSummaryResponseSchema, body, "Public recipe cost summary").summary;
+    },
+
+    async getPublicBrewCostSummary(brewId: string): Promise<PublicCostSummary | null> {
+      const body = await request(`/api/brews/${encodeURIComponent(brewId)}/costs?public=true`, { method: "GET" });
+      return parseInventoryPayload(publicCostSummaryResponseSchema, body, "Public brew cost summary").summary;
     },
 
     async getEquipment(): Promise<EquipmentOverviewResponse> {

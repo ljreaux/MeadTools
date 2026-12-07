@@ -117,7 +117,13 @@ export default function RecipeBuilderScreen() {
     <>
       <Stack.Screen
         options={{
-          title: t(editing ? "mobileRecipes.editRecipe" : target.kind === "draft" ? "draftHandoff.title" : "recipeBuilder.homeHeading"),
+          title: t(
+            editing
+              ? "mobileRecipes.editRecipe"
+              : target.kind === "draft"
+                ? target.details.copyOf ? "mobileCommunity.copy.title" : "draftHandoff.title"
+                : "recipeBuilder.homeHeading"
+          ),
           headerRight: () => (
             <View style={{ alignItems: "center", flexDirection: "row" }}>
             <BuilderIconButton

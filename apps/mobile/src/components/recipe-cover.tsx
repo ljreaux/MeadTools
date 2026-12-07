@@ -10,22 +10,34 @@ import { radii } from "@meadtools/design-tokens";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
-export function RecipeCover({ recipeId, coverId }: { recipeId: number; coverId?: string }) {
+/**
+ * The recipe's cover banner. `publicView` reads another brewer's public
+ * recipe, as the web's public recipe page does; the server rechecks it.
+ */
+export function RecipeCover({
+  recipeId,
+  coverId,
+  publicView = false
+}: {
+  recipeId: number;
+  coverId?: string;
+  publicView?: boolean;
+}) {
   const api = useApiClient();
   const { session } = useSession();
   const { t } = useTranslation();
   const { colors, styles } = useRecipeStyles();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const cover = useQuery({
-    queryKey: ["recipe-cover", session?.id, recipeId, coverId],
+    queryKey: ["recipe-cover", session?.id, recipeId, coverId, publicView],
     gcTime: 0,
     staleTime: 0,
     retry: false,
     queryFn: async () => {
       try {
-        const image = await api.getRecipeCover(recipeId);
+        const image = await api.getRecipeCover(recipeId, { public: publicView });
         if (!image) return null;
-        const { url } = await api.getRecipeImageAccess(recipeId, image.id);
+        const { url } = await api.getRecipeImageAccess(recipeId, image.id, { public: publicView });
         return { url, caption: image.caption };
       } catch (error) {
         if (error instanceof MeadToolsApiError && error.status === 404) return null;

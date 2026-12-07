@@ -27,7 +27,7 @@ import Rating from "@/components/recipes/Rating";
 import { cn } from "@/lib/utils";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import PerPageSelect from "@/components/pagination/PerPageSelect";
-import { parseNumber } from "@/lib/utils/validateInput";
+import { listedRecipeGravities } from "@meadtools/core/recipe";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import type { RecipeData } from "@/types/recipeData";
@@ -60,43 +60,11 @@ interface Recipe {
 }
 
 function getOgFg(recipe: Recipe) {
-  // --- V2 path ---
-  if (recipe.dataV2) {
-    const fg = parseNumber(recipe.dataV2.fg);
-
-    const deltaSg = parseNumber(recipe.dataV2.nutrients?.inputs?.sg ?? "");
-
-    let OG = "N/A";
-    let FG = "N/A";
-
-    if (Number.isFinite(fg)) {
-      FG = fg.toFixed(3);
-    }
-
-    if (Number.isFinite(fg) && Number.isFinite(deltaSg)) {
-      const og = fg + (deltaSg - 1);
-      OG = og.toFixed(3);
-    }
-
-    return { OG, FG };
-  }
-
-  // --- legacy fallback ---
-  const raw = recipe.recipeData ?? "";
-  if (!raw) return { OG: "N/A", FG: "N/A" };
-
-  try {
-    const parsed = JSON.parse(raw);
-    const ogNum = parseNumber(parsed.OG);
-    const fgNum = parseNumber(parsed.FG);
-
-    return {
-      OG: Number.isFinite(ogNum) ? ogNum.toFixed(3) : "N/A",
-      FG: Number.isFinite(fgNum) ? fgNum.toFixed(3) : "N/A"
-    };
-  } catch {
-    return { OG: "N/A", FG: "N/A" };
-  }
+  const { og, fg } = listedRecipeGravities(recipe);
+  return {
+    OG: og === null ? "N/A" : og.toFixed(3),
+    FG: fg === null ? "N/A" : fg.toFixed(3)
+  };
 }
 
 type Props = {
