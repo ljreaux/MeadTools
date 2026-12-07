@@ -16,9 +16,11 @@ test("revision snapshots read the full committed npm lockfile", () => {
 
 const affected = (files, before = snapshot, after = snapshot) => isMobileQualityAffected(files, before, after);
 
-test("original #466 feature paths do not require mobile quality", () => {
+test("original #466 feature paths outside Mobile's workspaces do not require mobile quality", () => {
   // Original feature commit 5e7a8a4d1a8f0b631e4d812a5067492126f92b30,
-  // before the unrelated Expo dependency fixes were added.
+  // before the unrelated Expo dependency fixes were added. Its
+  // recipe-workflows paths are checked below: Mobile now opens recipe drafts
+  // through that package.
   assert.equal(affected([
     "apps/web/app/[locale]/recipe-draft/page.tsx",
     "apps/web/components/recipeBuilder/DraftRecipeBuilder.tsx",
@@ -28,11 +30,12 @@ test("original #466 feature paths do not require mobile quality", () => {
     "apps/web/lib/mcp/server.ts", "docs/mcp-recipe-draft-handoff.md",
     "packages/i18n/locales/en/default.json",
     "packages/recipe-agent/src/mcp-guidance.ts",
-    "packages/recipe-workflows/package.json",
-    "packages/recipe-workflows/src/draft-handoff.ts",
-    "packages/recipe-workflows/src/index.ts",
-    "packages/recipe-workflows/test/draft-handoff.test.ts",
   ]), false);
+});
+
+test("recipe-workflows changes require mobile quality once Mobile depends on it", () => {
+  assert.ok(mobileWorkspaces(snapshot).has("packages/recipe-workflows"));
+  assert.equal(affected(["packages/recipe-workflows/src/draft-handoff.ts"]), true);
 });
 
 test("mobile direct and transitive workspace changes retain coverage", () => {

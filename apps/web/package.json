@@ -53,6 +53,7 @@
     "@meadtools/inventory-domain": "*",
     "@meadtools/premium-domain": "*",
     "@meadtools/recipe-agent": "*",
+    "@meadtools/recipe-builder": "*",
     "@meadtools/recipe-workflows": "*",
     "@meadtools/schemas": "*",
     "@meadtools/wiki-knowledge": "*",

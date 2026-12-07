@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { calculateRecipeDerivedState, type RecipeDerivedState } from "@meadtools/core/derived";
 import { parseNumber } from "@meadtools/core/numeric";
 import { spacing } from "@meadtools/design-tokens";
+import type { RecipeBuilderData } from "@meadtools/recipe-builder";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 
 import { RecipeCosts } from "@/components/recipe-costs";
@@ -20,6 +22,8 @@ import {
   useRecipeStyles
 } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { BuilderButton } from "@/recipes/builder-ui";
+import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { summarizeDerivedRecipe } from "@/recipes/recipe-summary";
 import {
   catalogLabelKey,
@@ -67,7 +71,15 @@ export default function RecipeDetailScreen() {
               coverId={ownedRecipe.cover_image_id}
             />
           ) : null}
-          <RecipeContents storedData={ownedRecipe.dataV2} recipeId={ownedRecipe.id} />
+          <RecipeContents
+            storedData={ownedRecipe.dataV2}
+            recipeId={ownedRecipe.id}
+            details={{
+              name: ownedRecipe.name,
+              private: ownedRecipe.private,
+              notify: ownedRecipe.activityEmailsEnabled
+            }}
+          />
         </>
       ) : (
         <RecipeLoadStatus
@@ -81,9 +93,19 @@ export default function RecipeDetailScreen() {
   );
 }
 
-function RecipeContents({ storedData, recipeId }: { storedData: unknown; recipeId: number }) {
+function RecipeContents({
+  storedData,
+  recipeId,
+  details
+}: {
+  storedData: unknown;
+  recipeId: number;
+  details: { name: string; private: boolean; notify: boolean };
+}) {
   const { t } = useTranslation();
   const { styles } = useRecipeStyles();
+  const { startEditing } = useRecipeBuilder();
+  const [opening, setOpening] = useState(false);
   const parsed = recipeDataV2Schema.safeParse(storedData);
   if (!parsed.success) {
     return (
@@ -95,8 +117,21 @@ function RecipeContents({ storedData, recipeId }: { storedData: unknown; recipeI
 
   const data = parsed.data;
   const derived = calculateRecipeDerivedState(data);
+
+  async function edit() {
+    setOpening(true);
+    try {
+      // The builder edits the recipe as the contract reads it, like the web.
+      await startEditing({ id: recipeId, data: data as RecipeBuilderData, ...details });
+      router.push("/recipes/builder");
+    } finally {
+      setOpening(false);
+    }
+  }
+
   return (
     <>
+      <BuilderButton disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void edit()} primary />
       <RecipePdfActions recipeId={recipeId} />
       <RecipeTargets data={data} derived={derived} />
       <RecipeListSection

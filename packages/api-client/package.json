@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@meadtools/api-contract": "*"
+    "@meadtools/api-contract": "*",
+    "@meadtools/recipe-workflows": "*"
   },
   "devDependencies": {
     "@meadtools/core": "*",

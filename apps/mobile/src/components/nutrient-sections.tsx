@@ -117,11 +117,38 @@ export function GoFermResult({ calc }: Props) {
   );
 }
 
-export function BatchFields({ calc }: Props) {
+/**
+ * Volume, SG and fruit offset. In the recipe builder (`embedded`) the volume
+ * and SG follow the recipe and only the offset is edited, as on the web.
+ */
+export function BatchFields({ calc, embedded = false }: Props & { embedded?: boolean }) {
   const { t, locale } = useFormat();
   const { data, dispatch } = calc;
   const switchVolume = useUnitSwitch<"gal" | "lit">();
   const sg = parseNumber(data.inputs.sg);
+  const sugarBreak =
+    Number.isFinite(sg) && sg > 0 ? `${t("nuteResults.sb")}: ${formatCalculatorResult(locale, calcSb(sg), 3, true)}` : null;
+  const offsetField = (
+    <CalculatorField hint={embedded ? t("tipText.offsetPpm") : null} label={t("offset")}>
+      <DecimalInput label={t("offset")} onChangeText={(value) => dispatch({ type: "setOffsetPpm", value })} value={localizeDecimalText(locale, data.inputs.offsetPpm)} />
+    </CalculatorField>
+  );
+  if (embedded) {
+    const unit = t(data.inputs.volumeUnits === "gal" ? "units.gal" : "units.L");
+    const volume = parseNumber(data.inputs.volume);
+    return (
+      <>
+        <ResultCard
+          note={sugarBreak}
+          values={[
+            { label: t("nuteVolume"), value: Number.isFinite(volume) ? `${formatCalculatorResult(locale, volume, 3)} ${unit}` : null },
+            { label: t("nuteSgLabel"), value: Number.isFinite(sg) ? formatCalculatorResult(locale, sg, 3, true) : null }
+          ]}
+        />
+        {offsetField}
+      </>
+    );
+  }
   return (
     <>
       <CalculatorField label={t("nuteVolume")}>
@@ -150,15 +177,10 @@ export function BatchFields({ calc }: Props) {
           />
         </InputRow>
       </CalculatorField>
-      <CalculatorField
-        hint={Number.isFinite(sg) && sg > 0 ? `${t("nuteResults.sb")}: ${formatCalculatorResult(locale, calcSb(sg), 3, true)}` : null}
-        label={t("nuteSgLabel")}
-      >
+      <CalculatorField hint={sugarBreak} label={t("nuteSgLabel")}>
         <DecimalInput label={t("nuteSgLabel")} onChangeText={(value) => dispatch({ type: "setSg", value })} value={localizeDecimalText(locale, data.inputs.sg)} />
       </CalculatorField>
-      <CalculatorField label={t("offset")}>
-        <DecimalInput label={t("offset")} onChangeText={(value) => dispatch({ type: "setOffsetPpm", value })} value={localizeDecimalText(locale, data.inputs.offsetPpm)} />
-      </CalculatorField>
+      {offsetField}
     </>
   );
 }
