@@ -28,6 +28,7 @@ import { BuilderButton } from "@/recipes/builder-ui";
 import { PublicRecipeBrews } from "@/recipes/public-recipe-brews";
 import { publicRecipeAuthor } from "@/recipes/public-recipes";
 import { RateRecipe } from "@/recipes/rate-recipe";
+import { RecipeComments } from "@/recipes/recipe-comments-section";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { copiedRecipeDraft, recipeCopyKey } from "@/recipes/recipe-copy";
 import { summarizeDerivedRecipe } from "@/recipes/recipe-summary";
@@ -60,8 +61,11 @@ export default function RecipeDetailScreen() {
 
   return (
     <ScrollView
+      // The comment boxes stay above the keyboard.
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
       style={styles.screen}
     >
       {ownedRecipe ? (
@@ -225,8 +229,13 @@ function RecipeContents({
       />
       <RecipePlan data={data} recipe={derived} />
       {view.kind === "owned" ? <RecipeCosts recipeId={recipeId} /> : <PublicRecipeCosts recipeId={recipeId} />}
-      {/* Brews shared from this recipe, as on the web; a private recipe has none. */}
-      {view.kind === "public" || !view.details.private ? <PublicRecipeBrews recipeId={recipeId} /> : null}
+      {/* Brews shared from this recipe and its comments, as on the web; a private recipe has neither. */}
+      {view.kind === "public" || !view.details.private ? (
+        <>
+          <PublicRecipeBrews recipeId={recipeId} />
+          <RecipeComments recipeId={recipeId} />
+        </>
+      ) : null}
     </>
   );
 }

@@ -74,6 +74,10 @@ import {
   publicRecipeBrewResponseSchema,
   publicRecipeBrewsResponseSchema,
   rateRecipeResponseSchema,
+  createRecipeCommentResponseSchema,
+  deleteRecipeCommentResponseSchema,
+  recipeCommentsPageResponseSchema,
+  updateRecipeCommentResponseSchema,
   publicRecipesPageResponseSchema,
   recipePdfResponseSchema,
   type RecipePdfQueryParams,
@@ -109,6 +113,9 @@ import {
   type PublicBrewDetailResponse,
   type PublicBrewListItemResponse,
   type RateRecipeResponse,
+  type DeleteRecipeCommentResponse,
+  type RecipeCommentResponse,
+  type RecipeCommentsPageResponse,
   type PublicCostSummary,
   type UpdateBrewCostRequestBody,
   type UpdateInventoryCostExclusionsRequestBody,
@@ -267,6 +274,26 @@ async function requestHeaders(options: MeadToolsApiClientOptions) {
   }
 
   return headers;
+}
+
+/** Page options for a recipe's comments or replies; the server allows 1 to 100 per page. */
+export type RecipeCommentPageInput = { limit?: number; cursor?: string | null; order?: "asc" | "desc" };
+
+function commentPageQuery(input: RecipeCommentPageInput) {
+  const params = new URLSearchParams();
+  if (input.limit !== undefined) params.set("limit", String(input.limit));
+  if (input.cursor) params.set("cursor", input.cursor);
+  if (input.order) params.set("order", input.order);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+function parseCommentsPage(body: unknown): RecipeCommentsPageResponse {
+  const parsed = recipeCommentsPageResponseSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new MeadToolsContractError("Recipe comments response does not match the MeadTools API contract", body);
+  }
+  return parsed.data;
 }
 
 function parseHydrometerResponse<T>(schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } }, value: unknown): T {
@@ -686,6 +713,75 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
         throw new MeadToolsContractError("Recipe rating response does not match the MeadTools API contract", body);
       }
       return parsed.data.rating;
+    },
+
+    /**
+     * One page of a recipe's top-level comments, oldest first unless
+     * `order` is "desc". Deleted comments stay in the list with empty text.
+     * `totalCount` counts the top-level comments; pass `nextCursor` back as
+     * `cursor` for the next page.
+     */
+    async listRecipeComments(
+      recipeId: number,
+      input: RecipeCommentPageInput = {}
+    ): Promise<RecipeCommentsPageResponse> {
+      const body = await request(
+        `/api/recipes/${encodeURIComponent(String(recipeId))}/comments/roots${commentPageQuery(input)}`,
+        { method: "GET" }
+      );
+      return parseCommentsPage(body);
+    },
+
+    /** One page of the replies to a recipe comment, in the same shape and order options. */
+    async listRecipeCommentReplies(
+      recipeId: number,
+      commentId: string,
+      input: RecipeCommentPageInput = {}
+    ): Promise<RecipeCommentsPageResponse> {
+      const body = await request(
+        `/api/recipes/${encodeURIComponent(String(recipeId))}/comments/${encodeURIComponent(commentId)}/replies${commentPageQuery(input)}`,
+        { method: "GET" }
+      );
+      return parseCommentsPage(body);
+    },
+
+    /** Posts a comment on a recipe as the account, or a reply when `parentId` is given. */
+    async createRecipeComment(
+      recipeId: number,
+      input: { comment: string; parentId?: string | null }
+    ): Promise<RecipeCommentResponse> {
+      const body = await request(`/api/recipes/${encodeURIComponent(String(recipeId))}/comments`, {
+        method: "POST",
+        body: JSON.stringify({ comment: input.comment, parent_id: input.parentId ?? null })
+      });
+      const parsed = createRecipeCommentResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe comment response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.comment;
+    },
+
+    /** Changes the text of one of the account's own comments. */
+    async updateRecipeComment(commentId: string, comment: string): Promise<RecipeCommentResponse> {
+      const body = await request(`/api/comments/${encodeURIComponent(commentId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ comment })
+      });
+      const parsed = updateRecipeCommentResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe comment response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.comment;
+    },
+
+    /** Deletes one of the account's own comments; its replies stay, under a placeholder. */
+    async deleteRecipeComment(commentId: string): Promise<DeleteRecipeCommentResponse["deleted"]> {
+      const body = await request(`/api/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" });
+      const parsed = deleteRecipeCommentResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Recipe comment delete response does not match the MeadTools API contract", body);
+      }
+      return parsed.data.deleted;
     },
 
     /** One public brew's read-only tracker data; 404 once it is private or removed. */

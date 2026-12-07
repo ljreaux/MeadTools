@@ -125,3 +125,41 @@ Not covered:
 - A group label for the five mugs: React Native does not expose a label on
   a container that is not itself focusable, so the card's heading and hint
   give the mugs their context instead.
+
+## Comments and the visibility check ([#639](https://github.com/ljreaux/MeadTools/issues/639))
+
+December 6, 2026. Same setup as #635 to #638: both development clients were
+signed in to the same local test account (public username larry_r), and the
+local web app to a second local account with no public username. Test
+comments went on **First Traditional Mead** by oziggle (public, recipe
+activity emails off) and were deleted afterwards, so the recipe has no
+comments again and no activity rows were written.
+
+| Check | Result |
+| --- | --- |
+| Comments card | Pass on both. Below Public brews, **Comments** with **Show comments (N)**, N being the number of top-level comments, as on the web. Opening it shows Oldest / Newest, Write / Preview, a `0/2000` counter, **Post** (disabled until there is text) and **Be the first to comment.** Opening it reloads the list, so comments posted elsewhere show at once. |
+| Markdown and spoilers | Pass on iOS and the web. A comment with bold, italic, a bulleted list, inline code, a link and a `\|\|spoiler\|\|` previewed the same as it posted. Mobile and the web render it the same. As on the web, a spoiler shows as a solid bar about as wide as the hidden words until tapped (checked on iOS and Android); the hidden words are not in the text, so a screen reader reads nothing there. With a screen reader on, **Show spoilers** / **Hide spoilers** under the comment toggles them instead. Links open only for http, https and mailto. Raw HTML is not rendered, as on the web. |
+| Replies across apps | Pass. The web replied to the iOS comment; Android showed the reply (strikethrough kept, signed **Anonymous** as on the web, since that account has no public username) and replied to it; iOS replied to Android's reply. A third-level reply has no **Reply** action, matching the web's three levels. **Show replies (n)** / **Hide replies** and the indented threads match the web. |
+| Edit | Pass both ways. Android edited its reply (the edit box keeps Write / Preview and the counter; **Save** stays disabled until the text changes); iOS and the web showed the new text with **(edited)**. A comment edited on the web showed on Android with the new text and **(edited)**. Edit and Delete appear only on the account's own comments. |
+| Delete | Pass both ways. iOS asked **Delete comment?** ("Your comment will be replaced with a note that it was deleted. Replies stay.") and showed **Deleting…**; iOS and the web then showed the **Deleted** tag and **This comment was deleted by the author.** with no actions. A reply deleted on the web (the web does not ask first) showed the same on Android, with its own replies still reachable. |
+| Sort and load more | Pass on Android, with 21 temporary comments added in the database and removed afterwards. **Newest** put the newest comment first; the first page held 20 comments, then **Load more comments** loaded the rest and disappeared. The server used to skip one comment at each page boundary; with the fix in `apps/web/lib/comment-page-cursor.ts`, five temporary comments (two with the same time) paged two at a time from the local server came back once each, in both orders. |
+| Formatting buttons | Pass on iOS and Android. In Write mode the web's eight buttons sit above the box in one row: Bold, Italic, Quote, Numbered list, Bulleted list, Link, Code and Spoiler (SF Symbols on iOS, Material icons on Android, labelled for screen readers). They edit the draft as the web's do: with nothing selected Bold inserts `**text**` with *text* selected to type over (iOS), Bulleted list turns the line into `- Try **bold**` and selects it (iOS), Italic inserts `*text*` (iOS), and Spoiler wraps the cursor in `\|\|spoiler\|\|` and typing replaces the placeholder (Android, 7 of 8 tries, mid-word and after a space). Once, right after the keyboard opened, Android lost the two letters before the cursor (`Ends wi\|\|twist\|\|`); it did not happen again in the next seven tries. |
+| 2,000 characters | Pass on iOS. A 2,042-character draft turned the counter and box red (**2042/2000**), showed **Comments can be up to 2000 characters.** and kept **Post** disabled. Long drafts scroll inside the box, which stops growing at 240 points, so the counter and buttons stay in reach. |
+| Offline, Android | Pass. In airplane mode, **Post** showed **You're offline. Connect to save your changes.** and kept the draft; nothing was saved. The message clears once the draft changes. |
+| Owner | Pass on iOS. The account's own public recipe (**Oxebar KLP**) shows its three comments: the account's own with Reply, Edit and Delete, and two deleted by another account as placeholders, as on the web's owner page. |
+| Recipe visibility, set on Mobile | Pass. Turning on **Private Recipe?** in the iOS recipe builder and saving removed Public brews and Comments from the recipe page; the second account's web page no longer opened the recipe (403). Turning it off again brought both back on Mobile and the web. The rating summary on the owner's page is unchanged by this slice. |
+| Recipe visibility, set on the web | Pass on Android. After the second account made its public recipe private on the web, Android showed **This recipe is private or no longer available.** (after briefly showing the copy it had loaded a minute earlier, as for any recipe); made public again, the recipe showed with Public brews and Comments. |
+| Brew visibility, set on Mobile | Pass. Turning on **Public brew** in the iOS brew settings for a brew of the account's public recipe listed it under that recipe's Public brews on Android ("Hydromel Test 65F", Planned, by larry_r) and in the web's list; turning it off removed it from both. |
+
+Every visibility change above was put back afterwards (both recipes public
+with activity emails off, the brew private).
+
+Checks: Mobile tests (219), Mobile typecheck and lint, i18n tests, `@meadtools/api-client` tests (51) and typecheck, web tests (285) and typecheck, and the iOS and Android exports all pass.
+
+Not covered and follow-ups:
+
+- Moderation (reporting and hiding comments) stays on the web.
+- VoiceOver and TalkBack were not run with the screen reader on, and the
+  comment section's accessibility tree was not read; the actions use button
+  roles and labels such as "Reply to larry_r" and "Edit your comment", and
+  **Show spoilers** appears only while a screen reader is on.

@@ -914,6 +914,47 @@ test("brew image errors keep the server's error code", async () => {
   );
 });
 
+test("reads, posts, edits and deletes recipe comments on the comment routes", async () => {
+  const calls: Array<{ method?: string; url: string; body: unknown }> = [];
+  const row = {
+    id: "c1", recipe_id: 42, user_id: 3, parent_id: null, comment: "Nice", created_at: "2026-12-06T10:00:00.000Z",
+    updated_at: "2026-12-06T10:00:00.000Z", deleted_at: null, reply_count: 1,
+    author: { public_username: "brewer", avatarUrl: null, active: true }
+  };
+  const saved = { id: "c2", recipe_id: 42, user_id: 3, parent_id: "c1", comment: "Thanks", created_at: "2026-12-06T11:00:00.000Z", updated_at: "2026-12-06T11:00:00.000Z" };
+  const bodies: unknown[] = [
+    { data: [row], nextCursor: "c9", totalCount: 30 },
+    { data: [], nextCursor: null, totalCount: 0 },
+    { comment: saved },
+    { comment: { ...saved, comment: "Thanks!" } },
+    { deleted: { id: "c2", deleted_at: "2026-12-06T12:00:00.000Z" } },
+    { data: [{ ...row, reply_count: "1" }], nextCursor: null, totalCount: 1 }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      const parsed = new URL(url);
+      calls.push({ method: init.method, url: parsed.pathname + parsed.search, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      return { ok: true, status: 200, json: async () => bodies.shift() };
+    }
+  });
+
+  assert.equal((await client.listRecipeComments(42, { limit: 20, order: "desc" })).nextCursor, "c9");
+  await client.listRecipeCommentReplies(42, "c1", { cursor: "c5" });
+  assert.deepEqual(await client.createRecipeComment(42, { comment: "Thanks", parentId: "c1" }), saved);
+  assert.equal((await client.updateRecipeComment("c2", "Thanks!")).comment, "Thanks!");
+  assert.deepEqual(await client.deleteRecipeComment("c2"), { id: "c2", deleted_at: "2026-12-06T12:00:00.000Z" });
+  await assert.rejects(client.listRecipeComments(42), MeadToolsContractError);
+  assert.deepEqual(calls, [
+    { method: "GET", url: "/api/recipes/42/comments/roots?limit=20&order=desc", body: undefined },
+    { method: "GET", url: "/api/recipes/42/comments/c1/replies?cursor=c5", body: undefined },
+    { method: "POST", url: "/api/recipes/42/comments", body: { comment: "Thanks", parent_id: "c1" } },
+    { method: "PATCH", url: "/api/comments/c2", body: { comment: "Thanks!" } },
+    { method: "DELETE", url: "/api/comments/c2", body: undefined },
+    { method: "GET", url: "/api/recipes/42/comments/roots", body: undefined }
+  ]);
+});
+
 test("rates a recipe 1 to 5 mugs and returns its new average and count", async () => {
   const calls: Array<{ method?: string; path: string; body: unknown }> = [];
   const bodies: unknown[] = [
