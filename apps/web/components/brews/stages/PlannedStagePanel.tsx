@@ -7,42 +7,12 @@ import { FlaskConical } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { NutrientKey } from "@/types/nutrientData";
 
 import type { StagePanelProps } from "../stageConfig";
-import {
-  buildAdditiveLines,
-  buildIngredientLines,
-  formatNumber
-} from "./StagePanelShared";
+import { plannedStageSummary } from "@meadtools/brew-domain/stage-panels";
+
+import { formatNumber, type buildAdditiveLines, type buildIngredientLines } from "./StagePanelShared";
 import { getBrewItemLabel } from "./additionDialogShared";
-
-const nutrientLabels: Record<NutrientKey, string> = {
-  fermO: "Fermaid O",
-  fermK: "Fermaid K",
-  dap: "DAP",
-  other: "Other"
-};
-
-function buildNutrientRows(
-  plan: StagePanelProps["ctx"]["recipe"]["nutrientPlan"]
-) {
-  if (!plan) return [];
-
-  const keys: NutrientKey[] = ["fermO", "fermK", "dap", "other"];
-
-  return keys
-    .map((key) => ({
-      key,
-      label:
-        key === "other" && plan.effectiveData.settings.other.name.trim()
-          ? plan.effectiveData.settings.other.name.trim()
-          : nutrientLabels[key],
-      total: plan.derived.nutrientAdditions.totalGrams[key],
-      perAddition: plan.derived.nutrientAdditions.perAddition[key]
-    }))
-    .filter((row) => row.total > 0);
-}
 
 export function PlannedStagePanel({
   t,
@@ -53,34 +23,13 @@ export function PlannedStagePanel({
   const locale = i18n.resolvedLanguage;
   const fmtNumber = (value?: number | null, decimals = 2) =>
     formatNumber(value, decimals, locale);
-  const primaryList = React.useMemo(
-    () => buildIngredientLines(ctx.recipe.primaryIngredients),
-    [ctx.recipe.primaryIngredients]
+  const summary = React.useMemo(
+    () => plannedStageSummary(ctx.recipe, ctx.hasRecipeLinked),
+    [ctx.recipe, ctx.hasRecipeLinked]
   );
-  const secondaryList = React.useMemo(
-    () => buildIngredientLines(ctx.recipe.secondaryIngredients),
-    [ctx.recipe.secondaryIngredients]
-  );
-  const additiveList = React.useMemo(
-    () => buildAdditiveLines(ctx.recipe.additives),
-    [ctx.recipe.additives]
-  );
-  const nutrientRows = React.useMemo(
-    () => buildNutrientRows(ctx.recipe.nutrientPlan),
-    [ctx.recipe.nutrientPlan]
-  );
-
-  const hasRecipe = ctx.hasRecipeLinked && Boolean(ctx.recipe.snapshot);
-  const yeast = ctx.recipe.yeast;
-  const nutrientPlan = ctx.recipe.nutrientPlan;
-  const stabilizerPlan = ctx.recipe.stabilizerPlan;
-  const primaryPrepCardCount = [
-    yeast,
-    nutrientPlan,
-    stabilizerPlan?.enabled
-  ].filter(Boolean).length;
-  const stabilizerSpansFull =
-    Boolean(stabilizerPlan?.enabled) && primaryPrepCardCount % 2 === 1;
+  const { hasRecipe, primaryList, secondaryList, additiveList, yeast, nutrients, stabilizers } = summary;
+  const primaryPrepCardCount = [yeast, nutrients, stabilizers].filter(Boolean).length;
+  const stabilizerSpansFull = Boolean(stabilizers) && primaryPrepCardCount % 2 === 1;
 
   return (
     <div className="space-y-5">
@@ -124,7 +73,7 @@ export function PlannedStagePanel({
         items={primaryList}
       />
 
-      {hasRecipe && (yeast || nutrientPlan || stabilizerPlan?.enabled) ? (
+      {hasRecipe && (yeast || nutrients || stabilizers) ? (
         <section className="grid gap-3 md:grid-cols-2">
           {yeast ? (
             <InfoBlock
@@ -133,8 +82,7 @@ export function PlannedStagePanel({
               rows={[
                 {
                   label: t("yeastStrain", "Strain"),
-                  value:
-                    [yeast.brand, yeast.strain].filter(Boolean).join(" ") || "—"
+                  value: yeast.name || "—"
                 },
                 {
                   label: t("brews.planned.yeastAmount", "Amount"),
@@ -146,34 +94,34 @@ export function PlannedStagePanel({
                 {
                   label: t("Go-Ferm", "Go-Ferm"),
                   value:
-                    nutrientPlan && nutrientPlan.derived.goFerm.amount > 0
-                      ? `${fmtNumber(nutrientPlan.derived.goFerm.amount)} g`
+                    yeast.goFermGrams != null
+                      ? `${fmtNumber(yeast.goFermGrams)} g`
                       : t("none", "None")
                 },
                 {
                   label: t("brews.planned.goFermWater", "Go-Ferm water"),
                   value:
-                    nutrientPlan && nutrientPlan.derived.goFerm.water > 0
-                      ? `${fmtNumber(nutrientPlan.derived.goFerm.water)} mL`
+                    yeast.goFermWaterMl != null
+                      ? `${fmtNumber(yeast.goFermWaterMl)} mL`
                       : t("none", "None")
                 }
               ]}
             />
           ) : null}
 
-          {nutrientPlan ? (
+          {nutrients ? (
             <InfoBlock
               title={t("brews.planned.nutrients", "Nutrients")}
               rows={[
                 {
                   label: t("nuteLabels.targetYAN", "Target YAN"),
-                  value: `${fmtNumber(nutrientPlan.derived.targetYanPpm, 0)} ppm`
+                  value: `${fmtNumber(nutrients.targetYanPpm, 0)} ppm`
                 },
                 {
                   label: t("brews.planned.additions", "Additions"),
-                  value: String(nutrientPlan.derived.numberOfAdditions)
+                  value: String(nutrients.numberOfAdditions)
                 },
-                ...nutrientRows.map((row) => ({
+                ...nutrients.totals.map((row) => ({
                   label: getBrewItemLabel(t, row.label),
                   value: `${fmtNumber(row.total)} g total / ${fmtNumber(
                     row.perAddition
@@ -183,7 +131,7 @@ export function PlannedStagePanel({
             />
           ) : null}
 
-          {stabilizerPlan?.enabled ? (
+          {stabilizers ? (
             <InfoBlock
               className={stabilizerSpansFull ? "md:col-span-2" : undefined}
               title={t("stabilizers.label", "Stabilizers")}
@@ -191,32 +139,32 @@ export function PlannedStagePanel({
                 {
                   label: t("type", "Type"),
                   value:
-                    stabilizerPlan.type === "kmeta"
+                    stabilizers.type === "kmeta"
                       ? t("kMeta", "K-Meta")
                       : t("naMeta", "Na-Meta")
                 },
                 {
                   label: t("pH", "pH"),
-                  value: stabilizerPlan.takingPh
-                    ? stabilizerPlan.phReading || "—"
+                  value: stabilizers.takingPh
+                    ? stabilizers.phReading || "—"
                     : t("brews.planned.phNotTracked", "Not tracked")
                 },
                 {
                   label:
-                    stabilizerPlan.type === "kmeta"
+                    stabilizers.type === "kmeta"
                       ? t("kMeta", "K-Meta")
                       : t("naMeta", "Na-Meta"),
-                  value: `${fmtNumber(stabilizerPlan.derived.sulfite, 3)} g ${t(
+                  value: `${fmtNumber(stabilizers.sulfiteGrams, 3)} g ${t(
                     "accountPage.or",
                     "or"
-                  )} ${fmtNumber(stabilizerPlan.derived.campden, 2)} ${t(
+                  )} ${fmtNumber(stabilizers.campdenTablets, 2)} ${t(
                     "campden",
                     "Campden Tablets"
                   )}`
                 },
                 {
                   label: t("sorbate", "Sorbate"),
-                  value: `${fmtNumber(stabilizerPlan.derived.sorbate)} g`
+                  value: `${fmtNumber(stabilizers.sorbateGrams)} g`
                 }
               ]}
             />

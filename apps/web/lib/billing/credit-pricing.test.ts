@@ -34,3 +34,16 @@ test("deployment build applies pricing migrations before building the applicatio
   assert.equal(steps[0], "npx prisma migrate deploy");
   assert.ok(steps.slice(1).some((step: string) => /run-next\.mjs build/.test(step)));
 });
+
+test("free helper pricing matches its migration and preserves hosted model selection", async () => {
+  const { initialOpenAIGpt6LunaPricing: p } = await import("./credit-pricing");
+  const { DEFAULT_BJCP_OPENAI_MODEL } = await import("../ai/bjcp-chat-config");
+  const { readFile } = await import("node:fs/promises");
+  const sql = await readFile(new URL("../../prisma/migrations/20261202220000_add_bjcp_classification_and_chat/migration.sql", import.meta.url), "utf8");
+  const values = sql.match(/VALUES\s*\(\s*'openai',\s*'gpt-6-luna',\s*'([^']+)',\s*(\d+),\s*(\d+),\s*(\d+),\s*'([^']+)'\s*\)/);
+  assert.ok(values);
+  assert.equal(p.model, DEFAULT_BJCP_OPENAI_MODEL);
+  assert.equal(DEFAULT_OPENAI_MODEL, "gpt-5.6-luna");
+  assert.deepEqual(values.slice(1), [p.version, p.pricing.uncachedInputPicousdPerMillionTokens.toString(), p.pricing.cachedInputPicousdPerMillionTokens.toString(), p.pricing.outputPicousdPerMillionTokens.toString(), p.effectiveAt.toISOString()]);
+  assert.equal(calculateProviderCostPicousd({ inputTokens: 1_000_000, cachedInputTokens: 200_000, outputTokens: 1_000_000 }, p.pricing), BigInt(582_000_000_000));
+});

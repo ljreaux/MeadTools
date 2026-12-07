@@ -679,3 +679,52 @@ test("failed reads identify the requested record without implying ownership or a
     assert.doesNotMatch(JSON.stringify(output), /userId|owner|private|exists/);
   }
 });
+
+test("empty first recipe-name search returns labeled bounded candidates for spelling recovery", async () => {
+  const inputs: unknown[] = [];
+  const source = adapter({ listRecipes: async input => {
+    inputs.push(input);
+    return input.query ? { rows: [], hasMore: false }
+      : { rows: [{ id: 8, name: "Rapsberry Cheesecake", private: true }], hasMore: true };
+  } });
+  const result = await run("list_recipes", { query: "Raspberry Cheesecake", limit: 1 }, source);
+  assert.equal(result.status, "ok");
+  if (result.status !== "ok" || !("items" in result.result)) return;
+  assert.equal(result.result.items.length, 1);
+  assert.deepEqual(inputs, [{ query: "Raspberry Cheesecake", limit: 1 }, { limit: 1 }]);
+  const parsed = accountReadOutputSchemas.list_recipes.parse(result);
+  assert.equal(parsed.status, "ok");
+  if (parsed.status !== "ok") return;
+  assert.equal(parsed.result.search?.mode, "broadened_candidates");
+  assert.equal(parsed.result.search?.requestedQuery, "Raspberry Cheesecake");
+  assert.equal(parsed.result.search?.continuationQuery, null);
+  assert.equal(parsed.result.page.hasMore, true);
+});
+
+test("recipe lookup does not broaden exact results, cursor pages, failures or unfiltered browse", async () => {
+  for (const [input, rows, fails] of [
+    [{ query: "Cheesecake" }, [recipe], false],
+    [{ query: "missing", cursor: encodeAccountCursor({ id: 8 }) }, [], false],
+    [{}, [], false],
+    [{ query: "missing" }, [], true],
+  ] as const) {
+    let reads = 0;
+    const result = await run("list_recipes", input, adapter({ listRecipes: async () => {
+      reads++;
+      if (fails) throw Error("Unavailable");
+      return { rows: [...rows], hasMore: false };
+    } }));
+    assert.equal(reads, 1);
+    assert.equal(result.status, fails ? "error" : "ok");
+  }
+});
+
+test("candidate browse failure remains unknown and never pretends no recipes exist", async () => {
+  let reads = 0;
+  const result = await run("list_recipes", { query: "Cheesecake" }, adapter({ listRecipes: async () => {
+    if (++reads === 1) return { rows: [], hasMore: false };
+    throw Error("Read unavailable");
+  } }));
+  assert.equal(reads, 2);
+  assert.deepEqual(result, { status: "error", message: "Account read failed." });
+});

@@ -1,6 +1,11 @@
 "use client";
+
+import { buildBrewAddition } from "@meadtools/brew-domain/planned-additions";
+import { EditableCover } from "@/components/brews/RecordCover";
+import { BrewCostPanel } from "@/components/account/InventoryCostSummary";
 import { YeastPacketWeightField } from "@/components/brews/YeastPacketWeightField";
 import { loggedYeastAmountG } from "@meadtools/brew-domain";
+import { canChangeBrewVisibility, parseBatchNumber } from "@meadtools/brew-domain/brew-settings";
 import { BrewImages } from "@/components/brews/BrewImages";
 import { useBrewInventory } from "@/components/brews/BrewInventoryProvider";
 import { BrewQrDialog } from "@/components/brews/BrewQrDialog";
@@ -660,8 +665,8 @@ export default function BrewPageClient() {
 
   async function saveBatchNumber() {
     if (!brew) return;
-    const trimmed = batchValue.trim();
-    if (trimmed && (!Number.isInteger(Number(trimmed)) || Number(trimmed) < 1)) {
+    const batchNumber = parseBatchNumber(batchValue);
+    if (batchNumber === undefined) {
       toast({
         description: t("error", "Something went wrong."),
         variant: "destructive"
@@ -669,9 +674,7 @@ export default function BrewPageClient() {
       return;
     }
 
-    await saveMetadata({
-      batch_number: trimmed ? Number(trimmed) : null
-    });
+    await saveMetadata({ batch_number: batchNumber });
     setBatchEditable(false);
   }
 
@@ -805,27 +808,7 @@ export default function BrewPageClient() {
     meta?: Record<string, any>;
     datetime?: string;
   }) {
-    const nameKey =
-      typeof input.meta?.nameKey === "string" ? input.meta.nameKey : getBrewItemKey(input.meta?.plannedName ?? input.name);
-    const displayName = nameKey ? t(nameKey, getBrewItemLabel(t, input.name)) : getBrewItemLabel(t, input.name);
-    return (
-      { ...entryPayload.addition({
-        name: displayName,
-        recipeIngredientId: input.recipeIngredientId,
-        recipeAdditiveId: input.recipeAdditiveId,
-        amount: input.amount == null ? input.amount : Number(input.amount.toFixed(6)),
-        unit: input.unit,
-        note: input.note ?? null,
-        kind: input.kind,
-        source: input.source,
-        meta: {
-          ...(input.meta ?? {}),
-          nameKey: nameKey ?? undefined,
-          plannedName: input.meta?.plannedName ?? input.name
-        },
-        datetime: input.datetime
-      }), inventory: input.inventory }
-    );
+    return { ...buildBrewAddition(input, (key, fallback) => t(key, fallback)), inventory: input.inventory };
   }
 
   async function addAddition(input:Parameters<typeof buildAddition>[0]) {await addEntry(buildAddition(input));}
@@ -1038,6 +1021,13 @@ export default function BrewPageClient() {
           </div>
         </div>
 
+        <EditableCover
+          id={brew.id}
+          target="brews"
+          recordPublic={brew.public && brew.recipe_private === false}
+          coverId={brew.cover_image_id}
+        />
+
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-lg border border-border/70 bg-background/40 p-4 space-y-3">
             <h2 className="text-sm font-semibold">{t("brews.label", "Batch")}</h2>
@@ -1159,7 +1149,7 @@ export default function BrewPageClient() {
                     </div>
                     <Switch
                       checked={brew.public}
-                      disabled={brew.recipe_private !== false}
+                      disabled={!canChangeBrewVisibility(brew)}
                       onCheckedChange={async (checked) => {
                         await saveMetadata({ public: checked });
                       }}
@@ -1187,6 +1177,13 @@ export default function BrewPageClient() {
       <BrewVessels stage={brew.stage} brewId={brew.id} completed={brew.stage === "COMPLETE" || Boolean(brew.end_date)} />
 
       {brew.recipe_snapshot ? <UpdateRecipeSnapshot brew={brew} /> : null}
+
+      <Accordion type="single" collapsible>
+        <AccordionItem value="ingredient-costs">
+          <AccordionTrigger>{t("inventoryCosts.brewTitle")}</AccordionTrigger>
+          <AccordionContent><BrewCostPanel brewId={brew.id} brewPublic={brew.public} /></AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
       <Accordion type="single" defaultValue="stage-panel" collapsible>
         <AccordionItem value="stage-panel">

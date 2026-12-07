@@ -52,6 +52,20 @@ export const initialOpenAIGpt56LunaPricing = {
   sourceUrl: "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
 } as const;
 
+/** Standard short-context pricing reviewed on 2026-12-03 for the free helper. */
+export const initialOpenAIGpt6LunaPricing = {
+  provider: "openai",
+  model: "gpt-6-luna",
+  version: "openai-gpt-6-luna-standard-2026-12-03",
+  pricing: {
+    uncachedInputPicousdPerMillionTokens: BigInt(100_000_000_000),
+    cachedInputPicousdPerMillionTokens: BigInt(10_000_000_000),
+    outputPicousdPerMillionTokens: BigInt(500_000_000_000),
+  } satisfies ModelTokenPricing,
+  effectiveAt: new Date("2026-12-03T00:00:00.000Z"),
+  sourceUrl: "https://developers.openai.com/api/docs/models/gpt-6-luna",
+} as const;
+
 /**
  * Stable customer-facing credit burn policy for beta and paid launch. Changes
  * receive a new immutable version so every settled chat turn remains auditable.

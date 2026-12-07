@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "455992cbaec9173a9e58690cc210f1f77ce222bfe874960fb8bdd2c8db8074de",
-    "migrations": "d114fd3abae283336108abaac9e0b7d7c01a8c7db9281ec91f9aa10ca2c8825e"
+    "schema": "d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e",
+    "migrations": "5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47"
   },
   "migrations": [
     {
@@ -161,8 +161,40 @@
       "sha256": "cf4076cf2d1015e9d7649e76737e6f7db18cc22463bb13fdbba87706ebfcc93f"
     },
     {
+      "name": "20261107000000_add_finished_mead_inventory",
+      "sha256": "4f1856058072fb6e1621a85eee39634c9c7d4f2fbb9dbee770b11da86529d3d7"
+    },
+    {
+      "name": "20261107010000_add_inventory_organization",
+      "sha256": "08d5ad1f4826d4d21b5add7720bdf63005cb1a069bdcc0568880ac008213460f"
+    },
+    {
+      "name": "20261107020000_add_bottling_production",
+      "sha256": "757759eddeb6a50fdc0c7c259747a8728d7845eab3c24bd2c578d7b5fb0f689f"
+    },
+    {
+      "name": "20261107193000_recipe_and_brew_covers",
+      "sha256": "c7bfb2aa9c8ded3743530bdc39054399e7acd4f789dc00834910f45e2b4541d3"
+    },
+    {
+      "name": "20261108000000_add_inventory_costing",
+      "sha256": "8dda11f2dfe42b98ce3a668110c162d75ec7c6ad2916322739bd708eaea7d0f1"
+    },
+    {
       "name": "20261110000000_add_mcp_draft_handoffs",
       "sha256": "2da20da75a00ab5e29c23fb521d13803e4950b744ac817a359407b545b63a3b2"
+    },
+    {
+      "name": "20261110010000_annual_premium_allowances",
+      "sha256": "3b5ee6c6056f5a665f400c63ed8839caabeeb2614d956a6ebaa41af108115fe0"
+    },
+    {
+      "name": "20261202220000_add_bjcp_classification_and_chat",
+      "sha256": "7d6b2434e0d93aa37b1bc0abfda1ab8e14790e6879983a0eb7e8550ff0133b5d"
+    },
+    {
+      "name": "20261204053600_enable_bjcp_chat_control_by_default",
+      "sha256": "514ad4c229cca9dbdd8b0cd509fa89f1c96d1198826f3a6ed443c21518b03edf"
     }
   ],
   "models": [
@@ -491,6 +523,476 @@
       "indexes": []
     },
     {
+      "name": "BjcpChatControl",
+      "table": "bjcp_chat_control",
+      "area": "other",
+      "documentation": "Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "enabled",
+          "column": "enabled",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ]
+      ],
+      "indexes": []
+    },
+    {
+      "name": "BjcpChatSession",
+      "table": "bjcp_chat_sessions",
+      "area": "other",
+      "documentation": "Short-lived anonymous identity; never related to a MeadTools account.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "uuid",
+            "args": [
+              4
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "token_hash",
+          "column": "token_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "token_hash"
+            ]
+          ]
+        },
+        {
+          "name": "ip_hash",
+          "column": "ip_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "origin",
+          "column": "origin",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "turn_count",
+          "column": "turn_count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "transcript",
+          "column": "transcript",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": "[]",
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "token_hash"
+        ]
+      ],
+      "indexes": [
+        "@@index([expires_at])"
+      ]
+    },
+    {
+      "name": "BjcpChatTurn",
+      "table": "bjcp_chat_turns",
+      "area": "other",
+      "documentation": "Cost-only admission ledger survives transcript/session deletion. Unknown costs retain their reservation.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "uuid",
+            "args": [
+              4
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "session_id",
+          "column": "session_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "BjcpChatTurn_session"
+          ],
+          "uniqueGroups": [
+            [
+              "session_id",
+              "request_id"
+            ]
+          ]
+        },
+        {
+          "name": "request_id",
+          "column": "request_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "session_id",
+              "request_id"
+            ]
+          ]
+        },
+        {
+          "name": "request_hash",
+          "column": "request_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "ip_hash",
+          "column": "ip_hash",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "model",
+          "column": "model",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "pricing_version",
+          "column": "pricing_version",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reserved_picousd",
+          "column": "reserved_picousd",
+          "type": "BigInt",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "actual_picousd",
+          "column": "actual_picousd",
+          "type": "BigInt",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "accounted_at",
+          "column": "accounted_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "lease_expires_at",
+          "column": "lease_expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "completed_at",
+          "column": "completed_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "response",
+          "column": "response",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "session_id",
+          "request_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([session_id, request_id])",
+        "@@index([created_at])",
+        "@@index([accounted_at])",
+        "@@index([lease_expires_at])",
+        "@@index([ip_hash, lease_expires_at])"
+      ]
+    },
+    {
       "name": "BjcpIngredient",
       "table": "bjcp-ingredients",
       "area": "recipes",
@@ -605,6 +1107,249 @@
         ]
       ],
       "indexes": []
+    },
+    {
+      "name": "BjcpIngredientClassification",
+      "table": "bjcp_ingredient_classifications",
+      "area": "other",
+      "documentation": "Edition-specific classifications; the legacy ingredient category stays unchanged.",
+      "fields": [
+        {
+          "name": "ingredient_id",
+          "column": "ingredient_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "BjcpIngredientClassification_ingredient"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "edition",
+          "column": "edition",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "group",
+          "column": "group",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "legacy_category",
+          "column": "legacy_category",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "process_kind",
+          "column": "process_kind",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "source_url",
+          "column": "source_url",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": true,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "ingredient_id",
+        "edition"
+      ],
+      "unique": [
+        [
+          "ingredient_id",
+          "edition"
+        ]
+      ],
+      "indexes": [
+        "@@id([ingredient_id, edition])",
+        "@@index([edition, status])"
+      ]
+    },
+    {
+      "name": "BjcpRateBucket",
+      "table": "bjcp_rate_buckets",
+      "area": "other",
+      "documentation": "Expiring admission counters shared by every server instance.",
+      "fields": [
+        {
+          "name": "key",
+          "column": "key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "count",
+          "column": "count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "key"
+      ],
+      "unique": [
+        [
+          "key"
+        ]
+      ],
+      "indexes": [
+        "@@index([expires_at])"
+      ]
     },
     {
       "name": "brew_entries",
@@ -849,7 +1594,39 @@
           "column": "original_brew_id",
           "type": "String",
           "nativeType": "Uuid",
-          "nullable": false,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "recipe_id",
+          "column": "recipe_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "brew_images_recipe"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "original_recipe_id",
+          "column": "original_recipe_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": true,
           "list": false,
           "enum": false,
           "primary": false,
@@ -1138,6 +1915,7 @@
         ]
       ],
       "indexes": [
+        "@@index([recipe_id, status])",
         "@@index([user_id, status])",
         "@@index([brew_id, status])",
         "@@index([entry_id, status])",
@@ -1344,6 +2122,39 @@
           "uniqueGroups": []
         },
         {
+          "name": "share_cost_summary",
+          "column": "share_cost_summary",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": "Owner opt-in: public views may show cost totals, never prices or lines.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cover_image_id",
+          "column": "cover_image_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "brews_cover_image"
+          ],
+          "uniqueGroups": []
+        },
+        {
           "name": "stage",
           "column": "stage",
           "type": "brew_stage",
@@ -1434,6 +2245,7 @@
         ]
       ],
       "indexes": [
+        "@@index([cover_image_id])",
         "@@unique([id, user_id])",
         "@@index([user_id, start_date])",
         "@@index([recipe_id])"
@@ -5717,6 +6529,7 @@
           "updatedAt": false,
           "documentation": null,
           "foreignKeys": [
+            "inventory_adjustments_bottling",
             "inventory_adjustments_consumption",
             "inventory_adjustments_operation",
             "inventory_adjustments_stock"
@@ -5781,6 +6594,23 @@
           "documentation": null,
           "foreignKeys": [
             "inventory_adjustments_consumption"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "bottling_id",
+          "column": "bottling_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_adjustments_bottling"
           ],
           "uniqueGroups": []
         },
@@ -5894,9 +6724,360 @@
         ]
       ],
       "indexes": [
+        "@@index([bottling_id])",
         "@@unique([operation_id, stock_id])",
         "@@index([user_id, stock_id, created_at])",
         "@@index([consumption_id])"
+      ]
+    },
+    {
+      "name": "inventory_allocations",
+      "table": "inventory_allocations",
+      "area": "inventory",
+      "documentation": null,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_allocations_location",
+            "inventory_allocations_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "stock_id",
+          "column": "stock_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_allocations_stock"
+          ],
+          "uniqueGroups": [
+            [
+              "stock_id",
+              "location_id",
+              "position"
+            ]
+          ]
+        },
+        {
+          "name": "unit",
+          "column": "unit",
+          "type": "inventory_quantity_unit",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": true,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_allocations_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "location_id",
+          "column": "location_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_allocations_location"
+          ],
+          "uniqueGroups": [
+            [
+              "stock_id",
+              "location_id",
+              "position"
+            ]
+          ]
+        },
+        {
+          "name": "position",
+          "column": "position",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": "",
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "stock_id",
+              "location_id",
+              "position"
+            ]
+          ]
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "stock_id",
+          "location_id",
+          "position"
+        ]
+      ],
+      "indexes": [
+        "@@unique([stock_id, location_id, position])",
+        "@@index([user_id, location_id])"
+      ]
+    },
+    {
+      "name": "inventory_bottlings",
+      "table": "inventory_bottlings",
+      "area": "inventory",
+      "documentation": "Private production provenance survives source entry/brew deletion.\\nSource IDs deliberately have no cascading FK; source_snapshot retains context.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_bottlings_user"
+          ],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "brew_id",
+          "column": "brew_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "entry_id",
+          "column": "entry_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "entry_id"
+            ]
+          ]
+        },
+        {
+          "name": "source_name",
+          "column": "source_name",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "source_snapshot",
+          "column": "source_snapshot",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "version",
+          "column": "version",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reconciliation_required",
+          "column": "reconciliation_required",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "removed_at",
+          "column": "removed_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "entry_id"
+        ],
+        [
+          "id",
+          "user_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([id, user_id])",
+        "@@index([user_id, brew_id])"
       ]
     },
     {
@@ -6141,6 +7322,67 @@
           "documentation": null,
           "foreignKeys": [],
           "uniqueGroups": []
+        },
+        {
+          "name": "unit_cost",
+          "column": "unit_cost",
+          "type": "Decimal",
+          "nativeType": "Decimal(24,10)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Stock average snapshotted when deducted; only an explicit recalculation\\nor a correction of this use replaces it.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cost_currency",
+          "column": "cost_currency",
+          "type": "String",
+          "nativeType": "Char(3)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "costed_at",
+          "column": "costed_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cost_excluded",
+          "column": "cost_excluded",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": "Owner choice for this use only (e.g. reused bottles in one brew). The\\nsnapshot is kept, so counting the use again restores its cost.",
+          "foreignKeys": [],
+          "uniqueGroups": []
         }
       ],
       "primaryKey": [
@@ -6169,6 +7411,1059 @@
         "@@unique([user_id, entry_id, line_key])",
         "@@unique([id, user_id])",
         "@@index([user_id, brew_id, entry_id])"
+      ]
+    },
+    {
+      "name": "inventory_cost_events",
+      "table": "inventory_cost_events",
+      "area": "inventory",
+      "documentation": "Append-only price history explaining each stock average. Private to the\\nowner; never exposed through public recipe or brew views.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_cost_events_operation",
+            "inventory_cost_events_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "stock_id",
+          "column": "stock_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_cost_events_stock"
+          ],
+          "uniqueGroups": [
+            [
+              "operation_id",
+              "stock_id"
+            ]
+          ]
+        },
+        {
+          "name": "unit",
+          "column": "unit",
+          "type": "inventory_quantity_unit",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": true,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_cost_events_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "operation_id",
+          "column": "operation_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_cost_events_operation"
+          ],
+          "uniqueGroups": [
+            [
+              "operation_id",
+              "stock_id"
+            ]
+          ]
+        },
+        {
+          "name": "kind",
+          "column": "kind",
+          "type": "String",
+          "nativeType": "VarChar(32)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "receipt (priced or unpriced) or valuation (explicit current unit cost).",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "balance_before",
+          "column": "balance_before",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "received",
+          "column": "received",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "price_amount",
+          "column": "price_amount",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,4)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "price_currency",
+          "column": "price_currency",
+          "type": "String",
+          "nativeType": "Char(3)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "price_per_value",
+          "column": "price_per_value",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "price_per_unit",
+          "column": "price_per_unit",
+          "type": "inventory_quantity_unit",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": true,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "applied_unit_cost",
+          "column": "applied_unit_cost",
+          "type": "Decimal",
+          "nativeType": "Decimal(24,10)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "unit_cost_before",
+          "column": "unit_cost_before",
+          "type": "Decimal",
+          "nativeType": "Decimal(24,10)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "currency_before",
+          "column": "currency_before",
+          "type": "String",
+          "nativeType": "Char(3)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "unit_cost_after",
+          "column": "unit_cost_after",
+          "type": "Decimal",
+          "nativeType": "Decimal(24,10)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "currency_after",
+          "column": "currency_after",
+          "type": "String",
+          "nativeType": "Char(3)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "note",
+          "column": "note",
+          "type": "String",
+          "nativeType": "VarChar(5000)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "operation_id",
+          "stock_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([operation_id, stock_id])",
+        "@@index([user_id, stock_id, created_at])"
+      ]
+    },
+    {
+      "name": "inventory_cost_exclusions",
+      "table": "inventory_cost_exclusions",
+      "area": "inventory",
+      "documentation": "Account-wide \"never track cost\" choices for ingredients (e.g. tap water),\\nmatched by ingredient identity, never by stock item. Applied when costs are\\nread, so they win over known prices and cover earlier uses; snapshots stay.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_cost_exclusions_user"
+          ],
+          "uniqueGroups": [
+            [
+              "user_id",
+              "name_key"
+            ]
+          ]
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Display name as chosen; matching uses name_key or the catalog identity.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "name_key",
+          "column": "name_key",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "user_id",
+              "name_key"
+            ]
+          ]
+        },
+        {
+          "name": "catalog",
+          "column": "catalog",
+          "type": "String",
+          "nativeType": "VarChar(32)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "catalog_id",
+          "column": "catalog_id",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "user_id",
+          "name_key"
+        ]
+      ],
+      "indexes": [
+        "@@unique([user_id, name_key])",
+        "@@index([user_id])"
+      ]
+    },
+    {
+      "name": "inventory_label_links",
+      "table": "inventory_label_links",
+      "area": "inventory",
+      "documentation": null,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_label_links_label",
+            "inventory_label_links_mead",
+            "inventory_label_links_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "label_id",
+          "column": "label_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_label_links_label"
+          ],
+          "uniqueGroups": [
+            [
+              "label_id",
+              "stock_id"
+            ],
+            [
+              "label_id",
+              "mead_id"
+            ]
+          ]
+        },
+        {
+          "name": "stock_id",
+          "column": "stock_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_label_links_stock"
+          ],
+          "uniqueGroups": [
+            [
+              "label_id",
+              "stock_id"
+            ]
+          ]
+        },
+        {
+          "name": "mead_id",
+          "column": "mead_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_label_links_mead"
+          ],
+          "uniqueGroups": [
+            [
+              "label_id",
+              "mead_id"
+            ]
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "label_id",
+          "stock_id"
+        ],
+        [
+          "label_id",
+          "mead_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([label_id, stock_id])",
+        "@@unique([label_id, mead_id])",
+        "@@index([user_id])"
+      ]
+    },
+    {
+      "name": "inventory_labels",
+      "table": "inventory_labels",
+      "area": "inventory",
+      "documentation": null,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_labels_user"
+          ],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "String",
+          "nativeType": "VarChar(100)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "version",
+          "column": "version",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "archived_at",
+          "column": "archived_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "id",
+          "user_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([id, user_id])",
+        "@@index([user_id, archived_at])"
+      ]
+    },
+    {
+      "name": "inventory_locations",
+      "table": "inventory_locations",
+      "area": "inventory",
+      "documentation": null,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_locations_parent",
+            "inventory_locations_user"
+          ],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "String",
+          "nativeType": "VarChar(100)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "parent_id",
+          "column": "parent_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_locations_parent"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "version",
+          "column": "version",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "archived_at",
+          "column": "archived_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "id",
+          "user_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([id, user_id])",
+        "@@index([user_id, archived_at])"
+      ]
+    },
+    {
+      "name": "inventory_meads",
+      "table": "inventory_meads",
+      "area": "inventory",
+      "documentation": "User-defined finished-mead entry. A single entry may contain several bottle\\nsizes and receive stock from multiple bottlings; it is not a required lot.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_meads_user"
+          ],
+          "uniqueGroups": [
+            [
+              "id",
+              "user_id"
+            ]
+          ]
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "String",
+          "nativeType": "VarChar(5000)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "version",
+          "column": "version",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "archived_at",
+          "column": "archived_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": true,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "id",
+          "user_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([id, user_id])",
+        "@@index([user_id, archived_at])"
       ]
     },
     {
@@ -6321,6 +8616,152 @@
       ]
     },
     {
+      "name": "inventory_productions",
+      "table": "inventory_productions",
+      "area": "inventory",
+      "documentation": null,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_productions_bottling",
+            "inventory_productions_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "bottling_id",
+          "column": "bottling_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_productions_bottling"
+          ],
+          "uniqueGroups": [
+            [
+              "bottling_id",
+              "row_id",
+              "stock_id"
+            ]
+          ]
+        },
+        {
+          "name": "stock_id",
+          "column": "stock_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_productions_stock"
+          ],
+          "uniqueGroups": [
+            [
+              "bottling_id",
+              "row_id",
+              "stock_id"
+            ]
+          ]
+        },
+        {
+          "name": "row_id",
+          "column": "row_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "bottling_id",
+              "row_id",
+              "stock_id"
+            ]
+          ]
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "bottling_id",
+          "row_id",
+          "stock_id"
+        ]
+      ],
+      "indexes": [
+        "@@unique([bottling_id, row_id, stock_id])",
+        "@@index([user_id, stock_id])"
+      ]
+    },
+    {
       "name": "inventory_stock",
       "table": "inventory_stock",
       "area": "inventory",
@@ -6350,6 +8791,10 @@
               "id",
               "user_id",
               "unit"
+            ],
+            [
+              "id",
+              "user_id"
             ]
           ]
         },
@@ -6366,6 +8811,7 @@
           "updatedAt": false,
           "documentation": null,
           "foreignKeys": [
+            "inventory_stock_mead",
             "inventory_stock_user"
           ],
           "uniqueGroups": [
@@ -6373,6 +8819,10 @@
               "id",
               "user_id",
               "unit"
+            ],
+            [
+              "id",
+              "user_id"
             ]
           ]
         },
@@ -6555,6 +9005,124 @@
           "documentation": null,
           "foreignKeys": [],
           "uniqueGroups": []
+        },
+        {
+          "name": "mead_id",
+          "column": "mead_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_stock_mead"
+          ],
+          "uniqueGroups": [
+            [
+              "mead_id",
+              "bottle_size_liters"
+            ]
+          ]
+        },
+        {
+          "name": "bottle_size_liters",
+          "column": "bottle_size_liters",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "mead_id",
+              "bottle_size_liters"
+            ]
+          ]
+        },
+        {
+          "name": "bottle_size_value",
+          "column": "bottle_size_value",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "bottle_size_unit",
+          "column": "bottle_size_unit",
+          "type": "inventory_quantity_unit",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": true,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "storage_version",
+          "column": "storage_version",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "unit_cost",
+          "column": "unit_cost",
+          "type": "Decimal",
+          "nativeType": "Decimal(24,10)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Moving weighted average per stock unit; null means unknown, never zero.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cost_currency",
+          "column": "cost_currency",
+          "type": "String",
+          "nativeType": "Char(3)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
         }
       ],
       "primaryKey": [
@@ -6568,12 +9136,225 @@
           "id",
           "user_id",
           "unit"
+        ],
+        [
+          "id",
+          "user_id"
+        ],
+        [
+          "mead_id",
+          "bottle_size_liters"
         ]
       ],
       "indexes": [
         "@@unique([id, user_id, unit])",
+        "@@unique([id, user_id])",
         "@@index([user_id, archived_at])",
-        "@@index([user_id, catalog, catalog_id])"
+        "@@index([user_id, catalog, catalog_id])",
+        "@@unique([mead_id, bottle_size_liters])"
+      ]
+    },
+    {
+      "name": "inventory_storage_events",
+      "table": "inventory_storage_events",
+      "area": "inventory",
+      "documentation": null,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_storage_events_operation",
+            "inventory_storage_events_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "stock_id",
+          "column": "stock_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_storage_events_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "unit",
+          "column": "unit",
+          "type": "inventory_quantity_unit",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": true,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_storage_events_stock"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "operation_id",
+          "column": "operation_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "inventory_storage_events_operation"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "location_path",
+          "column": "location_path",
+          "type": "String",
+          "nativeType": "VarChar(5000)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "position",
+          "column": "position",
+          "type": "String",
+          "nativeType": "VarChar(200)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "delta",
+          "column": "delta",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "balance_after",
+          "column": "balance_after",
+          "type": "Decimal",
+          "nativeType": "Decimal(16,6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "String",
+          "nativeType": "VarChar(32)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id, stock_id, created_at])"
       ]
     },
     {
@@ -8694,6 +11475,90 @@
       ]
     },
     {
+      "name": "premium_stripe_allowances",
+      "table": "premium_stripe_allowances",
+      "area": "billing",
+      "documentation": "Monthly credit deliveries paid for by one annual invoice.",
+      "fields": [
+        {
+          "name": "invoice_id",
+          "column": "invoice_id",
+          "type": "String",
+          "nativeType": "VarChar(255)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "premium_stripe_allowances_invoice"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "allowance_index",
+          "column": "allowance_index",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "due_at",
+          "column": "due_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "granted_at",
+          "column": "granted_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "invoice_id",
+        "allowance_index"
+      ],
+      "unique": [
+        [
+          "invoice_id",
+          "allowance_index"
+        ]
+      ],
+      "indexes": [
+        "@@id([invoice_id, allowance_index])",
+        "@@index([granted_at, due_at])"
+      ]
+    },
+    {
       "name": "premium_stripe_checkouts",
       "table": "premium_stripe_checkouts",
       "area": "billing",
@@ -8920,6 +11785,53 @@
           "uniqueGroups": []
         },
         {
+          "name": "billing_interval",
+          "column": "billing_interval",
+          "type": "String",
+          "nativeType": "VarChar(8)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": "month",
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "granted_credits",
+          "column": "granted_credits",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 1000,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "allowances_stopped_at",
+          "column": "allowances_stopped_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "created_at",
           "column": "created_at",
           "type": "DateTime",
@@ -9090,6 +12002,21 @@
           "primary": false,
           "unique": false,
           "default": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "scheduled_interval",
+          "column": "scheduled_interval",
+          "type": "String",
+          "nativeType": "VarChar(8)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
           "updatedAt": false,
           "documentation": null,
           "foreignKeys": [],
@@ -9650,6 +12577,22 @@
           "uniqueGroups": []
         },
         {
+          "name": "share_cost_summary",
+          "column": "share_cost_summary",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": "Owner opt-in: public views may show cost totals, never prices or lines.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "lastActivityEmailAt",
           "column": "lastActivityEmailAt",
           "type": "DateTime",
@@ -9679,6 +12622,23 @@
           "documentation": null,
           "foreignKeys": [],
           "uniqueGroups": []
+        },
+        {
+          "name": "cover_image_id",
+          "column": "cover_image_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "recipes_cover_image"
+          ],
+          "uniqueGroups": []
         }
       ],
       "primaryKey": [
@@ -9689,7 +12649,9 @@
           "id"
         ]
       ],
-      "indexes": []
+      "indexes": [
+        "@@index([cover_image_id])"
+      ]
     },
     {
       "name": "Session",
@@ -10088,6 +13050,21 @@
           "documentation": "Claimed before SMTP to keep automated sends at most once per release.",
           "foreignKeys": [],
           "uniqueGroups": []
+        },
+        {
+          "name": "inventory_currency",
+          "column": "inventory_currency",
+          "type": "String",
+          "nativeType": "Char(3)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "ISO 4217 code for new inventory prices. No conversion between currencies.",
+          "foreignKeys": [],
+          "uniqueGroups": []
         }
       ],
       "primaryKey": [
@@ -10330,6 +13307,38 @@
       "onUpdate": "Cascade (Prisma default)"
     },
     {
+      "id": "BjcpChatTurn_session",
+      "child": "BjcpChatTurn",
+      "parent": "BjcpChatSession",
+      "name": "BjcpChatSessionToBjcpChatTurn",
+      "from": [
+        "session_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "BjcpIngredientClassification_ingredient",
+      "child": "BjcpIngredientClassification",
+      "parent": "BjcpIngredient",
+      "name": "BjcpIngredientToBjcpIngredientClassification",
+      "from": [
+        "ingredient_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "brew_entries_brews",
       "child": "brew_entries",
       "parent": "brews",
@@ -10365,7 +13374,7 @@
       "id": "brew_images_brew",
       "child": "brew_images",
       "parent": "brews",
-      "name": "brew_imagesTobrews",
+      "name": "BrewImages",
       "from": [
         "brew_id"
       ],
@@ -10394,6 +13403,22 @@
       "onUpdate": "Cascade (Prisma default)"
     },
     {
+      "id": "brew_images_recipe",
+      "child": "brew_images",
+      "parent": "recipes",
+      "name": "RecipeImages",
+      "from": [
+        "recipe_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "brew_images_user",
       "child": "brew_images",
       "parent": "users",
@@ -10407,6 +13432,22 @@
       "parentCardinality": "1",
       "childCardinality": "0..N",
       "onDelete": "NoAction",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "brews_cover_image",
+      "child": "brews",
+      "parent": "brew_images",
+      "name": "BrewCover",
+      "from": [
+        "cover_image_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "SetNull",
       "onUpdate": "Cascade (Prisma default)"
     },
     {
@@ -10878,6 +13919,24 @@
       "onUpdate": "Cascade (Prisma default)"
     },
     {
+      "id": "inventory_adjustments_bottling",
+      "child": "inventory_adjustments",
+      "parent": "inventory_bottlings",
+      "name": "inventory_adjustmentsToinventory_bottlings",
+      "from": [
+        "bottling_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
       "id": "inventory_adjustments_consumption",
       "child": "inventory_adjustments",
       "parent": "inventory_consumptions",
@@ -10934,6 +13993,60 @@
       "onUpdate": "Restrict"
     },
     {
+      "id": "inventory_allocations_location",
+      "child": "inventory_allocations",
+      "parent": "inventory_locations",
+      "name": "inventory_allocationsToinventory_locations",
+      "from": [
+        "location_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_allocations_stock",
+      "child": "inventory_allocations",
+      "parent": "inventory_stock",
+      "name": "inventory_allocationsToinventory_stock",
+      "from": [
+        "stock_id",
+        "user_id",
+        "unit"
+      ],
+      "to": [
+        "id",
+        "user_id",
+        "unit"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_bottlings_user",
+      "child": "inventory_bottlings",
+      "parent": "users",
+      "name": "inventory_bottlingsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "inventory_consumptions_stock",
       "child": "inventory_consumptions",
       "parent": "inventory_stock",
@@ -10954,6 +14067,180 @@
       "onUpdate": "Restrict"
     },
     {
+      "id": "inventory_cost_events_operation",
+      "child": "inventory_cost_events",
+      "parent": "inventory_operations",
+      "name": "inventory_cost_eventsToinventory_operations",
+      "from": [
+        "operation_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_cost_events_stock",
+      "child": "inventory_cost_events",
+      "parent": "inventory_stock",
+      "name": "inventory_cost_eventsToinventory_stock",
+      "from": [
+        "stock_id",
+        "user_id",
+        "unit"
+      ],
+      "to": [
+        "id",
+        "user_id",
+        "unit"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_cost_exclusions_user",
+      "child": "inventory_cost_exclusions",
+      "parent": "users",
+      "name": "inventory_cost_exclusionsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "inventory_label_links_label",
+      "child": "inventory_label_links",
+      "parent": "inventory_labels",
+      "name": "inventory_label_linksToinventory_labels",
+      "from": [
+        "label_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_label_links_mead",
+      "child": "inventory_label_links",
+      "parent": "inventory_meads",
+      "name": "inventory_label_linksToinventory_meads",
+      "from": [
+        "mead_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_label_links_stock",
+      "child": "inventory_label_links",
+      "parent": "inventory_stock",
+      "name": "inventory_label_linksToinventory_stock",
+      "from": [
+        "stock_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_labels_user",
+      "child": "inventory_labels",
+      "parent": "users",
+      "name": "inventory_labelsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "inventory_locations_parent",
+      "child": "inventory_locations",
+      "parent": "inventory_locations",
+      "name": "location_tree",
+      "from": [
+        "parent_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_locations_user",
+      "child": "inventory_locations",
+      "parent": "users",
+      "name": "inventory_locationsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "inventory_meads_user",
+      "child": "inventory_meads",
+      "parent": "users",
+      "name": "inventory_meadsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "inventory_operations_user",
       "child": "inventory_operations",
       "parent": "users",
@@ -10970,6 +14257,60 @@
       "onUpdate": "Cascade (Prisma default)"
     },
     {
+      "id": "inventory_productions_bottling",
+      "child": "inventory_productions",
+      "parent": "inventory_bottlings",
+      "name": "inventory_bottlingsToinventory_productions",
+      "from": [
+        "bottling_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_productions_stock",
+      "child": "inventory_productions",
+      "parent": "inventory_stock",
+      "name": "inventory_productionsToinventory_stock",
+      "from": [
+        "stock_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_stock_mead",
+      "child": "inventory_stock",
+      "parent": "inventory_meads",
+      "name": "inventory_meadsToinventory_stock",
+      "from": [
+        "mead_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
       "id": "inventory_stock_user",
       "child": "inventory_stock",
       "parent": "users",
@@ -10984,6 +14325,44 @@
       "childCardinality": "0..N",
       "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "inventory_storage_events_operation",
+      "child": "inventory_storage_events",
+      "parent": "inventory_operations",
+      "name": "inventory_operationsToinventory_storage_events",
+      "from": [
+        "operation_id",
+        "user_id"
+      ],
+      "to": [
+        "id",
+        "user_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
+    },
+    {
+      "id": "inventory_storage_events_stock",
+      "child": "inventory_storage_events",
+      "parent": "inventory_stock",
+      "name": "inventory_stockToinventory_storage_events",
+      "from": [
+        "stock_id",
+        "user_id",
+        "unit"
+      ],
+      "to": [
+        "id",
+        "user_id",
+        "unit"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Restrict"
     },
     {
       "id": "logs_brews",
@@ -11194,6 +14573,22 @@
       "onUpdate": "Cascade (Prisma default)"
     },
     {
+      "id": "premium_stripe_allowances_invoice",
+      "child": "premium_stripe_allowances",
+      "parent": "premium_stripe_invoices",
+      "name": "premium_stripe_allowancesTopremium_stripe_invoices",
+      "from": [
+        "invoice_id"
+      ],
+      "to": [
+        "invoice_id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "premium_stripe_checkouts_user",
       "child": "premium_stripe_checkouts",
       "parent": "users",
@@ -11306,6 +14701,22 @@
       "onUpdate": "Cascade (Prisma default)"
     },
     {
+      "id": "recipes_cover_image",
+      "child": "recipes",
+      "parent": "brew_images",
+      "name": "RecipeCover",
+      "from": [
+        "cover_image_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "recipes_users",
       "child": "recipes",
       "parent": "users",
@@ -11360,6 +14771,10 @@
         },
         {
           "name": "packaging",
+          "dbName": null
+        },
+        {
+          "name": "mead",
           "dbName": null
         }
       ],

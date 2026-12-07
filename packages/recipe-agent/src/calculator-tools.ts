@@ -1,16 +1,22 @@
 import { z } from "zod";
+import { statelessCalculator } from "./stateless-calculator";
+import { recipeEvaluationTools } from "./recipe-evaluation-tools";
+export { summarizeRecipeEvaluation } from "./recipe-evaluation-tools";
 import {
   standaloneAlcohol as alcohol,
   toBrix,
   toSG,
-  refractometerCorrectedSg,
-  temperatureCorrection,
   toFahrenheit,
   blendValues,
-  estimatedOriginalGravity,
+  estimatedOriginalGravityResult,
+  refractometerCorrection,
+  temperatureCorrectedGravity,
   sulfiteAddition,
   sorbateAddition,
+  SORBATE_MAX_ABV,
   primingSugarBase,
+  PRIMING_CO2_RANGE,
+  PRIMING_TEMPERATURE_RANGE,
   primingBottleSizes,
   juiceLabelEstimate,
   sulfitePpmForPh,
@@ -67,24 +73,18 @@ function calculatorOutputSchema(name: string) {
   const fields = Object.fromEntries(outputFields[name].map((key) => [key, n]));
   const values = z.object(fields);
   return z.object({
-    status: z.literal("ok"),
-    result: z.object({
-      values:
-        name === "calculate_bottling"
-          ? values
-              .catchall(n)
-              .describe(
-                "Also returns row1BottlesToFill, row2BottlesToFill, etc., one integer bottle count for each supplied row."
-              )
-          : values.strict(),
-      units: z
-        .record(z.string(), z.string())
-        .describe("Unit for each values key."),
-      assumptions: z.array(z.string()),
-      warnings: z.array(z.string())
-    })
+    values:
+      name === "calculate_bottling"
+        ? values.catchall(n).describe(
+            "Also returns row1BottlesToFill, row2BottlesToFill, etc., one integer bottle count for each supplied row."
+          )
+        : values.strict(),
+    units: z.record(z.string(), z.string()).describe("Unit for each values key."),
+    assumptions: z.array(z.string()),
+    warnings: z.array(z.string())
   });
 }
+
 function tool<N extends string, S extends z.ZodRawShape>(
   name: N,
   description: string,
@@ -96,42 +96,17 @@ function tool<N extends string, S extends z.ZodRawShape>(
     warnings?: string[];
   }
 ) {
-  const inputSchema = z.object(shape).strict();
-  const resultSchema = calculatorOutputSchema(name);
-  return {
+  return statelessCalculator(
     name,
     description,
-    inputSchema,
-    execute(input: unknown) {
-      const parsed = inputSchema.safeParse(input);
-      if (!parsed.success)
-        return {
-          status: "invalid_input" as const,
-          issues: [z.prettifyError(parsed.error)]
-        };
-      try {
-        const result = calculate(parsed.data);
-        return resultSchema.parse({
-          status: "ok",
-          result: { assumptions: [], warnings: [], ...result }
-        });
-      } catch (error) {
-        return {
-          status: "invalid_input" as const,
-          issues: [
-            error instanceof Error
-              ? error.message
-              : "Unsupported calculator input."
-          ]
-        };
-      }
-    },
-    parameters: z.toJSONSchema(inputSchema, { io: "input" }),
-    outputSchema: z.toJSONSchema(resultSchema)
-  };
+    z.strictObject(shape),
+    calculatorOutputSchema(name),
+    (input) => ({ assumptions: [], warnings: [], ...calculate(input) })
+  );
 }
+
 const alcoholUnits = { abvPercent: "%", delle: "Delle units" };
-export const calculatorTools = [
+const scalarCalculatorTools = [
   tool(
     "calculate_juice_sugar",
     "Estimate juice Brix, SG and container sugar from a nutrition label. Distinct from convert_brix_gravity: derives concentration from sugar per serving.",
@@ -195,15 +170,16 @@ export const calculatorTools = [
     "Estimate missing OG from finished hydrometer SG and refractometer Brix. Distinct from calculate_gravity_target, which plans OG from target ABV.",
     { hydrometerFg: sg, refractometerFgBrix: brix },
     (i) => {
-      const originalGravity = estimatedOriginalGravity(
+      const estimate = estimatedOriginalGravityResult(
         i.hydrometerFg,
         i.refractometerFgBrix
       );
       return {
         values: {
-          originalGravity,
-          originalBrix: toBrix(originalGravity),
-          ...alcohol(originalGravity, i.hydrometerFg)
+          originalGravity: estimate.sg,
+          originalBrix: estimate.brix,
+          abvPercent: estimate.abvPercent,
+          delle: estimate.delle
         },
         units: { originalGravity: "SG", originalBrix: "Brix", ...alcoholUnits },
         assumptions: [
@@ -255,7 +231,7 @@ export const calculatorTools = [
   tool(
     "calculate_sorbate",
     "Calculate standalone potassium sorbate grams from ABV and batch volume. Rejects ABV above 16%, where the web formula becomes negative.",
-    { volume, volumeUnit, abvPercent: n.min(0).max(16) },
+    { volume, volumeUnit, abvPercent: n.min(0).max(SORBATE_MAX_ABV) },
     (i) => ({
       values: {
         sorbateGrams: sorbateAddition(i.volume, i.volumeUnit, i.abvPercent)
@@ -277,20 +253,19 @@ export const calculatorTools = [
     },
     (i) => {
       if (i.originalUnit === "SG") sg.parse(i.originalReading);
-      const originalGravity =
-        i.originalUnit === "SG" ? i.originalReading : toSG(i.originalReading);
-      const correctedGravity = refractometerCorrectedSg(
-        i.originalUnit === "Brix"
-          ? i.originalReading
-          : toBrix(i.originalReading),
-        i.finalBrix,
-        i.correctionFactor
-      );
+      const result = refractometerCorrection({
+        originalGravity: i.originalReading,
+        originalGravityScale: i.originalUnit,
+        finalGravity: i.finalBrix,
+        finalGravityScale: "Brix",
+        correctionFactor: i.correctionFactor
+      });
       return {
         values: {
-          correctedGravity,
-          correctedBrix: toBrix(correctedGravity),
-          ...alcohol(originalGravity, correctedGravity)
+          correctedGravity: result.correctedSg,
+          correctedBrix: result.correctedBrix,
+          abvPercent: result.abvPercent,
+          delle: result.delle
         },
         units: {
           correctedGravity: "SG",
@@ -335,13 +310,17 @@ export const calculatorTools = [
         throw new Error(
           "Measured and calibration temperatures must be between 32 and 212 F (0–100 C). Specify calibrationTemperature in the selected unit."
         );
-      const correctedGravity = temperatureCorrection(
-        i.specificGravity,
-        measured,
-        calibration
-      );
+      const corrected = temperatureCorrectedGravity({
+        measuredSg: i.specificGravity,
+        currentTemp: measured,
+        calibrationTemp: calibration,
+        scale: "F"
+      });
       return {
-        values: { correctedGravity, correctedBrix: toBrix(correctedGravity) },
+        values: {
+          correctedGravity: corrected.sg,
+          correctedBrix: corrected.brix
+        },
         units: { correctedGravity: "SG", correctedBrix: "Brix" },
         assumptions: [
           "Calibration temperature uses the selected temperature unit; specify 20 for a 20 C hydrometer."
@@ -383,18 +362,15 @@ export const calculatorTools = [
         .optional()
         .describe("Temperature; defaults to 68 F / 20 C."),
       temperatureUnit,
-      co2Volumes: n.min(0).max(6).default(2.4),
+      co2Volumes: n.min(PRIMING_CO2_RANGE.min).max(PRIMING_CO2_RANGE.max).default(2.4),
       sugarContentPercent: n.positive().max(100).default(100)
     },
     (i) => {
+      const entered = i.temperature ?? (i.temperatureUnit === "C" ? 20 : 68);
+      const range = PRIMING_TEMPERATURE_RANGE[i.temperatureUnit];
       const temp =
-        i.temperatureUnit === "C"
-          ? toFahrenheit(i.temperature ?? 20)
-          : (i.temperature ?? 68);
-      if (
-        temp < 32 ||
-        temp > (i.temperatureUnit === "C" ? toFahrenheit(44) : 110)
-      )
+        i.temperatureUnit === "C" ? toFahrenheit(entered) : entered;
+      if (entered < range.min || entered > range.max)
         throw new Error(
           "Temperature must be 32–110 F or 0–44 C, matching the web calculator."
         );
@@ -520,6 +496,12 @@ export const calculatorTools = [
     })
   )
 ] as const;
+export const calculatorTools = [...scalarCalculatorTools, ...recipeEvaluationTools] as const;
+export const recipeEvaluationToolNames = recipeEvaluationTools.map((tool) => tool.name);
+export const isRecipeEvaluationTool = (name: string) =>
+  recipeEvaluationToolNames.some((known) => known === name);
+export const isHostedCalculatorTool = (name: string) =>
+  scalarCalculatorTools.some((tool) => tool.name === name);
 export type CalculatorToolName = (typeof calculatorTools)[number]["name"];
 export const calculatorToolNames = calculatorTools.map((tool) => tool.name);
 export const calculatorToolDefinitions = calculatorTools.map(

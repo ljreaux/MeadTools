@@ -21,7 +21,7 @@ test("chatbot configuration clamps per-turn operator-controlled limits", () => {
     CHATBOT_MAX_TOOL_CALLS: "100",
     CHATBOT_MAX_PROVIDER_CALLS: "100",
     CHATBOT_MAX_TOTAL_OUTPUT_TOKENS: "20000",
-    CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS: "90000",
+    CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS: "900000",
     CHATBOT_MAX_TOTAL_PROVIDER_TOKENS: "200000",
     CHATBOT_USAGE_ENVIRONMENT: "Preview-Test",
   });
@@ -34,7 +34,7 @@ test("chatbot configuration clamps per-turn operator-controlled limits", () => {
   assert.equal(config.maxToolCalls, 12);
   assert.equal(config.maxProviderCalls, 14);
   assert.equal(config.maxTotalOutputTokens, 12_000);
-  assert.equal(config.maxProviderInputCharacters, 80_000);
+  assert.equal(config.maxProviderInputCharacters, 160_000);
   assert.equal(config.maxTotalProviderTokens, 100_000);
   assert.equal(config.usageEnvironment, "preview-test");
 });
@@ -100,4 +100,14 @@ test("operators can retain smaller turn budgets", () => {
   assert.equal(config?.maxToolCalls, 8);
   assert.equal(config?.maxProviderCalls, 10);
   assert.equal(config?.maxTotalProviderTokens, 60_000);
+});
+
+test("hosted context defaults to 160000 characters while other turn limits stay bounded", () => {
+  const config = getChatbotConfig({ CHATBOT_ENABLED: "true", OPENAI_API_KEY: "offline" });
+  assert.equal(config?.maxProviderInputCharacters, 160_000);
+  assert.equal(config?.maxToolCalls, 12);
+  assert.equal(config?.maxProviderCalls, 14);
+  assert.equal(config?.maxTotalProviderTokens, 100_000);
+  assert.equal(config?.maxTotalOutputTokens, 8_000);
+  assert.equal(getChatbotConfig({ CHATBOT_ENABLED: "true", OPENAI_API_KEY: "offline", CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS: "60000" })?.maxProviderInputCharacters, 60_000);
 });

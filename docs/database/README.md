@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**61 tables · 511 columns · 63 foreign keys · 19 enums.**
+**77 tables · 658 columns · 88 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -16,6 +16,7 @@ The SVGs below are directly viewable in the repository and on GitHub:
 - [Chat & model usage](./chat.svg)
 - [Identity, authentication & MCP](./identity.svg)
 - [Recipes, catalog & community](./recipes.svg)
+- [Other tables](./other.svg)
 
 ![Database overview](./overview.svg)
 
@@ -29,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `455992cbaec9173a9e58690cc210f1f77ce222bfe874960fb8bdd2c8db8074de`
+Schema SHA-256: `d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e`
 
-Migration-set SHA-256: `d114fd3abae283336108abaac9e0b7d7c01a8c7db9281ec91f9aa10ca2c8825e`
+Migration-set SHA-256: `5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -39,7 +40,12 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 
 - [Account](#table-account) — Identity, authentication & MCP
 - [additives](#table-additives) — Recipes, catalog & community
+- [bjcp_chat_control](#table-bjcpchatcontrol) — Other tables
+- [bjcp_chat_sessions](#table-bjcpchatsession) — Other tables
+- [bjcp_chat_turns](#table-bjcpchatturn) — Other tables
 - [bjcp-ingredients](#table-bjcpingredient) — Recipes, catalog & community
+- [bjcp_ingredient_classifications](#table-bjcpingredientclassification) — Other tables
+- [bjcp_rate_buckets](#table-bjcpratebucket) — Other tables
 - [brew_entries](#table-brew_entries) — Brewing & hydrometers
 - [brew_images](#table-brew_images) — Brewing & hydrometers
 - [brews](#table-brews) — Brewing & hydrometers
@@ -67,9 +73,19 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 - [equipment_assignment_events](#table-equipment_assignment_events) — Inventory & equipment
 - [ingredients](#table-ingredients) — Recipes, catalog & community
 - [inventory_adjustments](#table-inventory_adjustments) — Inventory & equipment
+- [inventory_allocations](#table-inventory_allocations) — Inventory & equipment
+- [inventory_bottlings](#table-inventory_bottlings) — Inventory & equipment
 - [inventory_consumptions](#table-inventory_consumptions) — Inventory & equipment
+- [inventory_cost_events](#table-inventory_cost_events) — Inventory & equipment
+- [inventory_cost_exclusions](#table-inventory_cost_exclusions) — Inventory & equipment
+- [inventory_label_links](#table-inventory_label_links) — Inventory & equipment
+- [inventory_labels](#table-inventory_labels) — Inventory & equipment
+- [inventory_locations](#table-inventory_locations) — Inventory & equipment
+- [inventory_meads](#table-inventory_meads) — Inventory & equipment
 - [inventory_operations](#table-inventory_operations) — Inventory & equipment
+- [inventory_productions](#table-inventory_productions) — Inventory & equipment
 - [inventory_stock](#table-inventory_stock) — Inventory & equipment
+- [inventory_storage_events](#table-inventory_storage_events) — Inventory & equipment
 - [logs](#table-logs) — Brewing & hydrometers
 - [mcp_access_tokens](#table-mcp_access_tokens) — Identity, authentication & MCP
 - [mcp_draft_handoffs](#table-mcp_draft_handoffs) — Identity, authentication & MCP
@@ -86,6 +102,7 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 - [premium_kofi_links](#table-premium_kofi_links) — Billing & premium
 - [premium_kofi_payments](#table-premium_kofi_payments) — Billing & premium
 - [premium_memberships](#table-premium_memberships) — Billing & premium
+- [premium_stripe_allowances](#table-premium_stripe_allowances) — Billing & premium
 - [premium_stripe_checkouts](#table-premium_stripe_checkouts) — Billing & premium
 - [premium_stripe_invoices](#table-premium_stripe_invoices) — Billing & premium
 - [premium_stripe_payments](#table-premium_stripe_payments) — Billing & premium
@@ -148,6 +165,85 @@ Prisma model: `additives`. Area: Recipes, catalog & community.
 
 Primary key: `id`.
 
+<a id="table-bjcpchatcontrol"></a>
+
+### bjcp_chat_control
+
+Prisma model: `BjcpChatControl`. Area: Other tables.
+
+Emergency shutoff, rechecked before each anonymous model dispatch. Normal activation is environment-controlled.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Boolean` | PK | true |
+| `enabled` | `Boolean` |  | true |
+
+Primary key: `id`.
+
+<a id="table-bjcpchatsession"></a>
+
+### bjcp_chat_sessions
+
+Prisma model: `BjcpChatSession`. Area: Other tables.
+
+Short-lived anonymous identity; never related to a MeadTools account.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;uuid&quot;,&quot;args&quot;:[4]} |
+| `token_hash` | `String` | UK |  |
+| `ip_hash` | `String` |  |  |
+| `origin` | `String` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `expires_at` | `Timestamptz(6)` |  |  |
+| `turn_count` | `Int` |  | 0 |
+| `transcript` | `Json` |  | &quot;[]&quot; |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([expires_at])`
+
+<a id="table-bjcpchatturn"></a>
+
+### bjcp_chat_turns
+
+Prisma model: `BjcpChatTurn`. Area: Other tables.
+
+Cost-only admission ledger survives transcript/session deletion. Unknown costs retain their reservation.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;uuid&quot;,&quot;args&quot;:[4]} |
+| `session_id` | `Uuid?` | FK, UK |  |
+| `request_id` | `Uuid` | UK |  |
+| `request_hash` | `String` |  |  |
+| `ip_hash` | `String` |  |  |
+| `model` | `String` |  |  |
+| `pricing_version` | `String` |  |  |
+| `reserved_picousd` | `BigInt` |  |  |
+| `actual_picousd` | `BigInt?` |  |  |
+| `accounted_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `lease_expires_at` | `Timestamptz(6)` |  |  |
+| `completed_at` | `Timestamptz(6)?` |  |  |
+| `response` | `Json?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([session_id, request_id])`
+- `@@index([created_at])`
+- `@@index([accounted_at])`
+- `@@index([lease_expires_at])`
+- `@@index([ip_hash, lease_expires_at])`
+
+Foreign keys:
+
+- (`session_id`) → `BjcpChatSession` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+
 <a id="table-bjcpingredient"></a>
 
 ### bjcp-ingredients
@@ -163,6 +259,58 @@ Prisma model: `BjcpIngredient`. Area: Recipes, catalog & community.
 | `value` | `String?` | UK |  |
 
 Primary key: `id`.
+
+<a id="table-bjcpingredientclassification"></a>
+
+### bjcp_ingredient_classifications
+
+Prisma model: `BjcpIngredientClassification`. Area: Other tables.
+
+Edition-specific classifications; the legacy ingredient category stays unchanged.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `ingredient_id` | `Uuid` | PK, FK |  |
+| `edition` | `String` | PK |  |
+| `status` | `String` |  |  |
+| `group` | `String?` |  |  |
+| `legacy_category` | `String?` |  |  |
+| `process_kind` | `String?` |  |  |
+| `source_url` | `String?` |  |  |
+| `notes` | `String?` |  |  |
+| `reviewed_at` | `Timestamptz(6)?` |  |  |
+| `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+
+Primary key: `ingredient_id`, `edition`.
+
+Declared table indexes/constraints:
+
+- `@@id([ingredient_id, edition])`
+- `@@index([edition, status])`
+
+Foreign keys:
+
+- (`ingredient_id`) → `BjcpIngredient` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
+<a id="table-bjcpratebucket"></a>
+
+### bjcp_rate_buckets
+
+Prisma model: `BjcpRateBucket`. Area: Other tables.
+
+Expiring admission counters shared by every server instance.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `key` | `String` | PK |  |
+| `count` | `Int` |  | 0 |
+| `expires_at` | `Timestamptz(6)` |  |  |
+
+Primary key: `key`.
+
+Declared table indexes/constraints:
+
+- `@@index([expires_at])`
 
 <a id="table-brew_entries"></a>
 
@@ -209,7 +357,9 @@ Durable upload reservations and cleanup survive brew deletion.
 | --- | --- | --- | --- |
 | `id` | `Uuid` | PK |  |
 | `brew_id` | `Uuid?` | FK |  |
-| `original_brew_id` | `Uuid` |  |  |
+| `original_brew_id` | `Uuid?` |  |  |
+| `recipe_id` | `Int?` | FK |  |
+| `original_recipe_id` | `Int?` |  |  |
 | `entry_id` | `Uuid?` | FK |  |
 | `original_entry_id` | `Uuid?` |  |  |
 | `user_id` | `Int` | FK |  |
@@ -232,6 +382,7 @@ Primary key: `id`.
 
 Declared table indexes/constraints:
 
+- `@@index([recipe_id, status])`
 - `@@index([user_id, status])`
 - `@@index([brew_id, status])`
 - `@@index([entry_id, status])`
@@ -241,6 +392,7 @@ Foreign keys:
 
 - (`brew_id`) → `brews` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
 - (`entry_id`) → `brew_entries` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+- (`recipe_id`) → `recipes` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
 - (`user_id`) → `users` (`id`); delete **NoAction**, update **Cascade (Prisma default)**.
 
 <a id="table-brews"></a>
@@ -264,6 +416,8 @@ This model contains row level security and requires additional setup for migrati
 | `sb_alert_sent` | `Boolean?` |  | false |
 | `fg_alert_sent` | `Boolean?` |  | false |
 | `public` | `Boolean` |  | false |
+| `share_cost_summary` | `Boolean` |  | false |
+| `cover_image_id` | `Uuid?` | FK |  |
 | `stage` | `brew_stage` ([enum](#enum-brew_stage)) |  | &quot;PLANNED&quot; |
 | `batch_number` | `Int?` |  |  |
 | `current_volume_liters` | `Real?` |  |  |
@@ -274,12 +428,14 @@ Primary key: `id`.
 
 Declared table indexes/constraints:
 
+- `@@index([cover_image_id])`
 - `@@unique([id, user_id])`
 - `@@index([user_id, start_date])`
 - `@@index([recipe_id])`
 
 Foreign keys:
 
+- (`cover_image_id`) → `brew_images` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
 - (`recipe_id`) → `recipes` (`id`); delete **NoAction**, update **NoAction**.
 - (`user_id`) → `users` (`id`); delete **NoAction**, update **NoAction**.
 
@@ -978,6 +1134,7 @@ Append-only audit rows; write with balance, operation and consumption in one tra
 | `stock_id` | `Uuid` | FK, UK |  |
 | `operation_id` | `Uuid` | FK, UK |  |
 | `consumption_id` | `Uuid?` | FK |  |
+| `bottling_id` | `Uuid?` | FK |  |
 | `kind` | `VarChar(32)` |  |  |
 | `delta` | `Decimal(16,6)` |  |  |
 | `balance_after` | `Decimal(16,6)` |  |  |
@@ -989,15 +1146,76 @@ Primary key: `id`.
 
 Declared table indexes/constraints:
 
+- `@@index([bottling_id])`
 - `@@unique([operation_id, stock_id])`
 - `@@index([user_id, stock_id, created_at])`
 - `@@index([consumption_id])`
 
 Foreign keys:
 
+- (`bottling_id`, `user_id`) → `inventory_bottlings` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
 - (`consumption_id`, `user_id`) → `inventory_consumptions` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
 - (`operation_id`, `user_id`) → `inventory_operations` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
 - (`stock_id`, `user_id`, `unit`) → `inventory_stock` (`id`, `user_id`, `unit`); delete **Restrict**, update **Restrict**.
+
+<a id="table-inventory_allocations"></a>
+
+### inventory_allocations
+
+Prisma model: `inventory_allocations`. Area: Inventory & equipment.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `stock_id` | `Uuid` | FK, UK |  |
+| `unit` | `inventory_quantity_unit` ([enum](#enum-inventory_quantity_unit)) | FK |  |
+| `location_id` | `Uuid` | FK, UK |  |
+| `position` | `VarChar(200)` | UK | &quot;&quot; |
+| `quantity` | `Decimal(16,6)` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([stock_id, location_id, position])`
+- `@@index([user_id, location_id])`
+
+Foreign keys:
+
+- (`location_id`, `user_id`) → `inventory_locations` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`stock_id`, `user_id`, `unit`) → `inventory_stock` (`id`, `user_id`, `unit`); delete **Restrict**, update **Restrict**.
+
+<a id="table-inventory_bottlings"></a>
+
+### inventory_bottlings
+
+Prisma model: `inventory_bottlings`. Area: Inventory & equipment.
+
+Private production provenance survives source entry/brew deletion.\nSource IDs deliberately have no cascading FK; source_snapshot retains context.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK, UK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK, UK |  |
+| `brew_id` | `Uuid` |  |  |
+| `entry_id` | `Uuid` | UK |  |
+| `source_name` | `VarChar(200)` |  |  |
+| `source_snapshot` | `Json` |  |  |
+| `version` | `Int` |  | 0 |
+| `reconciliation_required` | `Boolean` |  | false |
+| `removed_at` | `Timestamptz(6)?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([id, user_id])`
+- `@@index([user_id, brew_id])`
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
 <a id="table-inventory_consumptions"></a>
 
@@ -1021,6 +1239,10 @@ Retain the physical-use identity and deduction after entry/brew deletion.\nBrew 
 | `reversed_at` | `Timestamptz(6)?` |  |  |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+| `unit_cost` | `Decimal(24,10)?` |  |  |
+| `cost_currency` | `Char(3)?` |  |  |
+| `costed_at` | `Timestamptz(6)?` |  |  |
+| `cost_excluded` | `Boolean` |  | false |
 
 Primary key: `id`.
 
@@ -1034,6 +1256,187 @@ Declared table indexes/constraints:
 Foreign keys:
 
 - (`stock_id`, `user_id`, `unit`) → `inventory_stock` (`id`, `user_id`, `unit`); delete **Restrict**, update **Restrict**.
+
+<a id="table-inventory_cost_events"></a>
+
+### inventory_cost_events
+
+Prisma model: `inventory_cost_events`. Area: Inventory & equipment.
+
+Append-only price history explaining each stock average. Private to the\nowner; never exposed through public recipe or brew views.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `stock_id` | `Uuid` | FK, UK |  |
+| `unit` | `inventory_quantity_unit` ([enum](#enum-inventory_quantity_unit)) | FK |  |
+| `operation_id` | `Uuid` | FK, UK |  |
+| `kind` | `VarChar(32)` |  |  |
+| `balance_before` | `Decimal(16,6)` |  |  |
+| `received` | `Decimal(16,6)?` |  |  |
+| `price_amount` | `Decimal(16,4)?` |  |  |
+| `price_currency` | `Char(3)?` |  |  |
+| `price_per_value` | `Decimal(16,6)?` |  |  |
+| `price_per_unit` | `inventory_quantity_unit?` ([enum](#enum-inventory_quantity_unit)) |  |  |
+| `applied_unit_cost` | `Decimal(24,10)?` |  |  |
+| `unit_cost_before` | `Decimal(24,10)?` |  |  |
+| `currency_before` | `Char(3)?` |  |  |
+| `unit_cost_after` | `Decimal(24,10)?` |  |  |
+| `currency_after` | `Char(3)?` |  |  |
+| `note` | `VarChar(5000)?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([operation_id, stock_id])`
+- `@@index([user_id, stock_id, created_at])`
+
+Foreign keys:
+
+- (`operation_id`, `user_id`) → `inventory_operations` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`stock_id`, `user_id`, `unit`) → `inventory_stock` (`id`, `user_id`, `unit`); delete **Restrict**, update **Restrict**.
+
+<a id="table-inventory_cost_exclusions"></a>
+
+### inventory_cost_exclusions
+
+Prisma model: `inventory_cost_exclusions`. Area: Inventory & equipment.
+
+Account-wide "never track cost" choices for ingredients (e.g. tap water),\nmatched by ingredient identity, never by stock item. Applied when costs are\nread, so they win over known prices and cover earlier uses; snapshots stay.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK, UK |  |
+| `name` | `VarChar(200)` |  |  |
+| `name_key` | `VarChar(200)` | UK |  |
+| `catalog` | `VarChar(32)?` |  |  |
+| `catalog_id` | `VarChar(200)?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([user_id, name_key])`
+- `@@index([user_id])`
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
+<a id="table-inventory_label_links"></a>
+
+### inventory_label_links
+
+Prisma model: `inventory_label_links`. Area: Inventory & equipment.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `label_id` | `Uuid` | FK, UK |  |
+| `stock_id` | `Uuid?` | FK, UK |  |
+| `mead_id` | `Uuid?` | FK, UK |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([label_id, stock_id])`
+- `@@unique([label_id, mead_id])`
+- `@@index([user_id])`
+
+Foreign keys:
+
+- (`label_id`, `user_id`) → `inventory_labels` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`mead_id`, `user_id`) → `inventory_meads` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`stock_id`, `user_id`) → `inventory_stock` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+
+<a id="table-inventory_labels"></a>
+
+### inventory_labels
+
+Prisma model: `inventory_labels`. Area: Inventory & equipment.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK, UK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK, UK |  |
+| `name` | `VarChar(100)` |  |  |
+| `version` | `Int` |  | 0 |
+| `archived_at` | `Timestamptz(6)?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([id, user_id])`
+- `@@index([user_id, archived_at])`
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
+<a id="table-inventory_locations"></a>
+
+### inventory_locations
+
+Prisma model: `inventory_locations`. Area: Inventory & equipment.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK, UK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK, UK |  |
+| `name` | `VarChar(100)` |  |  |
+| `parent_id` | `Uuid?` | FK |  |
+| `version` | `Int` |  | 0 |
+| `archived_at` | `Timestamptz(6)?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([id, user_id])`
+- `@@index([user_id, archived_at])`
+
+Foreign keys:
+
+- (`parent_id`, `user_id`) → `inventory_locations` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
+<a id="table-inventory_meads"></a>
+
+### inventory_meads
+
+Prisma model: `inventory_meads`. Area: Inventory & equipment.
+
+User-defined finished-mead entry. A single entry may contain several bottle\nsizes and receive stock from multiple bottlings; it is not a required lot.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK, UK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK, UK |  |
+| `name` | `VarChar(200)` |  |  |
+| `notes` | `VarChar(5000)?` |  |  |
+| `version` | `Int` |  | 0 |
+| `archived_at` | `Timestamptz(6)?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([id, user_id])`
+- `@@index([user_id, archived_at])`
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
 <a id="table-inventory_operations"></a>
 
@@ -1063,6 +1466,33 @@ Foreign keys:
 
 - (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
+<a id="table-inventory_productions"></a>
+
+### inventory_productions
+
+Prisma model: `inventory_productions`. Area: Inventory & equipment.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `bottling_id` | `Uuid` | FK, UK |  |
+| `stock_id` | `Uuid` | FK, UK |  |
+| `row_id` | `Uuid` | UK |  |
+| `quantity` | `Int` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@unique([bottling_id, row_id, stock_id])`
+- `@@index([user_id, stock_id])`
+
+Foreign keys:
+
+- (`bottling_id`, `user_id`) → `inventory_bottlings` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`stock_id`, `user_id`) → `inventory_stock` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+
 <a id="table-inventory_stock"></a>
 
 ### inventory_stock
@@ -1086,18 +1516,59 @@ Archive referenced stock; preserve quantities and audit records after expiry.
 | `reconciliation_required` | `Boolean` |  | false |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+| `mead_id` | `Uuid?` | FK, UK |  |
+| `bottle_size_liters` | `Decimal(16,6)?` | UK |  |
+| `bottle_size_value` | `Decimal(16,6)?` |  |  |
+| `bottle_size_unit` | `inventory_quantity_unit?` ([enum](#enum-inventory_quantity_unit)) |  |  |
+| `storage_version` | `Int` |  | 0 |
+| `unit_cost` | `Decimal(24,10)?` |  |  |
+| `cost_currency` | `Char(3)?` |  |  |
 
 Primary key: `id`.
 
 Declared table indexes/constraints:
 
 - `@@unique([id, user_id, unit])`
+- `@@unique([id, user_id])`
 - `@@index([user_id, archived_at])`
 - `@@index([user_id, catalog, catalog_id])`
+- `@@unique([mead_id, bottle_size_liters])`
 
 Foreign keys:
 
+- (`mead_id`, `user_id`) → `inventory_meads` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
 - (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
+<a id="table-inventory_storage_events"></a>
+
+### inventory_storage_events
+
+Prisma model: `inventory_storage_events`. Area: Inventory & equipment.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `stock_id` | `Uuid` | FK |  |
+| `unit` | `inventory_quantity_unit` ([enum](#enum-inventory_quantity_unit)) | FK |  |
+| `operation_id` | `Uuid` | FK |  |
+| `location_path` | `VarChar(5000)` |  |  |
+| `position` | `VarChar(200)` |  |  |
+| `delta` | `Decimal(16,6)` |  |  |
+| `balance_after` | `Decimal(16,6)` |  |  |
+| `reason` | `VarChar(32)` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id, stock_id, created_at])`
+
+Foreign keys:
+
+- (`operation_id`, `user_id`) → `inventory_operations` (`id`, `user_id`); delete **Restrict**, update **Restrict**.
+- (`stock_id`, `user_id`, `unit`) → `inventory_stock` (`id`, `user_id`, `unit`); delete **Restrict**, update **Restrict**.
 
 <a id="table-logs"></a>
 
@@ -1507,6 +1978,32 @@ Foreign keys:
 
 - (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
+<a id="table-premium_stripe_allowances"></a>
+
+### premium_stripe_allowances
+
+Prisma model: `premium_stripe_allowances`. Area: Billing & premium.
+
+Monthly credit deliveries paid for by one annual invoice.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `invoice_id` | `VarChar(255)` | PK, FK |  |
+| `allowance_index` | `Int` | PK |  |
+| `due_at` | `Timestamptz(6)` |  |  |
+| `granted_at` | `Timestamptz(6)?` |  |  |
+
+Primary key: `invoice_id`, `allowance_index`.
+
+Declared table indexes/constraints:
+
+- `@@id([invoice_id, allowance_index])`
+- `@@index([granted_at, due_at])`
+
+Foreign keys:
+
+- (`invoice_id`) → `premium_stripe_invoices` (`invoice_id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
 <a id="table-premium_stripe_checkouts"></a>
 
 ### premium_stripe_checkouts
@@ -1546,6 +2043,9 @@ One paid Stripe invoice per premium allowance. The invoice ID makes\nwebhook ret
 | `paid_through` | `Timestamptz(6)` |  |  |
 | `amount_paid_cents` | `Int` |  |  |
 | `refunded_amount_cents` | `Int` |  | 0 |
+| `billing_interval` | `VarChar(8)` |  | &quot;month&quot; |
+| `granted_credits` | `Int` |  | 1000 |
+| `allowances_stopped_at` | `Timestamptz(6)?` |  |  |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 
 Primary key: `invoice_id`.
@@ -1597,6 +2097,7 @@ Stripe customer and subscription identity for account billing management.
 | `subscription_id` | `VarChar(255)` | UK |  |
 | `status` | `VarChar(32)` |  |  |
 | `cancel_at_period_end` | `Boolean` |  | false |
+| `scheduled_interval` | `VarChar(8)?` |  |  |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
 
@@ -1683,13 +2184,20 @@ Prisma model: `recipes`. Area: Recipes, catalog & community.
 | `dataV2` | `Json?` |  |  |
 | `version` | `Int` |  | 1 |
 | `private` | `Boolean` |  | false |
+| `share_cost_summary` | `Boolean` |  | false |
 | `lastActivityEmailAt` | `Timestamptz(6)?` |  |  |
 | `activityEmailsEnabled` | `Boolean` |  | false |
+| `cover_image_id` | `Uuid?` | FK |  |
 
 Primary key: `id`.
 
+Declared table indexes/constraints:
+
+- `@@index([cover_image_id])`
+
 Foreign keys:
 
+- (`cover_image_id`) → `brew_images` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
 - (`user_id`) → `users` (`id`); delete **SetNull (Prisma default)**, update **Cascade (Prisma default)**.
 
 <a id="table-session"></a>
@@ -1747,6 +2255,7 @@ Prisma model: `users`. Area: Identity, authentication & MCP.
 | `active` | `Boolean` |  | true |
 | `product_updates_opt_in` | `Boolean?` |  |  |
 | `product_updates_last_emailed_date` | `Date?` |  |  |
+| `inventory_currency` | `Char(3)?` |  |  |
 
 Primary key: `id`.
 
@@ -1792,7 +2301,7 @@ Primary key: `id`.
 
 ### inventory_stock_category
 
-`honey`, `fruit`, `yeast`, `additive`, `packaging`
+`honey`, `fruit`, `yeast`, `additive`, `packaging`, `mead`
 
 <a id="enum-equipment_type"></a>
 

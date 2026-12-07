@@ -1,5 +1,8 @@
 "use client";
 import { BrewImages } from "./BrewImages";
+import { CoverBanner } from "./RecordCover";
+import { PublicCostSummaryView } from "@/components/account/InventoryCostSummary";
+import { usePublicCostSummary } from "@/hooks/reactQuery/useInventoryCosts";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -226,7 +229,7 @@ export function BrewViewer({
             </Link>
           </Button>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="break-words text-2xl font-semibold sm:text-3xl">
+            <h1 className="min-w-0 break-words text-2xl font-semibold sm:text-3xl">
               {brew.name || brew.id}
             </h1>
             <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">
@@ -262,10 +265,19 @@ export function BrewViewer({
         </div>
       </div>
 
+      <CoverBanner
+        id={brew.id}
+        target="brews"
+        publicView
+        coverId={brew.cover_image_id}
+      />
+
       <div className="grid gap-6 lg:grid-cols-2">
         <SummarySection title={t("batchNumber", "Batch")} items={summary} />
         <SummarySection title={t("recipe", "Recipe")} items={recipeSummary} />
       </div>
+
+      <PublicBrewCost brewId={brew.id} />
 
       <Accordion type="single" defaultValue="stage-panel" collapsible>
         <AccordionItem value="stage-panel">
@@ -540,4 +552,10 @@ function EmptyHistory() {
       {t("brews.history.empty", "No matching history entries.")}
     </div>
   );
+}
+
+/** Owner opt-in totals only; renders nothing when not shared. */
+function PublicBrewCost({ brewId }: { brewId: string }) {
+  const { data } = usePublicCostSummary("brews", brewId);
+  return <PublicCostSummaryView summary={data} />;
 }

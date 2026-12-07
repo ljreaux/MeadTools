@@ -161,7 +161,7 @@ so a concurrent tab is rejected before reservation/provider work. Active
 threads accept at most 500 messages and 1 MiB of content; accepting a user
 turn reserves room for an assistant answer. Thread/history pages contain at
 most 100 results (50 by default), and provider context uses at most the most
-recent 16 persisted visible messages.
+recent 32 persisted visible messages.
 
 Titles begin with a deterministic first-message fallback. On a first turn,
 the service can make one compact tool-free title-generation request; invalid
@@ -220,11 +220,29 @@ chat provider.
 Each turn is bounded by validated request size, provider input characters,
 tool calls, provider calls, per-completion output, combined output, and
 combined provider tokens. Defaults are 4,000 output tokens, twelve tool calls,
-fourteen provider calls, 8,000 combined output tokens, 60,000 provider-input
+fourteen provider calls, 8,000 combined output tokens, 160,000 provider-input
 characters, and 100,000 combined provider tokens; overrides are clamped. The
 cumulative token check runs between completions, so a final completion can cross
 that threshold. A
 first-thread title call is included in the turn’s measured provider usage.
+
+Explicit BJCP category requests use a smaller set of recipe/brew reads,
+ingredient lookup and classification tools. After those reads and a successful
+classification, the model receives the tool result and writes the response,
+including a requested explanation. The classifier supplies the category and
+official link; hosted chat does not replace the explanation with a fixed short
+answer. Named personal recipes must be retrieved before classifying their actual
+ingredients, including additives. An unsuccessful initial name search returns one bounded owner-scoped candidate
+page with `search.mode=broadened_candidates`. The original query is retained in
+`search.requestedQuery`; `search.continuationQuery=null` means subsequent cursor
+pages must omit the query. Candidates are not confirmed matches: the model must
+compare names, ask about ambiguity, and retrieve the chosen recipe before
+classifying. Exact matches, cursor searches, unfiltered browsing and failed reads
+do not trigger this recovery step. Short explanation follow-ups retain that smaller tool set until the user
+changes topic. Requests to build recipes or provide process guidance retain the
+broader tools. Context exhaustion returns a normal, persisted
+assistant explanation with recovery steps and preserves already measured usage,
+rather than leaving only a failed user message.
 
 `chatbot_usage_events` records request id, user id, environment label, model,
 status, provider-call count, token totals, provider request IDs, and timing.

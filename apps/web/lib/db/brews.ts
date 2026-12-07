@@ -5,7 +5,7 @@ import { createInventoryOperation } from "./inventory";
 import { replaceBrewContainers } from "./equipment";
 import prisma from "@/lib/prisma";
 import { randomUUID } from "node:crypto";
-import type { BrewInventoryOutcome, BrewInventorySelection } from "@meadtools/api-contract/contracts";
+import type { BrewBottlingSelection, BrewInventoryOutcome, BrewInventorySelection } from "@meadtools/api-contract/contracts";
 import { mutateBrewEntryWithInventory } from "@/lib/brews/inventoryMutation";
 import { InventoryWriteError } from "@/lib/db/inventory";
 import { releaseEquipmentForBrew } from "@/lib/db/equipment";
@@ -17,8 +17,12 @@ import {
   gravity_unit
 } from "@prisma/client";
 import { calcABV } from "@meadtools/core/gravity";
-import { createBrewEntryIdempotently } from "@/lib/brews/createBrewEntryIdempotently";
-import { recipeSnapshotContentKey } from "@/lib/brews/recipeSnapshot";
+import {
+  BrewEntryIdConflictError,
+  createBrewEntryIdempotently
+} from "@/lib/brews/createBrewEntryIdempotently";
+import { decideQueuedStageChange } from "@/lib/brews/queuedStageChange";
+import { recipeSnapshotContentKey } from "@meadtools/brew-domain/recipe-snapshot-diff";
 import { buildBrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
 import type { BrewRecipeSnapshot } from "@/lib/utils/buildBrewRecipeStageData";
 import {
@@ -46,6 +50,7 @@ export type BrewListItem = {
 
   entry_count: number;
   latest_gravity: number | null;
+  cover_image_id: string | null;
 };
 
 export type BrewEntryForApp = {
@@ -82,6 +87,7 @@ export type BrewForApp = {
   public: boolean;
 
   latest_gravity: number | null;
+  cover_image_id: string | null;
 
   recipe_id: number | null;
   recipe_name: string | null;
@@ -120,6 +126,7 @@ export type CreateBrewEntryInput = {
   type: brew_entry_type;
   client_entry_id?: string;
   inventory?: BrewInventorySelection;
+  bottling?: BrewBottlingSelection;
 
   datetime?: string | Date;
   title?: string | null;
@@ -133,10 +140,24 @@ export type CreateBrewEntryInput = {
 
   // for stage change only (preferred explicit field; fallback to data.to if you want)
   stage_to?: brew_stage;
+  /** Stage change only: refuse the change unless the brew is in this stage. */
+  expected_stage?: brew_stage;
+};
+
+/**
+ * Internal controls for a queued (offline) stage change. Kept out of
+ * PatchBrewMetadataInput because the metadata route forwards its body as is.
+ */
+export type QueuedStageChangeOptions = {
+  /** Client UUID stored as the STAGE_CHANGE entry's ID; retries replay. */
+  entryId?: string;
+  /** Refuse with BrewStageConflictError unless the brew is in this stage. */
+  expectedStage?: brew_stage;
 };
 
 export type PatchBrewEntryInput = {
   inventory?: BrewInventorySelection;
+  bottling?: BrewBottlingSelection;
   datetime?: string | Date;
   title?: string | null;
   note?: string | null;
@@ -167,6 +188,7 @@ export async function getBrewsForApp(userId: number): Promise<BrewListItem[]> {
       gravity_unit_preference: true,
       public: true,
       latest_gravity: true,
+      cover_image_id: true,
       recipe_id: true,
       recipes: { select: { name: true, private: true } },
       _count: { select: { entries: true } }
@@ -191,7 +213,8 @@ export async function getBrewsForApp(userId: number): Promise<BrewListItem[]> {
     recipe_private: b.recipes?.private ?? null,
 
     entry_count: b._count.entries,
-    latest_gravity: b.latest_gravity
+    latest_gravity: b.latest_gravity,
+    cover_image_id: b.cover_image_id
   }));
 }
 
@@ -311,6 +334,7 @@ export async function createBrewForApp(userId: number, input: CreateBrewInput) {
         gravity_unit_preference: true,
         public: true,
         latest_gravity: true,
+        cover_image_id: true,
         recipe_id: true,
         recipes: { select: { name: true, private: true } }
       }
@@ -345,6 +369,7 @@ export async function getBrewForApp(
       gravity_unit_preference: true,
       public: true,
       latest_gravity: true,
+      cover_image_id: true,
 
       recipe_id: true,
       recipe_snapshot: true,
@@ -410,6 +435,7 @@ export async function getBrewForApp(
     public: brew.public ?? false,
 
     latest_gravity: brew.latest_gravity,
+    cover_image_id: brew.cover_image_id,
 
     recipe_id: brew.recipe_id,
     recipe_name: brew.recipes?.name ?? null,
@@ -430,9 +456,40 @@ export async function getBrewForApp(
 export async function patchBrewMetadata(
   userId: number,
   brewId: string,
-  input: PatchBrewMetadataInput
+  input: PatchBrewMetadataInput,
+  options: { stageChange?: QueuedStageChangeOptions } = {}
 ) {
+  const stageChange = options.stageChange;
   const change = input.containers ? brewContainerChangeSchema.parse(input.containers) : null;
+  if (stageChange && change) throw new InventoryWriteError("ENTRY_MISMATCH");
+  const readMetadata = async (tx: Prisma.TransactionClient) => {
+    const updatedBrew = await tx.brews.findFirst({
+      where: { id: brewId, user_id: userId },
+      select: {
+        id: true,
+        name: true,
+        start_date: true,
+        end_date: true,
+        stage: true,
+        batch_number: true,
+        current_volume_liters: true,
+        requested_email_alerts: true,
+        gravity_unit_preference: true,
+        public: true,
+        latest_gravity: true,
+        cover_image_id: true,
+        recipe_id: true,
+        recipes: { select: { name: true, private: true } }
+      }
+    });
+    if (!updatedBrew) return null;
+    return {
+      ...updatedBrew,
+      recipe_name: updatedBrew.recipes?.name ?? null,
+      recipe_private: updatedBrew.recipes?.private ?? null,
+      recipes: undefined
+    };
+  };
   if (change && (!input.stage || input.stage === "COMPLETE")) throw new InventoryWriteError("ENTRY_MISMATCH");
   const write = async (tx: Prisma.TransactionClient) => {
     if (change) {
@@ -446,6 +503,12 @@ export async function patchBrewMetadata(
         WHERE id = CAST(${brewId} AS uuid) AND user_id = ${userId}
         FOR UPDATE
       `);
+    }
+    // A queued stage change locks the brew so concurrent retries serialize
+    // before the replay/conflict decision.
+    if (stageChange) {
+      const owned = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM brews WHERE id = ${brewId}::uuid AND user_id = ${userId} FOR UPDATE`;
+      if (!owned.length) throw new Error("Brew not found");
     }
     // 0) Get current brew (ownership check + “from stage” baseline)
     const existing = await tx.brews.findFirst({
@@ -463,6 +526,23 @@ export async function patchBrewMetadata(
     });
 
     if (!existing) throw new Error("Brew not found");
+
+    if (stageChange) {
+      const prior = stageChange.entryId
+        ? await tx.brew_entries.findUnique({
+            where: { id: stageChange.entryId },
+            select: { brew_id: true, user_id: true, type: true }
+          })
+        : null;
+      const decision = decideQueuedStageChange({
+        prior,
+        brewId,
+        userId,
+        currentStage: existing.stage,
+        expectedStage: stageChange.expectedStage
+      });
+      if (decision === "replay") return readMetadata(tx);
+    }
 
     const fromStage = existing.stage;
 
@@ -729,6 +809,7 @@ export async function patchBrewMetadata(
     if (toStage !== fromStage) {
       await tx.brew_entries.create({
         data: {
+          ...(stageChange?.entryId ? { id: stageChange.entryId } : {}),
           brew_id: brewId,
           user_id: userId,
           type: brew_entry_type.STAGE_CHANGE,
@@ -745,37 +826,14 @@ export async function patchBrewMetadata(
     }
 
     // 5) Return the updated metadata (same style you’ve been using)
-    const updatedBrew = await tx.brews.findFirst({
-      where: { id: brewId, user_id: userId },
-      select: {
-        id: true,
-        name: true,
-        start_date: true,
-        end_date: true,
-        stage: true,
-        batch_number: true,
-        current_volume_liters: true,
-        requested_email_alerts: true,
-        gravity_unit_preference: true,
-        public: true,
-        latest_gravity: true,
-        recipe_id: true,
-        recipes: { select: { name: true, private: true } }
-      }
-    });
-
+    const updatedBrew = await readMetadata(tx);
     if (!updatedBrew) return null;
 
     if (updatedBrew.stage === brew_stage.COMPLETE || updatedBrew.end_date !== null) {
       await releaseEquipmentForBrew(tx, userId, brewId);
     }
 
-    return {
-      ...updatedBrew,
-      recipe_name: updatedBrew.recipes?.name ?? null,
-      recipe_private: updatedBrew.recipes?.private ?? null,
-      recipes: undefined
-    };
+    return updatedBrew;
   };
   if (change) {
     const result = await createInventoryOperation(prisma)<{brew:Prisma.InputJsonObject|null}>(userId,change.operation_id,JSON.parse(JSON.stringify({kind:"stage_containers",brewId,input})),value=>value as {brew:Prisma.InputJsonObject|null},async tx=>({brew:JSON.parse(JSON.stringify(await write(tx)))}));
@@ -844,6 +902,7 @@ export async function getPublicBrewsForRecipe(
       gravity_unit_preference: true,
       public: true,
       latest_gravity: true,
+      cover_image_id: true,
       recipe_id: true,
       recipes: { select: { name: true } },
       users: { select: { public_username: true, active: true } },
@@ -886,6 +945,7 @@ export async function getPublicBrewForRecipe(
       gravity_unit_preference: true,
       public: true,
       latest_gravity: true,
+      cover_image_id: true,
       recipe_id: true,
       recipe_snapshot: true,
       recipes: { select: { name: true } },
@@ -1339,6 +1399,7 @@ export async function createBrewEntryForApp(
   brewId: string,
   input: CreateBrewEntryInput
 ): Promise<{ brew: BrewForApp; inventory: BrewInventoryOutcome }> {
+  if (input.bottling && (!input.client_entry_id || input.type !== "PACKAGING")) throw new InventoryWriteError("ENTRY_MISMATCH");
   if (input.inventory && input.inventory.mode !== "untracked" && (!input.client_entry_id || !["ADDITION","PACKAGING"].includes(input.type))) {
     throw new InventoryWriteError("ENTRY_MISMATCH");
   }
@@ -1355,7 +1416,26 @@ export async function createBrewEntryForApp(
       input.stage_to ?? ((input.data as any)?.to as brew_stage | undefined);
     if (!to) throw new Error("Missing stage_to");
 
-    await patchBrewMetadata(userId, brewId, { stage: to });
+    if (input.client_entry_id || input.expected_stage) {
+      // Queued (offline) stage change: idempotent by client UUID, conflict-
+      // checked against the expected stage, and timestamped when it happened.
+      try {
+        await patchBrewMetadata(
+          userId,
+          brewId,
+          { stage: to, stage_change_datetime: input.datetime ?? undefined },
+          { stageChange: { entryId: input.client_entry_id, expectedStage: input.expected_stage } }
+        );
+      } catch (error) {
+        // A concurrent insert of the same UUID for another brew or owner.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+          throw new BrewEntryIdConflictError();
+        }
+        throw error;
+      }
+    } else {
+      await patchBrewMetadata(userId, brewId, { stage: to });
+    }
 
     // consistent return
     return { brew: await getBrewForApp(userId, brewId), inventory: { status: "untracked" } };
@@ -1363,11 +1443,11 @@ export async function createBrewEntryForApp(
 
   const entryId = input.client_entry_id ?? randomUUID();
   const inventory = await mutateBrewEntryWithInventory(userId, {
-    brewId, entryId, kind: "create", selection: input.inventory,
+    brewId, entryId, kind: "create", selection: input.inventory, bottling: input.bottling,
     entryMutation: JSON.parse(JSON.stringify(input)),
   }, async (tx) => {
     await writeCreatedBrewEntry(tx,userId,brewId,entryId,input);
-  });
+  }, tx => syncEstimatedAbvEntry(tx,brewId,userId));
 
   // consistent return
   return { brew: await getBrewForApp(userId, brewId), inventory };
@@ -1379,7 +1459,7 @@ export async function patchBrewEntryForApp(
   input: PatchBrewEntryInput
 ) {
   const inventory = await mutateBrewEntryWithInventory(userId, {
-    brewId, entryId, kind: "edit", selection: input.inventory,
+    brewId, entryId, kind: "edit", selection: input.inventory, bottling: input.bottling,
     entryMutation: JSON.parse(JSON.stringify(input)),
   }, async (tx) => {
     // 1) ownership check (entry must belong to brew, brew must belong to user)
@@ -1479,7 +1559,7 @@ export async function patchBrewEntryForApp(
       await syncCurrentVolume(tx, brewId);
     }
 
-  });
+  }, tx => syncEstimatedAbvEntry(tx,brewId,userId));
   const entry = await prisma.brew_entries.findFirst({
     where: { id: entryId, brew_id: brewId, brews: { user_id: userId } },
     select: {
@@ -1494,10 +1574,10 @@ export async function deleteBrewEntryForApp(
   userId: number,
   brewId: string,
   entryId: string,
-  input: { inventory?: BrewInventorySelection } = {},
+  input: { inventory?: BrewInventorySelection; bottling?: BrewBottlingSelection } = {},
 ) {
   const inventory = await mutateBrewEntryWithInventory(userId, {
-    brewId, entryId, kind: "remove", selection: input.inventory,
+    brewId, entryId, kind: "remove", selection: input.inventory, bottling: input.bottling,
     entryMutation: JSON.parse(JSON.stringify(input)),
   }, async (tx) => {
     const entry = await tx.brew_entries.findFirst({
@@ -1511,7 +1591,7 @@ export async function deleteBrewEntryForApp(
     await syncLatestGravity(tx, brewId);
     if (shouldSyncEstimatedAbvForEntry(entry)) await syncEstimatedAbvEntry(tx, brewId, userId);
     if (entry.type === brew_entry_type.VOLUME) await syncCurrentVolume(tx, brewId);
-  });
+  }, tx => syncEstimatedAbvEntry(tx,brewId,userId));
   return { message: "Entry deleted successfully." as const, inventory };
 }
 

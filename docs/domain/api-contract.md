@@ -1,5 +1,86 @@
 # Shared API contract
 
+BJCP classification (#620) adds public `/bjcp/catalog`, `/bjcp/styles`,
+`/bjcp/classify`, and the anonymous `/bjcp/chat/sessions`,
+`/bjcp/chat/sessions/current`, `/bjcp/chat/turns` operations. Classifications
+accept edition 2026 only. Runtime schemas reuse `@meadtools/bjcp-domain`;
+legacy `/bjcp-ingredients` retains every 2015 field and adds optional nullable
+`category2026`. The new namespace is an approved historical-parity exclusion;
+existing endpoint documentation is unchanged. See the
+[BJCP service contract](../bjcp-classification.md) for session lifecycle,
+bounded spending, origin controls and quota responses. Anonymous sessions allow
+an initial description plus two follow-ups; session and turn responses report
+`remainingTurns` between 0 and 3. Classification facts also accept optional
+`polish.intended` (default false) for explicitly stated Polish-mead intent.
+Session creation accepts no request payload. An empty transport stream is valid
+and must behave like an absent body; any nonempty bytes, including `{}` or
+whitespace, remain invalid. Reading an unfinished stream has a bounded deadline.
+
+Ingredient costing (#513) adds authenticated `PUT /account/inventory/currency`,
+`GET`/`POST /brews/{brew_id}/costs` and `GET`/`PATCH /recipes/{id}/costs`.
+Stock creation and receipts accept an optional price: the total paid (tax and
+shipping included) for a stated package quantity in the single account
+currency. It updates a moving weighted-average unit cost; an unpriced receipt
+makes the average unknown, and `set_unit_cost` values current stock
+explicitly. Uses and counts never change the average. Brew uses snapshot the
+average when deducted; corrections re-snapshot, and only the explicit
+`recalculate` action rewrites unchanged snapshots. Recipe estimates never
+deduct stock. Missing prices are never zero: unpriced, unmatched, ambiguous,
+incompatible-unit or mixed-currency lines make totals incomplete, unless the
+owner excludes it. `PATCH /account/inventory/cost-exclusions` excludes an
+ingredient everywhere (for example tap water), matched by exact normalized line
+name or catalog identity, never by stock item. The brew `exclude_use` action
+excludes one recorded use in that brew only (for example reused bottles).
+Excluded lines are reported as `excluded` with an `exclusion` of `ingredient`
+or `use`, and are never costed, even when priced. Both apply when costs are
+read, so they also cover earlier uses; undoing one restores saved snapshots. Stock items
+carry a private `cost`, and history returns the latest 50 price events. With
+`public=true`, cost reads return only the owner's opt-in totals for a publicly
+readable record; lines, stock, prices and history are never public.
+
+Finished-mead inventory adds authenticated `GET`/`POST`
+`/account/inventory/meads` and `GET`/`PATCH`
+`/account/inventory/meads/{mead_id}`. Entries are user-defined groups containing
+whole bottle counts by capacity; no brew or lot is required. Reads retain owned
+access after premium expiry. Premium mutations use operation UUIDs and an expected
+entry revision; receipts add existing/new sizes, manual use deducts bottles,
+corrections replace a size's on-hand count, details edit name/notes, and archive
+retains counts/history. History returns the latest 100 quantity changes across
+sizes. Existing consumables endpoints and spreadsheet transfers remain scoped to
+consumables; they cannot alter finished bottle records. These finished-mead paths are approved exclusions from historical endpoint parity.
+
+Inventory organization adds authenticated `GET`/`PATCH`
+`/account/inventory/organization` and `GET`/`PATCH`
+`/account/inventory/storage/{stock_id}` for custom labels, nested locations,
+reviewed allocations and retained movement history. Quantity mutations accept an
+optional manual-use storage source; automatic use draws unlocated stock first.
+The private organization response also reports changed bottling sources.
+
+Bottling adds an optional top-level `bottling` selection to entry create, patch
+and delete requests. It contains an operation UUID, an expected production
+revision, `sync` or `reconcile` mode, explicit on-hand confirmation and output
+splits by bottle-row UUID. A target references an existing owned mead entry or a
+new client-generated entry UUID/name. Storage positions apply only to newly
+added output. Packaging data's bottle rows use stable `id` UUIDs, whole counts
+and `sizeLiters` with six-place precision; closure rows also retain optional
+UUIDs. Older untracked JSON and index-based deduction keys stay readable.
+The addition-only batch endpoint remains scoped to supply deductions.
+
+A reviewed premium operation records packaging, supply deductions, measured
+volume/ABV history, finished-output differences, storage and quantity audit
+atomically. Private selections never enter public timeline JSON. Owned brew
+inventory context retains production revisions after expiry; source changes
+require reconciliation instead of replaying output. Reconciliation links
+reviewed existing counts without receiving bottles. Reconciliation rebases produced
+counts independently of the remaining balance so later uses stay reflected. `PATCH`
+`/account/inventory/bottlings/{bottling_id}` acknowledges an owned removed source
+only with its reviewed revision and explicit physical-count confirmation. It
+preserves counts, allocations and provenance. Finished-mead quantity history
+includes an optional retained source reference and removal state. These approved
+entry descriptions, private endpoints and new component schemas are reviewed
+alongside the generated OpenAPI baseline; historical endpoint parity still
+checks all other route documentation.
+
 `@meadtools/api-contract` owns the stable runtime request and response schemas
 used by MeadTools, the OpenAPI generator, and external TypeScript consumers.
 Zod schemas are the source of truth. Public TypeScript contracts are inferred
@@ -17,6 +98,12 @@ fields or change chat response shapes, statuses or confirmation contracts.
 Contract/OpenAPI generation and API-contract checks verify the route wiring.
 
 ## Public reference scope
+
+The Mobile recipe print and share flow uses the owner-only
+`GET /api/recipes/{id}/pdf?locale=en|de` route. It renders the saved recipe with
+the web report layout and returns a filename and base64 PDF for native file
+handling, including for privately saved recipes. The route is excluded from the
+public reference because the base64 transport serves the Mobile app.
 
 The public API reference loads `apps/web/public/openapi.json`.
 `apps/web/next.openapi.json` excludes staff administration, scheduled jobs,
@@ -64,6 +151,27 @@ operation. The nutrient-preset update intentionally adds the
 `/nutrient-presets` endpoint. The endpoint parity test removes these approved
 additions before comparing against the pre-migration paths hash, proving all
 earlier endpoint documentation remains unchanged.
+
+The Mobile calculators update (#568) gives `GET /nutrient-presets` real
+`NutrientPresetListResponse` and `NutrientPresetFetchErrorResponse` schemas
+(previously empty) so the typed client can validate the list. The endpoint and
+its documented statuses are unchanged; only the reviewed document hash moves.
+
+The Mobile brew settings update (#578) documents optional `batch_number` (a
+positive integer, or `null` to clear it) and `start_date` (an ISO date-time) on
+`UpdateBrewRequestBody`. `PATCH /brews/{brew_id}` already accepted and
+validated both for the web brew page; the route and its statuses are
+unchanged, so only the reviewed document hash moves.
+
+The Mobile offline stage-change update (#520) adds optional `expected_stage`
+to `CreateBrewEntryRequestBody` and `BrewStageConflictErrorResponse` to the
+create-entry 409 union. A `STAGE_CHANGE` sent with `client_entry_id` is
+stored under that UUID at its `datetime`, so a retry returns the brew without
+moving it again. With `expected_stage`, the server locks the brew and returns
+409 `STAGE_CONFLICT` with the current stage, changing nothing, when the brew
+has moved on. Callers that omit both fields keep the previous behavior, and the
+batch endpoint does not accept the field. The path-parity test already
+normalizes the create-entry description and 409 response.
 
 The mobile brew overview update makes recipe snapshot metadata optional so
 legacy snapshots can still be read, while consumers validate `dataV2` before
@@ -302,6 +410,21 @@ Responses include sheet data, a base64 file or import counts. Row failures ident
 the source row; file limits use HTTP 413. The route is excluded from historical
 path parity and documented using runtime schemas and generated contracts.
 
+The same route now accepts `export_collection` (optional `template`) and
+`import_collection` (`operation_id`, `collection`). Version 1 collections contain
+consumables, finished-mead groups and bottle rows, categories, hierarchical
+locations, label assignments and per-stock storage positions. Portable keys
+connect workbook rows; they never select records to update. Imports create new
+stock and receipt/movement history in one account-serialized, replay-safe
+transaction, reuse matching owned category names and sibling locations, and do
+not replay brewing/bottling events or restore source links. Existing stock and
+public brew JSON are untouched. The workbook is a current active-stock snapshot,
+not an archive of histories or equipment. Export/template access survives expiry;
+inspection and import require premium. Existing consumables actions and file
+formats remain unchanged. Shared validation checks references, cycles, duplicate
+keys/capacities/positions, bottle display metadata, whole counts and allocation
+totals; bounded XLSX parsing still rejects formulas and external links.
+
 Stock history includes an optional revision-bound reconciliation review for
 flagged stock owned by a premium account. PATCH `/account/inventory/{stock_id}`
 accepts `action: reconcile`, the reviewed revision, an absolute physical quantity
@@ -323,3 +446,63 @@ available to active owners after premium expiry. Internal scheduled cleanup is
 excluded from public OpenAPI. Runtime normalization preserves image schemas'
 strictness, formats and byte limits. Only the two new paths are excluded from
 historical path parity; existing endpoints remain unchanged.
+
+
+Finished bottle sizes retain optional `display_size: {value, unit}` on create
+and receipt (mL, L, fl_oz or gal), alongside canonical `size_liters`. New input
+must describe the same capacity; established calculator presets retain their
+nominal labels. Count corrections and use cannot relabel bottle sizes. A
+receipt into an existing capacity retains that stock row's first display size.
+Finished-mead overview/history, organization stock, and private bottling outputs
+return nullable display_size; null denotes older records whose entered units
+were not retained. Clients display their canonical liters as a fallback, without
+inventing an original unit. Private stock metadata remains outside public brew
+entries. The existing undeployed finished-mead migration adds two scalar fields
+and enforces paired positive display values with volume units.
+
+Cover images (#512) add `GET`/`PATCH` `/brews/{brew_id}/cover` and
+`/recipes/{id}/cover`, plus recipe photo collection/item endpoints mirroring brew
+photos. Selection accepts `{ image_id: UUID | null }`; reads return a bounded
+photo projection or `null` and `can_set`. Public reads explicitly opt in with
+`public=true` and require an active owner and current record visibility; brew
+photos additionally require their linked recipe to be public. Viewing is free,
+including signed-out visitors. New uploads and selection require premium;
+removing a selection or retained photo remains available after expiry. Recipe
+uploads reject `entry_id`. All image authorization responses prohibit caching.
+These four paths are approved additions excluded from historical endpoint parity.
+
+Successful new recipe photo uploads atomically select the uploaded photo as the
+recipe cover while retaining earlier photos. Replaying a successful operation
+does not override a later cover selection; failed uploads preserve the cover.
+
+Brew photo uploads accept optional `set_as_cover: true` for the cover picker.
+New uploads with this flag select the cover atomically; ordinary gallery/entry
+uploads preserve the selection. The flag participates in upload idempotency,
+and a completed-upload replay never overrides a later selection. Recipe uploads
+remain automatic and reject this brew-specific option.
+
+Brew list, detail, mutation and public brew projections, and the recipe record,
+include `cover_image_id` (UUID or `null`). Lists use it to skip cover requests for
+records without a cover; images are still read through the cover endpoint,
+which rechecks visibility. Removing a photo, its entry, its record or the
+owner's account clears any cover that references it in the same transaction, so
+a non-null value always names a live image. The generic recipe update ignores
+`cover_image_id`; covers change only through the cover endpoints.
+
+Annual Premium (#538) adds optional JSON `{interval: "month" | "year"}` to
+`POST /account/premium/stripe/checkout`; an omitted body still selects monthly.
+Unknown intervals and supplied price/account fields return 400. Account Premium
+status includes the $50 annual price, annual-sales availability, current billing
+interval and a pending interval change. `POST /account/premium/stripe/plan`
+schedules a verified owned Stripe subscription to change interval at renewal,
+with `{interval, effectiveAt}` returned; no current-period proration occurs.
+This is an approved addition excluded from legacy path parity. The internal
+`/cron/premium-allowances` delivery endpoint requires cron authentication and is
+excluded from public OpenAPI like the existing maintenance routes.
+
+The reviewed annual-Premium document SHA-256 is
+`fe5fcc40a92bb62c9469135f09d5773b9e1f484173ba44928e380c1cd6d02e96`.
+Generation preloads a small compatibility fix for `next-openapi-gen` 0.10.5:
+an empty type-alias map is still a completed scan. The original CLI, schema
+resolver and normalizer remain in use; an integration regression verifies
+that separate schema lookups do not repeatedly rescan the project.

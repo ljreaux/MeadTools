@@ -1,4 +1,5 @@
 import "server-only";
+import { reduceStorageForBalance } from "./inventory-storage";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import {
@@ -9,6 +10,7 @@ import {
   type InventoryUse,
 } from "@meadtools/inventory-domain";
 import { InventoryWriteError } from "./inventory";
+import { costSnapshot } from "./inventory-costs";
 import type { BrewInventoryItems } from "@meadtools/api-contract/contracts";
 
 type Mutation = {
@@ -156,11 +158,22 @@ export async function applyEntryInventoryLines(
       });
   for (const use of plan.uses) {
     const prior = previous.find((item) => item.line_key === use.line_key);
+    // Keep an unchanged active use's snapshot; re-cost a corrected or restored one.
+    const unchanged =
+      prior &&
+      !prior.reversed_at &&
+      prior.stock_id === use.stock_id &&
+      prior.unit === use.deducted.unit &&
+      toQuantityTicks(prior.deducted.toNumber()) ===
+        toQuantityTicks(use.deducted.value);
     const value = {
       stock_id: use.stock_id,
       deducted: use.deducted.value,
       unit: use.deducted.unit,
       reversed_at: null,
+      ...(unchanged
+        ? {}
+        : costSnapshot(stocks.find((stock) => stock.id === use.stock_id)!)),
     };
     const link = prior
       ? await tx.inventory_consumptions.update({
@@ -182,9 +195,10 @@ export async function applyEntryInventoryLines(
   }
   for (const balance of plan.balances) {
     if (balance.adjustment === 0) continue;
+    await reduceStorageForBalance(tx, userId, operationId, balance.stock_id, balance.quantity.value, input.kind === "remove" ? "usage_removal" : input.kind === "edit" ? "usage_correction" : "brew_use");
     await tx.inventory_stock.update({
       where: { id: balance.stock_id },
-      data: { quantity: balance.quantity.value },
+      data: { quantity: balance.quantity.value, storage_version: { increment: 1 } },
     });
     const links = Array.from(changed.get(balance.stock_id) ?? []);
     const adjustment = {

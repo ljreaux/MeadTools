@@ -2,14 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { BREW_ENTRY_TYPE } from "@/lib/brewEnums";
-import { calcABV } from "@meadtools/core/gravity";
-import type { BrewPackagingData } from "@/lib/utils/entryPayload";
+import { completeStageState } from "@meadtools/brew-domain/stage-panels";
 import type { StagePanelProps } from "../stageConfig";
 import {
   formatGravity,
   formatNumber,
   formatVolume,
-  sortNewestFirst,
   StageFocusActions,
   StatusTile
 } from "./StagePanelShared";
@@ -21,39 +19,6 @@ function fmtAbv(value?: number | null, locale?: string) {
   return `${formatNumber(value, 2, locale, "-")}%`;
 }
 
-function getLatestPackaging(ctx: StagePanelProps["ctx"]) {
-  return (
-    sortNewestFirst(
-      ctx.brew.entries.filter(
-        (entry) => entry.type === BREW_ENTRY_TYPE.PACKAGING
-      )
-    )[0] ?? null
-  );
-}
-
-function getPackageCount(data?: BrewPackagingData | null) {
-  return (data?.bottleRows ?? []).reduce((sum, row) => sum + row.quantity, 0);
-}
-
-function getCompletionDate(ctx: StagePanelProps["ctx"]) {
-  const completionEntry = sortNewestFirst(
-    ctx.brew.entries.filter(
-      (entry) =>
-        entry.type === BREW_ENTRY_TYPE.STAGE_CHANGE &&
-        (entry.data as any)?.to === "COMPLETE"
-    )
-  )[0];
-
-  const fallbackEntry = sortNewestFirst(ctx.brew.entries)[0];
-  return (
-    completionEntry?.datetime ??
-    completionEntry?.createdAt ??
-    fallbackEntry?.datetime ??
-    fallbackEntry?.createdAt ??
-    null
-  );
-}
-
 function fmtDate(value?: string | null) {
   if (!value) return "-";
   const date = new Date(value);
@@ -63,17 +28,6 @@ function fmtDate(value?: string | null) {
     month: "short",
     day: "numeric"
   }).format(date);
-}
-
-function getFinalNotes(ctx: StagePanelProps["ctx"]) {
-  const tastings = sortNewestFirst(
-    ctx.brew.entries.filter((entry) => entry.type === BREW_ENTRY_TYPE.TASTING)
-  );
-  if (tastings.length > 0) return tastings.slice(0, 3);
-
-  return sortNewestFirst(
-    ctx.brew.entries.filter((entry) => entry.type === BREW_ENTRY_TYPE.NOTE)
-  ).slice(0, 3);
 }
 
 export function CompleteStagePanel({
@@ -89,34 +43,11 @@ export function CompleteStagePanel({
     ctx.recipe.derived?.volume.unit ??
     "gal";
   const locale = i18n.resolvedLanguage;
-  const latestPackaging = getLatestPackaging(ctx);
-  const latestPackagingData = latestPackaging?.data as
-    | BrewPackagingData
-    | null
-    | undefined;
-  const packagedVolume = latestPackagingData?.packagedVolumeLiters ?? null;
-  const packageCount = getPackageCount(latestPackagingData);
-  const originalGravity = ctx.recipe.actual.originalGravity?.gravity ?? null;
-  const finalGravity = ctx.recipe.actual.finalGravity?.gravity ?? null;
-  const latestGravity =
-    ctx.recipe.actual.latestGravity ??
-    ctx.brew.latest_gravity ??
-    ctx.brew.effective_latest_gravity ??
-    null;
-  const hasTastings = ctx.brew.entries.some(
-    (entry) => entry.type === BREW_ENTRY_TYPE.TASTING
-  );
-  const abv =
-    typeof ctx.recipe.actual.currentAbv === "number" &&
-    Number.isFinite(ctx.recipe.actual.currentAbv)
-      ? ctx.recipe.actual.currentAbv
-      : typeof originalGravity === "number" &&
-          Number.isFinite(originalGravity) &&
-          typeof finalGravity === "number" &&
-          Number.isFinite(finalGravity)
-        ? calcABV(originalGravity, finalGravity)
-        : null;
-  const finalNotes = getFinalNotes(ctx);
+  const state = completeStageState(ctx.recipe, ctx.brew);
+  const latestPackaging = state.packaging;
+  const latestPackagingData = state.packagingData;
+  const packagedVolume = state.packagedVolumeL;
+  const { packageCount, originalGravity, finalGravity, latestGravity, hasTastings, abv, finalNotes } = state;
   const canAddEntry = status === "current" && !readOnly;
 
   return (
@@ -124,7 +55,7 @@ export function CompleteStagePanel({
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <StatusTile
           label={t("brews.complete.completed", "Completed")}
-          value={fmtDate(getCompletionDate(ctx))}
+          value={fmtDate(state.completedAt)}
           tone="ok"
         />
         <StatusTile

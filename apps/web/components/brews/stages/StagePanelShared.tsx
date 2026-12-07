@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { formatSgDisplay } from "@/lib/utils/gravityFormatting";
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import { normalizeNumberString } from "@/lib/utils/validateInput";
-import type { AdditiveLine, IngredientLine, NoteLine, RecipeUnitDefaults } from "@/types/recipeData";
+import type { RecipeUnitDefaults } from "@/types/recipeData";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import type { StageWarning } from "../stageConfig";
@@ -52,78 +52,22 @@ function getTime(value?: string | null) {
   return Number.isFinite(time) ? time : 0;
 }
 
-export function latestLoggedItem<T extends { datetime?: string | null; createdAt?: string | null }>(items?: T[]) {
-  if (!items?.length) return null;
-  return [...items].sort((a, b) => getTime(b.datetime ?? b.createdAt) - getTime(a.datetime ?? a.createdAt))[0];
-}
-
 export function sortNewestFirst<T extends { datetime?: string | null; createdAt?: string | null }>(items: T[]) {
   return [...items].sort((a, b) => getTime(b.datetime ?? b.createdAt) - getTime(a.datetime ?? a.createdAt));
 }
 
-export function getIngredientAmount(line: IngredientLine) {
-  const src = line.amounts.basis === "volume" ? line.amounts.volume : line.amounts.weight;
-  const amount = Number(src.value);
-  if (!Number.isFinite(amount)) return {};
-  return { amount, unit: src.unit };
-}
-
-export function getAdditiveAmount(line: AdditiveLine) {
-  const amount = Number(line.amount);
-  if (!Number.isFinite(amount)) return {};
-  return { amount, unit: line.unit };
-}
-
-export function formatRecipeAmount(value?: string, unit?: string) {
-  const v = (value ?? "").trim();
-  if (!v) return null;
-  return unit ? `${v} ${unit}` : v;
-}
-
-export function ingredientDisplay(line: IngredientLine) {
-  const name = (line.name ?? "").trim() || "—";
-  const weight = formatRecipeAmount(line.amounts.weight.value, line.amounts.weight.unit);
-  const volume = formatRecipeAmount(line.amounts.volume.value, line.amounts.volume.unit);
-  const primary = line.amounts.basis === "volume" ? (volume ?? weight) : (weight ?? volume);
-  const secondary =
-    line.amounts.basis === "volume"
-      ? weight && weight !== primary
-        ? weight
-        : null
-      : volume && volume !== primary
-        ? volume
-        : null;
-
-  return { name, primary, secondary };
-}
-
-export function buildIngredientLines(lines: IngredientLine[], options: { secondaryOnly?: boolean } = {}) {
-  return lines
-    .filter((line) => !options.secondaryOnly || !line.secondary)
-    .filter((line) => (line.name ?? "").trim().length > 0)
-    .map((line) => ({ line, ...ingredientDisplay(line) }));
-}
-
-export function buildAdditiveLines(lines: AdditiveLine[]) {
-  return lines
-    .filter((line) => (line.name ?? "").trim().length > 0)
-    .map((line) => ({
-      line,
-      name: line.name.trim(),
-      amount: formatRecipeAmount(line.amount, line.unit)
-    }));
-}
-
-export function getNoteText(note: NoteLine) {
-  return (note.content ?? [])
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join("\n");
-}
-
-export function buildNoteLines(notes: NoteLine[]) {
-  return notes.map((note) => ({ note, text: getNoteText(note) })).filter((item) => item.text.length > 0);
-}
+// Shared with Mobile through @meadtools/brew-domain.
+export {
+  buildAdditiveLines,
+  buildIngredientLines,
+  buildNoteLines,
+  formatRecipeAmount,
+  getAdditiveAmount,
+  getIngredientAmount,
+  getNoteText,
+  ingredientDisplay,
+  latestLoggedItem
+} from "@meadtools/brew-domain/stage-panels";
 
 export function StatusTile({ label, value, tone }: { label: string; value: string; tone: "ok" | "warn" }) {
   return (

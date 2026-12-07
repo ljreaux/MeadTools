@@ -4,8 +4,7 @@ import {
   BREW_ENTRY_TYPE,
   type BrewEntryType,
   type BrewStage,
-  type BrewTrackerStage,
-  getBrewTrackerStage
+  type BrewTrackerStage
 } from "@/lib/brewEnums";
 import type { TFunction } from "i18next";
 import type React from "react";
@@ -25,7 +24,16 @@ import {
   PatchBrewEntryInput
 } from "@/hooks/reactQuery/useAccountBrews";
 import type { BrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
-import { parseNumber } from "@/lib/utils/validateInput";
+import {
+  isPrerequisiteMet,
+  isStageWarningActive,
+  stageMoveDecision,
+  stageWarnings,
+  type StageContext as StageFacts,
+  type StagePrerequisite,
+  type StageWarning as StageWarningId
+} from "@meadtools/brew-domain/stage-flow";
+import { buildStageContext } from "@meadtools/brew-domain/stage-context";
 
 export type StageStatus = "past" | "current" | "future";
 export type BrewEntry = {
@@ -63,7 +71,7 @@ export type BrewStageContext = {
 };
 
 export type StagePrereq = {
-  id: string;
+  id: StagePrerequisite;
   label: (t: TFunction) => string;
   isMet: (ctx: BrewStageContext) => boolean;
   hint?: (t: TFunction) => string;
@@ -154,7 +162,7 @@ export type StagePanelProps = {
 };
 
 export type StageWarning = {
-  id: string;
+  id: StageWarningId;
   message: (t: TFunction) => string;
   isActive: (ctx: BrewStageContext) => boolean; // true => show warning
   when: (status: StageStatus, ctx: BrewStageContext) => boolean;
@@ -184,206 +192,96 @@ export type StageMoveDecision = {
   direction: "backward" | "forward" | "none";
 };
 
-function getPlannedPrimaryIngredientIds(ctx: BrewStageContext) {
-  return new Set(
-    (ctx.recipe.primaryIngredients ?? [])
-      .filter((l) => (l.name ?? "").trim().length > 0)
-      .map((l) => String(l.lineId))
-  );
-}
+const stageFactsCache = new WeakMap<BrewStageContext, StageFacts>();
 
-function getPlannedSecondaryIngredientIds(ctx: BrewStageContext) {
-  return new Set(
-    (ctx.recipe.secondaryIngredients ?? [])
-      .filter((l) => (l.name ?? "").trim().length > 0)
-      .map((l) => String(l.lineId))
-  );
-}
-
-function getPlannedAdditiveIds(ctx: BrewStageContext) {
-  return new Set(
-    (ctx.recipe.additives ?? [])
-      .filter((l) => (l.name ?? "").trim().length > 0)
-      .map((l) => String(l.lineId))
-  );
-}
-
-function getLoggedRecipeIngredientIds(ctx: BrewStageContext) {
-  return new Set(ctx.recipe.actual.loggedRecipeIngredientIds ?? []);
-}
-
-function getLoggedRecipeAdditiveIds(ctx: BrewStageContext) {
-  return new Set(ctx.recipe.actual.loggedRecipeAdditiveIds ?? []);
-}
-
-function hasMissingPrimaryIngredients(ctx: BrewStageContext) {
-  if (!ctx.hasRecipeLinked) return false;
-
-  const planned = getPlannedPrimaryIngredientIds(ctx);
-  if (planned.size === 0) return false;
-
-  const logged = getLoggedRecipeIngredientIds(ctx);
-
-  for (const id of planned) {
-    if (!logged.has(id)) return true;
+/** The shared stage facts (`@meadtools/brew-domain/stage-context`) for a page context. */
+export function getStageFacts(ctx: BrewStageContext): StageFacts {
+  let facts = stageFactsCache.get(ctx);
+  if (!facts) {
+    facts = buildStageContext({
+      hasRecipeLinked: ctx.hasRecipeLinked,
+      recipe: ctx.recipe,
+      entries: ctx.brew.entries,
+      currentVolumeLiters: ctx.brew.current_volume_liters
+    });
+    stageFactsCache.set(ctx, facts);
   }
-  return false;
+  return facts;
 }
 
-function hasMissingSecondaryIngredients(ctx: BrewStageContext) {
-  if (!ctx.hasRecipeLinked) return false;
+const met = (prerequisite: StagePrerequisite) => (ctx: BrewStageContext) =>
+  isPrerequisiteMet(prerequisite, getStageFacts(ctx));
 
-  const planned = getPlannedSecondaryIngredientIds(ctx);
-  if (planned.size === 0) return false;
+const WARNING_MESSAGES: Record<StageWarningId, (t: TFunction) => string> = {
+  missingPrimaryIngredients: (t) =>
+    t(
+      "brews.warn.primaryIngredientsMissing",
+      "Not all primary ingredients have been added to this brew yet."
+    ),
+  missingOriginalGravity: (t) =>
+    t(
+      "brews.warn.originalGravityMissing",
+      "Original gravity has not been logged yet."
+    ),
+  missingFinalGravity: (t) =>
+    t("brews.warn.finalGravityMissing", "Final gravity has not been logged yet."),
+  missingYeast: (t) =>
+    t("brews.warn.yeastMissing", "Yeast has not been logged yet."),
+  missingNutrients: (t) =>
+    t(
+      "brews.warn.nutrientsMissing",
+      "Some planned nutrient additions haven’t been logged yet."
+    ),
+  finalGravityEstimateMismatch: (t) =>
+    t(
+      "brews.warn.finalGravityEstimateMismatch",
+      "Final gravity is not close to the recipe’s estimated FG."
+    ),
+  missingSecondaryIngredients: (t) =>
+    t(
+      "brews.warn.secondaryIngredientsMissing",
+      "Some planned secondary additions haven’t been logged yet."
+    ),
+  missingAdditives: (t) =>
+    t(
+      "brews.warn.additivesMissing",
+      "Some linked recipe additives haven’t been logged yet."
+    ),
+  missingCurrentVolume: (t) =>
+    t(
+      "brews.warn.currentVolumeMissing",
+      "Current volume has not been recorded yet."
+    ),
+  secondaryFollowupReadingsMissing: (t) =>
+    t(
+      "brews.warn.secondaryFollowupReadingsMissing",
+      "Secondary additions can change gravity and volume. Take a gravity reading and record current volume before moving on."
+    ),
+  outstandingRecipeItems: (t) =>
+    t(
+      "brews.warn.bulkAgeOutstandingItems",
+      "Some linked recipe ingredients or additives have not been logged yet."
+    ),
+  missingPackagingEntry: (t) =>
+    t(
+      "brews.warn.packagingMissing",
+      "Packaging details have not been recorded yet."
+    ),
+  missingPackagedVolume: (t) =>
+    t(
+      "brews.warn.packagedVolumeMissing",
+      "Packaged volume has not been recorded yet."
+    )
+};
 
-  const logged = getLoggedRecipeIngredientIds(ctx);
-
-  for (const id of planned) {
-    if (!logged.has(id)) return true;
-  }
-  return false;
-}
-
-function hasMissingAdditives(ctx: BrewStageContext) {
-  if (!ctx.hasRecipeLinked) return false;
-
-  const planned = getPlannedAdditiveIds(ctx);
-  if (planned.size === 0) return false;
-
-  const logged = getLoggedRecipeAdditiveIds(ctx);
-
-  for (const id of planned) {
-    if (!logged.has(id)) return true;
-  }
-  return false;
-}
-
-function hasOriginalGravity(ctx: BrewStageContext) {
-  return Boolean(ctx.recipe.actual.originalGravity);
-}
-
-function hasFinalGravity(ctx: BrewStageContext) {
-  return Boolean(ctx.recipe.actual.finalGravity);
-}
-
-function hasYeastAddition(ctx: BrewStageContext) {
-  return Boolean(ctx.recipe.actual.yeastAddition);
-}
-
-function getPlannedNutrientAdditionCount(ctx: BrewStageContext) {
-  const count = ctx.recipe.nutrientPlan?.derived.numberOfAdditions;
-  return typeof count === "number" && Number.isFinite(count) && count > 0
-    ? Math.floor(count)
-    : 0;
-}
-
-function hasMissingPlannedNutrients(ctx: BrewStageContext) {
-  const planned = getPlannedNutrientAdditionCount(ctx);
-  if (planned === 0) return false;
-
-  const remaining = ctx.recipe.actual.remainingNutrientGrams;
-  return Object.values(remaining ?? {}).some(
-    (amount) =>
-      typeof amount === "number" && Number.isFinite(amount) && amount > 0.01
-  );
-}
-
-function getEstimatedFinalGravity(ctx: BrewStageContext) {
-  const fg = parseNumber(ctx.recipe.recipeData?.fg ?? "");
-  return Number.isFinite(fg) && fg > 0 ? fg : null;
-}
-
-function hasFinalGravityOutsideEstimate(ctx: BrewStageContext) {
-  const finalGravity = ctx.recipe.actual.finalGravity?.gravity;
-  const estimated = getEstimatedFinalGravity(ctx);
-
-  if (
-    typeof finalGravity !== "number" ||
-    !Number.isFinite(finalGravity) ||
-    estimated == null
-  ) {
-    return false;
-  }
-
-  return Math.abs(finalGravity - estimated) > 0.005;
-}
-
-function hasCurrentVolume(ctx: BrewStageContext) {
-  const v = ctx.brew.current_volume_liters;
-  return typeof v === "number" && Number.isFinite(v) && v > 0;
-}
-
-function getTime(value?: string | null) {
-  if (!value) return 0;
-  const time = new Date(value).getTime();
-  return Number.isFinite(time) ? time : 0;
-}
-
-function getLatestSecondaryIngredientAdditionTime(ctx: BrewStageContext) {
-  const plannedSecondaryIds = getPlannedSecondaryIngredientIds(ctx);
-  let latest = 0;
-
-  for (const id of plannedSecondaryIds) {
-    const additions = ctx.recipe.actual.additionsByRecipeIngredientId[id] ?? [];
-    for (const addition of additions) {
-      latest = Math.max(latest, getTime(addition.datetime));
-    }
-  }
-
-  return latest;
-}
-
-function hasEntryAfter(
-  ctx: BrewStageContext,
-  type: BrewEntryType,
-  after: number
-) {
-  return ctx.brew.entries.some(
-    (entry) =>
-      entry.type === type && getTime(entry.datetime ?? entry.createdAt) >= after
-  );
-}
-
-function needsSecondaryFollowupReadings(ctx: BrewStageContext) {
-  const latestSecondaryAdditionTime =
-    getLatestSecondaryIngredientAdditionTime(ctx);
-  if (latestSecondaryAdditionTime === 0) return false;
-
-  const hasGravityAfterSecondary = hasEntryAfter(
-    ctx,
-    BREW_ENTRY_TYPE.GRAVITY,
-    latestSecondaryAdditionTime
-  );
-  const hasVolumeAfterSecondary = hasEntryAfter(
-    ctx,
-    BREW_ENTRY_TYPE.VOLUME,
-    latestSecondaryAdditionTime
-  );
-
-  return !hasGravityAfterSecondary || !hasVolumeAfterSecondary;
-}
-
-function hasOutstandingBulkAgeItems(ctx: BrewStageContext) {
-  return hasMissingSecondaryIngredients(ctx) || hasMissingAdditives(ctx);
-}
-
-function hasPackagingEntry(ctx: BrewStageContext) {
-  return ctx.brew.entries.some(
-    (entry) => entry.type === BREW_ENTRY_TYPE.PACKAGING
-  );
-}
-
-function hasPackagedVolume(ctx: BrewStageContext) {
-  const packagingEntry = ctx.brew.entries.find(
-    (entry) => entry.type === BREW_ENTRY_TYPE.PACKAGING
-  );
-  const packagedVolume = (packagingEntry?.data as any)?.packagedVolumeLiters;
-  return (
-    (typeof packagedVolume === "number" &&
-      Number.isFinite(packagedVolume) &&
-      packagedVolume > 0) ||
-    hasCurrentVolume(ctx)
-  );
+/** A stage's shared warnings, shown while it is the current stage. */
+function warningsFor(stage: BrewTrackerStage): StageWarning[] {
+  return stageWarnings(stage).map((id) => ({
+    id,
+    message: WARNING_MESSAGES[id],
+    isActive: (ctx) => isStageWarningActive(id, getStageFacts(ctx)),
+    when: (status) => status === "current"
+  }));
 }
 
 export const STAGE_FLOW: BrewTrackerStage[] = [
@@ -400,40 +298,20 @@ export function getStageMoveDecision(
   currentStage: BrewStage,
   ctx: BrewStageContext
 ): StageMoveDecision {
-  const currentTrackerStage = getBrewTrackerStage(currentStage);
-  const toIdx = STAGE_FLOW.indexOf(toStage);
-  const currentIdx = STAGE_FLOW.indexOf(currentTrackerStage);
-  const secondaryIdx = STAGE_FLOW.indexOf("SECONDARY");
-  const prereqs =
-    currentIdx < secondaryIdx && toIdx >= secondaryIdx
-      ? (STAGE_CONFIG.SECONDARY?.prereqs ?? [])
-      : (STAGE_CONFIG[toStage]?.prereqs ?? []);
-  const unmet = prereqs.filter((p) => !p.isMet(ctx));
-
-  if (toStage === currentTrackerStage) {
-    return {
-      allowed: false,
-      isNoOp: true,
-      unmet: [],
-      direction: "none"
-    };
-  }
-
-  if (toIdx < currentIdx) {
-    return {
-      allowed: true,
-      isNoOp: false,
-      unmet: [],
-      direction: "backward"
-    };
-  }
-
+  const decision = stageMoveDecision(toStage, currentStage, getStageFacts(ctx));
   return {
-    allowed: unmet.length === 0,
-    isNoOp: false,
-    unmet,
-    direction: "forward"
+    ...decision,
+    unmet: decision.unmet.map((id) => getStagePrereq(id))
   };
+}
+
+/** The web label, hint and action for a shared prerequisite. */
+export function getStagePrereq(id: StagePrerequisite): StagePrereq {
+  for (const config of Object.values(STAGE_CONFIG)) {
+    const prereq = config.prereqs?.find((item) => item.id === id);
+    if (prereq) return prereq;
+  }
+  throw new Error(`No stage prerequisite config for ${id}`);
 }
 
 export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
@@ -461,7 +339,7 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
       {
         id: "linkRecipe",
         label: (t) => t("brews.prereq.linkRecipe", "Link a recipe"),
-        isMet: (ctx) => ctx.hasRecipeLinked,
+        isMet: met("linkRecipe"),
         hint: (t) =>
           t(
             "brews.prereq.linkRecipeHardHint",
@@ -493,65 +371,7 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         }
       }
     ],
-    warnings: [
-      {
-        id: "missingPrimaryIngredients",
-        message: (t) =>
-          t(
-            "brews.warn.primaryIngredientsMissing",
-            "Not all primary ingredients have been added to this brew yet."
-          ),
-        isActive: (ctx) => hasMissingPrimaryIngredients(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingOriginalGravity",
-        message: (t) =>
-          t(
-            "brews.warn.originalGravityMissing",
-            "Original gravity has not been logged yet."
-          ),
-        isActive: (ctx) => !hasOriginalGravity(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingFinalGravity",
-        message: (t) =>
-          t(
-            "brews.warn.finalGravityMissing",
-            "Final gravity has not been logged yet."
-          ),
-        isActive: (ctx) => !hasFinalGravity(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingYeast",
-        message: (t) =>
-          t("brews.warn.yeastMissing", "Yeast has not been logged yet."),
-        isActive: (ctx) => !hasYeastAddition(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingNutrients",
-        message: (t) =>
-          t(
-            "brews.warn.nutrientsMissing",
-            "Some planned nutrient additions haven’t been logged yet."
-          ),
-        isActive: (ctx) => hasMissingPlannedNutrients(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "finalGravityEstimateMismatch",
-        message: (t) =>
-          t(
-            "brews.warn.finalGravityEstimateMismatch",
-            "Final gravity is not close to the recipe’s estimated FG."
-          ),
-        isActive: (ctx) => hasFinalGravityOutsideEstimate(ctx),
-        when: (status) => status === "current"
-      }
-    ],
+    warnings: warningsFor("PRIMARY"),
     Panel: PrimaryStagePanel
   },
 
@@ -577,63 +397,12 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         }
       }
     ],
-    warnings: [
-      {
-        id: "missingPrimaryIngredients",
-        message: (t) =>
-          t(
-            "brews.warn.primaryIngredientsMissing",
-            "Not all primary ingredients have been added to this brew yet."
-          ),
-        isActive: (ctx) => hasMissingPrimaryIngredients(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingSecondaryIngredients",
-        message: (t) =>
-          t(
-            "brews.warn.secondaryIngredientsMissing",
-            "Some planned secondary additions haven’t been logged yet."
-          ),
-        isActive: (ctx) => hasMissingSecondaryIngredients(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingAdditives",
-        message: (t) =>
-          t(
-            "brews.warn.additivesMissing",
-            "Some linked recipe additives haven’t been logged yet."
-          ),
-        isActive: (ctx) => hasMissingAdditives(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingCurrentVolume",
-        message: (t) =>
-          t(
-            "brews.warn.currentVolumeMissing",
-            "Current volume has not been recorded yet."
-          ),
-        isActive: (ctx) => !hasCurrentVolume(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "secondaryFollowupReadingsMissing",
-        message: (t) =>
-          t(
-            "brews.warn.secondaryFollowupReadingsMissing",
-            "Secondary additions can change gravity and volume. Take a gravity reading and record current volume before moving on."
-          ),
-        isActive: (ctx) => needsSecondaryFollowupReadings(ctx),
-        when: (status) => status === "current"
-      }
-    ],
+    warnings: warningsFor("SECONDARY"),
     prereqs: [
       {
-        id: "primaryHasGravity",
+        id: "originalGravity",
         label: (t) => t("brews.prereq.originalGravity", "Log original gravity"),
-        isMet: (ctx) => hasOriginalGravity(ctx),
+        isMet: met("originalGravity"),
         hint: (t) =>
           t(
             "brews.prereq.originalGravityHint",
@@ -652,9 +421,9 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         }
       },
       {
-        id: "primaryHasFinalGravity",
+        id: "finalGravity",
         label: (t) => t("brews.prereq.finalGravity", "Log final gravity"),
-        isMet: (ctx) => hasFinalGravity(ctx),
+        isMet: met("finalGravity"),
         hint: (t) =>
           t(
             "brews.prereq.finalGravityHint",
@@ -673,12 +442,9 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         }
       },
       {
-        id: "primaryHasVolume",
+        id: "currentVolume",
         label: (t) => t("brews.prereq.volume", "Record secondary volume"),
-        isMet: (ctx) => {
-          const v = ctx.brew.current_volume_liters;
-          return typeof v === "number" && Number.isFinite(v) && v > 0;
-        },
+        isMet: met("currentVolume"),
         hint: (t) =>
           t(
             "brews.prereq.volumeHint",
@@ -690,9 +456,9 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         }
       },
       {
-        id: "primaryHasYeast",
+        id: "yeast",
         label: (t) => t("brews.prereq.yeast", "Log yeast"),
-        isMet: (ctx) => hasYeastAddition(ctx),
+        isMet: met("yeast"),
         hint: (t) =>
           t(
             "brews.prereq.yeastHint",
@@ -712,38 +478,7 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         "brews.stageDesc.bulkAge",
         "Track aging notes, occasional readings, and packaging readiness."
       ),
-    warnings: [
-      {
-        id: "missingFinalGravity",
-        message: (t) =>
-          t(
-            "brews.warn.finalGravityMissing",
-            "Final gravity has not been logged yet."
-          ),
-        isActive: (ctx) => !hasFinalGravity(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingCurrentVolume",
-        message: (t) =>
-          t(
-            "brews.warn.currentVolumeMissing",
-            "Current volume has not been recorded yet."
-          ),
-        isActive: (ctx) => !hasCurrentVolume(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "outstandingRecipeItems",
-        message: (t) =>
-          t(
-            "brews.warn.bulkAgeOutstandingItems",
-            "Some linked recipe ingredients or additives have not been logged yet."
-          ),
-        isActive: (ctx) => hasOutstandingBulkAgeItems(ctx),
-        when: (status) => status === "current"
-      }
-    ],
+    warnings: warningsFor("BULK_AGE"),
     Panel: BulkAgeStagePanel
   },
 
@@ -755,28 +490,7 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         "brews.stageDesc.packaged",
         "Record bottle, keg, or package details before completion."
       ),
-    warnings: [
-      {
-        id: "missingPackagingEntry",
-        message: (t) =>
-          t(
-            "brews.warn.packagingMissing",
-            "Packaging details have not been recorded yet."
-          ),
-        isActive: (ctx) => !hasPackagingEntry(ctx),
-        when: (status) => status === "current"
-      },
-      {
-        id: "missingPackagedVolume",
-        message: (t) =>
-          t(
-            "brews.warn.packagedVolumeMissing",
-            "Packaged volume has not been recorded yet."
-          ),
-        isActive: (ctx) => !hasPackagedVolume(ctx),
-        when: (status) => status === "current"
-      }
-    ],
+    warnings: warningsFor("PACKAGED"),
     Panel: PackagedStagePanel
   },
 
@@ -793,7 +507,7 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
         id: "packagingRecorded",
         label: (t) =>
           t("brews.prereq.packagingRecorded", "Record packaging details"),
-        isMet: (ctx) => hasPackagingEntry(ctx),
+        isMet: met("packagingRecorded"),
         hint: (t) =>
           t(
             "brews.prereq.packagingRecordedHint",
@@ -801,10 +515,10 @@ export const STAGE_CONFIG: Record<BrewTrackerStage, StageConfig> = {
           )
       },
       {
-        id: "packagedVolumeRecorded",
+        id: "packagedVolume",
         label: (t) =>
           t("brews.prereq.packagedVolume", "Record packaged volume"),
-        isMet: (ctx) => hasPackagedVolume(ctx),
+        isMet: met("packagedVolume"),
         hint: (t) =>
           t(
             "brews.prereq.packagedVolumeHint",

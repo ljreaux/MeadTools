@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverThumbnail } from "@/components/brews/RecordCover";
 import useCards from "@/hooks/useCards";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -38,19 +39,24 @@ import { Skeleton } from "../ui/skeleton";
 import { formatSgDisplay } from "@/lib/utils/gravityFormatting";
 import { CreateBrewButton } from "@/components/brews/CreateBrewButton";
 import type { ReactNode } from "react";
+import { RecipeCostEstimate } from "@/components/account/InventoryCostSummary";
 
 const buildCardConfig = ({
   recipeId,
   recipeName,
   publicUsername,
   isRecipeHydrated,
-  createBrewAction
+  createBrewAction,
+  recipePublic,
+  dirty
 }: {
   recipeId: number;
   recipeName: string;
   publicUsername?: string | null;
   isRecipeHydrated: boolean;
   createBrewAction: ReactNode;
+  recipePublic: boolean;
+  dirty: boolean;
 }) => [
   {
     key: "card-1",
@@ -122,6 +128,18 @@ const buildCardConfig = ({
         createBrewAction={createBrewAction}
       />
     ]
+  },
+  {
+    key: "card costs",
+    heading: "inventoryCosts.recipeTitle",
+    components: [
+      <RecipeCostEstimate
+        key="costEstimate"
+        recipeId={recipeId}
+        recipePublic={recipePublic}
+        dirty={dirty}
+      />
+    ]
   }
 ];
 
@@ -162,7 +180,9 @@ function OwnerRecipe({
     recipeName,
     publicUsername: recipe.public_username,
     isRecipeHydrated,
-    createBrewAction
+    createBrewAction,
+    recipePublic: !isPrivate,
+    dirty: isDirty
   });
 
   const cards = cardConfig.map(({ key, heading, components, tooltip }) => (
@@ -250,7 +270,7 @@ function OwnerRecipe({
       onChange={setNutrients}
     >
       <div className="w-full flex flex-col justify-center items-center py-[6rem] relative">
-        <RecipeCalculatorSideBar goTo={goTo} cardNumber={currentStepIndex + 1} showConnectedBrews>
+        <RecipeCalculatorSideBar goTo={goTo} cardNumber={currentStepIndex + 1} showConnectedBrews showCostEstimate>
           <div className="py-2">
             <SaveChanges
               privateRecipe={isPrivate}
@@ -315,6 +335,8 @@ function ConnectedBrews({
         }),
     [brews, recipeId]
   );
+  // Reserve a thumbnail column only when at least one linked brew has a cover.
+  const hasBrewCovers = connectedBrews.some((brew) => brew.cover_image_id);
 
   const formatDate = (date?: string | null) =>
     date ? formatter.format(new Date(date)) : "—";
@@ -363,13 +385,23 @@ function ConnectedBrews({
               className="flex flex-col gap-4 rounded-md border border-border p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0 space-y-2">
-                <div className="min-w-0">
-                  <h2 className="truncate text-base font-semibold">
-                    {brew.name || brew.id}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t(`brewStage.${brew.stage}`, brew.stage)}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  {hasBrewCovers ? (
+                    <CoverThumbnail
+                      id={brew.id}
+                      target="brews"
+                      coverId={brew.cover_image_id ?? null}
+                      placeholder
+                    />
+                  ) : null}
+                  <div className="min-w-0">
+                    <h2 className="truncate text-base font-semibold">
+                      {brew.name || brew.id}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {t(`brewStage.${brew.stage}`, brew.stage)}
+                    </p>
+                  </div>
                 </div>
 
                 <dl className="grid gap-2 text-sm sm:grid-cols-3">

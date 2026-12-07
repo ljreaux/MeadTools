@@ -23,6 +23,7 @@ import { GRAVITY_UNITS, type GravityUnit } from "@/lib/brewEnums";
 import { toBrix, toSG } from "@meadtools/core/gravity";
 import { formatBrixNumber, formatSgDisplay } from "@/lib/utils/gravityFormatting";
 import type { GravityEntryDisplayData } from "@/lib/utils/entryPayload";
+import { checkOriginalGravity } from "@meadtools/brew-domain/original-gravity";
 
 export type LogOriginalGravityInput = {
   chosenOg: number;
@@ -133,16 +134,12 @@ export function LogOriginalGravityDialog({
   const parsedOg = gravityInputToSg(og, ogUnit);
   const parsedFg = gravityInputToSg(fg, fgUnit);
   const hasSuggested = typeof suggestedOg === "number" && Number.isFinite(suggestedOg) && suggestedOg > 1;
-  const differsFromSuggested = hasSuggested && Number.isFinite(parsedOg) && Math.abs(parsedOg - suggestedOg) > 0.0005;
-  const fermentableSg = Number.isFinite(parsedOg) && Number.isFinite(parsedFg) ? 1 + (parsedOg - parsedFg) : null;
-  const isValid =
-    Number.isFinite(parsedOg) &&
-    parsedOg > 1 &&
-    Number.isFinite(parsedFg) &&
-    parsedFg > 0 &&
-    fermentableSg != null &&
-    fermentableSg > 1 &&
-    !isSaving;
+  const { fermentableSg, differsFromSuggested, valid } = checkOriginalGravity({
+    og: parsedOg,
+    fg: parsedFg,
+    suggestedOg
+  });
+  const isValid = valid && !isSaving;
 
   const sourceLabel =
     suggestedOgSource === "measured"
