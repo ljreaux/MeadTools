@@ -1,3 +1,4 @@
+import { ChatRecipeDraftCard } from "@/chat/recipe-draft-card";
 import { chatProgress, latestRetryableUserMessageId, CHAT_TURN_PREAUTHORIZATION_CREDITS } from "@meadtools/chat-domain";
 import { useChatTurn } from "@/chat/use-chat-turn";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -119,6 +120,8 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
             {update.isError ? <StockText kind="error">{t("mobileChat.updateError")}</StockText> : null}
             {remove.isError ? <StockText kind="error">{t("mobileChat.deleteError")}</StockText> : null}
           </StockCard>
+          {thread.data?.pages[0]?.latestDraft ? <ChatRecipeDraftCard conversationId={conversationId}
+            snapshot={thread.data.pages[0].latestDraft} disabled={disabled} /> : null}
           {thread.hasNextPage ? <StockButton label={t("mobileChat.loadOlder")} disabled={thread.isFetching || busy} onPress={() => { void thread.fetchNextPage(); }} /> : null}
           {!messages.length ? <StockText kind="muted">{t("mobileChat.noMessages")}</StockText> : null}
           {messages.map((message) => (

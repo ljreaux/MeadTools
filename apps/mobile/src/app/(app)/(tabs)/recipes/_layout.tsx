@@ -39,6 +39,7 @@ export default function RecipesLayout() {
         <Stack.Screen name="[id]/brews/[brewId]" options={{ title: t("mobileCommunity.brewTitle") }} />
         <Stack.Screen name="builder" options={{ title: t("recipeBuilder.homeHeading") }} />
         <Stack.Screen name="draft" options={{ title: t("draftHandoff.title") }} />
+        <Stack.Screen name="chat-draft" options={{ title: t("draftHandoff.title") }} />
         <Stack.Screen
           name="save"
           options={({ route }) => ({

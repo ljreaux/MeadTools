@@ -187,7 +187,29 @@ regression coverage; these were not all repeated as device fixtures. Account
 switching and background interruption were reviewed in code but were not
 manually exercised on both platforms. Citation buttons rendered; external
 browser navigation was not repeated for this slice. Messages remain selectable
-plain text; visual cleanup is tracked by #647, and draft/context handoff by #646.
+plain text; visual cleanup is tracked by #647, and draft handoff by #646.
 
 Only the two provider-free capabilities exchanges remain in the normal local
 database for review. All other streaming/error replies were temporary fixtures.
+
+
+## Recipe draft handoff (#646) — December 7, 2026
+
+- Validated persisted chat drafts show recipe name, revision, ABV, volume and
+  ingredients. Planning or invalid data cannot open the builder.
+- Opening re-reads the authenticated thread and requires the exact draft ID and
+  revision before restoring account-scoped local edits. No recipe/brew picker
+  was added; the assistant uses its existing tools for context.
+- iOS 26.2: the deterministic revision-1 draft opened in the existing builder
+  with the correct 1 gal / 10% recipe, assumption and unsaved notice. No recipe
+  was saved and no model was called. Android handoff verification is pending
+  the next device pass alongside #647.
+- Mobile: 226 passing tests; recipe workflows: 72; localization: 3.
+  Mobile lint/typecheck, workflow typecheck and package boundaries pass.
+  Tests cover invalid and unknown fields, planning data, stale revision refusal,
+  and isolated local edits per account and revision.
+- The loopback fixture accepts an optional fourth argument containing a JSON
+  file with `current` and `next` recipe data. Control modes `draft`, `draft-v2`,
+  `draft-plan`, `draft-invalid`, `draft-unavailable` and `draft-saved` simulate
+  draft states after a real conversation ownership check. Draft snapshots live
+  only in proxy memory; builder edits remain local on the device.

@@ -2418,7 +2418,17 @@
     "sendConflict": "This chat may be busy, archived, or at its limit. Refresh it or start a new conversation.",
     "sendRateLimit": "Too many requests. Wait a moment, then check delivery before retrying.",
     "creditWarning": "Your prompt-credit balance is low. A provider-backed reply may be unavailable.",
-    "archivedReadOnly": "Restore this conversation to send a message."
+    "archivedReadOnly": "Restore this conversation to send a message.",
+    "recipeDraft": "Recipe draft",
+    "draftRevision": "Draft revision {{revision}}",
+    "reviewDraft": "Review this draft in the builder before saving. Opening it does not save a recipe.",
+    "openDraftBuilder": "Open draft in builder",
+    "draftPlanning": "The recipe plan is still being worked out. A calculated draft will appear here when it is ready.",
+    "draftInvalid": "This recipe draft could not be opened because its data is invalid.",
+    "draftSaved": "A saved recipe is linked to this draft. Opening the draft creates an unsaved working copy.",
+    "viewSavedRecipe": "View saved recipe",
+    "draftChanged": "This draft is unavailable or has changed. Return to the conversation and refresh to open the latest revision.",
+    "backToConversation": "Back to conversation"
   },
   "mobileAccount": {
     "creditsLoadFailed": "Could not load your credit balance.",

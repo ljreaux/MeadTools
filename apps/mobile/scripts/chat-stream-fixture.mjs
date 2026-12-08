@@ -6,6 +6,8 @@ import { readFile } from "node:fs/promises";
 
 const upstream = new URL(process.argv[2] ?? "http://127.0.0.1:3002");
 const controlFile = process.argv[3];
+const draftFile = process.argv[4];
+const draftIds = new Map();
 if (!["localhost", "127.0.0.1"].includes(upstream.hostname) || upstream.protocol !== "http:") {
   throw new Error("Fixture upstream must be a local HTTP development server.");
 }
@@ -95,6 +97,22 @@ const server = http.createServer(async (req, res) => {
     const response = await backend(req, req.url, body);
     if (req.method === "GET" && /^\/api\/chat\/conversations\/[^/]+$/.test(path.pathname) && response.ok) {
       const page = await response.json();
+      const mode = controlFile ? (await readFile(controlFile, "utf8")).trim() : "success";
+      if (draftFile && mode.startsWith("draft")) {
+        if (mode === "draft-unavailable") return respond(res, 404, { error: "Draft unavailable" });
+        const fixture = JSON.parse(await readFile(draftFile, "utf8"));
+        const revision = mode === "draft-v2" ? 2 : 1;
+        const snapshot = revision === 2 ? fixture.next : fixture.current;
+        if (!draftIds.has(page.conversation.id)) draftIds.set(page.conversation.id, randomUUID());
+        let savedRecipeId = null;
+        if (mode === "draft-saved") {
+          const account = await fetch(new URL("/api/auth/account-info", upstream), { headers: req.headers.authorization ? { authorization: req.headers.authorization } : {} });
+          if (account.ok) { const owner = await account.json(); savedRecipeId = owner.recipes?.[0]?.id ?? null; }
+        }
+        page.latestDraft = { id: draftIds.get(page.conversation.id), revision, createdAt: stamp(), savedRecipeId,
+          recipeDraftInput: snapshot.recipeDraftInput,
+          recipeData: mode === "draft-plan" ? null : mode === "draft-invalid" ? { version: 2 } : snapshot.recipeData };
+      }
       return respond(res, 200, merge(page, fixtures.get(page.conversation.id)));
     }
     const headers = Object.fromEntries(response.headers);
