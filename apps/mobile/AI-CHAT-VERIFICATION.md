@@ -227,7 +227,12 @@ database for review. All other streaming/error replies were temporary fixtures.
 - Draft cards are compact (title, ABV, volume, revision, up to three ingredient
   lines) with one **Open draft in builder** action.
 - Threads open at the newest message and keep it in view when the keyboard
-  opens. Following stops when the brewer drags away from the bottom.
+  opens. Following stops when the brewer drags away from the bottom. On Android
+  the scroll waits one frame, because a scroll requested before native layout
+  is ignored there.
+- Assistant replies use the full width. Shrink-to-fit bubbles holding wide
+  Markdown tables were measured far too tall on both platforms, leaving blank
+  gaps and putting the draft card out of reach.
 - Android icons drawn with expo-symbols overflowed and clipped at large text,
   everywhere in the app. All icons now go through `AppSymbol`, which keeps the
   glyph inside its box at any font scale; iOS and default text are unchanged.
@@ -250,10 +255,14 @@ database for review. All other streaming/error replies were temporary fixtures.
   pass.
 - At 1.3 and 2.0 font scale: chat layouts hold, and icons in chat, the brew
   details and the recipe builder render whole.
-- Still pending: Android draft handoff from #646. It needs the draft fixture
-  modes of the loopback proxy, which was not running for this pass.
+- Draft handoff (#646), against the local backend with a draft saved by an
+  earlier real conversation: the thread opens at the draft card, and
+  **Open draft in builder** opens the unsaved Key Lime Pie draft (OG 1.071,
+  FG 0.996, 8.8% ABV, 0.95 gal) with its ingredients. Nothing was saved.
 
 ### Automated checks
 
 - Mobile: 226 passing tests; localization: 3; Mobile typecheck passes.
-- No model calls were made; replies came from the loopback fixture.
+- No model calls were made by these checks; streamed replies came from the
+  loopback fixture, and the draft handoff used a conversation already stored
+  in the local database.

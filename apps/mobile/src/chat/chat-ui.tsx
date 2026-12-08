@@ -211,7 +211,8 @@ function createStyles(colors: typeof colorThemes.light, largeText: boolean) {
     userRow: { alignItems: "flex-end" },
     bubble: { maxWidth: "88%", borderRadius: 18, paddingHorizontal: spacing.md + 2, paddingVertical: spacing.sm + 2, gap: spacing.sm },
     userBubble: { backgroundColor: colors.accent, borderBottomRightRadius: 6 },
-    assistantBubble: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: 6 },
+    // Full width gives Markdown (wide tables in horizontal scroll views) a definite width to measure against.
+    assistantBubble: { alignSelf: "stretch", maxWidth: "100%", backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: 6 },
     messageText: { color: colors.text, fontSize: typography.size.body, lineHeight: 23 },
     userText: { color: colors.onAccent },
     messageFooter: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.xs, maxWidth: "88%" },

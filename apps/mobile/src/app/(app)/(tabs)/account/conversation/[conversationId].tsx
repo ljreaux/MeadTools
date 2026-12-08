@@ -108,7 +108,8 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
     ]);
   }
   function showLatest() {
-    if (followLatest.current) scrollRef.current?.scrollToEnd({ animated: false });
+    // Wait a frame: Android ignores a scroll requested before the new content is laid out natively.
+    requestAnimationFrame(() => { if (followLatest.current) scrollRef.current?.scrollToEnd({ animated: false }); });
   }
   function send() {
     if (disabled || !turn.draft.trim()) return;
