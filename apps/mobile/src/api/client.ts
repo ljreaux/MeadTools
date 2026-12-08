@@ -1,5 +1,6 @@
 import {
   createMeadToolsApiClient,
+  type MeadToolsApiClientOptions,
   type FetchTransport
 } from "@meadtools/api-client";
 import { fetch as expoFetch } from "expo/fetch";
@@ -19,12 +20,13 @@ const nativeFetch: FetchTransport = async (url, init) => {
   return {
     ok: response.ok,
     status: response.status,
-    json: () => response.json()
+    json: () => response.json(),
+    body: response.body
   };
 };
 
 export function createMobileApiClient(
-  getAccessToken?: () => string | null | undefined
+  getAccessToken?: MeadToolsApiClientOptions["getAccessToken"]
 ) {
   return createMeadToolsApiClient({
     baseUrl: apiBaseUrl,

@@ -1,4 +1,4 @@
-import { SymbolView } from "expo-symbols";
+import { AppSymbol } from "@/components/app-symbol";
 import { useState, type ReactNode } from "react";
 import {
   ActionSheetIOS,
@@ -37,13 +37,15 @@ export function MenuSheet({
   actions,
   accessibilityLabel,
   trigger,
-  style
+  style,
+  disabled = false
 }: {
   title: string;
   actions: readonly LineMenuAction[];
   accessibilityLabel: string;
   trigger: ReactNode;
   style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
@@ -73,6 +75,8 @@ export function MenuSheet({
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         hitSlop={4}
         onPress={show}
         style={({ pressed }) => [style, pressed && styles.pressed]}
@@ -126,7 +130,7 @@ export function LineMenuButton({ name, actions }: { name: string; actions: reado
       actions={actions}
       style={styles.button}
       title={name}
-      trigger={<SymbolView name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={colors.text} />}
+      trigger={<AppSymbol name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={colors.text} />}
     />
   );
 }

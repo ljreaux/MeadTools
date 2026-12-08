@@ -1,6 +1,6 @@
 import type { ListItem, PhrasingContent, RootContent, Table } from "mdast";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Linking, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Linking, Platform, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { radii, spacing, typography } from "@meadtools/design-tokens";
@@ -18,7 +18,14 @@ const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
  * reader on, **Show spoilers** below the comment reveals them instead. Raw
  * HTML is left out, as the web does; images show as links.
  */
-export function CommentMarkdown({ text }: { text: string }) {
+export function CommentMarkdown({ text, selectable = false, resolveLink = safeCommentLink, onLink, textStyle }: {
+  text: string;
+  selectable?: boolean;
+  /** Callers such as chat may restrict links to HTTP(S). */
+  resolveLink?: (url: string) => string | null;
+  onLink?: (url: string) => void;
+  textStyle?: StyleProp<TextStyle>;
+}) {
   const { t } = useTranslation();
   const md = useMarkdownStyles();
   const tree = useMemo(() => parseCommentMarkdown(text), [text]);
@@ -32,10 +39,10 @@ export function CommentMarkdown({ text }: { text: string }) {
     nodes.map((node, index) => <Fragment key={index}>{renderInline(node)}</Fragment>);
 
   const link = (url: string, children: ReactNode) => {
-    const target = safeCommentLink(url);
+    const target = resolveLink(url);
     if (!target) return children;
     return (
-      <Text accessibilityRole="link" onPress={() => void Linking.openURL(target)} style={md.link}>
+      <Text accessibilityRole="link" onPress={() => onLink ? onLink(target) : void Linking.openURL(target).catch(() => undefined)} style={md.link}>
         {children}
       </Text>
     );
@@ -88,10 +95,10 @@ export function CommentMarkdown({ text }: { text: string }) {
   function renderBlock(node: RootContent): ReactNode {
     switch (node.type) {
       case "paragraph":
-        return <Text style={md.body}>{inline(node.children)}</Text>;
+        return <Text selectable={selectable} style={[md.body, textStyle]}>{inline(node.children)}</Text>;
       case "heading":
         return (
-          <Text accessibilityRole="header" style={[md.body, md.bold, node.depth <= 2 && md.headingLarge]}>
+          <Text selectable={selectable} accessibilityRole="header" style={[md.body, textStyle, md.bold, node.depth <= 2 && md.headingLarge]}>
             {inline(node.children)}
           </Text>
         );
@@ -120,7 +127,7 @@ export function CommentMarkdown({ text }: { text: string }) {
       case "thematicBreak":
         return <View style={md.rule} />;
       case "table":
-        return <CommentTable inline={inline} styles={md} table={node} />;
+        return <CommentTable inline={inline} selectable={selectable} styles={md} table={node} />;
       case "footnoteDefinition":
         return (
           <View style={md.listRow}>
@@ -180,10 +187,12 @@ function ListRow({ marker, children, styles }: { marker: string; children: React
 function CommentTable({
   table,
   inline,
+  selectable,
   styles
 }: {
   table: Table;
   inline: (nodes: PhrasingContent[]) => ReactNode;
+  selectable: boolean;
   styles: MarkdownStyles;
 }) {
   return (
@@ -192,7 +201,7 @@ function CommentTable({
         {table.children.map((row, rowIndex) => (
           <View key={rowIndex} style={[styles.tableRow, rowIndex > 0 && styles.tableRowDivider]}>
             {row.children.map((cell, cellIndex) => (
-              <Text key={cellIndex} style={[styles.body, styles.tableCell, rowIndex === 0 && styles.bold]}>
+              <Text selectable={selectable} key={cellIndex} style={[styles.body, styles.tableCell, rowIndex === 0 && styles.bold]}>
                 {inline(cell.children)}
               </Text>
             ))}

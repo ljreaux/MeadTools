@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./stream": "./src/stream.ts"
   },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",

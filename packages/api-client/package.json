@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@meadtools/api-contract": "*",
-    "@meadtools/recipe-workflows": "*"
+    "@meadtools/recipe-workflows": "*",
+    "@meadtools/chat-domain": "*"
   },
   "devDependencies": {
     "@meadtools/core": "*",

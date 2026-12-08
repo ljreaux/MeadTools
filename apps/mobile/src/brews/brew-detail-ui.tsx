@@ -1,4 +1,5 @@
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import type { SymbolViewProps } from "expo-symbols";
+import { AppSymbol } from "@/components/app-symbol";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -21,7 +22,7 @@ export function BrewIconButton({ icon, label, onPress }: { icon: SymbolName; lab
       onPress={onPress}
       style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
     >
-      <SymbolView name={icon} size={22} tintColor={colors.text} />
+      <AppSymbol name={icon} size={22} tintColor={colors.text} />
     </Pressable>
   );
 }
@@ -51,7 +52,7 @@ export function BrewQuickAction({ icon, label, onPress }: { icon: SymbolName; la
       onPress={onPress}
       style={({ pressed }) => [styles.quick, pressed && styles.pressed]}
     >
-      <SymbolView name={icon} size={18} tintColor={colors.text} />
+      <AppSymbol name={icon} size={18} tintColor={colors.text} />
       <Text style={styles.quickText}>{label}</Text>
     </Pressable>
   );
@@ -77,7 +78,7 @@ export function BrewWarnings({ warnings }: { warnings: string[] }) {
         onPress={() => setOpen(!open)}
         style={({ pressed }) => [styles.warningsHeader, pressed && styles.pressed]}
       >
-        <SymbolView
+        <AppSymbol
           name={{ ios: "exclamationmark.triangle", android: "warning" }}
           size={18}
           tintColor={colors.warning}

@@ -1,4 +1,4 @@
-import { SymbolView } from "expo-symbols";
+import { AppSymbol } from "@/components/app-symbol";
 import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -61,7 +61,7 @@ export function ResultsBar() {
       style={styles.bar}
     >
       {warning ? (
-        <SymbolView
+        <AppSymbol
           name={{ ios: "exclamationmark.triangle.fill", android: "warning" }}
           size={18}
           tintColor={colors.onAccent}

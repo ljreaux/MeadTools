@@ -51,7 +51,7 @@ const editPath = (account: OutboxAccount, recipeId: number) =>
 const editTempPath = (account: OutboxAccount, recipeId: number) =>
   [`v${VERSION}`, outboxAccountKey(account), `recipe-${recipeId}.json.tmp`];
 /** Draft keys come from `recipeDraftKey`; anything else is refused. */
-const DRAFT_KEY = /^(?:(?:mcp|link)-[A-Za-z0-9-]{1,64}|copy-[1-9][0-9]{0,15})$/;
+const DRAFT_KEY = /^(?:(?:mcp|link)-[A-Za-z0-9-]{1,64}|chat-[0-9a-fA-F-]{36}-[1-9][0-9]{0,15}|copy-[1-9][0-9]{0,15})$/;
 const openedDraftPath = (account: OutboxAccount, key: string) => {
   if (!DRAFT_KEY.test(key)) throw new Error("Invalid recipe draft key");
   return [`v${VERSION}`, outboxAccountKey(account), `draft-${key}.json`];
