@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -58,6 +59,9 @@ function ChatAccount({ userId }: { userId: number }) {
                 ? t("mobileChat.accessEnabled")
                 : t("mobileChat.accessUnavailable")}
           </StockText>
+        ) : null}
+        {!access.isError && access.data?.chatEnabled && !access.data.paymentRestricted ? (
+          <StockButton label={t("mobileChat.conversations")} onPress={() => router.push("/(app)/(tabs)/account/conversations")} />
         ) : null}
       </StockCard>
       <StockCard>

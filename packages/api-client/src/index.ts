@@ -1,3 +1,16 @@
+import {
+  chatConversationIdPathParamsSchema, chatConversationListQuerySchema,
+  chatThreadQuerySchema, chatConversationsResponseSchema,
+  chatConversationThreadResponseSchema, createChatConversationRequestBodySchema,
+  createChatConversationResponseSchema, updateChatConversationRequestBodySchema,
+  updateChatConversationResponseSchema, deleteChatConversationResponseSchema
+} from "@meadtools/api-contract/chat";
+import type {
+  ChatConversationListQuery, ChatThreadQuery, ChatConversationsResponse,
+  ChatConversationThreadResponse, CreateChatConversationRequestBody,
+  CreateChatConversationResponse, UpdateChatConversationRequestBody,
+  UpdateChatConversationResponse, DeleteChatConversationResponse
+} from "@meadtools/api-contract/contracts";
 import { chatAccessStatusResponseSchema } from "@meadtools/api-contract/admin";
 import { creditActivityQuerySchema, creditActivityResponseSchema } from "@meadtools/api-contract/credits";
 import type { ChatAccessStatusResponse, CreditActivityQuery, CreditActivityResponse } from "@meadtools/api-contract/contracts";
@@ -201,6 +214,7 @@ export type ApiResponse = {
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
+
 };
 
 export type FetchTransport = (
@@ -602,6 +616,61 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
         throw new MeadToolsContractError("Invalid Premium status response", parsed.error.issues);
       }
 
+      return parsed.data;
+    },
+
+    async listChatConversations(input: ChatConversationListQuery = {}): Promise<ChatConversationsResponse> {
+      const query = chatConversationListQuerySchema.safeParse(input);
+      if (!query.success) throw new MeadToolsContractError("Invalid conversation query", query.error.issues);
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query.data)) {
+        if (value !== undefined) params.set(key, String(value));
+      }
+      const body = await request(`/api/chat/conversations${params.size ? `?${params}` : ""}`, { method: "GET" });
+      const parsed = chatConversationsResponseSchema.safeParse(body);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid conversation list", parsed.error.issues);
+      return parsed.data;
+    },
+
+    async createChatConversation(input: CreateChatConversationRequestBody = {}): Promise<CreateChatConversationResponse> {
+      const draft = createChatConversationRequestBodySchema.safeParse(input);
+      if (!draft.success) throw new MeadToolsContractError("Invalid conversation", draft.error.issues);
+      const body = await request("/api/chat/conversations", { method: "POST", body: JSON.stringify(draft.data) });
+      const parsed = createChatConversationResponseSchema.safeParse(body);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid created conversation", parsed.error.issues);
+      return parsed.data;
+    },
+
+    async getChatThread(conversationId: string, input: ChatThreadQuery = {}): Promise<ChatConversationThreadResponse> {
+      const path = chatConversationIdPathParamsSchema.safeParse({ conversationId });
+      const query = chatThreadQuerySchema.safeParse(input);
+      if (!path.success || !query.success) throw new MeadToolsContractError("Invalid conversation request", { conversationId, input });
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query.data)) {
+        if (value !== undefined) params.set(key, String(value));
+      }
+      const body = await request(`/api/chat/conversations/${path.data.conversationId}${params.size ? `?${params}` : ""}`, { method: "GET" });
+      const parsed = chatConversationThreadResponseSchema.safeParse(body);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid conversation thread", parsed.error.issues);
+      return parsed.data;
+    },
+
+    async updateChatConversation(conversationId: string, input: UpdateChatConversationRequestBody): Promise<UpdateChatConversationResponse> {
+      const path = chatConversationIdPathParamsSchema.safeParse({ conversationId });
+      const update = updateChatConversationRequestBodySchema.safeParse(input);
+      if (!path.success || !update.success) throw new MeadToolsContractError("Invalid conversation update", { conversationId, input });
+      const body = await request(`/api/chat/conversations/${path.data.conversationId}`, { method: "PATCH", body: JSON.stringify(update.data) });
+      const parsed = updateChatConversationResponseSchema.safeParse(body);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid updated conversation", parsed.error.issues);
+      return parsed.data;
+    },
+
+    async deleteChatConversation(conversationId: string): Promise<DeleteChatConversationResponse> {
+      const path = chatConversationIdPathParamsSchema.safeParse({ conversationId });
+      if (!path.success) throw new MeadToolsContractError("Invalid conversation ID", path.error.issues);
+      const body = await request(`/api/chat/conversations/${path.data.conversationId}`, { method: "DELETE" });
+      const parsed = deleteChatConversationResponseSchema.safeParse(body);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid deleted conversation", parsed.error.issues);
       return parsed.data;
     },
 
