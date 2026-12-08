@@ -1,8 +1,10 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
+import { AppSymbol } from "@/components/app-symbol";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ChatIconButton, useChatStyles } from "@/chat/chat-ui";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockButton, StockCard, StockHistoryRow, StockText } from "@/inventory/stock-ui";
@@ -15,6 +17,7 @@ export default function ChatScreen() {
 }
 
 function ChatAccount({ userId }: { userId: number }) {
+  const styles = useChatStyles();
   const api = useApiClient();
   const { colors } = useThemeColors();
   const { t, i18n } = useTranslation();
@@ -42,36 +45,43 @@ function ChatAccount({ userId }: { userId: number }) {
 
   return (
     <CalculatorScreen>
-      <StockButton
-        label={t("credits.refresh")}
-        disabled={access.isFetching || wallet.isFetching}
-        onPress={() => { void access.refetch(); void wallet.refetch(); }}
-      />
+      <Stack.Screen options={{
+        headerRight: () => (
+          <ChatIconButton label={t("credits.refresh")} icon={{ ios: "arrow.clockwise", android: "refresh" }}
+            disabled={access.isFetching || wallet.isFetching} onPress={() => { void access.refetch(); void wallet.refetch(); }} />
+        )
+      }} />
       <StockCard>
-        <StockText kind="heading">{t("mobileChat.title")}</StockText>
+        <View style={styles.draftHeader}>
+          <View style={styles.listIcon}>
+            <AppSymbol name={{ ios: "bubble.left.and.text.bubble.right", android: "forum" }} size={18} tintColor={colors.text} />
+          </View>
+          <Text accessibilityRole="header" style={styles.draftTitle}>{t("mobileChat.assistant")}</Text>
+        </View>
         {access.isPending ? <ActivityIndicator accessibilityLabel={t("mobileChat.loadingAccess")} color={colors.accent} /> : null}
         {access.isError ? <StockText kind="error">{t("mobileChat.accessError")}</StockText> : null}
         {!access.isError && access.data ? (
-          <StockText>
+          <Text style={styles.caption}>
             {access.data.paymentRestricted
               ? t("chatbotTest.paymentReviewDescription")
               : access.data.chatEnabled
-                ? t("mobileChat.accessEnabled")
+                ? t("chatbotTest.emptyState")
                 : t("mobileChat.accessUnavailable")}
-          </StockText>
+          </Text>
         ) : null}
         {!access.isError && access.data?.chatEnabled && !access.data.paymentRestricted ? (
-          <StockButton label={t("mobileChat.conversations")} onPress={() => router.push("/(app)/(tabs)/account/conversations")} />
+          <StockButton label={t("mobileChat.conversations")} primary onPress={() => router.push("/(app)/(tabs)/account/conversations")} />
         ) : null}
       </StockCard>
       <StockCard>
-        <StockText kind="heading">{t("credits.title")}</StockText>
-        <StockText kind="muted">{t("credits.description")}</StockText>
+        <StockText kind="muted">{t("credits.available")}</StockText>
         {wallet.isPending ? <ActivityIndicator accessibilityLabel={t("mobileAccount.loadingCredits")} color={colors.accent} /> : null}
-        {latest ? <StockText>{t("credits.available")}: {format.format(latest.availableCredits)}</StockText> : null}
+        {latest ? <Text style={styles.balance}>{format.format(latest.availableCredits)}</Text> : null}
         {latest && latest.availableCredits < 0 ? <StockText kind="error">{t("mobileChat.negativeBalance")}</StockText> : null}
         {wallet.isError ? <StockText kind="error">{t("credits.loadFailed")}</StockText> : null}
-        <StockText kind="heading">{t("credits.activity")}</StockText>
+      </StockCard>
+      <StockText kind="heading">{t("credits.activity")}</StockText>
+      <StockCard>
         {latest && !activities.length ? <StockText kind="muted">{t("credits.noActivity")}</StockText> : null}
         {activities.map((activity, index) => (
           <StockHistoryRow

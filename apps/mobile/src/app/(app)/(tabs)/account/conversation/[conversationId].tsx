@@ -1,11 +1,13 @@
+import { AppSymbol } from "@/components/app-symbol";
+import { MenuSheet } from "@/recipes/line-menu";
+import { ChatAction, ChatCitation, ChatComposer, ChatEmptyState, ChatIconButton, ChatMessage, ChatNotice, ChatPill, ChatThreadLayout, ChatTyping, useChatStyles } from "@/chat/chat-ui";
 import { ChatRecipeDraftCard } from "@/chat/recipe-draft-card";
 import { chatProgress, latestRetryableUserMessageId, CHAT_TURN_PREAUTHORIZATION_CREDITS } from "@meadtools/chat-domain";
 import { useChatTurn } from "@/chat/use-chat-turn";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
-import { openURL } from "expo-linking";
-import { useState } from "react";
-import { ActivityIndicator, Alert, Keyboard, Text } from "react-native";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Alert, Keyboard, ScrollView, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { chatConversationIdPathParamsSchema, updateChatConversationRequestBodySchema } from "@meadtools/api-contract/chat";
 import type { UpdateChatConversationRequestBody } from "@meadtools/api-contract/contracts";
@@ -14,7 +16,7 @@ import { citationWebUrl, conversationMessages, privateChatUnavailable } from "@/
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockButton, StockCard, StockInput, StockText } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
 export default function ConversationScreen() {
@@ -36,10 +38,20 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
   const client = useQueryClient();
   const online = useIsOnline();
   const { colors } = useThemeColors();
-  const styles = useStockStyles();
+  const styles = useChatStyles();
+  const scrollRef = useRef<ScrollView>(null);
+  const followLatest = useRef(true);
   const { t } = useTranslation();
   const [title, setTitle] = useState<string | null>(null);
   const [titleInvalid, setTitleInvalid] = useState(false);
+  const titleInput = useRef<TextInput>(null);
+  const renaming = title !== null;
+  // Focus after the action menu has closed: on Android, autoFocus loses focus to the closing menu.
+  useEffect(() => {
+    if (!renaming) return;
+    const timer = setTimeout(() => titleInput.current?.focus(), 300);
+    return () => clearTimeout(timer);
+  }, [renaming]);
   const threadKey = ["chat-thread", userId, conversationId] as const;
   const thread = useInfiniteQuery({
     queryKey: threadKey,
@@ -95,77 +107,119 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
       { text: t("mobileChat.delete"), style: "destructive", onPress: () => remove.mutate() }
     ]);
   }
+  function showLatest() {
+    if (followLatest.current) scrollRef.current?.scrollToEnd({ animated: false });
+  }
+  function send() {
+    if (disabled || !turn.draft.trim()) return;
+    followLatest.current = true;
+    void turn.send(turn.draft);
+  }
+  const lowCredits = credits.data && credits.data.availableCredits < CHAT_TURN_PREAUTHORIZATION_CREDITS;
+  const composer = current ? current.state === "active" ? (
+    <ChatComposer label={t("mobileChat.messageLabel")} placeholder={t("mobileChat.messagePlaceholder")}
+      value={turn.draft} onChangeText={turn.setDraft} editable
+      sending={turn.turn?.phase === "sending"} canSend={!disabled && Boolean(turn.draft.trim())}
+      onSend={send} onStop={turn.stop} sendLabel={t("mobileChat.send")} stopLabel={t("chatbotTest.stopStreaming")}
+      hint={credits.data ? t("mobileChat.creditBalance", { count: credits.data.availableCredits }) : undefined}>
+      {!online ? <ChatNotice text={t("mobileChat.onlineRequired")} /> : null}
+      {turn.errorKey ? <ChatNotice kind="error" text={t(turn.errorKey)} /> : null}
+      {lowCredits ? <ChatNotice text={t("mobileChat.creditWarning")} /> : null}
+    </ChatComposer>
+  ) : (
+    <View style={styles.composer}>
+      <ChatNotice text={t("mobileChat.archivedReadOnly")}>
+        <ChatPill icon={{ ios: "arrow.uturn.backward", android: "unarchive" }} label={t("mobileChat.restore")} disabled={disabled}
+          onPress={() => update.mutate({ state: "active" })} />
+      </ChatNotice>
+    </View>
+  ) : null;
+  const refresh = () => { update.reset(); remove.reset(); void turn.checkDelivery(); };
+  const headerTitle = current ? current.title || t("mobileChat.untitled") : t("mobileChat.conversation");
   return (
-    <CalculatorScreen>
-      <StockButton label={t("credits.refresh")} disabled={thread.isFetching || busy} onPress={() => { update.reset(); remove.reset(); void turn.checkDelivery(); }} />
-      {thread.isPending ? <ActivityIndicator accessibilityLabel={t("mobileChat.loadingThread")} color={colors.accent} /> : null}
-      {thread.isError || unavailable ? <StockText kind="error">{t(unavailable ? "mobileChat.threadUnavailable" : "mobileChat.threadError")}</StockText> : null}
-      {!online ? <StockText kind="muted">{t("mobileChat.onlineRequired")}</StockText> : null}
-      {turn.errorKey ? <StockText kind="error">{t(turn.errorKey)}</StockText> : null}
-      {current ? (
-        <>
-          <StockCard>
-            <StockText kind="heading">{current.title || t("mobileChat.untitled")}</StockText>
-            <StockText kind="muted">{t(`mobileChat.${current.state}`)}</StockText>
-            {title !== null ? (
-              <>
-                <StockInput accessibilityLabel={t("mobileChat.titleLabel")} value={title} maxLength={160} onChangeText={(value) => { setTitle(value); setTitleInvalid(false); }} returnKeyType="done" onSubmitEditing={saveTitle} editable={!busy} />
-                {titleInvalid ? <StockText kind="error">{t("mobileChat.titleRequired")}</StockText> : null}
-                <StockButton label={t("mobileChat.saveTitle")} disabled={disabled} onPress={saveTitle} />
-                <StockButton label={t("cancel")} disabled={busy} onPress={() => { setTitle(null); setTitleInvalid(false); }} />
-              </>
-            ) : <StockButton label={t("mobileChat.rename")} disabled={disabled} onPress={() => { setTitle(current.title); setTitleInvalid(false); update.reset(); }} />}
-            <StockButton label={t(current.state === "active" ? "mobileChat.archive" : "mobileChat.restore")} disabled={disabled} onPress={() => update.mutate({ state: current.state === "active" ? "archived" : "active" })} />
-            <StockButton label={t("mobileChat.delete")} destructive disabled={disabled} onPress={confirmDelete} />
-            {update.isError ? <StockText kind="error">{t("mobileChat.updateError")}</StockText> : null}
-            {remove.isError ? <StockText kind="error">{t("mobileChat.deleteError")}</StockText> : null}
-          </StockCard>
-          {thread.data?.pages[0]?.latestDraft ? <ChatRecipeDraftCard conversationId={conversationId}
-            snapshot={thread.data.pages[0].latestDraft} disabled={disabled} /> : null}
-          {thread.hasNextPage ? <StockButton label={t("mobileChat.loadOlder")} disabled={thread.isFetching || busy} onPress={() => { void thread.fetchNextPage(); }} /> : null}
-          {!messages.length ? <StockText kind="muted">{t("mobileChat.noMessages")}</StockText> : null}
-          {messages.map((message) => (
-            <StockCard key={message.id}>
-              <StockText kind="heading">{t(message.role === "user" ? "mobileChat.you" : "mobileChat.assistant")}</StockText>
-              {message.content ? <Text selectable style={styles.body}>{message.content}</Text> : null}
-              {message.status !== "complete" ? <StockText kind={message.status === "failed" ? "error" : "muted"}>{t(`mobileChat.messageStatus.${message.status}`)}</StockText> : null}
-              {message.citations.map((citation, index) => {
+    <>
+      <Stack.Screen options={{
+        title: headerTitle,
+        headerRight: current ? () => (
+          <View style={styles.headerActions}>
+            <ChatIconButton label={t("credits.refresh")} icon={{ ios: "arrow.clockwise", android: "refresh" }}
+              disabled={thread.isFetching || busy} onPress={refresh} />
+            <MenuSheet title={headerTitle} accessibilityLabel={t("mobileChat.conversationActions")}
+              disabled={disabled} style={styles.iconButton} trigger={<AppSymbol name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={disabled ? colors.textMuted : colors.text} />}
+              actions={[
+                { label: t("mobileChat.rename"), onPress: () => { followLatest.current = false; scrollRef.current?.scrollTo({ y: 0, animated: true }); setTitle(current.title); setTitleInvalid(false); update.reset(); } },
+                { label: t(current.state === "active" ? "mobileChat.archive" : "mobileChat.restore"), onPress: () => update.mutate({ state: current.state === "active" ? "archived" : "active" }) },
+                { label: t("mobileChat.delete"), destructive: true, onPress: confirmDelete }
+              ]} />
+          </View>
+        ) : undefined
+      }} />
+      <ChatThreadLayout scrollRef={scrollRef} composer={composer}
+        onUserScroll={({ nativeEvent: e }) => { followLatest.current = e.contentSize.height - e.layoutMeasurement.height - e.contentOffset.y < 100; }}
+        onContentSizeChange={showLatest} onLayout={showLatest}>
+        {thread.isPending ? <ActivityIndicator accessibilityLabel={t("mobileChat.loadingThread")} color={colors.accent} /> : null}
+        {thread.isError || unavailable ? (
+          <ChatNotice kind="error" text={t(unavailable ? "mobileChat.threadUnavailable" : "mobileChat.threadError")}>
+            {!unavailable ? <ChatPill icon={{ ios: "arrow.clockwise", android: "refresh" }} label={t("credits.refresh")} disabled={thread.isFetching || busy} onPress={refresh} /> : null}
+          </ChatNotice>
+        ) : null}
+        {current ? (
+          <>
+            {title !== null ? <StockCard>
+              <StockInput accessibilityLabel={t("mobileChat.titleLabel")} value={title} maxLength={160} onChangeText={(value) => { setTitle(value); setTitleInvalid(false); }} returnKeyType="done" onSubmitEditing={saveTitle} editable={!busy} ref={titleInput} />
+              {titleInvalid ? <StockText kind="error">{t("mobileChat.titleRequired")}</StockText> : null}
+              <View style={styles.composerActions}>
+                <ChatAction label={t("cancel")} disabled={busy} onPress={() => { setTitle(null); setTitleInvalid(false); Keyboard.dismiss(); }} />
+                <StockButton label={t("mobileChat.saveTitle")} primary disabled={disabled} onPress={saveTitle} />
+              </View>
+            </StockCard> : null}
+            {update.isError ? <ChatNotice kind="error" text={t("mobileChat.updateError")} /> : null}
+            {remove.isError ? <ChatNotice kind="error" text={t("mobileChat.deleteError")} /> : null}
+            {thread.hasNextPage ? <ChatPill icon={{ ios: "arrow.up", android: "arrow_upward" }} label={t("mobileChat.loadOlder")} disabled={thread.isFetching || busy}
+              onPress={() => { followLatest.current = false; void thread.fetchNextPage(); }} /> : null}
+            {!messages.length && !turn.turn ? (
+              <ChatEmptyState title={t("chatbotTest.emptyStateTitle")} body={t("chatbotTest.emptyState")} context={t("chatbotTest.emptyStateContext")} />
+            ) : null}
+            {messages.map((message) => {
+              const user = message.role === "user";
+              const status = message.status !== "complete" ? (
+                <Text style={[styles.statusText, message.status === "failed" && styles.errorText]}>{t(`mobileChat.messageStatus.${message.status}`)}</Text>
+              ) : null;
+              const retry = message.id === retryId && retryMessage ? (
+                <ChatPill icon={{ ios: "arrow.counterclockwise", android: "refresh" }} label={t("chatbotTest.retry")} disabled={disabled}
+                  onPress={() => { followLatest.current = true; void turn.send(retryMessage.content); }} />
+              ) : null;
+              const citations = message.citations.map((citation, index) => {
                 const url = citationWebUrl(citation.url);
-                return url ? <StockButton key={`${index}:${url}`} label={citation.title || url} onPress={() => { void openURL(url).catch(() => Alert.alert(t("mobileChat.citationError"))); }} /> : null;
-              })}
-            </StockCard>
-          ))}
-          {hasPending && !turn.busy ? <StockText kind="muted">{t("mobileChat.serverPending")}</StockText> : null}
-          {turn.turn && !messages.some((message) => message.clientMessageId === turn.turn?.submission.clientMessageId) ? (
-            <StockCard><StockText kind="heading">{t("mobileChat.you")}</StockText><Text selectable style={styles.body}>{turn.turn.submission.message}</Text></StockCard>
-          ) : null}
-          {turn.turn?.phase === "sending" ? (
-            <StockCard>
-              <StockText kind="muted">{t(progressKey)}</StockText>
-              {turn.turn.preview ? <Text selectable style={styles.body}>{turn.turn.preview}</Text> : null}
-              <StockButton label={t("chatbotTest.stopStreaming")} onPress={turn.stop} />
-            </StockCard>
-          ) : turn.turn ? (
-            <StockCard>
-              <StockText kind="muted">{t("mobileChat.deliveryUnknown")}</StockText>
-              <StockButton label={t("mobileChat.checkDelivery")} disabled={!online || turn.checking} onPress={() => { void turn.checkDelivery(); }} />
-              {turn.turn.canRetrySame ? <StockButton label={t("mobileChat.retrySameMessage")} disabled={!online || turn.checking} onPress={turn.retrySame} /> : null}
-            </StockCard>
-          ) : null}
-          {current.state === "active" ? (
-            <StockCard>
-              {credits.data ? <StockText kind="muted">{t("credits.available")}: {credits.data.availableCredits.toLocaleString()}</StockText> : null}
-              {credits.data && credits.data.availableCredits < CHAT_TURN_PREAUTHORIZATION_CREDITS ? <StockText kind="muted">{t("mobileChat.creditWarning")}</StockText> : null}
-              <StockInput accessibilityLabel={t("mobileChat.messageLabel")} placeholder={t("mobileChat.messagePlaceholder")}
-                multiline maxLength={4_000} value={turn.draft} onChangeText={turn.setDraft} editable={!turn.busy}
-                style={[styles.input, { minHeight: 100, textAlignVertical: "top" }]} />
-              <StockButton label={t("mobileChat.send")} primary disabled={disabled || !turn.draft.trim()} onPress={() => { Keyboard.dismiss(); void turn.send(turn.draft); }} />
-              {retryMessage ? <StockButton label={t("chatbotTest.retryMessage")} disabled={disabled} onPress={() => { void turn.send(retryMessage.content); }} /> : null}
-            </StockCard>
-          ) : <StockText kind="muted">{t("mobileChat.archivedReadOnly")}</StockText>}
-
-        </>
-      ) : null}
-    </CalculatorScreen>
+                return url ? <ChatCitation key={`${index}:${url}`} title={citation.title || url} url={url} /> : null;
+              }).filter(Boolean);
+              return <ChatMessage key={message.id} user={user} label={t(user ? "mobileChat.you" : "mobileChat.assistant")} content={message.content}
+                footer={status || retry || citations.length ? <>{citations}{status}{retry}</> : undefined} />;
+            })}
+            {thread.data?.pages[0]?.latestDraft ? <ChatRecipeDraftCard conversationId={conversationId}
+              snapshot={thread.data.pages[0].latestDraft} disabled={disabled} /> : null}
+            {hasPending && !turn.busy && !turn.turn ? (
+              <ChatNotice text={t("mobileChat.serverPending")}>
+                <ChatPill icon={{ ios: "arrow.clockwise", android: "refresh" }} label={t("credits.refresh")} disabled={thread.isFetching || busy} onPress={refresh} />
+              </ChatNotice>
+            ) : null}
+            {turn.turn && !messages.some((message) => message.clientMessageId === turn.turn?.submission.clientMessageId) ? (
+              <ChatMessage user label={t("mobileChat.you")} content={turn.turn.submission.message} />
+            ) : null}
+            {turn.turn?.phase === "sending" ? (
+              <>
+                <ChatMessage preview label={t("mobileChat.assistant")} content={turn.turn.preview} />
+                <ChatTyping label={t(progressKey)} />
+              </>
+            ) : turn.turn ? (
+              <ChatNotice text={t("mobileChat.deliveryUnknown")}>
+                  <ChatPill icon={{ ios: "arrow.clockwise", android: "refresh" }} label={t("mobileChat.checkDelivery")} disabled={!online || turn.checking} onPress={() => { void turn.checkDelivery(); }} />
+                  {turn.turn.canRetrySame ? <ChatPill icon={{ ios: "arrow.counterclockwise", android: "replay" }} label={t("mobileChat.retrySameMessage")} disabled={!online || turn.checking} onPress={turn.retrySame} /> : null}
+              </ChatNotice>
+            ) : null}
+          </>
+        ) : null}
+      </ChatThreadLayout>
+    </>
   );
 }

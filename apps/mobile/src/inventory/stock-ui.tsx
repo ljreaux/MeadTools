@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import type { ReactNode, Ref } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from "react-native";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
@@ -33,7 +33,7 @@ export function StockText({
   );
 }
 
-export function StockInput(props: TextInputProps) {
+export function StockInput(props: TextInputProps & { ref?: Ref<TextInput> }) {
   const { colors } = useThemeColors();
   const styles = useStockStyles();
   return <TextInput placeholderTextColor={colors.placeholder} style={styles.input} {...props} />;
@@ -89,9 +89,10 @@ export function StockHistoryRow({ title, value, details, note, first = false }: 
 }) {
   const styles = useStockStyles();
   const detail = details.filter(Boolean).join(" · ");
+  const largeText = useWindowDimensions().fontScale >= 1.35;
   return (
     <View accessible style={[styles.listRow, !first && styles.listDivider]}>
-      <View style={styles.listTop}>
+      <View style={[styles.listTop, largeText && { flexDirection: "column", alignItems: "flex-start", gap: 4 }]}>
         <Text style={[styles.body, styles.listTitle]}>{title}</Text>
         {value ? <Text style={[styles.body, styles.listValue]}>{value}</Text> : null}
       </View>

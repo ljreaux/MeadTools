@@ -2358,7 +2358,6 @@
     "title": "AI chat",
     "loadingAccess": "Loading chat access",
     "accessError": "Unable to load chat access. Refresh to try again.",
-    "accessEnabled": "Your account has access to the recipe assistant.",
     "accessUnavailable": "The recipe assistant is part of Premium. Chat access is currently unavailable for your account.",
     "negativeBalance": "Your prompt-credit balance is negative. Chat cannot start a new turn.",
     "conversations": "Conversations",
@@ -2389,7 +2388,6 @@
     "updateError": "Could not update the conversation. Try again.",
     "deleteError": "Could not delete the conversation. Refresh before trying again.",
     "loadOlder": "Load older messages",
-    "noMessages": "This conversation has no messages yet.",
     "you": "You",
     "assistant": "Recipe assistant",
     "citationError": "Could not open this source.",
@@ -2428,7 +2426,9 @@
     "draftSaved": "A saved recipe is linked to this draft. Opening the draft creates an unsaved working copy.",
     "viewSavedRecipe": "View saved recipe",
     "draftChanged": "This draft is unavailable or has changed. Return to the conversation and refresh to open the latest revision.",
-    "backToConversation": "Back to conversation"
+    "backToConversation": "Back to conversation",
+    "conversationActions": "Conversation actions",
+    "creditBalance": "{{count, number}} credits available"
   },
   "mobileAccount": {
     "creditsLoadFailed": "Could not load your credit balance.",

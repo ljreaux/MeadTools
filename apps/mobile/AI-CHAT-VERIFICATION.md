@@ -213,3 +213,47 @@ database for review. All other streaming/error replies were temporary fixtures.
   `draft-plan`, `draft-invalid`, `draft-unavailable` and `draft-saved` simulate
   draft states after a real conversation ownership check. Draft snapshots live
   only in proxy memory; builder edits remain local on the device.
+
+## UI cleanup (#647) — December 7, 2026
+
+- The thread is now a chat layout closer to the web: filled user bubbles on the
+  right, outlined assistant bubbles on the left, citation chips, a typing row
+  while streaming, and a rounded composer with a circular send/stop button and
+  the credit balance below it. Refresh and conversation actions (rename,
+  archive/restore, delete) moved into the header; rename is an inline card.
+- The conversation list uses the header for refresh and new conversation, with
+  search, Active/Archived tabs and compact rows. The access screen keeps the
+  credit balance and activity, with one entry card for the assistant.
+- Draft cards are compact (title, ABV, volume, revision, up to three ingredient
+  lines) with one **Open draft in builder** action.
+- Threads open at the newest message and keep it in view when the keyboard
+  opens. Following stops when the brewer drags away from the bottom.
+- Android icons drawn with expo-symbols overflowed and clipped at large text,
+  everywhere in the app. All icons now go through `AppSymbol`, which keeps the
+  glyph inside its box at any font scale; iOS and default text are unchanged.
+
+### iOS (iPhone 17 Pro simulator, light and dark)
+
+- Conversation list, new conversation and empty state, sending, slow streaming
+  with typing row, **Stop**, then **Check delivery** recovering the reply,
+  citation chip, failed reply with **Retry**, archive with the read-only notice
+  and **Restore**, rename (button and keyboard return) and delete with
+  confirmation returning to the list all pass.
+- On-screen keyboard: the composer sits on the keyboard, stays open after send,
+  swipe-to-dismiss works and the composer returns above the tab bar.
+
+### Android (Medium Phone API 36.1 emulator)
+
+- At default text: conversation list, new conversation, send with streamed
+  reply and citation, keyboard placement, menu sheet, rename (focuses the field
+  and opens the keyboard after the menu closes) and delete with confirmation
+  pass.
+- At 1.3 and 2.0 font scale: chat layouts hold, and icons in chat, the brew
+  details and the recipe builder render whole.
+- Still pending: Android draft handoff from #646. It needs the draft fixture
+  modes of the loopback proxy, which was not running for this pass.
+
+### Automated checks
+
+- Mobile: 226 passing tests; localization: 3; Mobile typecheck passes.
+- No model calls were made; replies came from the loopback fixture.

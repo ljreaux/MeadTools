@@ -37,13 +37,15 @@ export function MenuSheet({
   actions,
   accessibilityLabel,
   trigger,
-  style
+  style,
+  disabled = false
 }: {
   title: string;
   actions: readonly LineMenuAction[];
   accessibilityLabel: string;
   trigger: ReactNode;
   style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
@@ -73,6 +75,8 @@ export function MenuSheet({
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         hitSlop={4}
         onPress={show}
         style={({ pressed }) => [style, pressed && styles.pressed]}
