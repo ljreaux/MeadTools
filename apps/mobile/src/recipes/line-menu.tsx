@@ -1,4 +1,4 @@
-import { SymbolView } from "expo-symbols";
+import { AppSymbol } from "@/components/app-symbol";
 import { useState, type ReactNode } from "react";
 import {
   ActionSheetIOS,
@@ -126,7 +126,7 @@ export function LineMenuButton({ name, actions }: { name: string; actions: reado
       actions={actions}
       style={styles.button}
       title={name}
-      trigger={<SymbolView name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={colors.text} />}
+      trigger={<AppSymbol name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={colors.text} />}
     />
   );
 }

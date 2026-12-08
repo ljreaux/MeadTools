@@ -1,4 +1,5 @@
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import type { SymbolViewProps } from "expo-symbols";
+import { AppSymbol } from "@/components/app-symbol";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -57,7 +58,7 @@ export function CommentFormatToolbar({
             disabled && styles.disabled
           ]}
         >
-          <SymbolView name={ICONS[format]} size={20} tintColor={colors.text} />
+          <AppSymbol name={ICONS[format]} size={20} tintColor={colors.text} />
         </Pressable>
       ))}
     </View>

@@ -1,4 +1,5 @@
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import type { SymbolViewProps } from "expo-symbols";
+import { AppSymbol } from "@/components/app-symbol";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -199,7 +200,7 @@ export function BuilderIconButton({
       onPress={onPress}
       style={({ pressed }) => [styles.iconButton, (pressed || disabled) && styles.dim]}
     >
-      <SymbolView name={icon} size={22} tintColor={colors.text} />
+      <AppSymbol name={icon} size={22} tintColor={colors.text} />
     </Pressable>
   );
 }
@@ -220,7 +221,7 @@ export function BuilderInfo({ children }: { children: ReactNode }) {
         onPress={() => setOpen((current) => !current)}
         style={({ pressed }) => [styles.infoToggle, pressed && styles.dim]}
       >
-        <SymbolView name={{ ios: "info.circle", android: "info" }} size={16} tintColor={colors.textMuted} />
+        <AppSymbol name={{ ios: "info.circle", android: "info" }} size={16} tintColor={colors.textMuted} />
         <Text style={styles.muted}>{t("mobileRecipes.builder.moreInfo")}</Text>
         <Text importantForAccessibility="no" style={styles.muted}>{open ? "▴" : "▾"}</Text>
       </Pressable>
