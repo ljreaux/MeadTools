@@ -113,3 +113,81 @@ mutations were performed. This slice was committed separately after review.
   deterministically. No existing conversation content was edited.
 - Messages are selectable plain text in this slice. Live responses, streaming
   presentation and recipe drafts remain for #645–#646.
+
+## Messages and streaming (#645) — December 7, 2026
+
+Tested on iPhone 17 Pro / iOS 26.2 and Medium_Phone_API_36.1 / Android API
+36.1 using the existing native development clients. This slice and #644 were committed separately after review. No real model provider calls or credit-ledger changes were made.
+
+### iOS
+
+- Blank input disables Send. Sending shows the newest user text and tool-phase
+  progress, with conversation management disabled during the request.
+- The native stream displays partial text and UTF-8 emoji. On completion the
+  preview is replaced with the reconciled transcript and a citation button.
+- Simulated HTTP 402 shows the credit error and preserves the rejected text.
+- Stop clears the transient preview, shows the pending server message and
+  prevents a fresh send while delivery is unresolved. Check delivery later
+  recovers the completed answer without replaying the request.
+- A simulated stream error shows the saved failed user turn and an explicit
+  retry action. Retrying succeeds with a new client message ID.
+- The exact prompt **What can you do?** was sent through the real local chat
+  endpoint. Its provider-free capabilities response streamed and persisted in
+  **Mobile parity 644 iOS**. Reload reconciled the saved user/assistant pair.
+
+### Android
+
+- Typed a message, scrolled Send above the open keyboard and sent it. The
+  keyboard dismissed; partial text and a revised preview with emoji appeared.
+- A simulated stream error retains the failed user turn; explicit retry returns
+  the completed answer and citation button.
+- Stop and later Check delivery recover a completed answer without resubmitting
+  it. The composer stays blocked while the server turn is pending.
+- Simulated HTTP 402 displays the credit error and restores the rejected text.
+- The exact **What can you do?** prompt also passed through the real local chat
+  endpoint and persisted its provider-free reply in **Mobile parity 644 Android**.
+
+### Test fixture and automated checks
+
+`apps/mobile/scripts/chat-stream-fixture.mjs` is a loopback-only verification
+proxy. The normal local web backend runs on port 3002; the proxy runs on 3000.
+Ordinary reads and conversation ownership checks go to that backend and its
+normal database. Simulated message history lives only in proxy memory and is
+removed when the proxy stops. It does not replace or reset the local database.
+
+Run with `node apps/mobile/scripts/chat-stream-fixture.mjs
+http://127.0.0.1:3002 /tmp/chat-fixture-mode`; put `success`, `failure`, `slow`,
+`truncated`, `credits`, `denied`, or `rate` in the control file. All chat-turn
+POSTs are simulated except in `capabilities` mode, where only the exact
+provider-free prompt **What can you do?** can pass through to the real backend.
+Other text is still simulated. Never use this proxy to evaluate a real model.
+
+- Mobile: 225 passing tests; API client: 59; chat domain: 26; localization: 3.
+- Mobile lint, Mobile/API-client/chat-domain typechecks, package boundaries,
+  and both platform exports pass.
+- Regression tests cover split UTF-8 and CRLF events, preview reset, malformed
+  and oversized events, wrong conversation/run IDs, unknown/private events,
+  missing terminal events and reader cancellation. Transport tests verify the
+  actual AG-UI request envelope, authentication, the stable client message ID,
+  HTTP credit failure and no automatic replay.
+- Request delivery uses the persisted user message's client ID. Confirmed
+  failed/cancelled turns may be resent with a fresh ID using shared chat-domain
+  retry rules. An uncertain request may only replay its original ID after a
+  successful delivery check found no matching message. This preserves the
+  server's duplicate protection.
+- Navigation away, unmount and app background abort the client stream. They do
+  not promise to stop server work; the UI explains that distinction.
+
+### Limits
+
+Actual paid-model latency, failures, billing settlement and provider cancellation
+were not exercised. They require explicit model/turn/spend approval. HTTP access,
+conflict and rate-limit error mapping and truncated-stream handling have
+regression coverage; these were not all repeated as device fixtures. Account
+switching and background interruption were reviewed in code but were not
+manually exercised on both platforms. Citation buttons rendered; external
+browser navigation was not repeated for this slice. Messages remain selectable
+plain text; visual cleanup is tracked by #647, and draft/context handoff by #646.
+
+Only the two provider-free capabilities exchanges remain in the normal local
+database for review. All other streaming/error replies were temporary fixtures.

@@ -1,3 +1,4 @@
+import { chatTurnSubmissionSchema, readChatEventStream, type ChatTurnSubmission, type NativeChatStreamEvent } from "@meadtools/chat-domain/stream";
 import {
   chatConversationIdPathParamsSchema, chatConversationListQuerySchema,
   chatThreadQuerySchema, chatConversationsResponseSchema,
@@ -208,13 +209,19 @@ export type ApiRequestInit = {
   method: string;
   headers: Record<string, string>;
   body?: string;
+  signal?: AbortSignal;
 };
 
 export type ApiResponse = {
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
-
+  /** Optional so existing JSON-only transports remain compatible. */
+  body?: { getReader(): {
+    read(): Promise<{ done: boolean; value?: Uint8Array }>;
+    cancel(): Promise<unknown>;
+    releaseLock(): void;
+  } } | null;
 };
 
 export type FetchTransport = (
@@ -617,6 +624,40 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       }
 
       return parsed.data;
+    },
+
+    async *streamChatMessage(input: ChatTurnSubmission, config: { signal?: AbortSignal } = {}): AsyncGenerator<NativeChatStreamEvent> {
+      const parsed = chatTurnSubmissionSchema.safeParse(input);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid chat message", parsed.error.issues);
+      const { conversationId, clientMessageId, message } = parsed.data;
+      const response = await options.fetch(`${baseUrl}/api/chat/recipe`, {
+        method: "POST",
+        headers: { ...await requestHeaders(options), accept: "text/event-stream" },
+        signal: config.signal,
+        body: JSON.stringify({
+          threadId: conversationId, runId: clientMessageId, state: {}, tools: [], context: [],
+          messages: [{ id: clientMessageId, role: "user", content: message }],
+          forwardedProps: { conversationId, clientMessageId }
+        })
+      });
+      if (!response.ok) throw new MeadToolsApiError(response.status, await readJson(response));
+      const reader = response.body?.getReader();
+      if (!reader) throw new MeadToolsContractError("Chat transport does not support streaming", null);
+      async function* chunks() {
+        try {
+          while (true) {
+            if (config.signal?.aborted) throw new Error("Chat stream aborted");
+            const next = await reader!.read();
+            if (config.signal?.aborted) throw new Error("Chat stream aborted");
+            if (next.done) return;
+            if (next.value) yield next.value;
+          }
+        } finally {
+          await reader!.cancel().catch(() => undefined);
+          reader!.releaseLock();
+        }
+      }
+      yield* readChatEventStream(chunks(), { threadId: conversationId, runId: clientMessageId });
     },
 
     async listChatConversations(input: ChatConversationListQuery = {}): Promise<ChatConversationsResponse> {

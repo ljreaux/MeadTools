@@ -1,4 +1,6 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { chatProgress, latestRetryableUserMessageId, CHAT_TURN_PREAUTHORIZATION_CREDITS } from "@meadtools/chat-domain";
+import { useChatTurn } from "@/chat/use-chat-turn";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { openURL } from "expo-linking";
 import { useState } from "react";
@@ -65,11 +67,18 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
       router.replace("/(app)/(tabs)/account/conversations");
     }
   });
-  const busy = update.isPending || remove.isPending;
-  const unavailable = privateChatUnavailable(thread.error) || privateChatUnavailable(update.error) || privateChatUnavailable(remove.error);
+  const turn = useChatTurn(userId, conversationId);
+  const credits = useQuery({ queryKey: ["account-credits", userId], queryFn: () => api.getCreditBalance(), retry: false });
+  const busy = update.isPending || remove.isPending || turn.busy;
+  const unavailable = turn.accessLost || privateChatUnavailable(thread.error) || privateChatUnavailable(update.error) || privateChatUnavailable(remove.error);
   const current = unavailable ? undefined : thread.data?.pages[0]?.conversation;
   const messages = unavailable ? [] : conversationMessages(thread.data?.pages ?? []);
-  const disabled = !online || busy || thread.isError || thread.isFetching;
+  const hasPending = messages.some((message) => message.role === "user" && message.status === "pending");
+  const disabled = !online || busy || thread.isError || thread.isFetching || hasPending || Boolean(turn.turn);
+  const retryId = latestRetryableUserMessageId(messages);
+  const retryMessage = messages.find((message) => message.id === retryId);
+  const progress = chatProgress(turn.turn?.tools ?? [], Boolean(turn.turn?.preview));
+  const progressKey = progress.phase === "working" ? "mobileChat.progressWorking" : `mobileChat.progress${progress.phase[0].toUpperCase()}${progress.phase.slice(1)}`;
 
   function saveTitle() {
     const parsed = updateChatConversationRequestBodySchema.safeParse({ title });
@@ -87,10 +96,11 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
   }
   return (
     <CalculatorScreen>
-      <StockButton label={t("credits.refresh")} disabled={thread.isFetching || busy} onPress={() => { update.reset(); remove.reset(); void thread.refetch(); }} />
+      <StockButton label={t("credits.refresh")} disabled={thread.isFetching || busy} onPress={() => { update.reset(); remove.reset(); void turn.checkDelivery(); }} />
       {thread.isPending ? <ActivityIndicator accessibilityLabel={t("mobileChat.loadingThread")} color={colors.accent} /> : null}
       {thread.isError || unavailable ? <StockText kind="error">{t(unavailable ? "mobileChat.threadUnavailable" : "mobileChat.threadError")}</StockText> : null}
       {!online ? <StockText kind="muted">{t("mobileChat.onlineRequired")}</StockText> : null}
+      {turn.errorKey ? <StockText kind="error">{t(turn.errorKey)}</StockText> : null}
       {current ? (
         <>
           <StockCard>
@@ -122,6 +132,34 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
               })}
             </StockCard>
           ))}
+          {hasPending && !turn.busy ? <StockText kind="muted">{t("mobileChat.serverPending")}</StockText> : null}
+          {turn.turn && !messages.some((message) => message.clientMessageId === turn.turn?.submission.clientMessageId) ? (
+            <StockCard><StockText kind="heading">{t("mobileChat.you")}</StockText><Text selectable style={styles.body}>{turn.turn.submission.message}</Text></StockCard>
+          ) : null}
+          {turn.turn?.phase === "sending" ? (
+            <StockCard>
+              <StockText kind="muted">{t(progressKey)}</StockText>
+              {turn.turn.preview ? <Text selectable style={styles.body}>{turn.turn.preview}</Text> : null}
+              <StockButton label={t("chatbotTest.stopStreaming")} onPress={turn.stop} />
+            </StockCard>
+          ) : turn.turn ? (
+            <StockCard>
+              <StockText kind="muted">{t("mobileChat.deliveryUnknown")}</StockText>
+              <StockButton label={t("mobileChat.checkDelivery")} disabled={!online || turn.checking} onPress={() => { void turn.checkDelivery(); }} />
+              {turn.turn.canRetrySame ? <StockButton label={t("mobileChat.retrySameMessage")} disabled={!online || turn.checking} onPress={turn.retrySame} /> : null}
+            </StockCard>
+          ) : null}
+          {current.state === "active" ? (
+            <StockCard>
+              {credits.data ? <StockText kind="muted">{t("credits.available")}: {credits.data.availableCredits.toLocaleString()}</StockText> : null}
+              {credits.data && credits.data.availableCredits < CHAT_TURN_PREAUTHORIZATION_CREDITS ? <StockText kind="muted">{t("mobileChat.creditWarning")}</StockText> : null}
+              <StockInput accessibilityLabel={t("mobileChat.messageLabel")} placeholder={t("mobileChat.messagePlaceholder")}
+                multiline maxLength={4_000} value={turn.draft} onChangeText={turn.setDraft} editable={!turn.busy}
+                style={[styles.input, { minHeight: 100, textAlignVertical: "top" }]} />
+              <StockButton label={t("mobileChat.send")} primary disabled={disabled || !turn.draft.trim()} onPress={() => { Keyboard.dismiss(); void turn.send(turn.draft); }} />
+              {retryMessage ? <StockButton label={t("chatbotTest.retryMessage")} disabled={disabled} onPress={() => { void turn.send(retryMessage.content); }} /> : null}
+            </StockCard>
+          ) : <StockText kind="muted">{t("mobileChat.archivedReadOnly")}</StockText>}
 
         </>
       ) : null}
