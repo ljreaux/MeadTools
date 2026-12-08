@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { Image } from "expo-image";
 import { openURL } from "expo-linking";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator, Alert, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, Switch,
@@ -18,6 +19,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 
 import { webPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { StockLinkRow } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
 export default function AccountScreen() {
@@ -73,6 +75,7 @@ export default function AccountScreen() {
       {session ? (
         <View key={session.id} style={styles.accountSections}>
           <ProfileSettings userId={session.id} email={session.email} />
+          <StockLinkRow first label={t("mobileChat.title")} onPress={() => router.push("/(app)/(tabs)/account/chat")} />
           <AccountStatus userId={session.id} />
           <EmailPreferences userId={session.id} />
         </View>

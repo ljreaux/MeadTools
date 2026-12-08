@@ -1,3 +1,6 @@
+import { chatAccessStatusResponseSchema } from "@meadtools/api-contract/admin";
+import { creditActivityQuerySchema, creditActivityResponseSchema } from "@meadtools/api-contract/credits";
+import type { ChatAccessStatusResponse, CreditActivityQuery, CreditActivityResponse } from "@meadtools/api-contract/contracts";
 import type { CreateBrewImageRequestBody } from "@meadtools/api-contract/contracts";
 import { draftHandoffSchema, type DraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 import {
@@ -599,6 +602,32 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
         throw new MeadToolsContractError("Invalid Premium status response", parsed.error.issues);
       }
 
+      return parsed.data;
+    },
+
+    async getChatAccess(): Promise<ChatAccessStatusResponse> {
+      const body = await request("/api/chat/access", { method: "GET" });
+      const parsed = chatAccessStatusResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Invalid chat access response", parsed.error.issues);
+      }
+      return parsed.data;
+    },
+
+    async getCreditActivity(input: CreditActivityQuery = {}): Promise<CreditActivityResponse> {
+      const query = creditActivityQuerySchema.safeParse(input);
+      if (!query.success) {
+        throw new MeadToolsContractError("Invalid credit activity query", query.error.issues);
+      }
+      const params = new URLSearchParams();
+      if (query.data.cursor !== undefined) params.set("cursor", query.data.cursor);
+      if (query.data.limit !== undefined) params.set("limit", String(query.data.limit));
+      const suffix = params.size ? `?${params}` : "";
+      const body = await request(`/api/account/credits/history${suffix}`, { method: "GET" });
+      const parsed = creditActivityResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Invalid credit activity response", parsed.error.issues);
+      }
       return parsed.data;
     },
 

@@ -2354,6 +2354,14 @@
     "bottlesLeft_one": "{{count}} left",
     "bottlesLeft_other": "{{count}} left"
   },
+  "mobileChat": {
+    "title": "AI chat",
+    "loadingAccess": "Loading chat access",
+    "accessError": "Unable to load chat access. Refresh to try again.",
+    "accessEnabled": "Your account has access to the recipe assistant.",
+    "accessUnavailable": "The recipe assistant is part of Premium. Chat access is currently unavailable for your account.",
+    "negativeBalance": "Your prompt-credit balance is negative. Chat cannot start a new turn."
+  },
   "mobileAccount": {
     "creditsLoadFailed": "Could not load your credit balance.",
     "deletionRequest": "Request account deletion",
