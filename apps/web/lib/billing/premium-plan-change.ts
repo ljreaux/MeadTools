@@ -88,6 +88,8 @@ export async function schedulePremiumPlanChange(userId: number, interval: Premiu
           { start_date: schedule.current_phase.start_date, end_date: item.current_period_end,
             items: [{ price: plan.priceId, quantity: 1 }], proration_behavior: "none" },
           { start_date: item.current_period_end, duration: { interval, interval_count: 1 },
+            // Start the new billing cycle at renewal, independent of the old interval's anchor.
+            billing_cycle_anchor: "phase_start",
             items: [{ price: targetPrice, quantity: 1 }], proration_behavior: "none",
             metadata: { meadtools_user_id: String(userId) } },
         ],
