@@ -797,7 +797,9 @@ for (const currentInterval of ["month", "year"]) {
       assert.equal(params.proration_behavior, "none");
       assert.equal(params.phases[0].items[0].price, currentPrice);
       assert.equal(params.phases[0].end_date, i.end);
+      assert.equal(params.phases[0].billing_cycle_anchor, undefined);
       assert.equal(params.phases[1].start_date, i.end);
+      assert.equal(params.phases[1].billing_cycle_anchor, "phase_start");
       assert.equal(params.phases[1].items[0].price, targetPrice);
       assert.equal(params.phases[1].duration.interval, targetInterval);
       schedule.metadata = params.metadata;
