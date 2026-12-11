@@ -10,6 +10,9 @@ purchased packs, Ko-fi grandfathering and retained-data policies are unchanged.
 
 Cancellation of renewal preserves paid access and remaining monthly grants.
 Switching billing intervals takes effect at the next renewal without proration.
+The new phase explicitly anchors its billing cycle to that renewal date; the
+current paid phase keeps its existing billing cycle. Verify both the schedule
+boundary and Stripe's next-invoice preview when checking a plan change.
 The account screen can withdraw a pending interval change. A canceled renewal
 must be resumed through billing management before scheduling a different plan.
 The dedicated billing-portal configuration disables immediate plan changes and
@@ -37,6 +40,13 @@ sales additionally require `PREMIUM_ANNUAL_SUBSCRIPTIONS_ENABLED=true` and the
 existing subscription sales prerequisites. Turning annual sales off does not
 invalidate existing annual subscriptions or stop delivery of paid allowances.
 No production settings are changed by this branch.
+
+The server's restricted Stripe key needs **Subscriptions: Write** permission
+to create, update and release subscription schedules. Checkout can work without
+this permission while interval changes fail with HTTP 403 and
+`more_permissions_required`. Check the failed `/v1/subscription_schedules`
+request in Stripe Workbench when diagnosing a failed switch. Permission changes
+apply to the existing key; they do not schedule a customer's plan change.
 
 Use the Premium account page to buy or schedule billing changes. Checkout
 requests without a body remain monthly for older clients. Server validation

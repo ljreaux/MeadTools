@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuthToken } from "@/hooks/auth/useAuthToken";
 import { usePremiumAccess } from "@/hooks/reactQuery/usePremiumAccess";
+import { useToast } from "@/hooks/use-toast";
 import Header from "./header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +18,7 @@ export function PremiumAccount() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
+  const { toast } = useToast();
   const claimed = useRef(false);
 
   const headers = useCallback(
@@ -30,7 +30,11 @@ export function PremiumAccount() {
 
   const premiumQuery = usePremiumAccess();
   const status = premiumQuery.data ?? null;
-  const { refetch } = premiumQuery;
+  const { refetch, isError, errorUpdatedAt } = premiumQuery;
+
+  useEffect(() => {
+    if (isError) toast({ description: t("premium.loadFailed"), variant: "destructive" });
+  }, [isError, errorUpdatedAt, t, toast]);
 
   useEffect(() => {
     const claim = searchParams.get("claim");
@@ -48,22 +52,20 @@ export function PremiumAccount() {
           body: JSON.stringify({ token: claim })
         });
         if (!response.ok) throw new Error("Ko-fi claim failed");
-        setNotice(t("premium.linked"));
+        toast({ description: t("premium.linked") });
         await refetch();
       } catch {
-        setError(t("premium.claimFailed"));
+        toast({ description: t("premium.claimFailed"), variant: "destructive" });
       } finally {
         setBusy(false);
       }
     })();
-  }, [headers, refetch, searchParams, t]);
+  }, [headers, refetch, searchParams, t, toast]);
 
   const sendLink = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
     setSendingLink(true);
-    setError("");
-    setNotice("");
     try {
       const response = await fetch("/api/account/premium/kofi/link", {
         method: "POST",
@@ -71,9 +73,9 @@ export function PremiumAccount() {
         body: JSON.stringify({ email })
       });
       if (!response.ok) throw new Error("Ko-fi link request failed");
-      setNotice(t("premium.sent"));
+      toast({ description: t("premium.sent") });
     } catch {
-      setError(t("premium.requestFailed"));
+      toast({ description: t("premium.requestFailed"), variant: "destructive" });
     } finally {
       setBusy(false);
       setSendingLink(false);
@@ -82,7 +84,6 @@ export function PremiumAccount() {
 
   const openStripe = async (path: "checkout" | "portal", interval: "month" | "year" = "month") => {
     setBusy(true);
-    setError("");
     try {
       const response = await fetch(`/api/account/premium/stripe/${path}`, {
         method: "POST",
@@ -104,23 +105,22 @@ export function PremiumAccount() {
       }
       window.location.assign(destination.toString());
     } catch {
-      setError(t("premium.stripeFailed"));
+      toast({ description: t("premium.stripeFailed"), variant: "destructive" });
       setBusy(false);
     }
   };
 
   const changePlan = async (interval: "month" | "year") => {
     setBusy(true);
-    setError("");
     try {
       const response = await fetch("/api/account/premium/stripe/plan", {
         method: "POST", headers: { ...headers(), "Content-Type": "application/json" },
         body: JSON.stringify({ interval })
       });
       if (!response.ok) throw new Error("Plan change failed");
-      setNotice(t("premium.planChangeSaved"));
+      toast({ description: t("premium.planChangeSaved") });
       await refetch();
-    } catch { setError(t("premium.planChangeFailed")); }
+    } catch { toast({ description: t("premium.planChangeFailed"), variant: "destructive" }); }
     finally { setBusy(false); }
   };
 
@@ -256,17 +256,6 @@ export function PremiumAccount() {
       <Link className="block w-fit text-primary underline" href="/integrations/mcp">
         {t("premium.mcpGuideLink")}
       </Link>
-      {premiumQuery.isError && (
-        <p role="alert" className="text-destructive">
-          {t("premium.loadFailed")}
-        </p>
-      )}
-      {notice && <p role="status">{notice}</p>}
-      {error && (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      )}
     </main>
   );
 }
