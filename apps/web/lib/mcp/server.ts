@@ -28,6 +28,7 @@ import {
 import { publicAppOrigin } from "@/lib/public-origin";
 import { mcpDraftUrl } from "./draft-link";
 import { storeMcpDraft } from "./draft-store";
+import { normalizeMcpSchema } from "./schema-portability";
 
 const MAX_RESULT_BYTES = 64 * 1024;
 // Whole-recipe calculators need the complete formulation and its field-level
@@ -50,20 +51,25 @@ export function createMeadToolsMcpServer(userId: number, scope = MCP_SCOPE) {
         name: tool.name,
         title: tool.title,
         description: tool.description,
-        inputSchema: tool.parameters as {
+        // Portable schemas: some MCP clients refuse bare boolean subschemas
+        // or array `type` values even though both are legal JSON Schema.
+        inputSchema: normalizeMcpSchema(tool.parameters) as {
           type: "object";
           properties?: Record<string, unknown>;
           required?: string[];
         },
         ...("outputSchema" in tool
           ? {
-              outputSchema: tool.outputSchema as {
+              outputSchema: normalizeMcpSchema(tool.outputSchema) as {
                 type: "object";
                 properties?: Record<string, unknown>;
               }
             }
           : {}),
         annotations: {
+          // Directory listings read the title from annotations as well as the
+          // top-level field.
+          title: tool.title,
           readOnlyHint: true,
           destructiveHint: false,
           idempotentHint: true,

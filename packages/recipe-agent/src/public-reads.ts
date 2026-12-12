@@ -687,11 +687,11 @@ const descriptions: Record<PublicReadName, string> = {
   search_public_recipes:
     "Discover public recipes by name, catalog ingredient/yeast IDs and inclusive recipe estimate ranges. Resolve IDs with catalog tools first. Unknown/legacy data cannot match structured filters. ID-descending cursor pages are not full-dataset statistics. Narrow metadata filters if too_broad.",
   get_public_recipe:
-    "Read a currently discoverable public recipe by ID or canonical application URL. Returns allowlisted composition and estimates, no notes. Distinct from owner get_recipe.",
+    "Read a currently discoverable public MeadTools recipe by ID or canonical application URL (https://meadtools.com/recipes/{id}). Returns allowlisted composition and estimates, no notes. Distinct from owner get_recipe.",
   search_public_brews:
     "Discover public brews whose linked recipes are independently public. Filter name, association, stage/completion/start dates and saved snapshot estimates/catalog IDs. Never use the current source recipe as the brew snapshot. Cursor pages are not complete-cohort statistics.",
   get_public_brew:
-    "Read a discoverable public brew by UUID or canonical application URL. Returns measured fermentation OG/FG with dates separately from saved snapshot targets/estimates. No measured finished/backsweetened gravity or measured ABV is returned. No notes, sensors, account or device data. Distinct from owner get_brew.",
+    "Read a discoverable public MeadTools brew by UUID or canonical application URL (https://meadtools.com/recipes/{recipeId}/brews/{brewId}). Returns measured fermentation OG/FG with dates separately from saved snapshot targets/estimates. No measured finished/backsweetened gravity or measured ABV is returned. No notes, sensors, account or device data. Distinct from owner get_brew.",
   summarize_public_brews:
     "Compute complete matching public brew cohort counts and usable/missing counts, min/max/mean for explicitly measured OG/FG and recorded lifecycle days. Lifecycle uses start/end dates, NOT fermentation endpoints. Missing dates/readings are unknown. Refuses oversized candidate cohorts; never infer statistics from one page. Selected public submissions do not establish universal yeast performance or causation.",
 };
