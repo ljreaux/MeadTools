@@ -652,7 +652,7 @@ test("manual gravity comparison reports the dated decrease from 1.100 to 1.055",
   assert.equal(output.result.page.hasMore, true);
 });
 
-test("history evidence identifies its brew independently of entry and sample IDs", async () => {
+test("history evidence identifies its brew and exposes no entry or sample IDs", async () => {
   const source = adapter({
     getBrewTimeline: async () => ({ rows: [entry(77)], hasMore: false }),
     getBrewSensorHistory: async () => ({ rows: [{ id: id(88), datetime: "2026-10-14T00:00:00Z", gravity: 1,
@@ -663,7 +663,7 @@ test("history evidence identifies its brew independently of entry and sample IDs
     assert.equal(output.status, "ok");
     if (output.status !== "ok") continue;
     assert.equal(output.result.brewId, id(1));
-    assert.notEqual(output.result.items[0].id, id(1));
+    assert.equal("id" in output.result.items[0], false);
   }
 });
 

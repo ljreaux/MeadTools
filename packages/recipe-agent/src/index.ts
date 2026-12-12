@@ -435,7 +435,7 @@ export function createWikiAgentTools(
     {
       name: "fetch_wiki_page",
       description:
-        "Fetch one approved MeadTools wiki page selected from search results. Cite the returned canonical URL when using the page for brewing guidance.",
+        "Fetch one approved page of the MeadTools wiki (https://wiki.meadtools.com) selected from search results. Cite the returned canonical URL when using the page for brewing guidance.",
       inputSchema: wikiFetchInputSchema,
       async execute(input) {
         const parsed = wikiFetchInputSchema.safeParse(input);

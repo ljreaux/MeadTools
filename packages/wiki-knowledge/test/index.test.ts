@@ -6,6 +6,7 @@ import {
   loadWikiIndex,
   normalizeWikiUrl,
   searchWikiIndex,
+  wordStem,
 } from "../src/index";
 
 test("loads the reviewed Modern Meadmaking Wiki catalog", () => {
@@ -158,3 +159,28 @@ function response(
     text: async () => overrides.body ?? "<html><body>Content</body></html>",
   };
 }
+
+test("matches other word forms of a query term", () => {
+  // Regression: "stabilizing" never matched "stabilization" by substring, so
+  // the marketplace review prompt missed the stabilization pages.
+  const urls = searchWikiIndex("stabilizing mead", { limit: 3 }).map((r) => r.url);
+  assert.ok(urls.includes("https://wiki.meadtools.com/en/process/stabilization"));
+  assert.ok(
+    urls.includes("https://wiki.meadtools.com/en/faq/stabilization_and_backsweetening"),
+  );
+  assert.equal(
+    searchWikiIndex("stabilize", { limit: 1 })[0]?.url,
+    "https://wiki.meadtools.com/en/process/stabilization",
+  );
+});
+
+test("word stems stay conservative", () => {
+  assert.equal(wordStem("stabilizing"), "stabiliz");
+  assert.equal(wordStem("stabilization"), "stabiliz");
+  assert.equal(wordStem("stabilize"), "stabiliz");
+  assert.equal(wordStem("fermented"), "ferment");
+  assert.equal(wordStem("notes"), "note");
+  assert.equal(wordStem("mead"), "mead");
+  assert.equal(wordStem("71b"), "71b");
+  assert.equal(wordStem("ph"), "ph");
+});
