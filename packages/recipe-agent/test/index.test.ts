@@ -19,7 +19,7 @@ test("hosted and MCP draft schemas explain fill amounts and finished volume cons
   assert.deepEqual(hosted.parameters, mcp.parameters);
   const fields = hosted.parameters.properties as Record<string, any>;
   assert.match(fields.batchVolume.description, /finished.*secondary/i);
-  assert.match(fields.ingredients.items.properties.role.description, /omit.*amount/i);
+  assert.match(fields.ingredients.items.properties.role.description, /has no amount/i);
   assert.match(fields.ingredients.items.properties.amount.description, /fixed|constraint/i);
   assert.match(fields.fermentationFinalGravity.description, /before.*backsweeten/i);
   assert.ok(!("alcoholTolerance" in fields.nutrients.properties));

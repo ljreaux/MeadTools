@@ -4,24 +4,34 @@ import { loadWikiIndex } from "@meadtools/wiki-knowledge";
 import {
   buildMcpWikiGuidance,
   executeMcpAgentTool,
+  hostedAgentToolDefinitions,
   mcpAgentToolDefinitions,
   mcpServerInstructions,
   mcpWikiGuidanceSchema
 } from "../src/index";
 
-test("MCP instructions and detail tools direct advice through fetched, cited wiki guidance", () => {
+const detailTools = ["get_recipe", "get_brew", "get_brew_timeline", "get_brew_sensor_history", "summarize_brew_sensor_history"];
+
+test("MCP instructions and hosted detail tools direct advice through fetched, cited wiki guidance", () => {
+  // MCP descriptions stay declarative for marketplace policy, so the MCP
+  // server instructions carry the wiki workflow for each detail tool.
+  const wikiRouting = mcpServerInstructions
+    .split("\n\n")
+    .find((text) => detailTools.every((name) => text.includes(name)) && /fetch_wiki_page/.test(text));
+  assert.ok(wikiRouting, "server instructions route every detail tool through wiki retrieval");
   for (const text of [
     mcpServerInstructions,
-    ...mcpAgentToolDefinitions
-      .filter((tool) =>
-        ["get_recipe", "get_brew", "get_brew_timeline", "get_brew_sensor_history", "summarize_brew_sensor_history"].includes(tool.name)
-      )
+    wikiRouting,
+    ...hostedAgentToolDefinitions
+      .filter((tool) => detailTools.includes(tool.name))
       .map((tool) => tool.description)
   ]) {
     assert.match(text, /search_wiki/);
     assert.match(text, /fetch_wiki_page/);
     assert.match(text, /cite/i);
   }
+  for (const tool of mcpAgentToolDefinitions.filter((tool) => detailTools.includes(tool.name)))
+    assert.doesNotMatch(tool.description, /search_wiki|fetch_wiki_page/);
   assert.match(mcpServerInstructions, /identify and cite the discrepancy/);
   assert.match(mcpServerInstructions, /If retrieval fails/);
   assert.match(mcpServerInstructions, /use its returned appUrl/);

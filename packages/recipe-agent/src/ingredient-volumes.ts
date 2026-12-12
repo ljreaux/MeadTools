@@ -27,7 +27,7 @@ export const suppliedVolumeSchema = liquidAmountSchema.extend({
   source: suppliedSourceSchema
     .optional()
     .describe(
-      "Defaults to assumption. Mark actual measurements and recipe claims explicitly.",
+      "Basis of the value: assumption (default), an actual measurement, or a recipe claim.",
     ),
 });
 const ingredientAmountSchema = z.discriminatedUnion("kind", [
@@ -54,7 +54,7 @@ export const fixedIngredientSchema = z.strictObject({
     .enum(["liquid", "fruit", "solid"])
     .optional()
     .describe(
-      "Use fruit for whole, crushed or dried fruit. Fruit uses the standard ingredient density model by default. Use solid only for additions that contribute zero modeled volume and sugar. Use the density model for fermentable sugars, even when added dry.",
+      "fruit: whole, crushed or dried fruit. liquid (the default) and fruit use the standard ingredient density model, which also covers fermentable sugars added dry. solid: an addition that contributes zero modeled volume and sugar.",
     ),
   brix: z.number().min(0).max(100).optional(),
   densityKgPerL: z.number().min(0.01).max(30).optional(),

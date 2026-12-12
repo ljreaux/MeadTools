@@ -56,6 +56,7 @@ import {
   type BrewActionTarget
 } from "@meadtools/brew-domain/action-proposal";
 import { z } from "zod";
+import { mcpToolDescriptions } from "./mcp-descriptions";
 
 export { hostedAgentPolicy } from "./policy";
 
@@ -761,7 +762,7 @@ const mcpToolTitles = {
   build_recipe_draft: "Build an unsaved recipe draft"
 } satisfies Record<McpAgentToolName, string>;
 
-export const mcpAgentToolDefinitions = [
+const mcpSourceToolDefinitions = [
   ...calculatorToolDefinitions,
   ...publicReadToolDefinitions,
   ...hostedAgentToolDefinitions.filter(
@@ -774,7 +775,24 @@ export const mcpAgentToolDefinitions = [
       !isPublicReadTool(definition.name) &&
       mcpAgentToolNames.some((name) => name === definition.name)
   )
-].map((tool) => ({ ...tool, title: mcpToolTitles[tool.name] }));
+];
+
+/**
+ * Shared descriptions each MCP description was written from. A test pins
+ * their hashes so a change here forces review of `mcpToolDescriptions`.
+ */
+export const mcpToolSourceDescriptions = Object.fromEntries(
+  mcpSourceToolDefinitions.map((tool) => [tool.name, tool.description])
+) as Record<McpAgentToolName, string>;
+
+/** MCP definitions: shared schemas and execution, MCP-specific prose. */
+export const mcpAgentToolDefinitions = mcpSourceToolDefinitions.map(
+  (tool) => ({
+    ...tool,
+    title: mcpToolTitles[tool.name],
+    description: mcpToolDescriptions[tool.name]
+  })
+);
 
 /** Keep MCP execution on the same validated domain path as hosted chat. */
 export async function executeMcpAgentTool(
@@ -956,6 +974,11 @@ export * from "./mcp-permissions";
 export * from "./account-reads";
 
 export * from "./mcp-guidance";
+
+export {
+  mcpToolDescriptions,
+  mcpToolDescriptionSourceHashes
+} from "./mcp-descriptions";
 
 export { isExplicitlyUnrelatedBrewingRequest } from "./brewing-scope";
 

@@ -178,7 +178,7 @@ const brewSummarySchema = z.strictObject({
   measuredFg: readingSchema
     .nullable()
     .describe(
-      "Latest explicitly measured fermentation FG record (SG), not post-backsweetening finished gravity. Compare with fermentationTargetFgSg, not finishedGravitySg.",
+      "Latest explicitly measured fermentation FG record (SG), not post-backsweetening finished gravity. Corresponds to fermentationTargetFgSg, not finishedGravitySg.",
     ),
   recordedLifecycleDays: number,
 });
