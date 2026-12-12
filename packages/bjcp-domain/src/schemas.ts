@@ -29,7 +29,7 @@ export const bjcpClassificationInputSchema = z.object({
         priorContents: name.optional(),
     }).strict().optional(),
     polish: z.object({
-        intended: z.boolean().default(false).describe("True when explicitly described as Polish mead; preserve on follow-ups even when the variety or distinctive character is unknown."),
+        intended: z.boolean().default(false).describe("True when the mead is explicitly described as Polish mead, including when the variety or distinctive character is unknown."),
         variety: z.enum(["czworniak", "trojniak", "dwojniak", "poltorak"]).nullable().default(null),
         waterVolumesPerHoneyVolume: z.number().positive().max(100).nullable().default(null),
         ageMonths: z.number().nonnegative().max(1200).nullable().default(null),
