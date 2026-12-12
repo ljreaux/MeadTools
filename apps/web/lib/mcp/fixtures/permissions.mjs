@@ -382,6 +382,41 @@ const redeem = (id, userId) => openDraft(new NextRequest(`${resource}/draft`, {
   body: JSON.stringify(id)
 }));
 
+// Constructs MCP Inspector reports as portability errors or warnings: bare
+// boolean subschemas (other than closing an object) and array `type` values.
+function portabilityProblems(schema, path = "$") {
+  if (Array.isArray(schema))
+    return schema.flatMap((item, index) => portabilityProblems(item, `${path}[${index}]`));
+  if (typeof schema !== "object" || schema === null) return [];
+  const problems = [];
+  if (Array.isArray(schema.type)) problems.push(`${path}.type is an array`);
+  for (const [key, value] of Object.entries(schema)) {
+    if (
+      typeof value === "boolean" &&
+      ["items", "additionalItems", "contains", "not", "if", "then", "else", "propertyNames", "unevaluatedItems"].includes(key)
+    )
+      problems.push(`${path}.${key} is a bare boolean`);
+    if (
+      ["properties", "patternProperties", "$defs", "definitions", "dependentSchemas"].includes(key) &&
+      typeof value === "object" &&
+      value !== null
+    ) {
+      for (const [name, child] of Object.entries(value)) {
+        if (typeof child === "boolean") problems.push(`${path}.${key}.${name} is a bare boolean`);
+        else problems.push(...portabilityProblems(child, `${path}.${key}.${name}`));
+      }
+    } else if (["prefixItems", "anyOf", "oneOf", "allOf"].includes(key) && Array.isArray(value)) {
+      value.forEach((child, index) => {
+        if (typeof child === "boolean") problems.push(`${path}.${key}[${index}] is a bare boolean`);
+        else problems.push(...portabilityProblems(child, `${path}.${key}[${index}]`));
+      });
+    } else if (typeof value === "object" && value !== null && !["enum", "const", "default", "examples"].includes(key)) {
+      problems.push(...portabilityProblems(value, `${path}.${key}`));
+    }
+  }
+  return problems;
+}
+
 // Real SDK protocol exchange, no network, database or model provider.
 for (const scope of [base, expanded]) {
   const server = createMeadToolsMcpServer(42, scope);
@@ -404,6 +439,22 @@ for (const scope of [base, expanded]) {
       !tool.title.includes("_"),
       `${tool.name} exposes a machine name as its title`
     );
+    assert.equal(
+      tool.annotations.title,
+      tool.title,
+      `${tool.name} needs its title in annotations for directory listings`
+    );
+    for (const [label, schema] of [
+      ["inputSchema", tool.inputSchema],
+      ["outputSchema", tool.outputSchema]
+    ]) {
+      if (schema !== undefined)
+        assert.deepEqual(
+          portabilityProblems(schema),
+          [],
+          `${tool.name} ${label} has client-incompatible JSON Schema`
+        );
+    }
     assert.equal(tool.annotations.readOnlyHint, true);
     assert.equal(tool.annotations.destructiveHint, false);
     assert.equal(

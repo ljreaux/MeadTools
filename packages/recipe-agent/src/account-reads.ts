@@ -359,8 +359,9 @@ const recipeProjectionSchema = z.strictObject({
     })
     .nullable()
 });
+// Entry and sensor-sample IDs are internal: no tool accepts them, and paging
+// uses opaque cursors, so readings carry no record ID (data minimization).
 const readingSchema = z.strictObject({
-  id: z.string().uuid(),
   datetime: date,
   type: entryType,
   untrustedTitle: name,
@@ -457,9 +458,7 @@ const errorSchema = z.union([
 ]);
 export const accountReadOutputSchemas = {
     summarize_brew_sensor_history: z.union([ok(sensorHistorySummarySchema.extend({ brewId: z.string().uuid(), seriesComparison: z.literal("not_assessed"), activityAssessment: z.literal("not_assessed") })), errorSchema]), get_brew_sensor_history: z.union([ok(z.strictObject({
-            textPolicy, brewId: z.string().uuid(), items: z.array(hydrometerSchema.extend({
-                id: z.string().uuid()
-            })).max(20), page: pageSchema, coverage: z.literal("requested_sensor_page_not_stability_verdict"), relatedGuidance: accountWikiGuidanceSchema
+            textPolicy, brewId: z.string().uuid(), items: z.array(hydrometerSchema).max(20), page: pageSchema, coverage: z.literal("requested_sensor_page_not_stability_verdict"), relatedGuidance: accountWikiGuidanceSchema
         })), errorSchema]), list_brews: z.union([ok(z.strictObject({
             textPolicy, items: z.array(brewSummarySchema).max(20), page: pageSchema
         })), errorSchema]), get_brew: z.union([ok(z.strictObject({
@@ -664,7 +663,6 @@ export function projectAccountEntry(row: AccountEntryRecord) {
     typeof data.displayUnit === "string" ? data.displayUnit : null
   );
   const reading = {
-    id: row.id,
     datetime: iso(row.datetime),
     type: row.type,
     untrustedTitle: title.value,
@@ -951,7 +949,7 @@ export async function executeAccountReadTool(
         result = {
           textPolicy: accountTextPolicy,
           brewId: (parsed.data as AccountReadInput<"get_brew_sensor_history">).id,
-          items: records.rows.map(row => ({ id: row.id, ...projectAccountHydrometer(row) })),
+          items: records.rows.map(projectAccountHydrometer),
           page: page(records, row => ({ id: row.id, at: iso(row.datetime) })),
           coverage: "requested_sensor_page_not_stability_verdict",
           relatedGuidance: buildMcpWikiGuidance({ troubleshooting: true }),

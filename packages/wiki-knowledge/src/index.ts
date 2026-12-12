@@ -289,13 +289,33 @@ function scorePage(page: WikiPage, tokens: string[], phrase: string): number {
   let score = title.includes(phrase) ? 40 : 0;
 
   for (const token of tokens) {
-    if (title.includes(token)) score += 16;
-    if (summary.includes(token)) score += 6;
-    if (categories.some((category) => category.includes(token))) score += 8;
-    if (keywords.some((keyword) => keyword.includes(token))) score += 12;
+    const stem = wordStem(token);
+    // A different word form ("stabilizing") still matches the page
+    // ("stabilization") through its shared stem.
+    const matches = (text: string) =>
+      text.includes(token) || (stem !== token && text.includes(stem));
+    if (matches(title)) score += 16;
+    if (matches(summary)) score += 6;
+    if (categories.some(matches)) score += 8;
+    if (keywords.some(matches)) score += 12;
   }
 
   return score;
+}
+
+// Longest first; a stem must keep at least four letters so short words such
+// as "notes" do not collapse into unrelated fragments.
+const WORD_SUFFIXES = ["ations", "ation", "ings", "ing", "ed", "es", "e", "s"];
+
+/** Conservative English stem used only for matching, never for display. */
+export function wordStem(token: string): string {
+  if (token.length < 5 || /\d/.test(token)) return token;
+  for (const suffix of WORD_SUFFIXES) {
+    if (token.endsWith(suffix) && token.length - suffix.length >= 4) {
+      return token.slice(0, -suffix.length);
+    }
+  }
+  return token;
 }
 
 function queryTokens(query: string): string[] {

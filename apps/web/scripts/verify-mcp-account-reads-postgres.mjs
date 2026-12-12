@@ -99,12 +99,12 @@ try {
           : n === 6
             ? { source: "abv_estimate" }
             : null;
-    await prisma.$executeRaw`INSERT INTO brew_entries (id, brew_id, user_id, datetime, type, note, data) VALUES (${id}::uuid, ${brew.id}::uuid, ${owner.id}, ${at}::timestamptz, 'NOTE', 'Offline note', ${JSON.stringify(data)}::jsonb)`;
+    await prisma.$executeRaw`INSERT INTO brew_entries (id, brew_id, user_id, datetime, type, note, data) VALUES (${id}::uuid, ${brew.id}::uuid, ${owner.id}, ${at}::timestamptz, 'NOTE', ${`Offline note ${n}`}, ${JSON.stringify(data)}::jsonb)`;
   }
   const sensorIds = Array.from({ length: 4 }, () => randomUUID()).sort();
   for (const [n, sensorId] of sensorIds.entries()) {
     const at = n < 2 ? "2026-10-14T00:00:00.123455Z" : "2026-10-14T00:00:00.123456Z";
-    await prisma.$executeRaw`INSERT INTO logs (id, brew_id, datetime, angle, temperature, temp_units, battery, gravity, interval, calculated_gravity) VALUES (${sensorId}::uuid, ${brew.id}::uuid, ${at}::timestamptz, 45, 20, 'C', 80, 1.01, 900, 1.012)`;
+    await prisma.$executeRaw`INSERT INTO logs (id, brew_id, datetime, angle, temperature, temp_units, battery, gravity, interval, calculated_gravity) VALUES (${sensorId}::uuid, ${brew.id}::uuid, ${at}::timestamptz, 45, ${20 + n}, 'C', 80, 1.01, 900, 1.012)`;
   }
   for (const [at, measured, derived] of [
     ["2026-10-12T00:00:00Z", "NaN", null],
@@ -150,7 +150,10 @@ try {
   });
   const sensors = await collect("get_brew_sensor_history", { id: brew.id,
     from: "2026-10-13T19:00:00.123455-05:00", to: "2026-10-14T00:00:00.123456Z" });
-  assert.deepEqual(sensors.map(sample => sample.id), [...sensorIds].reverse());
+  // Readings expose no IDs; each fixture sample has a distinct temperature
+  // (20 + its ID-sorted index), so newest-first ties must order by ID desc.
+  assert.deepEqual(sensors.map(sample => sample.measuredTemperature), [23, 22, 21, 20]);
+  assert.ok(sensors.every(sample => !("id" in sample)));
   assert.equal(sensors[0].datetime, "2026-10-14T00:00:00.123456Z");
   assert.equal(sensors[2].datetime, "2026-10-14T00:00:00.123455Z");
   assert.doesNotMatch(JSON.stringify(sensors), /device_id|battery|angle/);
@@ -187,10 +190,12 @@ try {
     from: "2026-10-13T19:00:00.123455-05:00",
     to: "2026-10-14T00:00:00.123456Z"
   });
+  // Entries carry their ID-sorted index in the note instead of a returned ID.
   assert.deepEqual(
-    timeline.map((e) => e.id),
-    entryIds.slice(0, 4).reverse()
+    timeline.map((e) => e.untrustedNote),
+    ["Offline note 3", "Offline note 2", "Offline note 1", "Offline note 0"]
   );
+  assert.ok(timeline.every((e) => !("id" in e)));
   assert.equal(timeline[0].datetime, "2026-10-14T00:00:00.123456Z");
   assert.equal(timeline[2].datetime, "2026-10-14T00:00:00.123455Z");
   assert.ok(timeline.every((e) => e.provenance === "unknown"));
