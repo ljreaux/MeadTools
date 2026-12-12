@@ -13,7 +13,7 @@ import {
   isStripeRefundEvent,
   isTerminalCreditCheckoutEvent,
 } from "@/lib/billing/credit-checkout-events";
-import { getStripeClient, getStripeWebhookSecret } from "@/lib/billing/stripe";
+import { getStripeClient, getStripeWebhookSecret, stripeErrorLogDetails } from "@/lib/billing/stripe";
 import { handlePremiumStripeEvent } from "@/lib/billing/stripe-premium";
 
 export const runtime = "nodejs";
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
     console.error("Unable to fulfill Stripe credit webhook.", {
       eventId: event.id,
       eventType: event.type,
-      error: error instanceof Error ? error.message : "unknown",
+      error: stripeErrorLogDetails(error),
     });
     return NextResponse.json(
       { error: "Unable to fulfill Stripe webhook." },
