@@ -206,7 +206,7 @@ const scalarCalculatorTools = [
         .max(14)
         .optional()
         .describe(
-          "Alternative to ppm: select the main stabilizer calculator pH lookup, rounded to one decimal."
+          "Alternative to ppm: selects the main stabilizer calculator pH lookup, rounded to one decimal."
         ),
       type: z.enum(["kMeta", "naMeta"]).default("kMeta")
     },

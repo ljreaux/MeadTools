@@ -6301,7 +6301,7 @@
             "properties": {
               "intended": {
                 "default": false,
-                "description": "True when explicitly described as Polish mead; preserve on follow-ups even when the variety or distinctive character is unknown.",
+                "description": "True when the mead is explicitly described as Polish mead, including when the variety or distinctive character is unknown.",
                 "type": "boolean"
               },
               "variety": {

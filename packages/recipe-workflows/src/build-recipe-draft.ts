@@ -57,7 +57,7 @@ const nutrientPreferencesSchema = z.object({
     .optional(),
   numberOfAdditions: z.number().int().min(1).max(10).optional(),
   offsetPpm: z.number().nonnegative().optional()
-    .describe("Explicit must YAN offset in ppm, including zero. Omit to use the recipe builder's primary-fruit estimate."),
+    .describe("Explicit must YAN offset in ppm, including zero. When absent, the recipe builder's primary-fruit estimate applies."),
   goFermType: z.enum(["Go-Ferm", "protect", "sterol-flash", "none"]).optional(),
 });
 
@@ -97,11 +97,11 @@ const draftIngredientSchema = z.object({
   category: z.string().trim().min(1).max(80).optional(),
   brix: z.number().min(0).max(100).optional(),
   amount: ingredientAmountSchema.optional().describe(
-    "Supply an amount for a fixed ingredient. Omit it when the calculator should solve the quantity. An explicit fill_liquid amount is a fixed constraint; it is not the batch volume. Use role fixed to preserve a supplied amount.",
+    "Quantity of a fixed ingredient; absent when the calculator solves the quantity. An explicit fill_liquid amount is a fixed constraint, not the batch volume. Role fixed preserves a supplied amount.",
   ),
   secondary: z.boolean().optional(),
   role: z.enum(["fixed", "adjustable_fermentable", "fill_liquid"]).optional().describe(
-    "fixed preserves the supplied amount. adjustable_fermentable solves one primary fermentable for the gravity/ABV target; omit its amount. fill_liquid fills the remaining volume; omit its amount. For example, one gallon finished means batchVolume 1 gal, not one gallon of Water plus other ingredients.",
+    "fixed preserves the supplied amount. adjustable_fermentable solves one primary fermentable for the gravity/ABV target and has no amount. fill_liquid fills the remaining volume and has no amount. For example, one gallon finished means batchVolume 1 gal, not one gallon of Water plus other ingredients.",
   ),
 });
 
@@ -145,7 +145,7 @@ export const buildRecipeDraftInputSchema = z
     name: z.string().trim().min(1).max(160).optional(),
     style: z.string().trim().min(1).max(80).optional(),
     batchVolume: batchVolumeSchema.optional().describe(
-      "Requested finished batch volume, including secondary additions. With lossAdjustment, use the target packaged volume after losses. Without losses, use the post-addition volume.",
+      "Requested finished batch volume, including secondary additions. With lossAdjustment, this is the target packaged volume after losses; without losses, the post-addition volume.",
     ),
     lossAdjustment: recipeLossAdjustmentSchema
       .strict()
@@ -154,7 +154,7 @@ export const buildRecipeDraftInputSchema = z
       })
       .optional()
       .describe(
-        "Recipe builder loss settings. Use enabled: true, mode: manual, percentage for a specified primary transfer loss. Optional secondary applies a percentage loss after all additions.",
+        "Recipe builder loss settings. A specified primary transfer loss is enabled: true, mode: manual, with percentage. Optional secondary applies a percentage loss after all additions.",
       ),
     /** Finished-batch ABV target; normalized to an OG by the shared workflow. */
     targetAbv: z.number().finite().min(0).max(30).optional(),
