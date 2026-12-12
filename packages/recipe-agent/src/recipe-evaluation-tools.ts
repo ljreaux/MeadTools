@@ -87,7 +87,7 @@ const recipeEvaluationInputSchema = z
     ingredients: fixedIngredientsSchema
       .optional()
       .describe(
-        "Fixed quantities from an outside recipe. Supply this or recipeData.",
+        "Fixed quantities from an outside recipe. Alternative to recipeData.",
       ),
     nutrients: nutrientDataV2Schema.optional(),
     recipeData: recipeDataV2Schema
@@ -98,7 +98,7 @@ const recipeEvaluationInputSchema = z
           .max(60),
       })
       .optional()
-      .describe("Inline MeadTools snapshot. Supply this or ingredients."),
+      .describe("Inline MeadTools snapshot. Alternative to ingredients."),
   })
   .superRefine((input, ctx) => {
     if (Boolean(input.ingredients) === Boolean(input.recipeData))

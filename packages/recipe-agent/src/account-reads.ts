@@ -86,7 +86,7 @@ const paging = {
   limit: z.number().int().min(1).max(20).default(10)
 };
 const query = z.string().trim().max(160).optional();
-const brewId = z.string().uuid().describe("Owned brew UUID from list_brews.items[].id; never an entry, sensor sample or device ID.");
+const brewId = z.string().uuid().describe("Owned brew UUID, as returned in brew list items[].id. Entry, sensor sample and device IDs are different identifiers.");
 export const accountReadInputSchemas = {
   list_brews: z
     .strictObject({
@@ -312,7 +312,7 @@ function strictDerivedSchema(schema: z.ZodType, path = ""): z.ZodType {
     "stabilizers.sulfite":
       "Calculated grams of the selected metabisulfite (kmeta or nameta), not a recorded addition.",
     "stabilizers.campden":
-      "Calculated Campden tablet count as an alternative to the sulfite amount; do not add both sulfite options together.",
+      "Calculated Campden tablet count, an alternative form of the sulfite amount rather than an additional dose.",
     nutrients:
       "Calculated nutrient plan. YAN fields are ppm; totalGrams and perAddition are grams; goFerm.amount is grams and goFerm.water is mL. Calculation context states whether settings were saved or defaulted."
   };
@@ -470,7 +470,7 @@ export const accountReadOutputSchemas = {
             search: z.strictObject({
                 mode: z.literal("broadened_candidates"),
                 requestedQuery: z.string().min(1).max(160),
-                continuationQuery: z.null().describe("Omit query when following this candidate page's nextCursor. Candidates are not confirmed name matches."),
+                continuationQuery: z.null().describe("Candidate pages continue through nextCursor without a query. Candidates are not confirmed name matches."),
             }).optional(),
         })), errorSchema]), get_recipe: z.union([ok(z.strictObject({
             textPolicy, recipe: recipeSummarySchema, savedRecipe: recipeProjectionSchema, relatedGuidance: accountWikiGuidanceSchema
