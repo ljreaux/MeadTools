@@ -26,6 +26,7 @@ export default function TabsLayout() {
         selected: { color: colors.text, fontWeight: "700" }
       }}
       labelVisibilityMode="labeled"
+      sidebarAdaptable
       tintColor={colors.text}
     >
       <NativeTabs.Trigger name="brews">

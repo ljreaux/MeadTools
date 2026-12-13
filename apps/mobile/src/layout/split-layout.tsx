@@ -1,6 +1,6 @@
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
 import { router, usePathname, type Href } from "expo-router";
-import { Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Dimensions, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView as NativeSafeAreaView } from "react-native-screens/experimental";
 
@@ -8,6 +8,7 @@ import { spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 
+import { SidebarInset } from "./sidebar-inset";
 import { PaneWidthContext } from "./use-content-width";
 import { useSplitLayoutMode } from "./use-window-class";
 import { splitListPaneWidth, type SplitLayoutMode } from "./window-class";
@@ -66,7 +67,10 @@ export function SplitLayout({
   children: ReactNode;
 }) {
   const mode = useSplitLayoutMode();
-  const { width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
+  // The tab's own width: less than the window's beside the iPad sidebar.
+  const [rowWidth, setRowWidth] = useState<number>();
+  const width = rowWidth ?? windowWidth;
   const pathname = usePathname();
 
   let matched = -1;
@@ -127,20 +131,22 @@ export function SplitLayout({
 
   return (
     <SplitLayoutContext value={value}>
-      <View style={styles.row}>
-        {split ? (
-          // Hidden rather than removed behind a full-width screen, so the
-          // list keeps its search, filters and scroll position.
-          <PaneWidthContext value={listWidth}>
-            <ListPane hidden={!nextListShown} key={nextActiveSection} title={section.title} width={listWidth}>
-              {section.list}
-            </ListPane>
+      <SidebarInset>
+        <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)} style={styles.row}>
+          {split ? (
+            // Hidden rather than removed behind a full-width screen, so the
+            // list keeps its search, filters and scroll position.
+            <PaneWidthContext value={listWidth}>
+              <ListPane hidden={!nextListShown} key={nextActiveSection} title={section.title} width={listWidth}>
+                {section.list}
+              </ListPane>
+            </PaneWidthContext>
+          ) : null}
+          <PaneWidthContext value={listBeside ? width - listWidth : null}>
+            <View style={styles.fill}>{children}</View>
           </PaneWidthContext>
-        ) : null}
-        <PaneWidthContext value={listBeside ? width - listWidth : null}>
-          <View style={styles.fill}>{children}</View>
-        </PaneWidthContext>
-      </View>
+        </View>
+      </SidebarInset>
     </SplitLayoutContext>
   );
 }
@@ -158,6 +164,13 @@ function ListPane({
 }) {
   const { colors } = useThemeColors();
   const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const screen = Dimensions.get("screen");
+  // An iPad window smaller than the screen (a resized or tiled window) has
+  // its window controls at its top-left corner, over the list's title; move
+  // the title below them, as a native large title sits below its bar.
+  const windowed =
+    Platform.OS === "ios" && (window.width < screen.width || window.height < screen.height);
   const paneStyle = [
     styles.listPane,
     { backgroundColor: colors.background, borderRightColor: colors.border, width },
@@ -165,7 +178,10 @@ function ListPane({
   ];
   const content = (
     <>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: colors.text }, windowed && styles.titleBelowWindowControls]}
+      >
         {title}
       </Text>
       <View style={styles.fill}>{children}</View>
@@ -173,12 +189,14 @@ function ListPane({
   );
   // The pane's size sits on a plain View: the native safe area view does not
   // take a width. On iOS the native safe area also covers the floating tab
-  // bar. On Android the tab bar sits above the navigation bar already, and a
+  // bar; its side is left to SidebarInset, around the whole split, since
+  // this view would take the iPad sidebar's inset again from the screen.
+  // On Android the tab bar sits above the navigation bar already, and a
   // native safe area view that appears mid-rotation can miss the status bar,
   // so pad by the window's insets, which follow rotation.
   return Platform.OS === "ios" ? (
     <View style={paneStyle}>
-      <NativeSafeAreaView edges={{ top: true, bottom: true, left: true }} style={styles.fill}>
+      <NativeSafeAreaView edges={{ top: true, bottom: true }} style={styles.fill}>
         {content}
       </NativeSafeAreaView>
     </View>
@@ -197,6 +215,9 @@ export function SplitPlaceholder({ message }: { message: string }) {
   );
 }
 
+/** The height of a navigation bar, which holds an iPad window's controls. */
+const WINDOW_CONTROLS_HEIGHT = 44;
+
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: "row" },
   fill: { flex: 1 },
@@ -209,6 +230,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md
   },
+  titleBelowWindowControls: { paddingTop: spacing.md + WINDOW_CONTROLS_HEIGHT },
   placeholder: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },
   placeholderText: { fontSize: typography.size.body, textAlign: "center" }
 });
