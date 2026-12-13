@@ -14,7 +14,7 @@ export default function BrewsLayout() {
   const split = useSplitLayoutMode() === "split";
 
   return (
-    <SplitLayout detailPath={/^\/brews\/([^/]+)/} list={<BrewList />} rootPath="/brews" title={t("brews.label")}>
+    <SplitLayout sections={[{ rootPath: "/brews", detailPath: /^\/brews\/([^/]+)$/, list: <BrewList />, title: t("brews.label") }]}>
       <Stack>
         {/* Beside the list the first screen is an empty pane; its header stays,
             untitled, so the list pane keeps the same top inset either way. */}

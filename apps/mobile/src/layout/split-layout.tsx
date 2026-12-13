@@ -30,55 +30,76 @@ export function useSplitLayout(): SplitLayoutValue {
   return use(SplitLayoutContext) ?? { mode: "stack", selectedId: undefined, open: (href) => router.push(href) };
 }
 
+/** One list and the routes that open beside it. */
+export type SplitSection = {
+  /** The list's route, such as "/brews". */
+  rootPath: string;
+  /**
+   * Matches an item's detail route, capturing the item's id first, such as
+   * /^\/brews\/([^/]+)$/. Screens under it keep the item selected.
+   */
+  detailPath: RegExp;
+  list: ReactNode;
+  /** The list pane's heading. */
+  title: string;
+};
+
 /**
  * A list beside the tab's stack on expanded windows; just the stack otherwise.
  *
- * The tab's `_layout` passes its list as `list` and its `<Stack>` as
- * `children`. When split, the stack's first screen should show a placeholder
- * (the list is already beside it) and its detail screens hide their back
- * buttons. The stack stays in the same place in the tree in both modes, so
- * crossing a breakpoint keeps the open screen, its input and its history;
- * routes and deep links are unchanged.
+ * The tab's `_layout` passes its `<Stack>` as `children` and one section per
+ * list, such as stock and finished meads in Inventory. When split, a
+ * section's own screen in the stack shows a placeholder (its list is already
+ * beside it) and detail screens hide their back buttons. The stack stays in
+ * the same place in the tree in both modes, so crossing a breakpoint keeps
+ * the open screen, its input and its history; routes and deep links are
+ * unchanged.
  */
 export function SplitLayout({
-  list,
-  rootPath,
-  detailPath,
+  sections,
   fullWidthPaths = [],
-  title,
   children
 }: {
-  list: ReactNode;
-  /** The tab's list route, such as "/brews". */
-  rootPath: string;
-  /**
-   * Matches an item's detail route and the routes under it, capturing the
-   * item's id first, such as /^\/brews\/([^/]+)/.
-   */
-  detailPath: RegExp;
+  sections: readonly SplitSection[];
   /** Routes that use the whole window, such as an editor; the list waits behind them. */
   fullWidthPaths?: readonly string[];
-  /** The list pane's heading. */
-  title: string;
   children: ReactNode;
 }) {
   const mode = useSplitLayoutMode();
   const { width } = useWindowDimensions();
   const pathname = usePathname();
-  const atRoot = pathname === rootPath;
-  const detail = detailPath.exec(pathname);
 
-  // A sheet over the stack, or another tab in front, moves the path elsewhere;
-  // the selection and the list stay as they were until the tab's own routes
-  // change them.
+  let matched = -1;
+  let detail: RegExpExecArray | null = null;
+  for (const [index, section] of sections.entries()) {
+    if (pathname === section.rootPath) {
+      matched = index;
+      break;
+    }
+    detail = section.detailPath.exec(pathname);
+    if (detail) {
+      matched = index;
+      break;
+    }
+  }
+
+  // A sheet over the stack, a screen under an item, or another tab in front
+  // moves the path elsewhere; the section, selection and list stay as they
+  // were until the tab's own list and detail routes change them.
+  const [activeSection, setActiveSection] = useState(0);
+  const nextActiveSection = matched >= 0 ? matched : activeSection;
+  if (nextActiveSection !== activeSection) setActiveSection(nextActiveSection);
   const [selectedId, setSelectedId] = useState<string>();
-  const nextSelectedId = detail ? decodeURIComponent(detail[1]) : atRoot ? undefined : selectedId;
+  const nextSelectedId = matched >= 0 ? (detail ? decodeURIComponent(detail[1]) : undefined) : selectedId;
   if (nextSelectedId !== selectedId) setSelectedId(nextSelectedId);
   const [listShown, setListShown] = useState(true);
-  const nextListShown = atRoot || detail ? true : fullWidthPaths.includes(pathname) ? false : listShown;
+  const nextListShown = matched >= 0 ? true : fullWidthPaths.includes(pathname) ? false : listShown;
   if (nextListShown !== listShown) setListShown(nextListShown);
 
-  const atDetail = detail?.[0] === pathname;
+  const section = sections[nextActiveSection];
+  const atRoot = matched >= 0 && !detail;
+  const atDetail = detail !== null;
+  const rootPath = section.rootPath;
   const value = useMemo<SplitLayoutValue>(
     () => ({
       mode,
@@ -91,13 +112,14 @@ export function SplitLayout({
           // Replace the open item, so the stack stays one item deep.
           router.replace(href);
         } else {
-          // From a screen under the open item, go back to the placeholder first.
-          router.dismissAll();
+          // From a screen under the open item, go back to the list's own
+          // placeholder first.
+          router.dismissTo(rootPath as Href);
           router.push(href);
         }
       }
     }),
-    [mode, nextSelectedId, atRoot, atDetail]
+    [mode, nextSelectedId, atRoot, atDetail, rootPath]
   );
   const split = mode === "split";
   const listWidth = splitListPaneWidth(width);
@@ -110,8 +132,8 @@ export function SplitLayout({
           // Hidden rather than removed behind a full-width screen, so the
           // list keeps its search, filters and scroll position.
           <PaneWidthContext value={listWidth}>
-            <ListPane hidden={!nextListShown} title={title} width={listWidth}>
-              {list}
+            <ListPane hidden={!nextListShown} key={nextActiveSection} title={section.title} width={listWidth}>
+              {section.list}
             </ListPane>
           </PaneWidthContext>
         ) : null}

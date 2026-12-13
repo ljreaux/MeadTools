@@ -37,11 +37,8 @@ export default function RecipesLayout() {
     // The builder draft is shared by the builder screens and kept while the tab is open.
     <RecipeBuilderProvider>
       <SplitLayout
-        detailPath={/^\/recipes\/(\d+)/}
         fullWidthPaths={FULL_WIDTH_PATHS}
-        list={<RecipeList />}
-        rootPath="/recipes"
-        title={t("mobileNav.recipes")}
+        sections={[{ rootPath: "/recipes", detailPath: /^\/recipes\/(\d+)$/, list: <RecipeList />, title: t("mobileNav.recipes") }]}
       >
         <Stack>
           {/* Beside the list the first screen is an empty pane, and the builder

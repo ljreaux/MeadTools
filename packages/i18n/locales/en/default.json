@@ -2505,6 +2505,8 @@
     "stockCount_other": "{{count}} items",
     "stockShown": "{{shown}} of {{total}} items",
     "clearFilters": "Clear search and filters",
+    "splitPlaceholder": "Choose an item to see its details.",
+    "meadsSplitPlaceholder": "Choose a mead to see its details.",
     "recipeLimit": "Showing {{shown}} of {{total}} recipes. Search to find others.",
     "afterChange": "After: {{value}} {{unit}}",
     "bottlesLeft_one": "{{count}} left",
