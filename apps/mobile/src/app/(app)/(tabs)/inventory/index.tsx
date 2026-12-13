@@ -13,7 +13,7 @@ import { useStockCostLabel } from "@/inventory/stock-costs";
 import { queryStockList, stockFilterOptions, type StockFilter } from "@/inventory/stock-list";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 const categories = stockInputSchema.shape.category.options;
 /** The pinned search and filter bar, kept in the list so it can stick. */
@@ -21,7 +21,7 @@ const CONTROLS = "controls" as const;
 type Row = typeof CONTROLS | InventoryStockItem;
 
 export default function InventoryScreen() {
-  const widthStyle = useContentWidth("wide");
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useThemeColors();
@@ -98,7 +98,7 @@ export default function InventoryScreen() {
 
   if (error || isPending || !data?.can_manage) {
     return (
-      <ScrollView contentContainerStyle={[listStyles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic"
+      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[listStyles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: colors.background }}>
         {isPending ? <ActivityIndicator accessibilityLabel={t("inventory.loading")} /> : error ? (
           <StockCard>
@@ -123,7 +123,8 @@ export default function InventoryScreen() {
       renderItem={renderItem}
       // Index 0 is the header, so the search and filter bar at index 1 stays pinned.
       stickyHeaderIndices={rows.length ? [1] : undefined}
-      contentContainerStyle={[listStyles.content, widthStyle]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[listStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
       keyboardDismissMode="on-drag"
@@ -221,7 +222,7 @@ const listStyles = StyleSheet.create({
   content: { gap: spacing.sm, padding: spacing.lg, paddingTop: spacing.lg },
   header: { gap: spacing.md, marginBottom: spacing.xs },
   links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  link: { flexBasis: "45%", flexGrow: 1 },
+  link: { flexGrow: 1, width: "45%" },
   controls: { gap: spacing.xs, paddingBottom: spacing.xs, paddingTop: spacing.xs },
   count: { fontSize: typography.size.caption },
   row: { gap: spacing.xs, paddingVertical: spacing.md },

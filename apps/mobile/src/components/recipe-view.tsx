@@ -7,8 +7,6 @@ import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import type { ContentWidthKind } from "@/layout/content-width";
-import { useContentWidth } from "@/layout/use-content-width";
 import { useSession } from "@/providers/app-providers";
 
 export function RecipeLoadStatus({
@@ -132,16 +130,11 @@ export function RecipeStatGrid({ stats, unavailable }: { stats: readonly RecipeS
   );
 }
 
-/**
- * Shared recipe screen styles. `content` is centered at a readable width on
- * wide windows; list screens pass "wide" for a wider column.
- */
-export function useRecipeStyles(contentWidth: ContentWidthKind = "readable") {
+export function useRecipeStyles() {
   const { colors } = useThemeColors();
-  const widthStyle = useContentWidth(contentWidth);
   const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
-    content: { gap: spacing.md, padding: spacing.lg, ...widthStyle },
+    content: { gap: spacing.md, padding: spacing.lg },
     card: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
@@ -163,7 +156,7 @@ export function useRecipeStyles(contentWidth: ContentWidthKind = "readable") {
       paddingVertical: spacing.sm
     },
     rowDivider: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
-    rowLabel: { flexBasis: "55%", flexGrow: 1, flexShrink: 1, gap: 2 },
+    rowLabel: { flexGrow: 1, flexShrink: 1, gap: 2, width: "55%" },
     rowValue: {
       color: colors.text,
       flexShrink: 0,
@@ -179,12 +172,12 @@ export function useRecipeStyles(contentWidth: ContentWidthKind = "readable") {
       borderColor: colors.border,
       borderRadius: radii.md,
       borderWidth: StyleSheet.hairlineWidth,
-      flexBasis: "30%",
       flexGrow: 1,
       gap: 2,
       minWidth: 96,
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm
+      paddingVertical: spacing.sm,
+      width: "30%"
     },
     statValue: {
       color: colors.text,

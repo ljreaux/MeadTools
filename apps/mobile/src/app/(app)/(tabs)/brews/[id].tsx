@@ -54,10 +54,10 @@ import {
   type TimelineRow
 } from "@/outbox/timeline-delivery";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export default function BrewScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -365,7 +365,8 @@ export default function BrewScreen() {
       keyExtractor={(row) => row.key}
       renderItem={renderTimelineRow}
       ItemSeparatorComponent={TimelineSeparator}
-      contentContainerStyle={[styles.content, widthStyle]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       onRefresh={() => {
         void brewQuery.refetch();

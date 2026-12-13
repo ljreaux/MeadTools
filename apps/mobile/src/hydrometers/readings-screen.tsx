@@ -26,7 +26,7 @@ import { DateTimeField } from "@/components/date-time-field";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import { HydrometerLogEditor } from "./log-editor";
 
 const metrics = ["gravity", "temperature", "battery", "abv"] as const;
@@ -39,6 +39,7 @@ export function HydrometerReadingsScreen({
   brewId?: string;
 }) {
   const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
@@ -286,7 +287,8 @@ export function HydrometerReadingsScreen({
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <FlatList
-        contentContainerStyle={[styles.content, widthStyle]}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
         contentInsetAdjustmentBehavior="automatic"
         data={logs}
         keyExtractor={(log) => log.id}

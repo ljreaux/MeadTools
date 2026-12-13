@@ -10,6 +10,7 @@ import { spacing } from "@meadtools/design-tokens";
 import { RatingMugs, ratingSummaryLabel } from "@/components/rating-mugs";
 import { RecipeCoverThumbnail } from "@/components/recipe-cover-thumbnail";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import {
   mergePublicRecipePages,
@@ -29,7 +30,8 @@ import { formatCalculatorResult } from "@/tools/calculator-input";
  */
 export function PublicRecipeList({ header }: { header: ReactNode }) {
   const { t } = useTranslation();
-  const { colors, styles } = useRecipeStyles("wide");
+  const { colors, styles } = useRecipeStyles();
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const api = useApiClient();
   const { session } = useSession();
   const listRef = useRef<FlatList<PublicRecipe>>(null);
@@ -70,7 +72,8 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
       ref={listRef}
       data={items}
       keyExtractor={(recipe) => String(recipe.id)}
-      contentContainerStyle={[styles.content, listStyles.content]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, listStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       keyboardShouldPersistTaps="handled"

@@ -24,10 +24,11 @@ import { useSession } from "@/providers/app-providers";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { isGoogleAuthConfigured } from "@/config/google-auth";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useContentWidth } from "@/layout/use-content-width";
+import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export default function SignInScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
 
   const styles = createStyles(colors);
@@ -60,79 +61,82 @@ export default function SignInScreen() {
   }
 
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[styles.content, widthStyle]}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      style={styles.screen}
-    >
-      <View style={styles.glow} />
-      <View style={styles.form}>
-        <Image
-          accessibilityLabel="MeadTools"
-          source={require("@/assets/images/meadtools-logo.png")}
-          style={styles.mark}
-        />
-        <Text accessibilityRole="header" selectable style={styles.heading}>
-          {t("accountPage.login")}
-        </Text>
-        <TextInput
-          accessibilityLabel={t("accountPage.email")}
-          autoCapitalize="none"
-          autoComplete="email"
-          inputMode="email"
-          onChangeText={setEmail}
-          placeholder={t("accountPage.email")}
-          placeholderTextColor={colors.placeholder}
-          style={styles.input}
-          textContentType="emailAddress"
-          value={email}
-        />
-        <TextInput
-          accessibilityLabel={t("accountPage.password")}
-          autoCapitalize="none"
-          autoComplete="current-password"
-          onChangeText={setPassword}
-          onSubmitEditing={handleSignIn}
-          placeholder={t("accountPage.password")}
-          placeholderTextColor={colors.placeholder}
-          secureTextEntry
-          style={styles.input}
-          textContentType="password"
-          value={password}
-        />
-        {signInMutation.isError ? (
-          <Text accessibilityRole="alert" selectable style={styles.error}>
-            {errorMessage}
+    <KeyboardInsetView style={styles.screen}>
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        style={styles.screen}
+      >
+        <View style={styles.glow} />
+        <View style={styles.form}>
+          <Image
+            accessibilityLabel="MeadTools"
+            source={require("@/assets/images/meadtools-logo.png")}
+            style={styles.mark}
+          />
+          <Text accessibilityRole="header" selectable style={styles.heading}>
+            {t("accountPage.login")}
           </Text>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          disabled={!canSubmit}
-          onPress={handleSignIn}
-          style={({ pressed }) => [
-            styles.button,
-            !canSubmit && styles.buttonDisabled,
-            pressed && canSubmit && styles.buttonPressed
-          ]}
-        >
-          {signInMutation.isPending ? (
-            <ActivityIndicator color={colors.onAccent} />
-          ) : (
-            <Text style={styles.buttonText}>{t("accountPage.login")}</Text>
-          )}
-        </Pressable>
-        {googleAuthConfigured ? (
-          <>
-            <Text selectable style={styles.dividerLabel}>
-              {t("accountPage.or")}
+          <TextInput
+            accessibilityLabel={t("accountPage.email")}
+            autoCapitalize="none"
+            autoComplete="email"
+            inputMode="email"
+            onChangeText={setEmail}
+            placeholder={t("accountPage.email")}
+            placeholderTextColor={colors.placeholder}
+            style={styles.input}
+            textContentType="emailAddress"
+            value={email}
+          />
+          <TextInput
+            accessibilityLabel={t("accountPage.password")}
+            autoCapitalize="none"
+            autoComplete="current-password"
+            onChangeText={setPassword}
+            onSubmitEditing={handleSignIn}
+            placeholder={t("accountPage.password")}
+            placeholderTextColor={colors.placeholder}
+            secureTextEntry
+            style={styles.input}
+            textContentType="password"
+            value={password}
+          />
+          {signInMutation.isError ? (
+            <Text accessibilityRole="alert" selectable style={styles.error}>
+              {errorMessage}
             </Text>
-            <GoogleSignInButton />
-          </>
-        ) : null}
-      </View>
-    </ScrollView>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            disabled={!canSubmit}
+            onPress={handleSignIn}
+            style={({ pressed }) => [
+              styles.button,
+              !canSubmit && styles.buttonDisabled,
+              pressed && canSubmit && styles.buttonPressed
+            ]}
+          >
+            {signInMutation.isPending ? (
+              <ActivityIndicator color={colors.onAccent} />
+            ) : (
+              <Text style={styles.buttonText}>{t("accountPage.login")}</Text>
+            )}
+          </Pressable>
+          {googleAuthConfigured ? (
+            <>
+              <Text selectable style={styles.dividerLabel}>
+                {t("accountPage.or")}
+              </Text>
+              <GoogleSignInButton />
+            </>
+          ) : null}
+        </View>
+      </ScrollView>
+    </KeyboardInsetView>
   );
 }
 

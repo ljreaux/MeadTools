@@ -9,6 +9,7 @@ import { spacing } from "@meadtools/design-tokens";
 
 import { Segmented } from "@/components/calculator-ui";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { PublicRecipeList } from "@/recipes/public-recipe-list";
 import { RECIPE_SCOPES, type RecipeScope } from "@/recipes/public-recipes";
@@ -42,7 +43,8 @@ export default function RecipesScreen() {
 /** The account's own recipes, searched and sorted on the device. */
 function MyRecipeList({ header }: { header: ReactNode }) {
   const { t, i18n } = useTranslation();
-  const { colors, styles } = useRecipeStyles("wide");
+  const { colors, styles } = useRecipeStyles();
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const apiClient = useApiClient();
   const { session } = useSession();
   const [search, setSearch] = useState("");
@@ -78,7 +80,8 @@ function MyRecipeList({ header }: { header: ReactNode }) {
       ref={listRef}
       data={matches}
       keyExtractor={(recipe) => String(recipe.id)}
-      contentContainerStyle={[styles.content, listStyles.content]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, listStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       keyboardShouldPersistTaps="handled"

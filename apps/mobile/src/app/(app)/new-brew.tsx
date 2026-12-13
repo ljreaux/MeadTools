@@ -25,7 +25,8 @@ import { isConnectionError } from "@/api/errors";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 type CreateFailure = "offline" | "session" | "notFound" | "failed";
 
@@ -50,7 +51,7 @@ function presetRecipe(
 }
 
 export default function NewBrewScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -118,82 +119,85 @@ export default function NewBrewScreen() {
     const busy = create.isPending;
     const disabled = busy || !online;
     return (
-      <ScrollView
-        contentContainerStyle={[styles.content, widthStyle]}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text accessibilityRole="header" style={styles.title}>
-          {t("brews.newBrew.confirmTitle")}
-        </Text>
-        <Text style={styles.body}>
-          {t("brews.newBrew.confirmHelp", { recipeName: selected.name })}
-        </Text>
-        <View style={styles.field}>
-          <Text style={styles.label}>
-            {t("mobileBrews.newBrew.nameLabel")}
-          </Text>
-          <TextInput
-            accessibilityLabel={t("mobileBrews.newBrew.nameLabel")}
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-            editable={!busy}
-            onChangeText={setNameDraft}
-            placeholder={t("brews.newBrew.namePlaceholder")}
-            placeholderTextColor={colors.placeholder}
-            returnKeyType="done"
-            style={styles.input}
-            value={nameDraft}
-          />
-          <Text style={styles.hint}>{t("mobileBrews.newBrew.nameHint")}</Text>
-        </View>
-        {!online ? (
-          <Text accessibilityRole="alert" style={styles.notice}>
-            {t("mobileBrews.newBrew.offline")}
-          </Text>
-        ) : null}
-        {failure ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t(`mobileBrews.newBrew.errors.${failure}`)}
-          </Text>
-        ) : null}
-        <Pressable
-          // An explicit label: on Android a Pressable without one keeps
-          // "busy" as its description after `busy` turns false.
-          accessibilityLabel={busy ? t("creating") : t("start")}
-          accessibilityRole="button"
-          accessibilityState={{ disabled, busy }}
-          disabled={disabled}
-          onPress={() => void start()}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            disabled && styles.buttonDisabled,
-            pressed && styles.pressed
-          ]}
+      <KeyboardInsetView style={styles.keyboardInset}>
+        <ScrollView
+          onLayout={contentWidth.onLayout}
+          contentContainerStyle={[styles.content, contentWidth.style]}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
         >
-          {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
-          <Text style={styles.primaryButtonText}>
-            {busy ? t("creating") : t("start")}
+          <Text accessibilityRole="header" style={styles.title}>
+            {t("brews.newBrew.confirmTitle")}
           </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          disabled={busy}
-          onPress={() => {
-            if (preset) {
-              router.back();
-              return;
-            }
-            setSelected(null);
-            setFailure(null);
-          }}
-          style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.textButtonLabel}>
-            {preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")}
+          <Text style={styles.body}>
+            {t("brews.newBrew.confirmHelp", { recipeName: selected.name })}
           </Text>
-        </Pressable>
-      </ScrollView>
+          <View style={styles.field}>
+            <Text style={styles.label}>
+              {t("mobileBrews.newBrew.nameLabel")}
+            </Text>
+            <TextInput
+              accessibilityLabel={t("mobileBrews.newBrew.nameLabel")}
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              editable={!busy}
+              onChangeText={setNameDraft}
+              placeholder={t("brews.newBrew.namePlaceholder")}
+              placeholderTextColor={colors.placeholder}
+              returnKeyType="done"
+              style={styles.input}
+              value={nameDraft}
+            />
+            <Text style={styles.hint}>{t("mobileBrews.newBrew.nameHint")}</Text>
+          </View>
+          {!online ? (
+            <Text accessibilityRole="alert" style={styles.notice}>
+              {t("mobileBrews.newBrew.offline")}
+            </Text>
+          ) : null}
+          {failure ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {t(`mobileBrews.newBrew.errors.${failure}`)}
+            </Text>
+          ) : null}
+          <Pressable
+            // An explicit label: on Android a Pressable without one keeps
+            // "busy" as its description after `busy` turns false.
+            accessibilityLabel={busy ? t("creating") : t("start")}
+            accessibilityRole="button"
+            accessibilityState={{ disabled, busy }}
+            disabled={disabled}
+            onPress={() => void start()}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              disabled && styles.buttonDisabled,
+              pressed && styles.pressed
+            ]}
+          >
+            {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
+            <Text style={styles.primaryButtonText}>
+              {busy ? t("creating") : t("start")}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => {
+              if (preset) {
+                router.back();
+                return;
+              }
+              setSelected(null);
+              setFailure(null);
+            }}
+            style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.textButtonLabel}>
+              {preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")}
+            </Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardInsetView>
     );
   }
 
@@ -244,7 +248,8 @@ export default function NewBrewScreen() {
 
   return (
     <FlatList
-      contentContainerStyle={[styles.content, widthStyle, recipes.length === 0 && styles.grow]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style, recipes.length === 0 && styles.grow]}
       contentInsetAdjustmentBehavior="automatic"
       data={recipes}
       keyExtractor={(recipe) => String(recipe.id)}
@@ -295,6 +300,7 @@ export default function NewBrewScreen() {
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
+    keyboardInset: { flex: 1 },
     screen: { backgroundColor: colors.background },
     content: { gap: spacing.sm, padding: spacing.xl },
     grow: { flexGrow: 1 },

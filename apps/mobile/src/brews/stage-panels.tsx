@@ -1028,7 +1028,7 @@ function createStyles(colors: typeof colorThemes.light) {
     chip: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
     warnText: { color: colors.warning },
     tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    tile: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexBasis: "45%", flexGrow: 1, gap: spacing.xs, padding: spacing.md },
+    tile: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexGrow: 1, gap: spacing.xs, padding: spacing.md, width: "45%" },
     tileLabel: { color: colors.textMuted, fontSize: typography.size.caption, textTransform: "uppercase" },
     tileValue: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },

@@ -23,7 +23,7 @@ import { isConnectionError } from "@/api/errors";
 import { CalculatorSwitch, Segmented } from "@/components/calculator-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import {
   HydrometerActionButton,
   HydrometerChoiceSheet,
@@ -34,6 +34,7 @@ import { useHydrometerAction, useHydrometerCollections } from "./use-lifecycle";
 
 export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
   const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
@@ -140,7 +141,8 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
         keyboardDismissMode="on-drag"
         keyExtractor={(item) => item.id}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[styles.content, widthStyle]}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
         style={{ backgroundColor: colors.background }}
         onRefresh={() => void brews.refetch()}
         refreshing={brews.isRefetching}
@@ -201,7 +203,8 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
       keyExtractor={(device) => device.id}
       style={{ backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[styles.content, widthStyle]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
       onRefresh={() => {
         void brews.refetch();
         void devices.refetch();

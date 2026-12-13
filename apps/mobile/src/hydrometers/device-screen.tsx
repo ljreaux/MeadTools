@@ -12,10 +12,10 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { HydrometerDeviceManagement } from "./device-management";
 import { HydrometerDeviceActions } from "./device-actions";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -93,7 +93,8 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
 
   return (
     <FlatList
-      contentContainerStyle={[styles.content, widthStyle]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       data={deviceId === undefined ? devices : device ? [device] : []}
       keyExtractor={(item) => item.id}

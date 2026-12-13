@@ -5,7 +5,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -76,7 +75,8 @@ import {
   validateGravityInput
 } from "@/outbox/gravity-entry-form";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 const ENTRY_TYPES = [
   "GRAVITY", "TEMPERATURE", "PH", "VOLUME", "ADDITION", "NOTE", "TASTING", "ISSUE"
@@ -106,7 +106,7 @@ type Validation = {
 };
 
 export default function AddEntryScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const params = useLocalSearchParams<{
     brewId: string;
     name?: string;
@@ -1083,7 +1083,7 @@ export default function AddEntryScreen() {
 
   if (plannedMode && !selectedPlan) {
     return (
-      <ScrollView style={styles.screen} contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView style={styles.screen} onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
         <Text style={styles.brewName}>{t("mobileBrews.plannedAdditions.title")}</Text>
         {plan?.hasNutrientPlan ? <Text style={styles.hint}>
           {t("mobileBrews.plannedAdditions.remaining", {
@@ -1121,9 +1121,10 @@ export default function AddEntryScreen() {
   const isTextType = type === "NOTE" || type === "TASTING" || type === "ISSUE";
 
   return (
-    <KeyboardAvoidingView behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined} style={styles.screen}>
+    <KeyboardAwareScreen style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, widthStyle]}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
@@ -1184,7 +1185,7 @@ export default function AddEntryScreen() {
           <Text style={styles.secondaryButtonText}>{t("mobileBrews.addEntry.cancel")}</Text>
         </Pressable>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 

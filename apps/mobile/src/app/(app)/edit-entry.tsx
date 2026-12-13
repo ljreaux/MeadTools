@@ -4,7 +4,6 @@ import { type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -31,13 +30,14 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { VOLUME_UNITS } from "@/outbox/entry-forms";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 /** Server codes that mean the change needs the web's stock review. */
 const WEB_REVIEW_CODES = new Set(["SELECTION_REQUIRED", "RECONCILIATION_REQUIRED", "STALE_USAGE", "STALE_STOCK"]);
 
 export default function EditEntryScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const params = useLocalSearchParams<{ brewId: string; entryId: string }>();
   const brewId = params.brewId ?? "";
   const entryId = params.entryId ?? "";
@@ -222,8 +222,8 @@ export default function EditEntryScreen() {
     : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(date);
 
   return (
-    <KeyboardAvoidingView behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined} style={styles.screen}>
-      <ScrollView contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScreen style={styles.screen}>
+      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
         <View>
           <Text style={styles.type}>
             {t(`mobileBrews.timeline.types.${entry.type}`, { defaultValue: t("mobileBrews.timeline.activity") })}
@@ -322,7 +322,7 @@ export default function EditEntryScreen() {
           <Text style={styles.secondaryText}>{t("mobileBrews.editEntry.cancel")}</Text>
         </Pressable>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 

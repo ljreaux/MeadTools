@@ -12,7 +12,7 @@ import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 
 const origins = scanOrigins(publicWebOrigin, apiBaseUrl);
 
@@ -29,6 +29,7 @@ type Outcome =
  */
 export default function ScanBrewScreen() {
   const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -91,7 +92,7 @@ export default function ScanBrewScreen() {
 
   if (premium.data && !premium.data.premiumEnabled) {
     return (
-      <ScrollView contentContainerStyle={[styles.content, widthStyle]}>
+      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]}>
         {/* Premium is not purchasable on Mobile: no prices or upgrade links. */}
         <Text style={styles.notice}>{t("mobileBrews.qr.scanPremium")}</Text>
       </ScrollView>
@@ -101,7 +102,7 @@ export default function ScanBrewScreen() {
   if (!permission?.granted) {
     const blocked = permission !== null && !permission.canAskAgain;
     return (
-      <ScrollView contentContainerStyle={[styles.content, widthStyle]}>
+      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]}>
         <Text style={styles.body}>{t(blocked ? "mobileBrews.qr.cameraDenied" : "mobileBrews.qr.cameraNeeded")}</Text>
         <Pressable
           accessibilityRole="button"
@@ -123,30 +124,32 @@ export default function ScanBrewScreen() {
         onBarcodeScanned={outcome && outcome.kind !== "notBrew" ? undefined : (result) => void onScan(result)}
       />
       <View accessibilityLiveRegion="polite" style={styles.panel}>
-        {outcome?.kind === "opening" ? (
-          <View style={styles.row}>
-            <ActivityIndicator color={colors.accent} />
-            <Text style={styles.body}>{t("mobileBrews.qr.opening")}</Text>
-          </View>
-        ) : outcome?.kind === "notBrew" ? (
-          <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notBrew")}</Text>
-        ) : outcome?.kind === "notOwned" ? (
-          <>
-            <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notOwned")}</Text>
-            <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(outcome.webUrl)} style={styles.button}>
-              <Text style={styles.buttonText}>{t("mobileBrews.qr.openWebsite")}</Text>
+        <View style={[styles.panelColumn, widthStyle]}>
+          {outcome?.kind === "opening" ? (
+            <View style={styles.row}>
+              <ActivityIndicator color={colors.accent} />
+              <Text style={styles.body}>{t("mobileBrews.qr.opening")}</Text>
+            </View>
+          ) : outcome?.kind === "notBrew" ? (
+            <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notBrew")}</Text>
+          ) : outcome?.kind === "notOwned" ? (
+            <>
+              <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notOwned")}</Text>
+              <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(outcome.webUrl)} style={styles.button}>
+                <Text style={styles.buttonText}>{t("mobileBrews.qr.openWebsite")}</Text>
+              </Pressable>
+            </>
+          ) : outcome?.kind === "failed" ? (
+            <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.scanFailed")}</Text>
+          ) : (
+            <Text style={styles.body}>{t("mobileBrews.qr.scanHint")}</Text>
+          )}
+          {outcome && outcome.kind !== "opening" ? (
+            <Pressable accessibilityRole="button" onPress={scanAgain} style={styles.button}>
+              <Text style={styles.buttonText}>{t("mobileBrews.qr.scanAgain")}</Text>
             </Pressable>
-          </>
-        ) : outcome?.kind === "failed" ? (
-          <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.scanFailed")}</Text>
-        ) : (
-          <Text style={styles.body}>{t("mobileBrews.qr.scanHint")}</Text>
-        )}
-        {outcome && outcome.kind !== "opening" ? (
-          <Pressable accessibilityRole="button" onPress={scanAgain} style={styles.button}>
-            <Text style={styles.buttonText}>{t("mobileBrews.qr.scanAgain")}</Text>
-          </Pressable>
-        ) : null}
+          ) : null}
+        </View>
       </View>
     </View>
   );
@@ -156,7 +159,8 @@ function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     screen: { backgroundColor: colors.background, flex: 1 },
     camera: { flex: 1 },
-    panel: { backgroundColor: colors.surface, gap: spacing.sm, padding: spacing.lg, paddingBottom: spacing.xl },
+    panel: { backgroundColor: colors.surface, padding: spacing.lg, paddingBottom: spacing.xl },
+    panelColumn: { gap: spacing.sm },
     centered: { alignItems: "center", flex: 1, justifyContent: "center" },
     content: { gap: spacing.md, padding: spacing.lg },
     body: { color: colors.text, fontSize: typography.size.body },

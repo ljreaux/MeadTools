@@ -40,10 +40,10 @@ import {
   stageContextFor
 } from "@/outbox/stage-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export default function ChangeStageScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const params = useLocalSearchParams<{ brewId: string; name?: string }>();
   const brewId = params.brewId ?? "";
   const { colors } = useThemeColors();
@@ -188,7 +188,7 @@ export default function ChangeStageScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
       {params.name ? <Text style={styles.brewName}>{params.name}</Text> : null}
       {saveFailed ? (
         <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.changeStage.saveFailed")}</Text>

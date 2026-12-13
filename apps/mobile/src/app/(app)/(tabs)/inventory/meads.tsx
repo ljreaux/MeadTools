@@ -12,12 +12,12 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { CollectionGate, useBottleLabel } from "@/inventory/collection-ui";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useFinishedMeads } from "@/inventory/use-collections";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 type Mead = FinishedMeadOverviewResponse["meads"][number];
 
 export default function FinishedMeadsScreen() {
-  const widthStyle = useContentWidth("wide");
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useThemeColors();
@@ -61,7 +61,8 @@ export default function FinishedMeadsScreen() {
         data={matches}
         keyExtractor={(mead) => mead.id}
         renderItem={renderItem}
-        contentContainerStyle={[listStyles.content, widthStyle]}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[listStyles.content, contentWidth.style]}
         contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: colors.background }}
         keyboardDismissMode="on-drag"

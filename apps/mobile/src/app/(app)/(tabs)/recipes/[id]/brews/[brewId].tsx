@@ -19,7 +19,7 @@ import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summa
 import { TimeSeriesChart } from "@/charts/time-series-chart";
 import { PublicBrewCosts } from "@/components/recipe-costs";
 import { useRecipeStyles } from "@/components/recipe-view";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import type { BrewEntryOutboxRecord } from "@/outbox/entry-outbox-record";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -39,6 +39,7 @@ const WIRELESS_METRICS = ["gravity", "temperature", "battery", "abv"] as const;
  * timeline, charts, photos and summaries. Nothing here changes the brew.
  */
 export default function PublicBrewScreen() {
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const widthStyle = useContentWidth();
   const params = useLocalSearchParams<{ id: string; brewId: string }>();
   const recipeId = /^[1-9]\d*$/.test(params.id ?? "") ? Number(params.id) : null;
@@ -63,7 +64,7 @@ export default function PublicBrewScreen() {
     const offline = isConnectionError(query.error);
     return (
       <View style={styles.screen}>
-        <View style={styles.content}>
+        <View style={[styles.content, widthStyle]}>
           <View style={styles.card}>
             {query.isPending && !missing ? (
               <>
@@ -109,7 +110,8 @@ export default function PublicBrewScreen() {
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <TimelineRow item={item} gravityUnit={brew.gravity_unit_preference} />}
       ItemSeparatorComponent={TimelineSeparator}
-      contentContainerStyle={[screenStyles.content, widthStyle]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[screenStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       onRefresh={() => void query.refetch()}

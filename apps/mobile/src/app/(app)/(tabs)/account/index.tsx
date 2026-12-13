@@ -21,10 +21,11 @@ import { webPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockLinkRow } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export default function AccountScreen() {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -64,44 +65,47 @@ export default function AccountScreen() {
   }
 
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[styles.content, widthStyle]}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        session ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} /> : undefined
-      }
-      style={styles.screen}
-    >
-      {session ? (
-        <View key={session.id} style={styles.accountSections}>
-          <ProfileSettings userId={session.id} email={session.email} />
-          <StockLinkRow first label={t("mobileChat.title")} onPress={() => router.push("/(app)/(tabs)/account/chat")} />
-          <AccountStatus userId={session.id} />
-          <EmailPreferences userId={session.id} />
-        </View>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void signOut()}
-        style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
+    <KeyboardInsetView style={styles.keyboardInset}>
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          session ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} /> : undefined
+        }
+        style={styles.screen}
       >
-        <Text style={styles.signOutText}>{t("account.logout")}</Text>
-      </Pressable>
-      {session ? (
+        {session ? (
+          <View key={session.id} style={styles.accountSections}>
+            <ProfileSettings userId={session.id} email={session.email} />
+            <StockLinkRow first label={t("mobileChat.title")} onPress={() => router.push("/(app)/(tabs)/account/chat")} />
+            <AccountStatus userId={session.id} />
+            <EmailPreferences userId={session.id} />
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
-          onPress={requestAccountDeletion}
-          style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
+          onPress={() => void signOut()}
+          style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
         >
-          <Text style={styles.destructiveText}>{t("mobileAccount.deletionRequest")}</Text>
+          <Text style={styles.signOutText}>{t("account.logout")}</Text>
         </Pressable>
-      ) : null}
-      {version ? (
-        <Text style={styles.version}>{t("mobileNav.version", { version })}</Text>
-      ) : null}
-    </ScrollView>
+        {session ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={requestAccountDeletion}
+            style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
+          >
+            <Text style={styles.destructiveText}>{t("mobileAccount.deletionRequest")}</Text>
+          </Pressable>
+        ) : null}
+        {version ? (
+          <Text style={styles.version}>{t("mobileNav.version", { version })}</Text>
+        ) : null}
+      </ScrollView>
+    </KeyboardInsetView>
   );
 }
 
@@ -412,6 +416,7 @@ function ProfileUpdateFeedback({ success, error, setting }: {
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
+    keyboardInset: { flex: 1 },
     screen: { backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.xl },
     accountSections: { gap: spacing.lg },

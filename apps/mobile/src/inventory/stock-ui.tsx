@@ -169,6 +169,6 @@ function createStyles(colors: typeof colorThemes.light) {
     listTitle: { flex: 1 },
     listValue: { fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },
     rowName: { flex: 1 },
-    grow: { flexBasis: "45%", flexGrow: 1 }
+    grow: { flexGrow: 1, width: "45%" }
   });
 }

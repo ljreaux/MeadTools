@@ -179,13 +179,13 @@ const pdfStyles = StyleSheet.create({
     alignItems: "center",
     borderRadius: radii.md,
     borderWidth: 1,
-    flexBasis: "30%",
     flexDirection: "row",
     flexGrow: 1,
     gap: spacing.xs,
     justifyContent: "center",
     minHeight: 44,
-    paddingHorizontal: spacing.md
+    paddingHorizontal: spacing.md,
+    width: "30%"
   },
   viewer: { flex: 1 },
   toolbar: {

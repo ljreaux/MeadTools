@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { layout } from "@meadtools/design-tokens";
 
-import { contentWidthStyle } from "../src/layout/content-width";
+import { contentWidthPadding, contentWidthStyle } from "../src/layout/content-width";
 
 test("phone-width windows keep their full-width layout", () => {
   for (const width of [320, 375, 393, 430, 440]) {
@@ -34,4 +34,16 @@ test("lists use the wider cap", () => {
 test("an unmeasured window is left alone", () => {
   assert.equal(contentWidthStyle(0), undefined);
   assert.equal(contentWidthStyle(Number.NaN), undefined);
+});
+
+test("scroll content pads to the column and keeps its own inset", () => {
+  // iPad Pro 13-inch landscape: (1376 - 720) / 2 + 24
+  assert.deepEqual(contentWidthPadding(1376, "readable", 24), { paddingHorizontal: 352 });
+  assert.deepEqual(contentWidthPadding(1280, "wide", 16), { paddingHorizontal: 176 });
+});
+
+test("scroll views no wider than the column get no padding", () => {
+  for (const width of [375, 402, 440, 720, 0, Number.NaN]) {
+    assert.equal(contentWidthPadding(width, "readable", 16), undefined, String(width));
+  }
 });

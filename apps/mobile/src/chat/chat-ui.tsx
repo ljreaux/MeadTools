@@ -12,7 +12,7 @@ import { CommentMarkdown } from "@/recipes/comment-markdown-view";
 import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
 import { citationWebUrl } from "./conversation-data";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 
 type SymbolName = SymbolViewProps["name"];
 
@@ -174,12 +174,12 @@ export function ChatThreadLayout({ children, composer, scrollRef, onUserScroll, 
   onLayout?: ScrollViewProps["onLayout"];
 }) {
   const styles = useChatStyles();
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const { containerRef, inset } = useKeyboardInset();
   const content = <View ref={containerRef} style={[styles.screen, { paddingBottom: inset }]}>
-    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={[styles.thread, widthStyle]}
+    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={[styles.thread, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic" keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled"
-      onScrollEndDrag={onUserScroll} onMomentumScrollEnd={onUserScroll} onContentSizeChange={onContentSizeChange} onLayout={onLayout}>
+      onScrollEndDrag={onUserScroll} onMomentumScrollEnd={onUserScroll} onContentSizeChange={onContentSizeChange} onLayout={(event) => { contentWidth.onLayout(event); onLayout?.(event); }}>
       {children}
     </ScrollView>
     {composer}

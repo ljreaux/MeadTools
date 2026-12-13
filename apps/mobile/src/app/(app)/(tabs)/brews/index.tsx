@@ -33,7 +33,7 @@ import { Chips, Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
 const STAGES = [
@@ -60,7 +60,7 @@ const ALL = "all";
 const NO_RECIPE = "none";
 
 export default function BrewsScreen() {
-  const widthStyle = useContentWidth("wide");
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -366,7 +366,8 @@ export default function BrewsScreen() {
 
   return (
     <FlatList
-      contentContainerStyle={[styles.content, widthStyle, brews.length === 0 && styles.emptyContent]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style, brews.length === 0 && styles.emptyContent]}
       contentInsetAdjustmentBehavior="automatic"
       data={brews}
       keyExtractor={(brew) => brew.id}
@@ -440,24 +441,24 @@ function createStyles(colors: typeof colorThemes.light) {
       alignItems: "center",
       backgroundColor: colors.accent,
       borderRadius: radii.md,
-      flexBasis: "40%",
       flexGrow: 1,
       justifyContent: "center",
       minHeight: 44,
-      paddingHorizontal: spacing.lg
+      paddingHorizontal: spacing.lg,
+      width: "40%"
     },
     newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold, textAlign: "center" },
     headerActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     scanButton: {
       alignItems: "center",
-      flexBasis: "40%",
       flexGrow: 1,
       borderColor: colors.accent,
       borderRadius: radii.md,
       borderWidth: 1,
       justifyContent: "center",
       minHeight: 44,
-      paddingHorizontal: spacing.lg
+      paddingHorizontal: spacing.lg,
+      width: "40%"
     },
     scanButtonText: { color: colors.text, fontWeight: typography.weight.bold, textAlign: "center" },
     count: {

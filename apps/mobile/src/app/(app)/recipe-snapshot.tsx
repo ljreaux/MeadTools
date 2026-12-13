@@ -17,7 +17,7 @@ import { useSourceRecipe } from "@/components/recipe-snapshot-status";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 type UpdateFailure = "offline" | "session" | "changed" | "failed";
 
@@ -37,7 +37,7 @@ export default function RecipeSnapshotScreen() {
 }
 
 function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -106,7 +106,7 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
       <Text accessibilityRole="header" style={styles.title}>{t("brews.snapshot.confirmTitle")}</Text>
       <Text style={styles.body}>{t("brews.snapshot.warning")}</Text>
       <Text style={styles.body}>{t("brews.snapshot.entriesRemain")}</Text>

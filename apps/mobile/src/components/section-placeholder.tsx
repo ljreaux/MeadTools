@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useContentWidth } from "@/layout/use-content-width";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export type PlaceholderSection = "inventory" | "recipes";
 
@@ -13,14 +13,15 @@ export type PlaceholderSection = "inventory" | "recipes";
  * is coming without links, prices or Premium calls to action.
  */
 export function SectionPlaceholder({ section }: { section: PlaceholderSection }) {
-  const widthStyle = useContentWidth();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, widthStyle]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
     >
