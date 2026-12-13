@@ -41,8 +41,8 @@ are selected.
 
 | Priority / destination | Eligibility and official requirements | Implementation gaps / next action | Submitted | Review status | Live listing |
 | --- | --- | --- | --- | --- | --- |
-| Primary: ChatGPT plugin directory | [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission), checked Nov 7. Remote MCP route exists; publisher identity, role, and policy eligibility unverified. | Prepare ZIP with MCP connection, verify domain and OAuth configuration, resolve portal scan findings, complete materials below. Domain challenge implementation depends on the portal's actual instructions. | Not submitted | Preparation | None |
-| Primary: Claude Connectors Directory | [Claude submission guide](https://claude.com/docs/connectors/building/submission), checked Nov 7. Remote OAuth connector route exists; paid-plan submission access and policy eligibility unverified. | Deploy tool titles in December; verify every tool and production OAuth; prepare populated reviewer account and listing materials. | Not submitted | Preparation | None |
+| Primary: ChatGPT plugin directory | [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission), checked Nov 7 and rechecked Dec 13. Publisher identity verified; policy eligibility unconfirmed (13–17 audience rule, see A.1). | Await review; corrections need a new ZIP and only one review can be active. See [E status](#e-openai-submission). | December 13, 2026 (version 0.1.0) | In review; portal estimate December 27, 2026 | None |
+| Primary: Claude Connectors Directory | [Claude submission guide](https://claude.com/docs/connectors/building/submission), checked Nov 7. | Add the listing link to the setup page and `integrations/claude/listing.md` with the January release. See [F status](#f-claude-submission). | December 12, 2026 (resubmitted after #655) | Approved for publishing December 12, 2026, no follow-up requested | Link pending January setup-page update |
 | Secondary candidate: official MCP Registry | [Remote-server guide](https://modelcontextprotocol.io/registry/remote-servers). Requirements not yet rechecked. Discovery registry, not a chatbot marketplace. | Decide whether to include; audit released metadata and ownership verification before implementing registry-specific changes. | Not submitted | Deferred evaluation | None |
 | Secondary candidate: Smithery | [Publishing guide](https://smithery.ai/docs/build/publish). Requirements not yet rechecked. | Decide whether to include; investigate client-registration compatibility only if selected. | Not submitted | Deferred evaluation | None |
 | Additional: Gemini, Grok, Perplexity | No public marketplace submission route verified in this assessment. | Establish an official listing route and verify client behavior before adding targets. Custom connection support alone is insufficient. | Not submitted | Deferred evaluation | None |
@@ -125,19 +125,19 @@ accounts, portal uploads, or model-provider calls are part of this first slice.
 - [x] Detailed production recording plan, reviewer-fixture specification and
   local rehearsal record (November 7). The rehearsal video is local-only and is
   not a submission recording.
-- [ ] After November 9 activation, create a separate normal email/password
+- [x] After November 9 activation, create a separate normal email/password
   account per store, with no administrator role, manual complimentary premium
   entitlement, and fictional recipes/brews. Keep access valid for rechecks.
-- [ ] Verify fresh-session production sign-in and consent without purchase,
+- [x] Verify fresh-session production sign-in and consent without purchase,
   magic links, codes, MFA approval or private networking. Enter credentials only
   in private reviewer fields, never in this repository or public issue updates.
 - [ ] After December deployment, record production SHA/date, client/build, scope,
   connection, discovery, representative calls, revocation, reconnect and denial
   results. Exercise every tool for Claude; preserve owned-data consent/ownership.
-- [ ] Run review cases and record walkthrough materials using reviewer data.
+- [x] Run review cases and record walkthrough materials using reviewer data.
   Automated real-model evaluations require explicit approval of model, turns
   and expected spend; deterministic checks do not imply provider approval.
-- [ ] Submit only when all dependent gates pass; update the destination row with
+- [x] Submit only when all dependent gates pass; update the destination row with
   submission date, feedback, follow-up and private-portal status without secrets.
 - [ ] After approval, verify discovery/installation and OAuth end to end, then
   update setup/product copy through the applicable release workflow with the
@@ -239,12 +239,38 @@ with all eight cases passing; URL and details in the
 4. Confirm commerce is off, countries are all supported, publisher is Larry
    Reaux (individual), support contact is set; submit. Record the date here.
 
+Status (December 13): submitted; version 0.1.0 is in review with a portal
+estimate of December 27, 2026.
+
+- Package: the `--no-public` draft ZIP with complete DCR OAuth settings and the
+  brewing skill (#671) and the demo recording URL (#672). Metadata had no
+  findings and the skill checks passed.
+- Domain: `OPENAI_APPS_CHALLENGE` is set in Vercel Production and the default
+  challenge URL verified.
+- OAuth: the portal's authorization request omits `resource` and `scope`. Hotfix
+  #673 (merged to `main` as `9c6b9059`) defaults an omitted resource to the MCP
+  resource and an omitted scope to every advertised scope; consent still
+  defaults to basic access.
+- Scan: connected as the OpenAI reviewer account with account reads; all 35
+  tools discovered with no tool findings. The server instructions carry a
+  non-blocking "need further review" finding for human review.
+- Review details were entered by Larry in the portal. The December 13
+  production recording covers all five positive and three negative cases with
+  the reviewer account.
+- Largest open risk: the 13–17 audience requirement (A.1). If rejected, keep
+  direct ZIP and custom-connector distribution and resubmit when OpenAI supports
+  adult experiences.
+
 ### F. Claude submission
 
 1. In `claude.ai/directory/manage`, create the listing with the production MCP
    URL and the approved copy, icon, slug and categories.
 2. Enter reviewer credentials and steps in Test & launch; confirm every tool was
    exercised (C.4). Submit and record the date and its Community/review status.
+
+Status (December 12): submitted through a fresh portal submission after #655
+made the tool descriptions declarative; approved for publishing the same day
+with no follow-up requested.
 
 ### G. After submission and approval
 
