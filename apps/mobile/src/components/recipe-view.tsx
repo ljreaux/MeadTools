@@ -7,6 +7,8 @@ import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import type { ContentWidthKind } from "@/layout/content-width";
+import { useContentWidth } from "@/layout/use-content-width";
 import { useSession } from "@/providers/app-providers";
 
 export function RecipeLoadStatus({
@@ -130,11 +132,16 @@ export function RecipeStatGrid({ stats, unavailable }: { stats: readonly RecipeS
   );
 }
 
-export function useRecipeStyles() {
+/**
+ * Shared recipe screen styles. `content` is centered at a readable width on
+ * wide windows; list screens pass "wide" for a wider column.
+ */
+export function useRecipeStyles(contentWidth: ContentWidthKind = "readable") {
   const { colors } = useThemeColors();
+  const widthStyle = useContentWidth(contentWidth);
   const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
-    content: { gap: spacing.md, padding: spacing.lg },
+    content: { gap: spacing.md, padding: spacing.lg, ...widthStyle },
     card: {
       backgroundColor: colors.surface,
       borderColor: colors.border,

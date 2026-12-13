@@ -12,6 +12,7 @@ import { CommentMarkdown } from "@/recipes/comment-markdown-view";
 import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
 import { citationWebUrl } from "./conversation-data";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useContentWidth } from "@/layout/use-content-width";
 
 type SymbolName = SymbolViewProps["name"];
 
@@ -123,8 +124,10 @@ export function ChatComposer({ value, onChangeText, onSend, onStop, sending, can
 }) {
   const { colors } = useThemeColors();
   const styles = useChatStyles();
+  const widthStyle = useContentWidth();
   const active = sending || canSend;
-  return <View style={styles.composer}>
+  // The bar and its top border span the window; its controls keep the thread's width.
+  return <View style={styles.composer}><View style={[styles.composerColumn, widthStyle]}>
     {children}
     <View style={styles.composerField}>
       <TextInput accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.placeholder}
@@ -138,7 +141,7 @@ export function ChatComposer({ value, onChangeText, onSend, onStop, sending, can
       </Pressable>
     </View>
     {hint ? <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={styles.composerHint}>{hint}</Text> : null}
-  </View>;
+  </View></View>;
 }
 
 /**
@@ -171,9 +174,10 @@ export function ChatThreadLayout({ children, composer, scrollRef, onUserScroll, 
   onLayout?: ScrollViewProps["onLayout"];
 }) {
   const styles = useChatStyles();
+  const widthStyle = useContentWidth();
   const { containerRef, inset } = useKeyboardInset();
   const content = <View ref={containerRef} style={[styles.screen, { paddingBottom: inset }]}>
-    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.thread}
+    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={[styles.thread, widthStyle]}
       contentInsetAdjustmentBehavior="automatic" keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled"
       onScrollEndDrag={onUserScroll} onMomentumScrollEnd={onUserScroll} onContentSizeChange={onContentSizeChange} onLayout={onLayout}>
       {children}
@@ -229,6 +233,7 @@ function createStyles(colors: typeof colorThemes.light, largeText: boolean) {
     noticeActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center" },
     noticeError: { borderColor: colors.error },
     noticeText: { color: colors.textMuted, fontSize: typography.size.caption, lineHeight: 19 },
+    composerColumn: { gap: spacing.xs },
     composer: { gap: spacing.xs, paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.sm, backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
     composerField: {
       flexDirection: "row", alignItems: "flex-end", gap: spacing.xs, minHeight: 46,

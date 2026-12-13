@@ -25,6 +25,7 @@ import { isConnectionError } from "@/api/errors";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 type CreateFailure = "offline" | "session" | "notFound" | "failed";
 
@@ -49,6 +50,7 @@ function presetRecipe(
 }
 
 export default function NewBrewScreen() {
+  const widthStyle = useContentWidth();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -117,7 +119,7 @@ export default function NewBrewScreen() {
     const disabled = busy || !online;
     return (
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, widthStyle]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
@@ -242,7 +244,7 @@ export default function NewBrewScreen() {
 
   return (
     <FlatList
-      contentContainerStyle={[styles.content, recipes.length === 0 && styles.grow]}
+      contentContainerStyle={[styles.content, widthStyle, recipes.length === 0 && styles.grow]}
       contentInsetAdjustmentBehavior="automatic"
       data={recipes}
       keyExtractor={(recipe) => String(recipe.id)}

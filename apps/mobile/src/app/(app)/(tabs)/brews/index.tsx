@@ -33,6 +33,7 @@ import { Chips, Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
 const STAGES = [
@@ -59,6 +60,7 @@ const ALL = "all";
 const NO_RECIPE = "none";
 
 export default function BrewsScreen() {
+  const widthStyle = useContentWidth("wide");
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -364,7 +366,7 @@ export default function BrewsScreen() {
 
   return (
     <FlatList
-      contentContainerStyle={[styles.content, brews.length === 0 && styles.emptyContent]}
+      contentContainerStyle={[styles.content, widthStyle, brews.length === 0 && styles.emptyContent]}
       contentInsetAdjustmentBehavior="automatic"
       data={brews}
       keyExtractor={(brew) => brew.id}

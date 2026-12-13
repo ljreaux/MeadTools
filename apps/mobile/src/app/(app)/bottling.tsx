@@ -25,6 +25,7 @@ import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 type Review = {
   payload: PackagingPayload | null;
@@ -60,6 +61,7 @@ export default function BottlingScreen() {
 }
 
 function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: string; entry?: BrewEntryResponse; online: boolean }) {
+  const widthStyle = useContentWidth();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -386,7 +388,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
   }
 
   return <KeyboardAvoidingView style={styles.screen} behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined}>
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
+    <ScrollView contentContainerStyle={[styles.content, widthStyle]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
       <Text style={styles.heading}>{name}</Text>
       {!online ? <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.bottling.offline")}</Text> : null}
       {online || review ? review ? renderReview(review) : renderDraft() : null}

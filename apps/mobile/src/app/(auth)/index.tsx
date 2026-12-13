@@ -24,8 +24,10 @@ import { useSession } from "@/providers/app-providers";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { isGoogleAuthConfigured } from "@/config/google-auth";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useContentWidth } from "@/layout/use-content-width";
 
 export default function SignInScreen() {
+  const widthStyle = useContentWidth();
   const { colors } = useThemeColors();
 
   const styles = createStyles(colors);
@@ -60,7 +62,7 @@ export default function SignInScreen() {
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, widthStyle]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       style={styles.screen}
@@ -157,7 +159,6 @@ function createStyles(colors: typeof colorThemes.light) {
     },
     form: {
       width: "100%",
-      maxWidth: 420,
       gap: spacing.lg
     },
     mark: {

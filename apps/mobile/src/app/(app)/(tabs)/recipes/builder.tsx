@@ -26,11 +26,13 @@ import { IngredientCard } from "@/recipes/ingredient-card";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { recipeSaveFailureKey } from "@/recipes/recipe-save-failure";
 import { useRecipeSave, type RecipeSaveProblem } from "@/recipes/use-recipe-save";
+import { useContentWidth } from "@/layout/use-content-width";
 
 /** The web builder's limit on ingredient lines. */
 const MAX_INGREDIENTS = 15;
 
 export default function RecipeBuilderScreen() {
+  const widthStyle = useContentWidth();
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const navigation = useNavigation();
@@ -154,8 +156,10 @@ export default function RecipeBuilderScreen() {
       />
       {ready ? (
         <View style={{ flex: 1, backgroundColor: colors.background }}>
-          <ResultsBar />
-          <StepTabs onChange={setStep} value={step} />
+          <View style={widthStyle}>
+            <ResultsBar />
+            <StepTabs onChange={setStep} value={step} />
+          </View>
           <CalculatorScreen scrollRef={scrollRef}>
             {step === "ingredients" ? (
               <>

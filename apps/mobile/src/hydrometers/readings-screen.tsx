@@ -26,6 +26,7 @@ import { DateTimeField } from "@/components/date-time-field";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 import { HydrometerLogEditor } from "./log-editor";
 
 const metrics = ["gravity", "temperature", "battery", "abv"] as const;
@@ -37,6 +38,7 @@ export function HydrometerReadingsScreen({
   deviceId?: string;
   brewId?: string;
 }) {
+  const widthStyle = useContentWidth();
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
@@ -166,7 +168,7 @@ export function HydrometerReadingsScreen({
   }
   if (!deviceId && !brewId) {
     return (
-      <View style={[styles.content, { backgroundColor: colors.background }]}>
+      <View style={[styles.content, widthStyle, { backgroundColor: colors.background }]}>
         <Text style={{ color: colors.text }}>{t("mobileHydrometers.missingTitle")}</Text>
       </View>
     );
@@ -284,7 +286,7 @@ export function HydrometerReadingsScreen({
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <FlatList
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, widthStyle]}
         contentInsetAdjustmentBehavior="automatic"
         data={logs}
         keyExtractor={(log) => log.id}

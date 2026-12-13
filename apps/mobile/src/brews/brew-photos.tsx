@@ -13,6 +13,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 import { photoAccess, photoErrorCode, preparePhotoUpload } from "./brew-photos-logic";
 
@@ -156,6 +157,7 @@ const coverStyle = { width: "100%", aspectRatio: 16 / 9, borderRadius: radii.lg 
  * brewer's public photos with none of the owner's controls.
  */
 export function BrewPhotos({ brewId, publicView = false }: { brewId: string; publicView?: boolean }) {
+  const widthStyle = useContentWidth();
   const api = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
@@ -388,7 +390,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
 
       <Modal visible={selected !== null} animationType="slide" onRequestClose={() => setSelected(null)}>
         {selected ? (
-          <ScrollView style={styles.modal} contentContainerStyle={styles.modalContent}>
+          <ScrollView style={styles.modal} contentContainerStyle={[styles.modalContent, widthStyle]}>
             <Text accessibilityRole="header" style={styles.heading}>{t("brewImages.photoAlt")}</Text>
             <Photo
               brewId={brewId}

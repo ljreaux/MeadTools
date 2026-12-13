@@ -10,6 +10,7 @@ import { useCatalog } from "@/catalogs/use-catalog";
 import { Segmented } from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { formatCalculatorResult } from "@/tools/calculator-input";
+import { useContentWidth } from "@/layout/use-content-width";
 
 const BRANDS = [
   { value: null, label: "mobileTools.yeasts.allBrands" },
@@ -32,6 +33,7 @@ const SCALES = ["F", "C"] as const;
 const PAGE_SIZE = 20;
 
 export default function YeastTableScreen() {
+  const widthStyle = useContentWidth("wide");
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { colors } = useThemeColors();
@@ -138,7 +140,7 @@ export default function YeastTableScreen() {
         ) : null
       }
       ListHeaderComponent={header}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, widthStyle]}
       contentInsetAdjustmentBehavior="automatic"
       data={shown}
       initialNumToRender={PAGE_SIZE}

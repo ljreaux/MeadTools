@@ -23,6 +23,7 @@ import { isConnectionError } from "@/api/errors";
 import { CalculatorSwitch, Segmented } from "@/components/calculator-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useContentWidth } from "@/layout/use-content-width";
 import {
   HydrometerActionButton,
   HydrometerChoiceSheet,
@@ -32,6 +33,7 @@ import {
 import { useHydrometerAction, useHydrometerCollections } from "./use-lifecycle";
 
 export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
+  const widthStyle = useContentWidth();
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
@@ -125,8 +127,8 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
   );
   if (brewId && !brew)
     return (
-      <View style={[styles.content, { flex: 1, backgroundColor: colors.background }]}>
-        {failure}
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={[styles.content, widthStyle]}>{failure}</View>
       </View>
     );
 
@@ -138,7 +140,7 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
         keyboardDismissMode="on-drag"
         keyExtractor={(item) => item.id}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, widthStyle]}
         style={{ backgroundColor: colors.background }}
         onRefresh={() => void brews.refetch()}
         refreshing={brews.isRefetching}
@@ -199,7 +201,7 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
       keyExtractor={(device) => device.id}
       style={{ backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, widthStyle]}
       onRefresh={() => {
         void brews.refetch();
         void devices.refetch();

@@ -16,6 +16,7 @@ import { publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 // Size of the hidden copy the PNG is drawn from, in points. toDataURL draws a
 // view at its own size (times the screen scale on iOS); asking it for another
@@ -29,6 +30,7 @@ const PNG_POINTS = 512;
  * before every share.
  */
 export default function BrewQrScreen() {
+  const widthStyle = useContentWidth();
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -100,7 +102,7 @@ export default function BrewQrScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic">
       <Text style={styles.body}>{t("brews.qr.description")}</Text>
       {!online && !result ? (
         <Text style={styles.notice}>{t("mobileBrews.qr.offline")}</Text>

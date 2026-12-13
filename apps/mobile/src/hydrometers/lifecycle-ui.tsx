@@ -19,6 +19,7 @@ import {
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useContentWidth } from "@/layout/use-content-width";
 
 export function HydrometerActionButton({
   label,
@@ -80,6 +81,7 @@ export function HydrometerChoiceSheet({
   onClose: () => void;
   onRetry: () => void;
 }) {
+  const widthStyle = useContentWidth();
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const [search, setSearch] = useState("");
@@ -92,7 +94,7 @@ export function HydrometerChoiceSheet({
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, widthStyle]}
           ListHeaderComponent={
             <View style={styles.section}>
               <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>

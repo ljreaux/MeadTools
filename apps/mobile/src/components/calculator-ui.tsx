@@ -6,6 +6,7 @@ import { isImplausibleAbv } from "@meadtools/core/extra-calculators";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useContentWidth } from "@/layout/use-content-width";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
 type Colors = typeof colorThemes.light;
@@ -59,6 +60,7 @@ export function CalculatorScreen({
   stickyHeaderIndices?: number[];
 }) {
   const { styles } = useStyles();
+  const widthStyle = useContentWidth();
   const { containerRef, inset } = useAndroidKeyboardInset();
   // iOS insets the scroll view itself. On Android the padding shrinks the
   // scroll view, which scrolls the focused field back into view.
@@ -66,7 +68,7 @@ export function CalculatorScreen({
     <View ref={containerRef} style={[styles.screen, { paddingBottom: inset }]}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, widthStyle]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"

@@ -12,6 +12,7 @@ import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 const origins = scanOrigins(publicWebOrigin, apiBaseUrl);
 
@@ -27,6 +28,7 @@ type Outcome =
  * printed codes on the website.
  */
 export default function ScanBrewScreen() {
+  const widthStyle = useContentWidth();
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -89,7 +91,7 @@ export default function ScanBrewScreen() {
 
   if (premium.data && !premium.data.premiumEnabled) {
     return (
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, widthStyle]}>
         {/* Premium is not purchasable on Mobile: no prices or upgrade links. */}
         <Text style={styles.notice}>{t("mobileBrews.qr.scanPremium")}</Text>
       </ScrollView>
@@ -99,7 +101,7 @@ export default function ScanBrewScreen() {
   if (!permission?.granted) {
     const blocked = permission !== null && !permission.canAskAgain;
     return (
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, widthStyle]}>
         <Text style={styles.body}>{t(blocked ? "mobileBrews.qr.cameraDenied" : "mobileBrews.qr.cameraNeeded")}</Text>
         <Pressable
           accessibilityRole="button"

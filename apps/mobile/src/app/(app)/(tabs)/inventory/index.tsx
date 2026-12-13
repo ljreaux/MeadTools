@@ -13,6 +13,7 @@ import { useStockCostLabel } from "@/inventory/stock-costs";
 import { queryStockList, stockFilterOptions, type StockFilter } from "@/inventory/stock-list";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
+import { useContentWidth } from "@/layout/use-content-width";
 
 const categories = stockInputSchema.shape.category.options;
 /** The pinned search and filter bar, kept in the list so it can stick. */
@@ -20,6 +21,7 @@ const CONTROLS = "controls" as const;
 type Row = typeof CONTROLS | InventoryStockItem;
 
 export default function InventoryScreen() {
+  const widthStyle = useContentWidth("wide");
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useThemeColors();
@@ -96,7 +98,7 @@ export default function InventoryScreen() {
 
   if (error || isPending || !data?.can_manage) {
     return (
-      <ScrollView contentContainerStyle={listStyles.content} contentInsetAdjustmentBehavior="automatic"
+      <ScrollView contentContainerStyle={[listStyles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: colors.background }}>
         {isPending ? <ActivityIndicator accessibilityLabel={t("inventory.loading")} /> : error ? (
           <StockCard>
@@ -121,7 +123,7 @@ export default function InventoryScreen() {
       renderItem={renderItem}
       // Index 0 is the header, so the search and filter bar at index 1 stays pinned.
       stickyHeaderIndices={rows.length ? [1] : undefined}
-      contentContainerStyle={listStyles.content}
+      contentContainerStyle={[listStyles.content, widthStyle]}
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
       keyboardDismissMode="on-drag"

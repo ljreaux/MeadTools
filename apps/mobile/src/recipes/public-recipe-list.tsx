@@ -29,7 +29,7 @@ import { formatCalculatorResult } from "@/tools/calculator-input";
  */
 export function PublicRecipeList({ header }: { header: ReactNode }) {
   const { t } = useTranslation();
-  const { colors, styles } = useRecipeStyles();
+  const { colors, styles } = useRecipeStyles("wide");
   const api = useApiClient();
   const { session } = useSession();
   const listRef = useRef<FlatList<PublicRecipe>>(null);

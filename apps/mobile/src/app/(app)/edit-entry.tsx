@@ -31,11 +31,13 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { VOLUME_UNITS } from "@/outbox/entry-forms";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 /** Server codes that mean the change needs the web's stock review. */
 const WEB_REVIEW_CODES = new Set(["SELECTION_REQUIRED", "RECONCILIATION_REQUIRED", "STALE_USAGE", "STALE_STOCK"]);
 
 export default function EditEntryScreen() {
+  const widthStyle = useContentWidth();
   const params = useLocalSearchParams<{ brewId: string; entryId: string }>();
   const brewId = params.brewId ?? "";
   const entryId = params.entryId ?? "";
@@ -221,7 +223,7 @@ export default function EditEntryScreen() {
 
   return (
     <KeyboardAvoidingView behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
         <View>
           <Text style={styles.type}>
             {t(`mobileBrews.timeline.types.${entry.type}`, { defaultValue: t("mobileBrews.timeline.activity") })}

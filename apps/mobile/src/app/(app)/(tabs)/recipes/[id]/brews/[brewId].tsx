@@ -19,6 +19,7 @@ import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summa
 import { TimeSeriesChart } from "@/charts/time-series-chart";
 import { PublicBrewCosts } from "@/components/recipe-costs";
 import { useRecipeStyles } from "@/components/recipe-view";
+import { useContentWidth } from "@/layout/use-content-width";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import type { BrewEntryOutboxRecord } from "@/outbox/entry-outbox-record";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -38,6 +39,7 @@ const WIRELESS_METRICS = ["gravity", "temperature", "battery", "abv"] as const;
  * timeline, charts, photos and summaries. Nothing here changes the brew.
  */
 export default function PublicBrewScreen() {
+  const widthStyle = useContentWidth();
   const params = useLocalSearchParams<{ id: string; brewId: string }>();
   const recipeId = /^[1-9]\d*$/.test(params.id ?? "") ? Number(params.id) : null;
   const brewId = params.brewId ?? "";
@@ -60,28 +62,30 @@ export default function PublicBrewScreen() {
     const missing = !recipeId || !brewId || (query.error instanceof MeadToolsApiError && query.error.status === 404);
     const offline = isConnectionError(query.error);
     return (
-      <View style={[styles.screen, styles.content]}>
-        <View style={styles.card}>
-          {query.isPending && !missing ? (
-            <>
-              <ActivityIndicator color={colors.accent} />
-              <Text style={styles.muted}>{t("mobileBrews.detailLoading")}</Text>
-            </>
-          ) : (
-            <>
-              <Text accessibilityRole="alert" style={styles.heading}>
-                {t(missing ? "publicBrews.unavailableTitle" : offline ? "mobileBrews.offlineTitle" : "mobileBrews.detailError")}
-              </Text>
-              <Text style={styles.body}>
-                {t(missing ? "publicBrews.unavailableDescription" : offline ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
-              </Text>
-              {missing ? null : (
-                <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={styles.action}>
-                  <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
-                </Pressable>
-              )}
-            </>
-          )}
+      <View style={styles.screen}>
+        <View style={styles.content}>
+          <View style={styles.card}>
+            {query.isPending && !missing ? (
+              <>
+                <ActivityIndicator color={colors.accent} />
+                <Text style={styles.muted}>{t("mobileBrews.detailLoading")}</Text>
+              </>
+            ) : (
+              <>
+                <Text accessibilityRole="alert" style={styles.heading}>
+                  {t(missing ? "publicBrews.unavailableTitle" : offline ? "mobileBrews.offlineTitle" : "mobileBrews.detailError")}
+                </Text>
+                <Text style={styles.body}>
+                  {t(missing ? "publicBrews.unavailableDescription" : offline ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
+                </Text>
+                {missing ? null : (
+                  <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={styles.action}>
+                    <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
+                  </Pressable>
+                )}
+              </>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -105,7 +109,7 @@ export default function PublicBrewScreen() {
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <TimelineRow item={item} gravityUnit={brew.gravity_unit_preference} />}
       ItemSeparatorComponent={TimelineSeparator}
-      contentContainerStyle={screenStyles.content}
+      contentContainerStyle={[screenStyles.content, widthStyle]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       onRefresh={() => void query.refetch()}

@@ -76,6 +76,7 @@ import {
   validateGravityInput
 } from "@/outbox/gravity-entry-form";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 const ENTRY_TYPES = [
   "GRAVITY", "TEMPERATURE", "PH", "VOLUME", "ADDITION", "NOTE", "TASTING", "ISSUE"
@@ -105,6 +106,7 @@ type Validation = {
 };
 
 export default function AddEntryScreen() {
+  const widthStyle = useContentWidth();
   const params = useLocalSearchParams<{
     brewId: string;
     name?: string;
@@ -1081,7 +1083,7 @@ export default function AddEntryScreen() {
 
   if (plannedMode && !selectedPlan) {
     return (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.content, widthStyle]} contentInsetAdjustmentBehavior="automatic">
         <Text style={styles.brewName}>{t("mobileBrews.plannedAdditions.title")}</Text>
         {plan?.hasNutrientPlan ? <Text style={styles.hint}>
           {t("mobileBrews.plannedAdditions.remaining", {
@@ -1121,7 +1123,7 @@ export default function AddEntryScreen() {
   return (
     <KeyboardAvoidingView behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined} style={styles.screen}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, widthStyle]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >

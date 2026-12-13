@@ -31,6 +31,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useContentWidth } from "@/layout/use-content-width";
 
 type SaveFailure = "offline" | "session" | "notFound" | "failed";
 
@@ -52,6 +53,7 @@ export default function BrewSettingsScreen() {
 }
 
 function BrewSettingsForm({ brewId }: { brewId: string }) {
+  const widthStyle = useContentWidth();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -173,7 +175,7 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, widthStyle]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"

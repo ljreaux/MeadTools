@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useContentWidth } from "@/layout/use-content-width";
 
 type Colors = typeof colorThemes.light;
 
@@ -47,6 +48,7 @@ export function MenuSheet({
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
 }) {
+  const widthStyle = useContentWidth();
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -86,7 +88,7 @@ export function MenuSheet({
       {open ? (
         <Modal animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent transparent visible>
           <Pressable accessibilityLabel={t("cancel")} onPress={() => setOpen(false)} style={styles.backdrop}>
-            <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.sm }]}>
+            <View style={[styles.sheet, widthStyle, { paddingBottom: insets.bottom + spacing.sm }]}>
               <Text numberOfLines={1} style={styles.title}>{title}</Text>
               <ScrollView style={{ maxHeight: 420 }}>
                 {actions.map((action) => (

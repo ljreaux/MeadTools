@@ -8,8 +8,10 @@ import { combinedCatalogStatus } from "@/catalogs/resolve-catalog";
 import { useAllCatalogs } from "@/catalogs/use-catalog";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { toolGroups } from "@/tools/tool-list";
+import { useContentWidth } from "@/layout/use-content-width";
 
 export default function ToolsScreen() {
+  const widthStyle = useContentWidth("wide");
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -23,7 +25,7 @@ export default function ToolsScreen() {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, widthStyle]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
     >

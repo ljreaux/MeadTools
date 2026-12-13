@@ -42,7 +42,7 @@ export default function RecipesScreen() {
 /** The account's own recipes, searched and sorted on the device. */
 function MyRecipeList({ header }: { header: ReactNode }) {
   const { t, i18n } = useTranslation();
-  const { colors, styles } = useRecipeStyles();
+  const { colors, styles } = useRecipeStyles("wide");
   const apiClient = useApiClient();
   const { session } = useSession();
   const [search, setSearch] = useState("");
