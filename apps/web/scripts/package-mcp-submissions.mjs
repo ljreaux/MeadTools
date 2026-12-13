@@ -9,12 +9,29 @@ import sharp from "sharp";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const args = process.argv.slice(2);
+const positionalArgs = args.filter((arg) => !arg.startsWith("--"));
+assert.ok(positionalArgs.length <= 1, "Supply at most one output directory");
+assert.ok(args.every((arg) => !arg.startsWith("--") || arg === "--no-public"), "Unknown package option");
 const copyPublic = !args.includes("--no-public");
-const output = path.resolve(root, args.find((arg) => arg !== "--no-public") ?? "release-drafts/mcp-marketplaces");
+const output = path.resolve(root, positionalArgs[0] ?? "release-drafts/mcp-marketplaces");
 const source = path.join(root, "integrations/chatgpt/meadtools");
 const manifest = JSON.parse(await readFile(path.join(source, "plugin.json"), "utf8"));
 const mcpManifest = JSON.parse(await readFile(path.join(source, "mcp.json"), "utf8"));
 const settings = manifest.extensions["com.openai"];
+assert.equal(settings.apps, undefined, "Public submission source must not contain a private app binding");
+assert.equal(manifest.apps, undefined, "Public submission source must not contain a legacy app binding");
+const productionMcp = mcpManifest.mcpServers.meadtools;
+assert.equal(productionMcp.url, "https://meadtools.com/mcp");
+const submissionAuth = productionMcp.extensions["com.openai"].auth;
+assert.equal(submissionAuth.type, "oauth");
+assert.equal(submissionAuth.client.mode, "dcr");
+for (const [field, endpoint] of Object.entries({
+  authorizationUrl: "https://meadtools.com/oauth/authorize",
+  tokenUrl: "https://meadtools.com/oauth/token",
+  registrationUrl: "https://meadtools.com/oauth/register"
+})) {
+  assert.equal(submissionAuth[field], endpoint, `Public submission OAuth ${field} is required even with discovery metadata`);
+}
 assert.equal(settings.review.test_cases.positive.length, 5);
 assert.equal(settings.review.test_cases.negative.length, 3);
 for (const [field, limit] of Object.entries({
@@ -42,7 +59,9 @@ try {
     ["plugin.json", "integrations/chatgpt/meadtools/plugin.json"],
     ["mcp.json", "integrations/chatgpt/meadtools/mcp.json"],
     ["assets/logo.png", "integrations/chatgpt/meadtools/assets/logo.png"],
-    ["assets/composer-icon.png", "integrations/chatgpt/meadtools/assets/composer-icon.png"]
+    ["assets/composer-icon.png", "integrations/chatgpt/meadtools/assets/composer-icon.png"],
+    ["skills/meadtools-brewing/SKILL.md", "integrations/chatgpt/meadtools/skills/meadtools-brewing/SKILL.md"],
+    ["skills/meadtools-brewing/agents/openai.yaml", "integrations/chatgpt/meadtools/skills/meadtools-brewing/agents/openai.yaml"]
   ];
   const workspaceTestZip = "meadtools-chatgpt-0.1.1-workspace-test.zip";
   const inventories = {
