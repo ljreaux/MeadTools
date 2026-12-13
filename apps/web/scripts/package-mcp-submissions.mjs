@@ -32,6 +32,9 @@ for (const [field, endpoint] of Object.entries({
 })) {
   assert.equal(submissionAuth[field], endpoint, `Public submission OAuth ${field} is required even with discovery metadata`);
 }
+const demoRecording = new URL(settings.review.demo_recording_url);
+assert.equal(demoRecording.protocol, "https:", "Demo recording URL must be public HTTPS");
+assert.ok(demoRecording.pathname.endsWith(".mp4"), "Demo recording must be an MP4 that browsers play inline");
 assert.equal(settings.review.test_cases.positive.length, 5);
 assert.equal(settings.review.test_cases.negative.length, 3);
 for (const [field, limit] of Object.entries({
@@ -149,7 +152,7 @@ try {
   }
   await writeFile(path.join(output, "inventory.json"), JSON.stringify({
     status: "draft-not-submission-ready",
-    missing: ["verified demo recording URL", "published reviewed MCP privacy wording", "production reviewer verification", "publisher/domain and portal validation"],
+    missing: ["publisher/domain and portal validation", "portal review-case rerun with reviewer credentials"],
     artifacts
   }, null, 2) + "\n");
 } finally {

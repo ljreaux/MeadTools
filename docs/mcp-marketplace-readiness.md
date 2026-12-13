@@ -220,6 +220,10 @@ Status (November 20): Larry has created the production reviewer accounts (B.1).
    controls, confirm signed-out playback.
 3. Add the URL to `review.demo_recording_url`, rebuild the OpenAI ZIP.
 
+Status (December 13): done. Production recording against `main` `0a7b3dca`
+with all eight cases passing; URL and details in the
+[run sheet record](mcp-marketplace-recording-run-sheet.md#8-production-submission-recording--december-13-2026).
+
 ### E. OpenAI submission
 
 1. In the publishing portal, create the draft with the rebuilt ZIP; complete the
