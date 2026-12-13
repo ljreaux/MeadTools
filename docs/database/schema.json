@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e",
-    "migrations": "5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47"
+    "schema": "00c082a49684df284e83920d0243b4d4e04deece7693d578b87aed1c8caf3d40",
+    "migrations": "277e9f9b7287516fc28ca0361094c8a36a82b809ad34995558a2d9ad02cf998b"
   },
   "migrations": [
     {
@@ -195,6 +195,10 @@
     {
       "name": "20261204053600_enable_bjcp_chat_control_by_default",
       "sha256": "514ad4c229cca9dbdd8b0cd509fa89f1c96d1198826f3a6ed443c21518b03edf"
+    },
+    {
+      "name": "20261213180000_add_premium_manual_changes",
+      "sha256": "3b8c83529a1ad585231c7d4014bcf024ca8bbbcf3aad23e0df55ebfdc8abcfa6"
     }
   ],
   "models": [
@@ -11291,6 +11295,168 @@
       ]
     },
     {
+      "name": "premium_manual_changes",
+      "table": "premium_manual_changes",
+      "area": "billing",
+      "documentation": "Append-only operator decisions; operation ID makes confirmed retries safe.",
+      "fields": [
+        {
+          "name": "operation_id",
+          "column": "operation_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "premium_manual_changes_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "actor_user_id",
+          "column": "actor_user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "premium_manual_changes_actor"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "action",
+          "column": "action",
+          "type": "String",
+          "nativeType": "VarChar(16)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "String",
+          "nativeType": "VarChar(500)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "request",
+          "column": "request",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "before",
+          "column": "before",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "after",
+          "column": "after",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "operation_id"
+      ],
+      "unique": [
+        [
+          "operation_id"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id, created_at])"
+      ]
+    },
+    {
       "name": "premium_memberships",
       "table": "premium_memberships",
       "area": "billing",
@@ -14553,6 +14719,38 @@
       ],
       "parentCardinality": "1",
       "childCardinality": "0..1",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "premium_manual_changes_actor",
+      "child": "premium_manual_changes",
+      "parent": "users",
+      "name": "premium_manual_actor",
+      "from": [
+        "actor_user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "premium_manual_changes_user",
+      "child": "premium_manual_changes",
+      "parent": "users",
+      "name": "premium_manual_target",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
       "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
     },

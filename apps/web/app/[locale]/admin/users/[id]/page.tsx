@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import Loading from "@/components/loading";
 import Link from "next/link";
+import { PremiumUserManagement } from "@/components/admin/PremiumUserManagement";
 import UserEditForm from "@/components/admin/UserEditForm";
 import { useAdminUserById } from "@/hooks/reactQuery/useAdminUsersQuery";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -29,6 +30,7 @@ export default function UserEditPage() {
       />
 
       <UserEditForm user={user} />
+      <PremiumUserManagement key={user.id} userId={user.id} />
     </div>
   );
 }
