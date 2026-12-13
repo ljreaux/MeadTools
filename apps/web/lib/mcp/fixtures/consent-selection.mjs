@@ -12,6 +12,7 @@ const hooks = registerHooks({ resolve(specifier, context, nextResolve) {
 } });
 const { GET, POST } = await import("../../../app/oauth/authorize/route.ts");
 hooks.deregister();
+const { POST: tokenPost } = await import("../../../app/oauth/token/route.ts");
 const origin = "http://localhost:3000", resource = origin + "/mcp";
 const redirectUri = "https://client.example.invalid/callback";
 const base = "mcp:tools", expanded = base + " mcp:account:read";
@@ -79,6 +80,52 @@ for (const [requested, selection, expected] of [
   // A different permission choice cannot replay the same signed consent.
   assert.equal((await post(signedRequest, selection === "true" ? "false" : "true")).status, 400);
   assert.equal(codes.size, countBefore + 1);
+}
+// OpenAI's plugin portal omits `resource` and `scope` on authorize, token and
+// refresh requests. Omitted resource means the single MCP resource; omitted
+// scope requests every advertised scope, and consent still picks the grant.
+const authorizeQuery = extra => new URLSearchParams({ response_type: "code", client_id: "client",
+  redirect_uri: redirectUri, code_challenge_method: "S256", code_challenge: challenge,
+  state: "fixture-state-" + index++, ...extra,
+});
+const authorizeGet = extra => GET(new NextRequest(origin + "/oauth/authorize?" + authorizeQuery(extra), {
+  headers: { Accept: "application/json" },
+}));
+const token = fields => tokenPost(new NextRequest(origin + "/oauth/token", {
+  method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({ client_id: "client", ...fields }),
+}));
+for (const [selection, expected] of [[undefined, base], ["false", base], ["true", expanded]]) {
+  const response = await authorizeGet({});
+  assert.equal(response.status, 200, "portal requests without resource or scope reach consent");
+  const consent = await response.json();
+  assert.equal(consent.accountRead, true, "omitted scope offers the account-read choice");
+  const approved = await post(consent.signedRequest, selection);
+  assert.equal(approved.status, 200);
+  const code = new URL((await approved.json()).redirectUrl).searchParams.get("code");
+  const exchanged = await token({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: verifier });
+  assert.equal(exchanged.status, 200, "token exchange without resource succeeds");
+  const tokens = await exchanged.json();
+  assert.equal(tokens.scope, expected); assert.equal(session.resource, resource);
+  const refreshed = await token({ grant_type: "refresh_token", refresh_token: tokens.refresh_token });
+  assert.equal(refreshed.status, 200, "refresh without resource succeeds");
+  assert.equal((await refreshed.json()).scope, expected);
+}
+for (const foreign of ["https://foreign.invalid/mcp", origin + "/mcp/other"]) {
+  assert.equal((await authorizeGet({ resource: foreign })).status, 400, "explicit foreign resource is rejected");
+}
+{
+  const consent = await (await authorizeGet({ resource })).json();
+  const code = new URL((await (await post(consent.signedRequest, "false")).json()).redirectUrl).searchParams.get("code");
+  const rejected = await token({ grant_type: "authorization_code", code, redirect_uri: redirectUri,
+    code_verifier: verifier, resource: "https://foreign.invalid/mcp" });
+  assert.equal(rejected.status, 400, "token exchange with a foreign resource is rejected");
+  assert.equal((await rejected.json()).error, "invalid_grant");
+  const issued = await token({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: verifier });
+  const tokens = await issued.json();
+  const foreignRefresh = await token({ grant_type: "refresh_token", refresh_token: tokens.refresh_token,
+    resource: "https://foreign.invalid/mcp" });
+  assert.equal(foreignRefresh.status, 400, "refresh with a foreign resource is rejected");
 }
 const deniedRequest = await getConsent(expanded);
 const beforeDeny = codes.size;
