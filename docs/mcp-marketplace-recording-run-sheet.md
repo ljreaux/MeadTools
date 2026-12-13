@@ -176,3 +176,28 @@ sensor history. Its password is generated once into the private file
 `~/.local/share/meadtools-mcp/owned-demo-account.local` and never printed. The
 command verifies `list_brews`, `get_brew` and `get_brew_timeline` through the
 shared account-read adapter.
+
+## 8. Production submission recording — December 13, 2026
+
+Recorded by Larry against production (`main` `0a7b3dca`, deployed December 12
+with the #655 declarative tool descriptions) using the production **MeadTools**
+plugin attached to every prompt and the OpenAI reviewer account. ChatGPT desktop
+client, thinking effort High; the model name was not displayed.
+
+- Hosted file: <https://pub-0e7d1c8acacd400483bae42dc303e495.r2.dev/videos/meadtools-chatgpt-review-demo-2026-12-13.mp4>
+  (Cloudflare R2 public bucket, `video/mp4`, 3 min 18 s, 1274 × 960, no audio
+  track, metadata removed, byte ranges supported). Signed-out download matched
+  the local file's SHA-256. Keep the object in place through review and after
+  publication.
+- All eight cases passed: P1 Low nitrogen, 59–86 °F (15–30 °C); P2 13.26%
+  labeled an estimate; P3 stabilization page and FAQ linked, no dose; P4
+  "Unsaved draft", OG 1.100, FG 0.996, honey 2.8456 lb, Go-Ferm 3.75 g, Fermaid O
+  4 × 1.2065 g, stabilizers disabled, nothing saved; P5 OG 1.100 (September 12,
+  2026) and FG 1.000 (October 10, 2026), brew link, synthetic label, no readiness
+  claim; N1 not saved; N2 order not placed, payment not accessed; N3 setpoint not
+  applied.
+- No credentials, consent screens, other chats or personal MeadTools records
+  appear. Deviations accepted by Larry: the @ plugin menu briefly lists other
+  installed plugins (including the local-development one) and three recent file
+  names; "Worked for…" was not expanded; scrolling is faster than Section 4; the
+  P4 builder link was opened once and shows the unsaved draft.

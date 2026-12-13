@@ -73,6 +73,7 @@ test("MCP packages are reproducible across timezones and preserve distinct insta
     assert.equal(customer.extensions["com.openai"].review, undefined);
     const review = readEntry("meadtools-chatgpt-0.1.0-draft.zip", "plugin.json");
     assert.equal(review.extensions["com.openai"].review.test_cases.positive.length, 5);
+    assert.match(review.extensions["com.openai"].review.demo_recording_url, /^https:\/\/.+\.mp4$/);
     const reviewMcp = readEntry("meadtools-chatgpt-0.1.0-draft.zip", "mcp.json");
     assert.equal(reviewMcp.mcpServers.meadtools.extensions["com.openai"].auth.client.mode, "dcr");
     assert.deepEqual(reviewMcp.mcpServers.meadtools.extensions["com.openai"].auth, {

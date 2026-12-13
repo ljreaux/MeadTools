@@ -160,8 +160,8 @@ The detailed production plan is the
 [recording run sheet](mcp-marketplace-recording-run-sheet.md). The November 7
 local rehearsal proved the capture method (macOS `Shift–Command–5`, selected
 region, no microphone), the operating sequence and the expected results above.
-It produced a private local file only; no recording URL has been invented or
-added to the package.
+It produced a private local file only. The December 13 production recording
+replaced it in the package; its record is in the run sheet.
 
 The submission recording is made after the December release, against the
 production MeadTools plugin and the OpenAI store reviewer account. It shows

@@ -141,8 +141,9 @@ submission builder; the working private installation was left intact.
 Local checks establish archive integrity, reproducibility, matching OAuth
 endpoints, case counts and exclusion of private bindings. They do not replace
 the portal's import, OAuth connection, tool scan or review-case verification.
-The recorded demo URL is still absent from this source. Keep the candidate
-marked **draft**, and complete the existing review-materials checklist before
+The December 13 production demo recording URL is now in the source (see the
+[run sheet record](mcp-marketplace-recording-run-sheet.md#8-production-submission-recording--december-13-2026)).
+Keep the candidate marked **draft**, and complete the existing review-materials checklist before
 calling it ready to submit. In the organization selected during the read-only
 portal check, no existing plugin draft was listed. No upload, submission or
 publication was performed.
