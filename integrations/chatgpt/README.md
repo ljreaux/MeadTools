@@ -65,6 +65,13 @@ Output goes to the ignored `release-drafts/mcp-marketplaces/` directory:
   not a file Claude requires for its remote-connector submission.
 - `inventory.json`: archive entry lists, sizes, SHA-256 checksums and known gaps.
 
+For official submission preparation, build with `--no-public` and use the
+`-draft.zip`, which retains review/publication metadata and complete production
+OAuth configuration. Private app bindings and private account tests are not
+submission validation. See the [submission diagnosis](../../docs/mcp-plugin-distribution.md#official-chatgpt-submission-diagnosis--december-11)
+for the confirmed missing-OAuth-fields defect and the limits of the earlier
+private-plugin workaround.
+
 The builder also prepares customer preview downloads named
 `meadtools-chatgpt-0.1.0.zip` and `meadtools-claude-0.1.0.zip`, copies them to
 `apps/web/public/downloads/mcp/`, and the existing setup guide links to them.

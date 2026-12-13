@@ -92,6 +92,64 @@ still depends on the same OAuth challenge and discovery at the MeadTools server.
 and [Developer Portal MCP setup](https://developers.openai.com/plugins/deploy/submission#connect-and-scan-your-mcp-server)
 describe the two flows.
 
+## Official ChatGPT submission diagnosis — December 11
+
+The public submission package and a private ChatGPT account plugin follow
+separate registration paths. Private package installation and a successful
+call through an existing app do not verify the official submission draft.
+The authored public ZIP must contain `mcp.json` with the production endpoint
+and complete OAuth settings, without `.app.json` or private `apps` bindings.
+The submission portal then connects that MCP, completes domain verification
+and OAuth, and scans its tools. Portal-generated bindings belong to that saved
+submission, not to the authored public ZIP.
+
+A confirmed defect in this repository's submission source was incomplete DCR
+authentication metadata: it declared OAuth and `client.mode=dcr`, but omitted
+`authorizationUrl`, `tokenUrl` and `registrationUrl`. Current OpenAI submission
+requirements explicitly require all three, even when OAuth discovery exists.
+These fields now match the live production discovery metadata. The builder
+rejects missing endpoints and private app declarations; archive tests verify
+the complete settings. The workspace-test ZIP intentionally omits vendor auth
+fields and must not be used as the public submission ZIP.
+
+This packaging defect is distinct from the reported **0 tools** conversation.
+That failure occurred after a desktop marketplace mention; the production app
+still exposed 35 tools. The local installed 0.1.3 package and app binding were
+current. Its marketplace alias did not resolve in the web plugin directory,
+whereas the canonical cloud-plugin ID did. The subsequent private 0.1.4 skill
+and refreshed selection passed the owner's calculator, owned-recipe and both
+BJCP-tool checks. Those results establish a working development path but do
+not isolate the cause of the earlier registry/selection failure. Do not claim
+that the missing OAuth URLs caused that particular response, or that the
+private workaround establishes public-submission compatibility.
+
+Build the official candidate with:
+
+```sh
+npm run mcp:package --workspace @meadtools/web -- --no-public
+```
+
+Use `release-drafts/mcp-marketplaces/meadtools-chatgpt-0.1.0-draft.zip` for
+submission preparation. It retains the listing, five positive and three
+negative review cases, production MCP configuration, branding and brewing
+skill. The brewing skill declares the same production dependency and gives
+read, evaluation, BJCP and calculator routing; it contains no private-binding,
+local or Preview references. No account-specific app reference is shipped. The account-specific
+build options introduced during the diagnostic detour were removed from the
+submission builder; the working private installation was left intact.
+
+Local checks establish archive integrity, reproducibility, matching OAuth
+endpoints, case counts and exclusion of private bindings. They do not replace
+the portal's import, OAuth connection, tool scan or review-case verification.
+The recorded demo URL is still absent from this source. Keep the candidate
+marked **draft**, and complete the existing review-materials checklist before
+calling it ready to submit. In the organization selected during the read-only
+portal check, no existing plugin draft was listed. No upload, submission or
+publication was performed.
+
+References: [official upload and MCP setup](https://developers.openai.com/plugins/deploy/submission)
+and [explicit OAuth requirements](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication).
+
 ## Build and check downloads
 
 Run `npm run mcp:package --workspace @meadtools/web` at the repository root after changing package source.

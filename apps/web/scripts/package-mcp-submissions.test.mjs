@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { isMobileQualityAffected, readQualitySnapshot } from "../../../scripts/quality-impact.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
+const brewingSkillFiles = ["skills/meadtools-brewing/SKILL.md", "skills/meadtools-brewing/agents/openai.yaml"];
 
 test("web MCP packaging changes do not select Mobile quality", () => {
   // Impact discovery runs at the repository root in CI, while npm workspace
@@ -55,6 +56,16 @@ test("MCP packages are reproducible across timezones and preserve distinct insta
     const readEntry = (zip, file) => JSON.parse(execFileSync("unzip", [
       "-p", path.join(outputs[0], zip), file
     ], { encoding: "utf8" }));
+    for (const artifact of first.artifacts.filter(({ name }) => name.includes("chatgpt"))) {
+      assert.ok(!artifact.files.includes(".app.json"), artifact.name);
+      const portable = readEntry(artifact.name, "plugin.json");
+      assert.equal(portable.apps, undefined);
+      assert.equal(portable.extensions["com.openai"].apps, undefined);
+      for (const file of brewingSkillFiles) {
+        const packaged = execFileSync("unzip", ["-p", path.join(outputs[0], artifact.name), file]);
+        assert.deepEqual(packaged, await readFile(path.join(root, "integrations/chatgpt/meadtools", file)), `${artifact.name}: ${file}`);
+      }
+    }
     const claude = readEntry("meadtools-claude-0.1.0.zip", ".mcp.json");
     assert.deepEqual(claude.mcpServers.meadtools, { type: "http", url: "https://meadtools.com/mcp" });
     assert.equal(readEntry("meadtools-claude-0.1.0.zip", ".claude-plugin/plugin.json").name, "meadtools");
@@ -64,6 +75,13 @@ test("MCP packages are reproducible across timezones and preserve distinct insta
     assert.equal(review.extensions["com.openai"].review.test_cases.positive.length, 5);
     const reviewMcp = readEntry("meadtools-chatgpt-0.1.0-draft.zip", "mcp.json");
     assert.equal(reviewMcp.mcpServers.meadtools.extensions["com.openai"].auth.client.mode, "dcr");
+    assert.deepEqual(reviewMcp.mcpServers.meadtools.extensions["com.openai"].auth, {
+      type: "oauth",
+      authorizationUrl: "https://meadtools.com/oauth/authorize",
+      tokenUrl: "https://meadtools.com/oauth/token",
+      registrationUrl: "https://meadtools.com/oauth/register",
+      client: { mode: "dcr" }
+    });
 
     const workspaceZip = "meadtools-chatgpt-0.1.1-workspace-test.zip";
     const workspace = readEntry(workspaceZip, "plugin.json");
@@ -76,7 +94,7 @@ test("MCP packages are reproducible across timezones and preserve distinct insta
     });
     const workspaceArtifact = first.artifacts.find(({ name }) => name === workspaceZip);
     assert.equal(workspaceArtifact.customerDownload, false);
-    assert.deepEqual(workspaceArtifact.files, ["assets/composer-icon.png", "assets/logo.png", "mcp.json", "plugin.json"]);
+    assert.deepEqual(workspaceArtifact.files, ["assets/composer-icon.png", "assets/logo.png", "mcp.json", "plugin.json", ...brewingSkillFiles]);
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
