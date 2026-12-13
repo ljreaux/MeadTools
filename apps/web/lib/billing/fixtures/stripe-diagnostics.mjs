@@ -46,6 +46,8 @@ switch (process.argv[2]) {
     for (const prefix of ["sk_test_", "rk_test_", "sk_live_", "rk_live_"]) {
       process.env.STRIPE_SECRET_KEY = `${prefix}offline_fixture`;
       const mode = prefix.includes("_test_") ? "test/" : "";
+      assert.equal(billing.stripeDashboardRecordUrl("customers", "cus_fixture"), `https://dashboard.stripe.com/${mode}customers/cus_fixture`);
+      assert.equal(billing.stripeDashboardRecordUrl("subscriptions", "sub_fixture/?q=1"), `https://dashboard.stripe.com/${mode}subscriptions/sub_fixture%2F%3Fq%3D1`);
       assert.equal(billing.stripeDashboardDisputeUrl("dp_fixture"), `https://dashboard.stripe.com/${mode}disputes/dp_fixture`);
       assert.equal(billing.stripeDashboardDisputeUrl("dp_fixture/?query=value"), `https://dashboard.stripe.com/${mode}disputes/dp_fixture%2F%3Fquery%3Dvalue`);
     }

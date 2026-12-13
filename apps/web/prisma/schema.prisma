@@ -191,6 +191,8 @@ model users {
   credit_account           credit_accounts?
   credit_checkout_sessions credit_checkout_sessions[]
   resolved_payment_recoveries credit_payment_recoveries[] @relation("credit_payment_recoveries_resolved_by")
+  premium_manual_changes premium_manual_changes[] @relation("premium_manual_target")
+  premium_manual_decisions premium_manual_changes[] @relation("premium_manual_actor")
   premium_memberships      premium_memberships[]
   kofi_link                premium_kofi_links?
   kofi_link_challenges     premium_kofi_link_challenges[]
@@ -1582,4 +1584,22 @@ model inventory_productions {
   stock inventory_stock @relation(fields: [stock_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
   @@unique([bottling_id, row_id, stock_id])
   @@index([user_id, stock_id])
+}
+
+/// Append-only operator decisions; operation ID makes confirmed retries safe.
+model premium_manual_changes {
+  operation_id String @id @db.Uuid
+  user_id Int
+  actor_user_id Int
+  action String @db.VarChar(16)
+  reason String @db.VarChar(500)
+  request Json
+  before Json
+  after Json
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user users @relation("premium_manual_target", fields: [user_id], references: [id], onDelete: Restrict)
+  actor users @relation("premium_manual_actor", fields: [actor_user_id], references: [id], onDelete: Restrict)
+
+  @@index([user_id, created_at])
 }

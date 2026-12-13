@@ -28,6 +28,13 @@ import {
   adminChatUsageQueryParamsSchema,
   adminChatUsageReportResponseSchema,
   adminChatUsageUserRowSchema,
+  adminPremiumDetailResponseSchema,
+  adminPremiumErrorResponseSchema,
+  adminPremiumManualRequestBodySchema,
+  adminPremiumManualResponseSchema,
+  adminPremiumMemberResponseSchema,
+  adminPremiumQueryParamsSchema,
+  adminPremiumReportResponseSchema,
   adminRecipeListItemResponseSchema,
   adminRecipesFetchErrorResponseSchema,
   adminRecipesPageResponseSchema,
@@ -523,6 +530,13 @@ export type AdminChatUsageModelRow = z.infer<typeof adminChatUsageModelRowSchema
 export type AdminChatUsageQueryParams = z.infer<typeof adminChatUsageQueryParamsSchema>;
 export type AdminChatUsageReportResponse = z.infer<typeof adminChatUsageReportResponseSchema>;
 export type AdminChatUsageUserRow = z.infer<typeof adminChatUsageUserRowSchema>;
+export type AdminPremiumDetailResponse = z.infer<typeof adminPremiumDetailResponseSchema>;
+export type AdminPremiumErrorResponse = z.infer<typeof adminPremiumErrorResponseSchema>;
+export type AdminPremiumManualRequestBody = z.infer<typeof adminPremiumManualRequestBodySchema>;
+export type AdminPremiumManualResponse = z.infer<typeof adminPremiumManualResponseSchema>;
+export type AdminPremiumMemberResponse = z.infer<typeof adminPremiumMemberResponseSchema>;
+export type AdminPremiumQueryParams = z.infer<typeof adminPremiumQueryParamsSchema>;
+export type AdminPremiumReportResponse = z.infer<typeof adminPremiumReportResponseSchema>;
 export type AdminRecipeListItemResponse = z.infer<typeof adminRecipeListItemResponseSchema>;
 export type AdminRecipesFetchErrorResponse = z.infer<typeof adminRecipesFetchErrorResponseSchema>;
 export type AdminRecipesPageResponse = z.infer<typeof adminRecipesPageResponseSchema>;

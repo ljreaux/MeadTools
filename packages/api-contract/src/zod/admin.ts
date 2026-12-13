@@ -297,3 +297,160 @@ export const adminChatUsageReportResponseSchema = z.object({
   users: z.array(adminChatUsageUserRowSchema),
   totalUsers: z.number().int().nonnegative(),
 });
+
+// Staff-only Premium administration; excluded from the public API reference.
+export const adminPremiumQueryParamsSchema = z
+  .object({
+    grandfathered: z.enum(["true"]).optional(),
+    query: z.string().max(200).default(""),
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+    source: z.enum(["all", "stripe", "kofi", "manual"]).default("all"),
+    interval: z.enum(["all", "month", "year", "unknown"]).default("all"),
+    status: z
+      .enum([
+        "all",
+        "current",
+        "effective",
+        "blocked",
+        "expired",
+        "revoked",
+        "expiring",
+        "canceling",
+        "attention",
+      ])
+      .default("all"),
+    from: z.iso.datetime().optional(),
+    to: z.iso.datetime().optional(),
+  })
+  .refine((v) => !v.from || !v.to || Date.parse(v.from) < Date.parse(v.to), {
+    message: "The reporting end must follow its start.",
+  });
+export const adminPremiumManualRequestBodySchema = z
+  .object({
+    operationId: z.uuid(),
+    action: z.enum(["grant", "extend", "revoke"]),
+    expectedUpdatedAt: z.iso.datetime().nullable(),
+    paidThrough: z.iso.datetime().optional(),
+    reason: z.string().trim().min(1).max(500),
+    confirmed: z.literal(true),
+  })
+  .strict()
+  .refine((v) =>
+    v.action === "revoke" ? !v.paidThrough : Boolean(v.paidThrough),
+  );
+export const adminPremiumErrorResponseSchema = z.object({ error: z.string() });
+const adminPremiumMembershipSchema = z.object({
+  source: z.enum(["stripe", "kofi", "manual"]),
+  paidThrough: z.iso.datetime(),
+  revokedAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+export const adminPremiumMemberResponseSchema = z.object({
+  id: z.number().int(),
+  email: z.string(),
+  name: z.string().nullable(),
+  active: z.boolean(),
+  paymentRestricted: z.boolean(),
+  grandfathered: z.boolean(),
+  overdueAllowances: z.number().int(),
+  openRecoveries: z.number().int(),
+  interval: z.string().nullable(),
+  subscriptionStatus: z.string().nullable(),
+  cancelAtRenewal: z.boolean(),
+  scheduledInterval: z.string().nullable(),
+  customerUrl: z.string().nullable(),
+  subscriptionUrl: z.string().nullable(),
+  memberships: z.array(adminPremiumMembershipSchema),
+  current: z.boolean(),
+  effective: z.boolean(),
+  blocked: z.boolean(),
+  expired: z.boolean(),
+  revoked: z.boolean(),
+  expiring: z.boolean(),
+  canceling: z.boolean(),
+  attention: z.boolean(),
+  paidThrough: z.iso.datetime().nullable(),
+});
+const premiumCount = z.number().int().nonnegative();
+export const adminPremiumReportResponseSchema = z.object({
+  asOf: z.iso.datetime(),
+  premiumEnabled: z.boolean(),
+  from: z.iso.datetime(),
+  to: z.iso.datetime(),
+  summary: z.object({
+    current: premiumCount,
+    effective: premiumCount,
+    blocked: premiumCount,
+    expired: premiumCount,
+    revoked: premiumCount,
+    expiring: premiumCount,
+    canceling: premiumCount,
+    attention: premiumCount,
+    sources: z.object({
+      stripe: premiumCount,
+      kofi: premiumCount,
+      manual: premiumCount,
+      monthly: premiumCount,
+      annual: premiumCount,
+      unknownInterval: premiumCount,
+      grandfathered: premiumCount,
+    }),
+  }),
+  history: z.object({
+    firstRecordedAccounts: premiumCount,
+    currentTermsEnding: premiumCount,
+    stripeInvoices: premiumCount,
+    kofiPayments: premiumCount,
+  }),
+  payments: z.array(
+    z.object({
+      source: z.enum(["stripe", "kofi"]),
+      currency: z.string(),
+      collectedCents: z.number().int(),
+      cumulativeRefundsCents: z.number().int().nullable(),
+    }),
+  ),
+  members: z.array(adminPremiumMemberResponseSchema),
+  totalCount: premiumCount,
+  page: premiumCount,
+  totalPages: premiumCount,
+});
+export const adminPremiumDetailResponseSchema = z.object({
+  member: adminPremiumMemberResponseSchema,
+  invoices: z.array(
+    z.object({
+      id: z.string(),
+      paidAt: z.iso.datetime(),
+      paidThrough: z.iso.datetime(),
+      interval: z.string(),
+      collectedCents: z.number().int(),
+      refundedCents: z.number().int(),
+      grantedCredits: z.number().int(),
+      allowancesStoppedAt: z.iso.datetime().nullable(),
+      overdueAllowances: premiumCount,
+    }),
+  ),
+  kofiPayments: z.array(
+    z.object({
+      paidAt: z.iso.datetime(),
+      amountCents: z.number().int(),
+      currency: z.string(),
+    }),
+  ),
+  changes: z.array(
+    z.object({
+      operationId: z.string(),
+      actorUserId: z.number().int(),
+      action: z.string(),
+      reason: z.string(),
+      before: z.unknown(),
+      after: z.unknown(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  historyLimited: z.literal(true),
+});
+export const adminPremiumManualResponseSchema = z.object({
+  operationId: z.string(),
+  replayed: z.boolean(),
+});

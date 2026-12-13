@@ -27,6 +27,13 @@ import {
   adminChatUsageQueryParamsSchema,
   adminChatUsageReportResponseSchema,
   adminChatUsageUserRowSchema,
+  adminPremiumDetailResponseSchema,
+  adminPremiumErrorResponseSchema,
+  adminPremiumManualRequestBodySchema,
+  adminPremiumManualResponseSchema,
+  adminPremiumMemberResponseSchema,
+  adminPremiumQueryParamsSchema,
+  adminPremiumReportResponseSchema,
   adminRecipeListItemResponseSchema,
   adminRecipesFetchErrorResponseSchema,
   adminRecipesPageResponseSchema,
@@ -522,6 +529,13 @@ export const AdminChatUsageModelRow = adminChatUsageModelRowSchema;
 export const AdminChatUsageQueryParams = adminChatUsageQueryParamsSchema;
 export const AdminChatUsageReportResponse = adminChatUsageReportResponseSchema;
 export const AdminChatUsageUserRow = adminChatUsageUserRowSchema;
+export const AdminPremiumDetailResponse = adminPremiumDetailResponseSchema;
+export const AdminPremiumErrorResponse = adminPremiumErrorResponseSchema;
+export const AdminPremiumManualRequestBody = adminPremiumManualRequestBodySchema;
+export const AdminPremiumManualResponse = adminPremiumManualResponseSchema;
+export const AdminPremiumMemberResponse = adminPremiumMemberResponseSchema;
+export const AdminPremiumQueryParams = adminPremiumQueryParamsSchema;
+export const AdminPremiumReportResponse = adminPremiumReportResponseSchema;
 export const AdminRecipeListItemResponse = adminRecipeListItemResponseSchema;
 export const AdminRecipesFetchErrorResponse = adminRecipesFetchErrorResponseSchema;
 export const AdminRecipesPageResponse = adminRecipesPageResponseSchema;

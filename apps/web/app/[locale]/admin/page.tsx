@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { PremiumOverview } from "@/components/admin/PremiumSummary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminSummary } from "@/hooks/reactQuery/useAdminDashboard";
 
@@ -104,6 +105,7 @@ function AdminDashboard() {
           </Link>
         ))}
       </div>
+      <PremiumOverview />
     </div>
   );
 }

@@ -50,8 +50,15 @@ export function stripeErrorLogDetails(error: unknown): {
 }
 
 /** A server-derived Dashboard URL avoids exposing or duplicating Stripe mode in the client. */
-export function stripeDashboardDisputeUrl(disputeId: string): string {
+export function stripeDashboardRecordUrl(
+  kind: "disputes" | "customers" | "subscriptions",
+  id: string,
+): string {
   const testMode = /^(?:sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
-  const path = `disputes/${encodeURIComponent(disputeId)}`;
+  const path = `${kind}/${encodeURIComponent(id)}`;
   return `https://dashboard.stripe.com/${testMode ? "test/" : ""}${path}`;
+}
+
+export function stripeDashboardDisputeUrl(disputeId: string): string {
+  return stripeDashboardRecordUrl("disputes", disputeId);
 }

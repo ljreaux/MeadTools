@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**77 tables · 658 columns · 88 foreign keys · 19 enums.**
+**78 tables · 667 columns · 90 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e`
+Schema SHA-256: `00c082a49684df284e83920d0243b4d4e04deece7693d578b87aed1c8caf3d40`
 
-Migration-set SHA-256: `5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47`
+Migration-set SHA-256: `277e9f9b7287516fc28ca0361094c8a36a82b809ad34995558a2d9ad02cf998b`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -101,6 +101,7 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 - [premium_kofi_link_challenges](#table-premium_kofi_link_challenges) — Billing & premium
 - [premium_kofi_links](#table-premium_kofi_links) — Billing & premium
 - [premium_kofi_payments](#table-premium_kofi_payments) — Billing & premium
+- [premium_manual_changes](#table-premium_manual_changes) — Billing & premium
 - [premium_memberships](#table-premium_memberships) — Billing & premium
 - [premium_stripe_allowances](#table-premium_stripe_allowances) — Billing & premium
 - [premium_stripe_checkouts](#table-premium_stripe_checkouts) — Billing & premium
@@ -1946,6 +1947,37 @@ Primary key: `id`.
 Declared table indexes/constraints:
 
 - `@@index([email_digest, paid_at])`
+
+<a id="table-premium_manual_changes"></a>
+
+### premium_manual_changes
+
+Prisma model: `premium_manual_changes`. Area: Billing & premium.
+
+Append-only operator decisions; operation ID makes confirmed retries safe.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `operation_id` | `Uuid` | PK |  |
+| `user_id` | `Int` | FK |  |
+| `actor_user_id` | `Int` | FK |  |
+| `action` | `VarChar(16)` |  |  |
+| `reason` | `VarChar(500)` |  |  |
+| `request` | `Json` |  |  |
+| `before` | `Json` |  |  |
+| `after` | `Json` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `operation_id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id, created_at])`
+
+Foreign keys:
+
+- (`actor_user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
 <a id="table-premium_memberships"></a>
 

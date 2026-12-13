@@ -511,3 +511,10 @@ Generation preloads a small compatibility fix for `next-openapi-gen` 0.10.5:
 an empty type-alias map is still a completed scan. The original CLI, schema
 resolver and normalizer remain in use; an integration regression verifies
 that separate schema lookups do not repeatedly rescan the project.
+
+Premium administration (#670) adds staff-only `GET /admin/premium` and
+`GET`/`POST /admin/premium/{userId}` runtime contracts. The POST requires an
+explicit confirmation, reason, operation UUID and reviewed manual membership
+version. Existing `/admin/*` exclusions keep these paths out of the public
+reference. See [Premium administration](../admin-premium.md) for snapshot,
+reporting and accounting definitions and historical coverage limits.

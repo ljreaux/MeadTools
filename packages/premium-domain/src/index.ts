@@ -51,3 +51,12 @@ export function kofiPaidThrough(paidAt: Date): Date {
   // period never replaces a cancellation/reconciliation check.
   return new Date(paidAt.getTime() + 35 * 24 * 60 * 60 * 1_000);
 }
+
+export {
+  PREMIUM_ADMIN_FILTERS,
+  projectPremiumAdministration,
+  summarizePremiumAdministration,
+  planManualPremiumChange,
+  PremiumAdministrationError,
+  type PremiumAdminAccount,
+} from "./administration";

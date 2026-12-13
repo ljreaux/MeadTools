@@ -1,39 +1,39 @@
-<svg width="1044pt" height="2696pt"
- viewBox="0.00 0.00 1044.00 2696.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Billing &amp; premium"><metadata>{&quot;schema&quot;:&quot;d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e&quot;,&quot;migrations&quot;:&quot;5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47&quot;}</metadata>
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 2667)">
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-2667 1015.37,-2667 1015.37,28.8 -28.8,28.8"/>
+<svg width="1044pt" height="2975pt"
+ viewBox="0.00 0.00 1044.00 2975.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Billing &amp; premium"><metadata>{&quot;schema&quot;:&quot;00c082a49684df284e83920d0243b4d4e04deece7693d578b87aed1c8caf3d40&quot;,&quot;migrations&quot;:&quot;277e9f9b7287516fc28ca0361094c8a36a82b809ad34995558a2d9ad02cf998b&quot;}</metadata>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 2946.2)">
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-2946.2 1015.37,-2946.2 1015.37,28.8 -28.8,28.8"/>
 <!-- credit_accounts&#45;&gt;users -->
 <g id="fk_credit_accounts_user" class="edge">
 <title>credit_accounts:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_credit_accounts_user"><a xlink:title="credit_accounts (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M482.4,-659.4C489.8,-659.4 963.57,-659.4 963.57,-659.4 963.57,-659.4 963.57,-1752.74 963.57,-1752.74"/>
-<polygon fill="#64748b" stroke="#64748b" points="961.3,-1752.74 963.57,-1759.24 965.85,-1752.74 961.3,-1752.74"/>
+<path fill="none" stroke="#64748b" d="M482.4,-888.4C489.57,-888.4 948.57,-888.4 948.57,-888.4 948.57,-888.4 948.57,-1981.74 948.57,-1981.74"/>
+<polygon fill="#64748b" stroke="#64748b" points="946.3,-1981.74 948.57,-1988.24 950.85,-1981.74 946.3,-1981.74"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="955.12" y="-1739.92" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="500.53" y="-648.25" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="940.12" y="-1968.92" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="500.52" y="-877.25" font-family="Arial" font-size="9.00">0..1</text>
 </g>
 <!-- credit_checkout_sessions&#45;&gt;users -->
 <g id="fk_credit_checkout_sessions_user" class="edge">
 <title>credit_checkout_sessions:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_credit_checkout_sessions_user"><a xlink:title="credit_checkout_sessions (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M465.56,-1773.4C465.56,-1773.4 866.62,-1773.4 866.62,-1773.4"/>
-<polygon fill="#64748b" stroke="#64748b" points="866.62,-1775.68 873.12,-1773.4 866.62,-1771.13 866.62,-1775.68"/>
+<path fill="none" stroke="#64748b" d="M465.56,-2002.4C465.56,-2002.4 866.62,-2002.4 866.62,-2002.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="866.62,-2004.68 873.12,-2002.4 866.62,-2000.13 866.62,-2004.68"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="856.51" y="-1779.15" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="483.69" y="-1762.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="856.51" y="-2008.15" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="483.69" y="-1991.25" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- credit_ledger_entries&#45;&gt;credit_accounts -->
 <g id="fk_credit_ledger_entries_account" class="edge">
 <title>credit_ledger_entries:f_account_id&#45;&gt;credit_accounts:f_id</title>
 <g id="a_fk_credit_ledger_entries_account"><a xlink:title="credit_ledger_entries (account_id) &#45;&gt; credit_accounts (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M69.01,-620.5C69.01,-620.5 474.24,-620.5 474.24,-620.5"/>
-<polygon fill="#64748b" stroke="#64748b" points="474.24,-622.78 480.74,-620.5 474.24,-618.23 474.24,-622.78"/>
+<path fill="none" stroke="#64748b" d="M69.08,-620.5C160.06,-620.5 483.57,-620.5 483.57,-620.5 483.57,-620.5 483.57,-930.82 483.57,-930.82"/>
+<polygon fill="#64748b" stroke="#64748b" points="481.3,-930.82 483.57,-937.32 485.85,-930.82 481.3,-930.82"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="464.13" y="-626.25" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="87.13" y="-609.35" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="475.12" y="-918.01" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="87.2" y="-609.35" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- credit_ledger_entries&#45;&gt;credit_fee_policy_versions -->
 <g id="fk_credit_ledger_entries_fee_policy_version" class="edge">
@@ -61,147 +61,169 @@
 <g id="fk_credit_payment_recoveries_checkout" class="edge">
 <title>credit_payment_recoveries:f_checkout_id&#45;&gt;credit_checkout_sessions:f_id</title>
 <g id="a_fk_credit_payment_recoveries_checkout"><a xlink:title="credit_payment_recoveries (checkout_id) &#45;&gt; credit_checkout_sessions (id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M26.35,-1470.4C26.35,-1470.4 444.24,-1470.4 444.24,-1470.4"/>
-<polygon fill="#64748b" stroke="#64748b" points="444.24,-1472.68 450.74,-1470.4 444.24,-1468.13 444.24,-1472.68"/>
+<path fill="none" stroke="#64748b" d="M26.35,-1699.4C26.35,-1699.4 444.24,-1699.4 444.24,-1699.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="444.24,-1701.68 450.74,-1699.4 444.24,-1697.13 444.24,-1701.68"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="434.13" y="-1476.15" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="44.47" y="-1459.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="434.13" y="-1705.15" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="44.47" y="-1688.25" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- credit_payment_recoveries&#45;&gt;premium_stripe_invoices -->
 <g id="fk_credit_payment_recoveries_premium_invoice" class="edge">
 <title>credit_payment_recoveries:f_premium_invoice_id&#45;&gt;premium_stripe_invoices:f_invoice_id</title>
 <g id="a_fk_credit_payment_recoveries_premium_invoice"><a xlink:title="credit_payment_recoveries (premium_invoice_id) &#45;&gt; premium_stripe_invoices (invoice_id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M329.57,-1431.73C329.57,-1425.82 329.57,-1047.73 329.57,-1047.73 329.57,-1047.73 476.11,-1047.73 476.11,-1047.73"/>
-<polygon fill="#64748b" stroke="#64748b" points="476.11,-1050.01 482.61,-1047.73 476.11,-1045.46 476.11,-1050.01"/>
+<path fill="none" stroke="#64748b" d="M329.57,-1660.73C329.57,-1654.82 329.57,-1276.73 329.57,-1276.73 329.57,-1276.73 476.11,-1276.73 476.11,-1276.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="476.11,-1279.01 482.61,-1276.73 476.11,-1274.46 476.11,-1279.01"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="465.99" y="-1053.49" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="321.12" y="-1410.9" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="465.99" y="-1282.49" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="321.12" y="-1639.9" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- credit_payment_recoveries&#45;&gt;users -->
 <g id="fk_credit_payment_recoveries_resolved_by_user" class="edge">
 <title>credit_payment_recoveries:f_resolved_by_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_credit_payment_recoveries_resolved_by_user"><a xlink:title="credit_payment_recoveries (resolved_by_user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M26.43,-1407.3C39.81,-1407.3 896.57,-1407.3 896.57,-1407.3 896.57,-1407.3 896.57,-1740.21 896.57,-1740.21"/>
-<polygon fill="#64748b" stroke="#64748b" points="894.3,-1740.21 896.57,-1746.71 898.85,-1740.21 894.3,-1740.21"/>
+<path fill="none" stroke="#64748b" d="M26.43,-1636.3C39.75,-1636.3 892.57,-1636.3 892.57,-1636.3 892.57,-1636.3 892.57,-1969.21 892.57,-1969.21"/>
+<polygon fill="#64748b" stroke="#64748b" points="890.3,-1969.21 892.57,-1975.71 894.85,-1969.21 890.3,-1969.21"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="888.12" y="-1727.39" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="44.55" y="-1396.15" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="884.12" y="-1956.39" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="44.55" y="-1625.15" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_kofi_link_challenges&#45;&gt;users -->
 <g id="fk_premium_kofi_link_challenges_user" class="edge">
 <title>premium_kofi_link_challenges:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_premium_kofi_link_challenges_user"><a xlink:title="premium_kofi_link_challenges (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M523.66,-2536.4C530.43,-2536.4 963.57,-2536.4 963.57,-2536.4 963.57,-2536.4 963.57,-1768.95 963.57,-1768.95"/>
-<polygon fill="#64748b" stroke="#64748b" points="965.85,-1768.95 963.57,-1762.45 961.3,-1768.95 965.85,-1768.95"/>
+<path fill="none" stroke="#64748b" d="M523.66,-659.4C530.49,-659.4 967.57,-659.4 967.57,-659.4 967.57,-659.4 967.57,-1981.73 967.57,-1981.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="965.3,-1981.73 967.57,-1988.23 969.85,-1981.73 965.3,-1981.73"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="972.02" y="-1776.37" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="541.78" y="-2525.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="959.12" y="-1968.91" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="541.79" y="-648.25" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_kofi_links&#45;&gt;users -->
 <g id="fk_premium_kofi_links_user" class="edge">
 <title>premium_kofi_links:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_premium_kofi_links_user"><a xlink:title="premium_kofi_links (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M525.49,-2345.4C531.89,-2345.4 941.57,-2345.4 941.57,-2345.4 941.57,-2345.4 941.57,-1768.92 941.57,-1768.92"/>
-<polygon fill="#64748b" stroke="#64748b" points="943.85,-1768.92 941.57,-1762.42 939.3,-1768.92 943.85,-1768.92"/>
+<path fill="none" stroke="#64748b" d="M525.49,-2853.4C532.29,-2853.4 967.57,-2853.4 967.57,-2853.4 967.57,-2853.4 967.57,-1997.97 967.57,-1997.97"/>
+<polygon fill="#64748b" stroke="#64748b" points="969.85,-1997.97 967.57,-1991.47 965.3,-1997.97 969.85,-1997.97"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="950.02" y="-1776.33" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="543.61" y="-2334.25" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="976.02" y="-2005.38" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="543.62" y="-2842.25" font-family="Arial" font-size="9.00">0..1</text>
+</g>
+<!-- premium_manual_changes&#45;&gt;users -->
+<g id="fk_premium_manual_changes_actor" class="edge">
+<title>premium_manual_changes:f_actor_user_id&#45;&gt;users:f_id</title>
+<g id="a_fk_premium_manual_changes_actor"><a xlink:title="premium_manual_changes (actor_user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M539.43,-2679.73C610.7,-2679.73 948.57,-2679.73 948.57,-2679.73 948.57,-2679.73 948.57,-1997.94 948.57,-1997.94"/>
+<polygon fill="#64748b" stroke="#64748b" points="950.85,-1997.94 948.57,-1991.44 946.3,-1997.94 950.85,-1997.94"/>
+</a>
+</g>
+<text xml:space="preserve" text-anchor="middle" x="957.02" y="-2005.35" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="557.56" y="-2668.58" font-family="Arial" font-size="9.00">0..N</text>
+</g>
+<!-- premium_manual_changes&#45;&gt;users -->
+<g id="fk_premium_manual_changes_user" class="edge">
+<title>premium_manual_changes:f_user_id&#45;&gt;users:f_id</title>
+<g id="a_fk_premium_manual_changes_user"><a xlink:title="premium_manual_changes (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M526.41,-2595.07C532.61,-2595.07 929.57,-2595.07 929.57,-2595.07 929.57,-2595.07 929.57,-1997.92 929.57,-1997.92"/>
+<polygon fill="#64748b" stroke="#64748b" points="931.85,-1997.92 929.57,-1991.42 927.3,-1997.92 931.85,-1997.92"/>
+</a>
+</g>
+<text xml:space="preserve" text-anchor="middle" x="938.02" y="-2005.34" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="544.53" y="-2583.91" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_memberships&#45;&gt;users -->
 <g id="fk_premium_memberships_user" class="edge">
 <title>premium_memberships:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_premium_memberships_user"><a xlink:title="premium_memberships (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M510.81,-2142.4C517.09,-2142.4 918.57,-2142.4 918.57,-2142.4 918.57,-2142.4 918.57,-1768.88 918.57,-1768.88"/>
-<polygon fill="#64748b" stroke="#64748b" points="920.85,-1768.88 918.57,-1762.38 916.3,-1768.88 920.85,-1768.88"/>
+<path fill="none" stroke="#64748b" d="M510.81,-2371.4C516.98,-2371.4 911.57,-2371.4 911.57,-2371.4 911.57,-2371.4 911.57,-2010.08 911.57,-2010.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="913.85,-2010.08 911.57,-2003.58 909.3,-2010.08 913.85,-2010.08"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="927.02" y="-1776.3" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="528.94" y="-2131.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="920.02" y="-2017.49" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="528.94" y="-2360.25" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_stripe_allowances&#45;&gt;premium_stripe_invoices -->
 <g id="fk_premium_stripe_allowances_invoice" class="edge">
 <title>premium_stripe_allowances:f_invoice_id&#45;&gt;premium_stripe_invoices:f_invoice_id</title>
 <g id="a_fk_premium_stripe_allowances_invoice"><a xlink:title="premium_stripe_allowances (invoice_id) &#45;&gt; premium_stripe_invoices (invoice_id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M79.24,-1005.07C79.24,-1005.07 489.19,-1005.07 489.19,-1005.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="489.19,-1007.34 495.69,-1005.07 489.19,-1002.79 489.19,-1007.34"/>
+<path fill="none" stroke="#64748b" d="M79.24,-1234.07C79.24,-1234.07 489.19,-1234.07 489.19,-1234.07"/>
+<polygon fill="#64748b" stroke="#64748b" points="489.19,-1236.34 495.69,-1234.07 489.19,-1231.79 489.19,-1236.34"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="479.08" y="-1010.82" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="97.37" y="-993.91" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="479.08" y="-1239.82" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="97.37" y="-1222.91" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_stripe_checkouts&#45;&gt;users -->
 <g id="fk_premium_stripe_checkouts_user" class="edge">
 <title>premium_stripe_checkouts:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_premium_stripe_checkouts_user"><a xlink:title="premium_stripe_checkouts (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M533.73,-1926.4C539.32,-1926.4 896.57,-1926.4 896.57,-1926.4 896.57,-1926.4 896.57,-1781.26 896.57,-1781.26"/>
-<polygon fill="#64748b" stroke="#64748b" points="898.85,-1781.26 896.57,-1774.76 894.3,-1781.26 898.85,-1781.26"/>
+<path fill="none" stroke="#64748b" d="M533.73,-2155.4C539.25,-2155.4 892.57,-2155.4 892.57,-2155.4 892.57,-2155.4 892.57,-2010.26 892.57,-2010.26"/>
+<polygon fill="#64748b" stroke="#64748b" points="894.85,-2010.26 892.57,-2003.76 890.3,-2010.26 894.85,-2010.26"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="905.02" y="-1788.67" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="551.86" y="-1915.25" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="901.02" y="-2017.67" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="551.86" y="-2144.25" font-family="Arial" font-size="9.00">0..1</text>
 </g>
 <!-- premium_stripe_invoices&#45;&gt;users -->
 <g id="fk_premium_stripe_invoices_user" class="edge">
 <title>premium_stripe_invoices:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_premium_stripe_invoices_user"><a xlink:title="premium_stripe_invoices (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M497.36,-938.4C504.19,-938.4 941.57,-938.4 941.57,-938.4 941.57,-938.4 941.57,-1752.64 941.57,-1752.64"/>
-<polygon fill="#64748b" stroke="#64748b" points="939.3,-1752.64 941.57,-1759.14 943.85,-1752.64 939.3,-1752.64"/>
+<path fill="none" stroke="#64748b" d="M497.36,-1167.4C504.01,-1167.4 929.57,-1167.4 929.57,-1167.4 929.57,-1167.4 929.57,-1981.64 929.57,-1981.64"/>
+<polygon fill="#64748b" stroke="#64748b" points="927.3,-1981.64 929.57,-1988.14 931.85,-1981.64 927.3,-1981.64"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="933.12" y="-1739.82" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="515.49" y="-927.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="921.12" y="-1968.82" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="515.48" y="-1156.25" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_stripe_payments&#45;&gt;premium_stripe_invoices -->
 <g id="fk_premium_stripe_payments_invoice" class="edge">
 <title>premium_stripe_payments:f_invoice_id&#45;&gt;premium_stripe_invoices:f_invoice_id</title>
 <g id="a_fk_premium_stripe_payments_invoice"><a xlink:title="premium_stripe_payments (invoice_id) &#45;&gt; premium_stripe_invoices (invoice_id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M82.9,-898.4C82.9,-898.4 489.19,-898.4 489.19,-898.4"/>
-<polygon fill="#64748b" stroke="#64748b" points="489.19,-900.68 495.69,-898.4 489.19,-896.13 489.19,-900.68"/>
+<path fill="none" stroke="#64748b" d="M82.9,-1127.4C82.9,-1127.4 489.19,-1127.4 489.19,-1127.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="489.19,-1129.68 495.69,-1127.4 489.19,-1125.13 489.19,-1129.68"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="479.08" y="-904.15" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="101.03" y="-887.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="479.08" y="-1133.15" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="101.03" y="-1116.25" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- premium_stripe_subscriptions&#45;&gt;users -->
 <g id="fk_premium_stripe_subscriptions_user" class="edge">
 <title>premium_stripe_subscriptions:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_premium_stripe_subscriptions_user"><a xlink:title="premium_stripe_subscriptions (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M505.61,-1280.4C511.96,-1280.4 918.57,-1280.4 918.57,-1280.4 918.57,-1280.4 918.57,-1752.7 918.57,-1752.7"/>
-<polygon fill="#64748b" stroke="#64748b" points="916.3,-1752.7 918.57,-1759.2 920.85,-1752.7 916.3,-1752.7"/>
+<path fill="none" stroke="#64748b" d="M505.61,-1509.4C511.85,-1509.4 911.57,-1509.4 911.57,-1509.4 911.57,-1509.4 911.57,-1969.43 911.57,-1969.43"/>
+<polygon fill="#64748b" stroke="#64748b" points="909.3,-1969.43 911.57,-1975.93 913.85,-1969.43 909.3,-1969.43"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="910.12" y="-1739.89" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="523.73" y="-1269.25" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="903.12" y="-1956.62" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="523.73" y="-1498.25" font-family="Arial" font-size="9.00">0..1</text>
 </g>
 <!-- credit_accounts -->
 <g id="table_credit_accounts" class="node">
 <title>credit_accounts</title>
 <g id="a_table_credit_accounts"><a xlink:title="credit_accounts — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="457.59,-557.6 457.59,-761.2 762.13,-761.2 762.13,-557.6 457.59,-557.6"/>
-<polygon fill="none" stroke="#94a3b8" points="457.59,-557.6 457.59,-761.2 762.13,-761.2 762.13,-557.6 457.59,-557.6"/>
-<polygon fill="#fef3c7" stroke="none" points="458.59,-735 458.59,-760.2 761.13,-760.2 761.13,-735 458.59,-735"/>
-<text xml:space="preserve" text-anchor="start" x="567.68" y="-745.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_accounts</text>
-<text xml:space="preserve" text-anchor="start" x="464.59" y="-718" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-718" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-718" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="464.59" y="-692.8" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-692.8" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-692.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-667.6" font-family="Arial" font-size="11.00">payment_restricted_at</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-667.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-642.4" font-family="Arial" font-size="11.00">payment_restriction_reason</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-642.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-617.2" font-family="Arial" font-size="11.00">payment_restriction_reference</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-617.2" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-592" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-592" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="512.04" y="-566.8" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="672.61" y="-566.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="457.59,-786.6 457.59,-990.2 762.13,-990.2 762.13,-786.6 457.59,-786.6"/>
+<polygon fill="none" stroke="#94a3b8" points="457.59,-786.6 457.59,-990.2 762.13,-990.2 762.13,-786.6 457.59,-786.6"/>
+<polygon fill="#fef3c7" stroke="none" points="458.59,-964 458.59,-989.2 761.13,-989.2 761.13,-964 458.59,-964"/>
+<text xml:space="preserve" text-anchor="start" x="567.68" y="-974.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_accounts</text>
+<text xml:space="preserve" text-anchor="start" x="464.59" y="-947" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-947" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-947" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="464.59" y="-921.8" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-921.8" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-921.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-896.6" font-family="Arial" font-size="11.00">payment_restricted_at</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-896.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-871.4" font-family="Arial" font-size="11.00">payment_restriction_reason</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-871.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-846.2" font-family="Arial" font-size="11.00">payment_restriction_reference</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-846.2" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-821" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-821" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="512.04" y="-795.8" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="672.61" y="-795.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -209,44 +231,44 @@
 <g id="table_credit_checkout_sessions" class="node">
 <title>credit_checkout_sessions</title>
 <g id="a_table_credit_checkout_sessions"><a xlink:title="credit_checkout_sessions — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="437.69,-1419.8 437.69,-1825 782.03,-1825 782.03,-1419.8 437.69,-1419.8"/>
-<polygon fill="none" stroke="#94a3b8" points="437.69,-1419.8 437.69,-1825 782.03,-1825 782.03,-1419.8 437.69,-1419.8"/>
-<polygon fill="#fef3c7" stroke="none" points="438.69,-1798.8 438.69,-1824 781.03,-1824 781.03,-1798.8 438.69,-1798.8"/>
-<text xml:space="preserve" text-anchor="start" x="541.08" y="-1809.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_checkout_sessions</text>
-<text xml:space="preserve" text-anchor="start" x="444.69" y="-1781.8" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1781.8" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1781.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="444.69" y="-1756.6" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1756.6" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1756.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1731.4" font-family="Arial" font-size="11.00">pack_id</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1731.4" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1706.2" font-family="Arial" font-size="11.00">credit_amount</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1706.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1681" font-family="Arial" font-size="11.00">amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1681" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1655.8" font-family="Arial" font-size="11.00">currency</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1655.8" font-family="Arial" font-size="11.00">VarChar(3)</text>
-<text xml:space="preserve" text-anchor="start" x="444.69" y="-1630.6" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1630.6" font-family="Arial" font-size="11.00">stripe_checkout_session_id</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1630.6" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="444.69" y="-1605.4" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1605.4" font-family="Arial" font-size="11.00">stripe_payment_intent_id</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1605.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1580.2" font-family="Arial" font-size="11.00">stripe_amount_total_cents</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1580.2" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1555" font-family="Arial" font-size="11.00">stripe_payment_currency</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1555" font-family="Arial" font-size="11.00">VarChar(3)?</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1529.8" font-family="Arial" font-size="11.00">refunded_amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1529.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1504.6" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1504.6" font-family="Arial" font-size="11.00">credit_checkout_session_status</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1479.4" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1479.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1454.2" font-family="Arial" font-size="11.00">fulfilled_at</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1454.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="471.97" y="-1429" font-family="Arial" font-size="11.00">refunded_at</text>
-<text xml:space="preserve" text-anchor="start" x="619.11" y="-1429" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="437.69,-1648.8 437.69,-2054 782.03,-2054 782.03,-1648.8 437.69,-1648.8"/>
+<polygon fill="none" stroke="#94a3b8" points="437.69,-1648.8 437.69,-2054 782.03,-2054 782.03,-1648.8 437.69,-1648.8"/>
+<polygon fill="#fef3c7" stroke="none" points="438.69,-2027.8 438.69,-2053 781.03,-2053 781.03,-2027.8 438.69,-2027.8"/>
+<text xml:space="preserve" text-anchor="start" x="541.08" y="-2038.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_checkout_sessions</text>
+<text xml:space="preserve" text-anchor="start" x="444.69" y="-2010.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-2010.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-2010.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="444.69" y="-1985.6" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1985.6" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1985.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1960.4" font-family="Arial" font-size="11.00">pack_id</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1960.4" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1935.2" font-family="Arial" font-size="11.00">credit_amount</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1935.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1910" font-family="Arial" font-size="11.00">amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1910" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1884.8" font-family="Arial" font-size="11.00">currency</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1884.8" font-family="Arial" font-size="11.00">VarChar(3)</text>
+<text xml:space="preserve" text-anchor="start" x="444.69" y="-1859.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1859.6" font-family="Arial" font-size="11.00">stripe_checkout_session_id</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1859.6" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="444.69" y="-1834.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1834.4" font-family="Arial" font-size="11.00">stripe_payment_intent_id</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1834.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1809.2" font-family="Arial" font-size="11.00">stripe_amount_total_cents</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1809.2" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1784" font-family="Arial" font-size="11.00">stripe_payment_currency</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1784" font-family="Arial" font-size="11.00">VarChar(3)?</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1758.8" font-family="Arial" font-size="11.00">refunded_amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1758.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1733.6" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1733.6" font-family="Arial" font-size="11.00">credit_checkout_session_status</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1708.4" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1708.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1683.2" font-family="Arial" font-size="11.00">fulfilled_at</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1683.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="471.97" y="-1658" font-family="Arial" font-size="11.00">refunded_at</text>
+<text xml:space="preserve" text-anchor="start" x="619.11" y="-1658" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -329,45 +351,45 @@
 <g id="table_credit_payment_recoveries" class="node">
 <title>credit_payment_recoveries</title>
 <g id="a_table_credit_payment_recoveries"><a xlink:title="credit_payment_recoveries — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="11.63,-1115.8 11.63,-1521 334.56,-1521 334.56,-1115.8 11.63,-1115.8"/>
-<polygon fill="none" stroke="#94a3b8" points="11.63,-1115.8 11.63,-1521 334.56,-1521 334.56,-1115.8 11.63,-1115.8"/>
-<polygon fill="#fef3c7" stroke="none" points="12.63,-1494.8 12.63,-1520 333.56,-1520 333.56,-1494.8 12.63,-1494.8"/>
-<text xml:space="preserve" text-anchor="start" x="101.86" y="-1505.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_recoveries</text>
-<text xml:space="preserve" text-anchor="start" x="18.63" y="-1477.8" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1477.8" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1477.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="18.63" y="-1452.6" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1452.6" font-family="Arial" font-size="11.00">checkout_id</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1452.6" font-family="Arial" font-size="11.00">Uuid?</text>
-<text xml:space="preserve" text-anchor="start" x="18.63" y="-1427.4" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1427.4" font-family="Arial" font-size="11.00">premium_invoice_id</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1427.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1402.2" font-family="Arial" font-size="11.00">recovery_kind</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1402.2" font-family="Arial" font-size="11.00">credit_payment_recovery_kind</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1377" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1377" font-family="Arial" font-size="11.00">credit_payment_recovery_status</text>
-<text xml:space="preserve" text-anchor="start" x="18.63" y="-1351.8" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1351.8" font-family="Arial" font-size="11.00">external_reference</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1351.8" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1326.6" font-family="Arial" font-size="11.00">amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1326.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1301.4" font-family="Arial" font-size="11.00">currency</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1301.4" font-family="Arial" font-size="11.00">VarChar(3)</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1276.2" font-family="Arial" font-size="11.00">credit_delta</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1276.2" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1251" font-family="Arial" font-size="11.00">resolution_credit_delta</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1251" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1225.8" font-family="Arial" font-size="11.00">resolution_note</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1225.8" font-family="Arial" font-size="11.00">Text?</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1200.6" font-family="Arial" font-size="11.00">resolved_at</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1200.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="18.63" y="-1175.4" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1175.4" font-family="Arial" font-size="11.00">resolved_by_user_id</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1175.4" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1150.2" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1150.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="45.91" y="-1125" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="168.59" y="-1125" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="11.63,-1344.8 11.63,-1750 334.56,-1750 334.56,-1344.8 11.63,-1344.8"/>
+<polygon fill="none" stroke="#94a3b8" points="11.63,-1344.8 11.63,-1750 334.56,-1750 334.56,-1344.8 11.63,-1344.8"/>
+<polygon fill="#fef3c7" stroke="none" points="12.63,-1723.8 12.63,-1749 333.56,-1749 333.56,-1723.8 12.63,-1723.8"/>
+<text xml:space="preserve" text-anchor="start" x="101.86" y="-1734.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_recoveries</text>
+<text xml:space="preserve" text-anchor="start" x="18.63" y="-1706.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1706.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1706.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="18.63" y="-1681.6" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1681.6" font-family="Arial" font-size="11.00">checkout_id</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1681.6" font-family="Arial" font-size="11.00">Uuid?</text>
+<text xml:space="preserve" text-anchor="start" x="18.63" y="-1656.4" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1656.4" font-family="Arial" font-size="11.00">premium_invoice_id</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1656.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1631.2" font-family="Arial" font-size="11.00">recovery_kind</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1631.2" font-family="Arial" font-size="11.00">credit_payment_recovery_kind</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1606" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1606" font-family="Arial" font-size="11.00">credit_payment_recovery_status</text>
+<text xml:space="preserve" text-anchor="start" x="18.63" y="-1580.8" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1580.8" font-family="Arial" font-size="11.00">external_reference</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1580.8" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1555.6" font-family="Arial" font-size="11.00">amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1555.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1530.4" font-family="Arial" font-size="11.00">currency</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1530.4" font-family="Arial" font-size="11.00">VarChar(3)</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1505.2" font-family="Arial" font-size="11.00">credit_delta</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1505.2" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1480" font-family="Arial" font-size="11.00">resolution_credit_delta</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1480" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1454.8" font-family="Arial" font-size="11.00">resolution_note</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1454.8" font-family="Arial" font-size="11.00">Text?</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1429.6" font-family="Arial" font-size="11.00">resolved_at</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1429.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="18.63" y="-1404.4" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1404.4" font-family="Arial" font-size="11.00">resolved_by_user_id</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1404.4" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1379.2" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1379.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="45.91" y="-1354" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="168.59" y="-1354" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -375,22 +397,22 @@
 <g id="table_credit_payment_webhook_events" class="node">
 <title>credit_payment_webhook_events</title>
 <g id="a_table_credit_payment_webhook_events"><a xlink:title="credit_payment_webhook_events — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="64.83,-1545.8 64.83,-1699 281.35,-1699 281.35,-1545.8 64.83,-1545.8"/>
-<polygon fill="none" stroke="#94a3b8" points="64.83,-1545.8 64.83,-1699 281.35,-1699 281.35,-1545.8 64.83,-1545.8"/>
-<polygon fill="#fef3c7" stroke="none" points="65.83,-1672.8 65.83,-1698 280.35,-1698 280.35,-1672.8 65.83,-1672.8"/>
-<text xml:space="preserve" text-anchor="start" x="85.06" y="-1683.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_webhook_events</text>
-<text xml:space="preserve" text-anchor="start" x="71.83" y="-1655.8" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="99.12" y="-1655.8" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="197.96" y="-1655.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="99.12" y="-1630.6" font-family="Arial" font-size="11.00">provider</text>
-<text xml:space="preserve" text-anchor="start" x="197.96" y="-1630.6" font-family="Arial" font-size="11.00">VarChar(32)</text>
-<text xml:space="preserve" text-anchor="start" x="71.83" y="-1605.4" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="99.12" y="-1605.4" font-family="Arial" font-size="11.00">external_event_id</text>
-<text xml:space="preserve" text-anchor="start" x="197.96" y="-1605.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="99.12" y="-1580.2" font-family="Arial" font-size="11.00">event_type</text>
-<text xml:space="preserve" text-anchor="start" x="197.96" y="-1580.2" font-family="Arial" font-size="11.00">VarChar(128)</text>
-<text xml:space="preserve" text-anchor="start" x="99.12" y="-1555" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="197.96" y="-1555" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="64.83,-1774.8 64.83,-1928 281.35,-1928 281.35,-1774.8 64.83,-1774.8"/>
+<polygon fill="none" stroke="#94a3b8" points="64.83,-1774.8 64.83,-1928 281.35,-1928 281.35,-1774.8 64.83,-1774.8"/>
+<polygon fill="#fef3c7" stroke="none" points="65.83,-1901.8 65.83,-1927 280.35,-1927 280.35,-1901.8 65.83,-1901.8"/>
+<text xml:space="preserve" text-anchor="start" x="85.06" y="-1912.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_webhook_events</text>
+<text xml:space="preserve" text-anchor="start" x="71.83" y="-1884.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="99.12" y="-1884.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="197.96" y="-1884.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="99.12" y="-1859.6" font-family="Arial" font-size="11.00">provider</text>
+<text xml:space="preserve" text-anchor="start" x="197.96" y="-1859.6" font-family="Arial" font-size="11.00">VarChar(32)</text>
+<text xml:space="preserve" text-anchor="start" x="71.83" y="-1834.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="99.12" y="-1834.4" font-family="Arial" font-size="11.00">external_event_id</text>
+<text xml:space="preserve" text-anchor="start" x="197.96" y="-1834.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="99.12" y="-1809.2" font-family="Arial" font-size="11.00">event_type</text>
+<text xml:space="preserve" text-anchor="start" x="197.96" y="-1809.2" font-family="Arial" font-size="11.00">VarChar(128)</text>
+<text xml:space="preserve" text-anchor="start" x="99.12" y="-1784" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="197.96" y="-1784" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -433,32 +455,32 @@
 <g id="table_credit_stripe_dispute_events" class="node">
 <title>credit_stripe_dispute_events</title>
 <g id="a_table_credit_stripe_dispute_events"><a xlink:title="credit_stripe_dispute_events — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="0,-1723.8 0,-2003 346.19,-2003 346.19,-1723.8 0,-1723.8"/>
-<polygon fill="none" stroke="#94a3b8" points="0,-1723.8 0,-2003 346.19,-2003 346.19,-1723.8 0,-1723.8"/>
-<polygon fill="#fef3c7" stroke="none" points="1,-1976.8 1,-2002 345.19,-2002 345.19,-1976.8 1,-1976.8"/>
-<text xml:space="preserve" text-anchor="start" x="96.98" y="-1987.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_dispute_events</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-1959.8" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1959.8" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1959.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-1934.6" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1934.6" font-family="Arial" font-size="11.00">external_event_id</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1934.6" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1909.4" font-family="Arial" font-size="11.00">event_type</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1909.4" font-family="Arial" font-size="11.00">VarChar(128)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1884.2" font-family="Arial" font-size="11.00">stripe_dispute_id</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1884.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1859" font-family="Arial" font-size="11.00">stripe_payment_intent_id</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1859" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1833.8" font-family="Arial" font-size="11.00">amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1833.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1808.6" font-family="Arial" font-size="11.00">currency</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1808.6" font-family="Arial" font-size="11.00">VarChar(3)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1783.4" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1783.4" font-family="Arial" font-size="11.00">credit_stripe_dispute_event_status</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1758.2" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1758.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1733" font-family="Arial" font-size="11.00">processed_at</text>
-<text xml:space="preserve" text-anchor="start" x="169.19" y="-1733" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="0,-1952.8 0,-2232 346.19,-2232 346.19,-1952.8 0,-1952.8"/>
+<polygon fill="none" stroke="#94a3b8" points="0,-1952.8 0,-2232 346.19,-2232 346.19,-1952.8 0,-1952.8"/>
+<polygon fill="#fef3c7" stroke="none" points="1,-2205.8 1,-2231 345.19,-2231 345.19,-2205.8 1,-2205.8"/>
+<text xml:space="preserve" text-anchor="start" x="96.98" y="-2216.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_dispute_events</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-2188.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2188.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2188.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-2163.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2163.6" font-family="Arial" font-size="11.00">external_event_id</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2163.6" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2138.4" font-family="Arial" font-size="11.00">event_type</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2138.4" font-family="Arial" font-size="11.00">VarChar(128)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2113.2" font-family="Arial" font-size="11.00">stripe_dispute_id</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2113.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2088" font-family="Arial" font-size="11.00">stripe_payment_intent_id</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2088" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2062.8" font-family="Arial" font-size="11.00">amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2062.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2037.6" font-family="Arial" font-size="11.00">currency</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2037.6" font-family="Arial" font-size="11.00">VarChar(3)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-2012.4" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-2012.4" font-family="Arial" font-size="11.00">credit_stripe_dispute_event_status</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1987.2" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-1987.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1962" font-family="Arial" font-size="11.00">processed_at</text>
+<text xml:space="preserve" text-anchor="start" x="169.19" y="-1962" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -466,32 +488,32 @@
 <g id="table_credit_stripe_refund_events" class="node">
 <title>credit_stripe_refund_events</title>
 <g id="a_table_credit_stripe_refund_events"><a xlink:title="credit_stripe_refund_events — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="2.14,-2027.8 2.14,-2307 344.05,-2307 344.05,-2027.8 2.14,-2027.8"/>
-<polygon fill="none" stroke="#94a3b8" points="2.14,-2027.8 2.14,-2307 344.05,-2307 344.05,-2027.8 2.14,-2027.8"/>
-<polygon fill="#fef3c7" stroke="none" points="3.14,-2280.8 3.14,-2306 343.05,-2306 343.05,-2280.8 3.14,-2280.8"/>
-<text xml:space="preserve" text-anchor="start" x="99.43" y="-2291.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_refund_events</text>
-<text xml:space="preserve" text-anchor="start" x="9.14" y="-2263.8" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2263.8" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2263.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="9.14" y="-2238.6" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2238.6" font-family="Arial" font-size="11.00">external_event_id</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2238.6" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2213.4" font-family="Arial" font-size="11.00">event_type</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2213.4" font-family="Arial" font-size="11.00">VarChar(128)</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2188.2" font-family="Arial" font-size="11.00">stripe_refund_id</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2188.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2163" font-family="Arial" font-size="11.00">stripe_payment_intent_id</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2163" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2137.8" font-family="Arial" font-size="11.00">amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2137.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2112.6" font-family="Arial" font-size="11.00">currency</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2112.6" font-family="Arial" font-size="11.00">VarChar(3)</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2087.4" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2087.4" font-family="Arial" font-size="11.00">credit_stripe_refund_event_status</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2062.2" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2062.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="36.42" y="-2037" font-family="Arial" font-size="11.00">processed_at</text>
-<text xml:space="preserve" text-anchor="start" x="171.33" y="-2037" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="2.14,-2256.8 2.14,-2536 344.05,-2536 344.05,-2256.8 2.14,-2256.8"/>
+<polygon fill="none" stroke="#94a3b8" points="2.14,-2256.8 2.14,-2536 344.05,-2536 344.05,-2256.8 2.14,-2256.8"/>
+<polygon fill="#fef3c7" stroke="none" points="3.14,-2509.8 3.14,-2535 343.05,-2535 343.05,-2509.8 3.14,-2509.8"/>
+<text xml:space="preserve" text-anchor="start" x="99.43" y="-2520.1" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_refund_events</text>
+<text xml:space="preserve" text-anchor="start" x="9.14" y="-2492.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2492.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2492.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="9.14" y="-2467.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2467.6" font-family="Arial" font-size="11.00">external_event_id</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2467.6" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2442.4" font-family="Arial" font-size="11.00">event_type</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2442.4" font-family="Arial" font-size="11.00">VarChar(128)</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2417.2" font-family="Arial" font-size="11.00">stripe_refund_id</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2417.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2392" font-family="Arial" font-size="11.00">stripe_payment_intent_id</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2392" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2366.8" font-family="Arial" font-size="11.00">amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2366.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2341.6" font-family="Arial" font-size="11.00">currency</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2341.6" font-family="Arial" font-size="11.00">VarChar(3)</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2316.4" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2316.4" font-family="Arial" font-size="11.00">credit_stripe_refund_event_status</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2291.2" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2291.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="36.42" y="-2266" font-family="Arial" font-size="11.00">processed_at</text>
+<text xml:space="preserve" text-anchor="start" x="171.33" y="-2266" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -499,27 +521,27 @@
 <g id="table_premium_kofi_link_challenges" class="node">
 <title>premium_kofi_link_challenges</title>
 <g id="a_table_premium_kofi_link_challenges"><a xlink:title="premium_kofi_link_challenges — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="508.94,-2434.6 508.94,-2638.2 710.78,-2638.2 710.78,-2434.6 508.94,-2434.6"/>
-<polygon fill="none" stroke="#94a3b8" points="508.94,-2434.6 508.94,-2638.2 710.78,-2638.2 710.78,-2434.6 508.94,-2434.6"/>
-<polygon fill="#fef3c7" stroke="none" points="509.94,-2612 509.94,-2637.2 709.78,-2637.2 709.78,-2612 509.94,-2612"/>
-<text xml:space="preserve" text-anchor="start" x="529.77" y="-2622.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_link_challenges</text>
-<text xml:space="preserve" text-anchor="start" x="515.94" y="-2595" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2595" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2595" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="515.94" y="-2569.8" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2569.8" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2569.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2544.6" font-family="Arial" font-size="11.00">email_digest</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2544.6" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="515.94" y="-2519.4" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2519.4" font-family="Arial" font-size="11.00">token_hash</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2519.4" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2494.2" font-family="Arial" font-size="11.00">expires_at</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2494.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2469" font-family="Arial" font-size="11.00">consumed_at</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2469" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="543.22" y="-2443.8" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="621.26" y="-2443.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="508.94,-557.6 508.94,-761.2 710.78,-761.2 710.78,-557.6 508.94,-557.6"/>
+<polygon fill="none" stroke="#94a3b8" points="508.94,-557.6 508.94,-761.2 710.78,-761.2 710.78,-557.6 508.94,-557.6"/>
+<polygon fill="#fef3c7" stroke="none" points="509.94,-735 509.94,-760.2 709.78,-760.2 709.78,-735 509.94,-735"/>
+<text xml:space="preserve" text-anchor="start" x="529.77" y="-745.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_link_challenges</text>
+<text xml:space="preserve" text-anchor="start" x="515.94" y="-718" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-718" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-718" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="515.94" y="-692.8" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-692.8" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-692.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-667.6" font-family="Arial" font-size="11.00">email_digest</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-667.6" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="515.94" y="-642.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-642.4" font-family="Arial" font-size="11.00">token_hash</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-642.4" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-617.2" font-family="Arial" font-size="11.00">expires_at</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-617.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-592" font-family="Arial" font-size="11.00">consumed_at</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-592" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="543.22" y="-566.8" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="621.26" y="-566.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -527,20 +549,20 @@
 <g id="table_premium_kofi_links" class="node">
 <title>premium_kofi_links</title>
 <g id="a_table_premium_kofi_links"><a xlink:title="premium_kofi_links — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="500.99,-2281.4 500.99,-2409.4 718.73,-2409.4 718.73,-2281.4 500.99,-2281.4"/>
-<polygon fill="none" stroke="#94a3b8" points="500.99,-2281.4 500.99,-2409.4 718.73,-2409.4 718.73,-2281.4 500.99,-2281.4"/>
-<polygon fill="#fef3c7" stroke="none" points="501.99,-2383.2 501.99,-2408.4 717.73,-2408.4 717.73,-2383.2 501.99,-2383.2"/>
-<text xml:space="preserve" text-anchor="start" x="558.2" y="-2393.5" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_links</text>
-<text xml:space="preserve" text-anchor="start" x="507.99" y="-2366.2" font-family="Arial" font-size="11.00">PK, FK</text>
-<text xml:space="preserve" text-anchor="start" x="554.83" y="-2366.2" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="635.33" y="-2366.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="507.99" y="-2341" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="554.83" y="-2341" font-family="Arial" font-size="11.00">email_digest</text>
-<text xml:space="preserve" text-anchor="start" x="635.33" y="-2341" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="554.83" y="-2315.8" font-family="Arial" font-size="11.00">grandfathered</text>
-<text xml:space="preserve" text-anchor="start" x="635.33" y="-2315.8" font-family="Arial" font-size="11.00">Boolean</text>
-<text xml:space="preserve" text-anchor="start" x="554.83" y="-2290.6" font-family="Arial" font-size="11.00">verified_at</text>
-<text xml:space="preserve" text-anchor="start" x="635.33" y="-2290.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="500.99,-2789.4 500.99,-2917.4 718.73,-2917.4 718.73,-2789.4 500.99,-2789.4"/>
+<polygon fill="none" stroke="#94a3b8" points="500.99,-2789.4 500.99,-2917.4 718.73,-2917.4 718.73,-2789.4 500.99,-2789.4"/>
+<polygon fill="#fef3c7" stroke="none" points="501.99,-2891.2 501.99,-2916.4 717.73,-2916.4 717.73,-2891.2 501.99,-2891.2"/>
+<text xml:space="preserve" text-anchor="start" x="558.2" y="-2901.5" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_links</text>
+<text xml:space="preserve" text-anchor="start" x="507.99" y="-2874.2" font-family="Arial" font-size="11.00">PK, FK</text>
+<text xml:space="preserve" text-anchor="start" x="554.83" y="-2874.2" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="635.33" y="-2874.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="507.99" y="-2849" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="554.83" y="-2849" font-family="Arial" font-size="11.00">email_digest</text>
+<text xml:space="preserve" text-anchor="start" x="635.33" y="-2849" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="554.83" y="-2823.8" font-family="Arial" font-size="11.00">grandfathered</text>
+<text xml:space="preserve" text-anchor="start" x="635.33" y="-2823.8" font-family="Arial" font-size="11.00">Boolean</text>
+<text xml:space="preserve" text-anchor="start" x="554.83" y="-2798.6" font-family="Arial" font-size="11.00">verified_at</text>
+<text xml:space="preserve" text-anchor="start" x="635.33" y="-2798.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -548,33 +570,65 @@
 <g id="table_premium_kofi_payments" class="node">
 <title>premium_kofi_payments</title>
 <g id="a_table_premium_kofi_payments"><a xlink:title="premium_kofi_payments — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="66.36,-2331.8 66.36,-2611 279.83,-2611 279.83,-2331.8 66.36,-2331.8"/>
-<polygon fill="none" stroke="#94a3b8" points="66.36,-2331.8 66.36,-2611 279.83,-2611 279.83,-2331.8 66.36,-2331.8"/>
-<polygon fill="#fef3c7" stroke="none" points="67.36,-2584.8 67.36,-2610 278.83,-2610 278.83,-2584.8 67.36,-2584.8"/>
-<text xml:space="preserve" text-anchor="start" x="108.29" y="-2595.1" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_payments</text>
-<text xml:space="preserve" text-anchor="start" x="73.36" y="-2567.8" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2567.8" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2567.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="73.36" y="-2542.6" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2542.6" font-family="Arial" font-size="11.00">message_id</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2542.6" font-family="Arial" font-size="11.00">VarChar(128)</text>
-<text xml:space="preserve" text-anchor="start" x="73.36" y="-2517.4" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2517.4" font-family="Arial" font-size="11.00">transaction_id</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2517.4" font-family="Arial" font-size="11.00">VarChar(128)</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2492.2" font-family="Arial" font-size="11.00">email_digest</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2492.2" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2467" font-family="Arial" font-size="11.00">paid_at</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2467" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2441.8" font-family="Arial" font-size="11.00">amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2441.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2416.6" font-family="Arial" font-size="11.00">currency</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2416.6" font-family="Arial" font-size="11.00">VarChar(3)</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2391.4" font-family="Arial" font-size="11.00">applied_user_id</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2391.4" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2366.2" font-family="Arial" font-size="11.00">applied_at</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2366.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="100.64" y="-2341" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="190.31" y="-2341" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="66.36,-2560.8 66.36,-2840 279.83,-2840 279.83,-2560.8 66.36,-2560.8"/>
+<polygon fill="none" stroke="#94a3b8" points="66.36,-2560.8 66.36,-2840 279.83,-2840 279.83,-2560.8 66.36,-2560.8"/>
+<polygon fill="#fef3c7" stroke="none" points="67.36,-2813.8 67.36,-2839 278.83,-2839 278.83,-2813.8 67.36,-2813.8"/>
+<text xml:space="preserve" text-anchor="start" x="108.29" y="-2824.1" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_payments</text>
+<text xml:space="preserve" text-anchor="start" x="73.36" y="-2796.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2796.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2796.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="73.36" y="-2771.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2771.6" font-family="Arial" font-size="11.00">message_id</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2771.6" font-family="Arial" font-size="11.00">VarChar(128)</text>
+<text xml:space="preserve" text-anchor="start" x="73.36" y="-2746.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2746.4" font-family="Arial" font-size="11.00">transaction_id</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2746.4" font-family="Arial" font-size="11.00">VarChar(128)</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2721.2" font-family="Arial" font-size="11.00">email_digest</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2721.2" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2696" font-family="Arial" font-size="11.00">paid_at</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2696" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2670.8" font-family="Arial" font-size="11.00">amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2670.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2645.6" font-family="Arial" font-size="11.00">currency</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2645.6" font-family="Arial" font-size="11.00">VarChar(3)</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2620.4" font-family="Arial" font-size="11.00">applied_user_id</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2620.4" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2595.2" font-family="Arial" font-size="11.00">applied_at</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2595.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="100.64" y="-2570" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="190.31" y="-2570" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+</a>
+</g>
+</g>
+<!-- premium_manual_changes -->
+<g id="table_premium_manual_changes" class="node">
+<title>premium_manual_changes</title>
+<g id="a_table_premium_manual_changes"><a xlink:title="premium_manual_changes — Billing &amp; premium">
+<polygon fill="white" stroke="none" points="512,-2510.4 512,-2764.4 707.72,-2764.4 707.72,-2510.4 512,-2510.4"/>
+<polygon fill="none" stroke="#94a3b8" points="512,-2510.4 512,-2764.4 707.72,-2764.4 707.72,-2510.4 512,-2510.4"/>
+<polygon fill="#fef3c7" stroke="none" points="513,-2738.2 513,-2763.4 706.72,-2763.4 706.72,-2738.2 513,-2738.2"/>
+<text xml:space="preserve" text-anchor="start" x="538.94" y="-2748.5" font-family="Arial" font-weight="bold" font-size="11.00">premium_manual_changes</text>
+<text xml:space="preserve" text-anchor="start" x="519" y="-2721.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2721.2" font-family="Arial" font-size="11.00">operation_id</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2721.2" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="519" y="-2696" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2696" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2696" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="519" y="-2670.8" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2670.8" font-family="Arial" font-size="11.00">actor_user_id</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2670.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2645.6" font-family="Arial" font-size="11.00">action</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2645.6" font-family="Arial" font-size="11.00">VarChar(16)</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2620.4" font-family="Arial" font-size="11.00">reason</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2620.4" font-family="Arial" font-size="11.00">VarChar(500)</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2595.2" font-family="Arial" font-size="11.00">request</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2595.2" font-family="Arial" font-size="11.00">Json</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2570" font-family="Arial" font-size="11.00">before</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2570" font-family="Arial" font-size="11.00">Json</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2544.8" font-family="Arial" font-size="11.00">after</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2544.8" font-family="Arial" font-size="11.00">Json</text>
+<text xml:space="preserve" text-anchor="start" x="545.67" y="-2519.6" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="624.32" y="-2519.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -582,30 +636,30 @@
 <g id="table_premium_memberships" class="node">
 <title>premium_memberships</title>
 <g id="a_table_premium_memberships"><a xlink:title="premium_memberships — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="486.01,-2028 486.01,-2256.8 733.7,-2256.8 733.7,-2028 486.01,-2028"/>
-<polygon fill="none" stroke="#94a3b8" points="486.01,-2028 486.01,-2256.8 733.7,-2256.8 733.7,-2028 486.01,-2028"/>
-<polygon fill="#fef3c7" stroke="none" points="487.01,-2230.6 487.01,-2255.8 732.7,-2255.8 732.7,-2230.6 487.01,-2230.6"/>
-<text xml:space="preserve" text-anchor="start" x="547.81" y="-2240.9" font-family="Arial" font-weight="bold" font-size="11.00">premium_memberships</text>
-<text xml:space="preserve" text-anchor="start" x="493.01" y="-2213.6" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2213.6" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2213.6" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="493.01" y="-2188.4" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2188.4" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2188.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="493.01" y="-2163.2" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2163.2" font-family="Arial" font-size="11.00">source</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2163.2" font-family="Arial" font-size="11.00">VarChar(32)</text>
-<text xml:space="preserve" text-anchor="start" x="493.01" y="-2138" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2138" font-family="Arial" font-size="11.00">external_reference</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2138" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2112.8" font-family="Arial" font-size="11.00">paid_through</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2112.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2087.6" font-family="Arial" font-size="11.00">revoked_at</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2087.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2062.4" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2062.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="540.46" y="-2037.2" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="644.19" y="-2037.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="486.01,-2257 486.01,-2485.8 733.7,-2485.8 733.7,-2257 486.01,-2257"/>
+<polygon fill="none" stroke="#94a3b8" points="486.01,-2257 486.01,-2485.8 733.7,-2485.8 733.7,-2257 486.01,-2257"/>
+<polygon fill="#fef3c7" stroke="none" points="487.01,-2459.6 487.01,-2484.8 732.7,-2484.8 732.7,-2459.6 487.01,-2459.6"/>
+<text xml:space="preserve" text-anchor="start" x="547.81" y="-2469.9" font-family="Arial" font-weight="bold" font-size="11.00">premium_memberships</text>
+<text xml:space="preserve" text-anchor="start" x="493.01" y="-2442.6" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2442.6" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2442.6" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="493.01" y="-2417.4" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2417.4" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2417.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="493.01" y="-2392.2" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2392.2" font-family="Arial" font-size="11.00">source</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2392.2" font-family="Arial" font-size="11.00">VarChar(32)</text>
+<text xml:space="preserve" text-anchor="start" x="493.01" y="-2367" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2367" font-family="Arial" font-size="11.00">external_reference</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2367" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2341.8" font-family="Arial" font-size="11.00">paid_through</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2341.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2316.6" font-family="Arial" font-size="11.00">revoked_at</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2316.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2291.4" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2291.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="540.46" y="-2266.2" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="644.19" y="-2266.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -613,20 +667,20 @@
 <g id="table_premium_stripe_allowances" class="node">
 <title>premium_stripe_allowances</title>
 <g id="a_table_premium_stripe_allowances"><a xlink:title="premium_stripe_allowances — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="54.75,-962.4 54.75,-1090.4 291.44,-1090.4 291.44,-962.4 54.75,-962.4"/>
-<polygon fill="none" stroke="#94a3b8" points="54.75,-962.4 54.75,-1090.4 291.44,-1090.4 291.44,-962.4 54.75,-962.4"/>
-<polygon fill="#fef3c7" stroke="none" points="55.75,-1064.2 55.75,-1089.4 290.44,-1089.4 290.44,-1064.2 55.75,-1064.2"/>
-<text xml:space="preserve" text-anchor="start" x="99.42" y="-1074.5" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_allowances</text>
-<text xml:space="preserve" text-anchor="start" x="61.75" y="-1047.2" font-family="Arial" font-size="11.00">PK, FK</text>
-<text xml:space="preserve" text-anchor="start" x="108.59" y="-1047.2" font-family="Arial" font-size="11.00">invoice_id</text>
-<text xml:space="preserve" text-anchor="start" x="201.92" y="-1047.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="61.75" y="-1022" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="108.59" y="-1022" font-family="Arial" font-size="11.00">allowance_index</text>
-<text xml:space="preserve" text-anchor="start" x="201.92" y="-1022" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="108.59" y="-996.8" font-family="Arial" font-size="11.00">due_at</text>
-<text xml:space="preserve" text-anchor="start" x="201.92" y="-996.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="108.59" y="-971.6" font-family="Arial" font-size="11.00">granted_at</text>
-<text xml:space="preserve" text-anchor="start" x="201.92" y="-971.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="54.75,-1191.4 54.75,-1319.4 291.44,-1319.4 291.44,-1191.4 54.75,-1191.4"/>
+<polygon fill="none" stroke="#94a3b8" points="54.75,-1191.4 54.75,-1319.4 291.44,-1319.4 291.44,-1191.4 54.75,-1191.4"/>
+<polygon fill="#fef3c7" stroke="none" points="55.75,-1293.2 55.75,-1318.4 290.44,-1318.4 290.44,-1293.2 55.75,-1293.2"/>
+<text xml:space="preserve" text-anchor="start" x="99.42" y="-1303.5" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_allowances</text>
+<text xml:space="preserve" text-anchor="start" x="61.75" y="-1276.2" font-family="Arial" font-size="11.00">PK, FK</text>
+<text xml:space="preserve" text-anchor="start" x="108.59" y="-1276.2" font-family="Arial" font-size="11.00">invoice_id</text>
+<text xml:space="preserve" text-anchor="start" x="201.92" y="-1276.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="61.75" y="-1251" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="108.59" y="-1251" font-family="Arial" font-size="11.00">allowance_index</text>
+<text xml:space="preserve" text-anchor="start" x="201.92" y="-1251" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="108.59" y="-1225.8" font-family="Arial" font-size="11.00">due_at</text>
+<text xml:space="preserve" text-anchor="start" x="201.92" y="-1225.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="108.59" y="-1200.6" font-family="Arial" font-size="11.00">granted_at</text>
+<text xml:space="preserve" text-anchor="start" x="201.92" y="-1200.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -634,23 +688,23 @@
 <g id="table_premium_stripe_checkouts" class="node">
 <title>premium_stripe_checkouts</title>
 <g id="a_table_premium_stripe_checkouts"><a xlink:title="premium_stripe_checkouts — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="509.25,-1849.8 509.25,-2003 710.47,-2003 710.47,-1849.8 509.25,-1849.8"/>
-<polygon fill="none" stroke="#94a3b8" points="509.25,-1849.8 509.25,-2003 710.47,-2003 710.47,-1849.8 509.25,-1849.8"/>
-<polygon fill="#fef3c7" stroke="none" points="510.25,-1976.8 510.25,-2002 709.47,-2002 709.47,-1976.8 510.25,-1976.8"/>
-<text xml:space="preserve" text-anchor="start" x="538.33" y="-1987.1" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_checkouts</text>
-<text xml:space="preserve" text-anchor="start" x="516.25" y="-1959.8" font-family="Arial" font-size="11.00">PK, FK</text>
-<text xml:space="preserve" text-anchor="start" x="563.09" y="-1959.8" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="627.07" y="-1959.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="516.25" y="-1934.6" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="563.09" y="-1934.6" font-family="Arial" font-size="11.00">attempt_id</text>
-<text xml:space="preserve" text-anchor="start" x="627.07" y="-1934.6" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="563.09" y="-1909.4" font-family="Arial" font-size="11.00">params</text>
-<text xml:space="preserve" text-anchor="start" x="627.07" y="-1909.4" font-family="Arial" font-size="11.00">Json</text>
-<text xml:space="preserve" text-anchor="start" x="516.25" y="-1884.2" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="563.09" y="-1884.2" font-family="Arial" font-size="11.00">session_id</text>
-<text xml:space="preserve" text-anchor="start" x="627.07" y="-1884.2" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="563.09" y="-1859" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="627.07" y="-1859" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="509.25,-2078.8 509.25,-2232 710.47,-2232 710.47,-2078.8 509.25,-2078.8"/>
+<polygon fill="none" stroke="#94a3b8" points="509.25,-2078.8 509.25,-2232 710.47,-2232 710.47,-2078.8 509.25,-2078.8"/>
+<polygon fill="#fef3c7" stroke="none" points="510.25,-2205.8 510.25,-2231 709.47,-2231 709.47,-2205.8 510.25,-2205.8"/>
+<text xml:space="preserve" text-anchor="start" x="538.33" y="-2216.1" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_checkouts</text>
+<text xml:space="preserve" text-anchor="start" x="516.25" y="-2188.8" font-family="Arial" font-size="11.00">PK, FK</text>
+<text xml:space="preserve" text-anchor="start" x="563.09" y="-2188.8" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="627.07" y="-2188.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="516.25" y="-2163.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="563.09" y="-2163.6" font-family="Arial" font-size="11.00">attempt_id</text>
+<text xml:space="preserve" text-anchor="start" x="627.07" y="-2163.6" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="563.09" y="-2138.4" font-family="Arial" font-size="11.00">params</text>
+<text xml:space="preserve" text-anchor="start" x="627.07" y="-2138.4" font-family="Arial" font-size="11.00">Json</text>
+<text xml:space="preserve" text-anchor="start" x="516.25" y="-2113.2" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="563.09" y="-2113.2" font-family="Arial" font-size="11.00">session_id</text>
+<text xml:space="preserve" text-anchor="start" x="627.07" y="-2113.2" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="563.09" y="-2088" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="627.07" y="-2088" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -658,34 +712,34 @@
 <g id="table_premium_stripe_invoices" class="node">
 <title>premium_stripe_invoices</title>
 <g id="a_table_premium_stripe_invoices"><a xlink:title="premium_stripe_invoices — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="482.94,-786.2 482.94,-1090.6 736.77,-1090.6 736.77,-786.2 482.94,-786.2"/>
-<polygon fill="none" stroke="#94a3b8" points="482.94,-786.2 482.94,-1090.6 736.77,-1090.6 736.77,-786.2 482.94,-786.2"/>
-<polygon fill="#fef3c7" stroke="none" points="483.94,-1064.4 483.94,-1089.6 735.77,-1089.6 735.77,-1064.4 483.94,-1064.4"/>
-<text xml:space="preserve" text-anchor="start" x="543.53" y="-1074.7" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_invoices</text>
-<text xml:space="preserve" text-anchor="start" x="489.94" y="-1047.4" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-1047.4" font-family="Arial" font-size="11.00">invoice_id</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-1047.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="489.94" y="-1022.2" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-1022.2" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-1022.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-997" font-family="Arial" font-size="11.00">subscription_id</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-997" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-971.8" font-family="Arial" font-size="11.00">paid_at</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-971.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-946.6" font-family="Arial" font-size="11.00">paid_through</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-946.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-921.4" font-family="Arial" font-size="11.00">amount_paid_cents</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-921.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-896.2" font-family="Arial" font-size="11.00">refunded_amount_cents</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-896.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-871" font-family="Arial" font-size="11.00">billing_interval</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-871" font-family="Arial" font-size="11.00">VarChar(8)</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-845.8" font-family="Arial" font-size="11.00">granted_credits</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-845.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-820.6" font-family="Arial" font-size="11.00">allowances_stopped_at</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-820.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
-<text xml:space="preserve" text-anchor="start" x="516.62" y="-795.4" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="647.26" y="-795.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="482.94,-1015.2 482.94,-1319.6 736.77,-1319.6 736.77,-1015.2 482.94,-1015.2"/>
+<polygon fill="none" stroke="#94a3b8" points="482.94,-1015.2 482.94,-1319.6 736.77,-1319.6 736.77,-1015.2 482.94,-1015.2"/>
+<polygon fill="#fef3c7" stroke="none" points="483.94,-1293.4 483.94,-1318.6 735.77,-1318.6 735.77,-1293.4 483.94,-1293.4"/>
+<text xml:space="preserve" text-anchor="start" x="543.53" y="-1303.7" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_invoices</text>
+<text xml:space="preserve" text-anchor="start" x="489.94" y="-1276.4" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1276.4" font-family="Arial" font-size="11.00">invoice_id</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1276.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="489.94" y="-1251.2" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1251.2" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1251.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1226" font-family="Arial" font-size="11.00">subscription_id</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1226" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1200.8" font-family="Arial" font-size="11.00">paid_at</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1200.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1175.6" font-family="Arial" font-size="11.00">paid_through</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1175.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1150.4" font-family="Arial" font-size="11.00">amount_paid_cents</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1150.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1125.2" font-family="Arial" font-size="11.00">refunded_amount_cents</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1125.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1100" font-family="Arial" font-size="11.00">billing_interval</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1100" font-family="Arial" font-size="11.00">VarChar(8)</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1074.8" font-family="Arial" font-size="11.00">granted_credits</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1074.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1049.6" font-family="Arial" font-size="11.00">allowances_stopped_at</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1049.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<text xml:space="preserve" text-anchor="start" x="516.62" y="-1024.4" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="647.26" y="-1024.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -693,16 +747,16 @@
 <g id="table_premium_stripe_payments" class="node">
 <title>premium_stripe_payments</title>
 <g id="a_table_premium_stripe_payments"><a xlink:title="premium_stripe_payments — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="68.49,-859.6 68.49,-937.2 277.7,-937.2 277.7,-859.6 68.49,-859.6"/>
-<polygon fill="none" stroke="#94a3b8" points="68.49,-859.6 68.49,-937.2 277.7,-937.2 277.7,-859.6 68.49,-859.6"/>
-<polygon fill="#fef3c7" stroke="none" points="69.49,-911 69.49,-936.2 276.7,-936.2 276.7,-911 69.49,-911"/>
-<text xml:space="preserve" text-anchor="start" x="103.1" y="-921.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_payments</text>
-<text xml:space="preserve" text-anchor="start" x="75.49" y="-894" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="102.16" y="-894" font-family="Arial" font-size="11.00">payment_intent_id</text>
-<text xml:space="preserve" text-anchor="start" x="204.06" y="-894" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="75.49" y="-868.8" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="102.16" y="-868.8" font-family="Arial" font-size="11.00">invoice_id</text>
-<text xml:space="preserve" text-anchor="start" x="204.06" y="-868.8" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<polygon fill="white" stroke="none" points="68.49,-1088.6 68.49,-1166.2 277.7,-1166.2 277.7,-1088.6 68.49,-1088.6"/>
+<polygon fill="none" stroke="#94a3b8" points="68.49,-1088.6 68.49,-1166.2 277.7,-1166.2 277.7,-1088.6 68.49,-1088.6"/>
+<polygon fill="#fef3c7" stroke="none" points="69.49,-1140 69.49,-1165.2 276.7,-1165.2 276.7,-1140 69.49,-1140"/>
+<text xml:space="preserve" text-anchor="start" x="103.1" y="-1150.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_payments</text>
+<text xml:space="preserve" text-anchor="start" x="75.49" y="-1123" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="102.16" y="-1123" font-family="Arial" font-size="11.00">payment_intent_id</text>
+<text xml:space="preserve" text-anchor="start" x="204.06" y="-1123" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="75.49" y="-1097.8" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="102.16" y="-1097.8" font-family="Arial" font-size="11.00">invoice_id</text>
+<text xml:space="preserve" text-anchor="start" x="204.06" y="-1097.8" font-family="Arial" font-size="11.00">VarChar(255)</text>
 </a>
 </g>
 </g>
@@ -710,29 +764,29 @@
 <g id="table_premium_stripe_subscriptions" class="node">
 <title>premium_stripe_subscriptions</title>
 <g id="a_table_premium_stripe_subscriptions"><a xlink:title="premium_stripe_subscriptions — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="481.11,-1166 481.11,-1394.8 738.61,-1394.8 738.61,-1166 481.11,-1166"/>
-<polygon fill="none" stroke="#94a3b8" points="481.11,-1166 481.11,-1394.8 738.61,-1394.8 738.61,-1166 481.11,-1166"/>
-<polygon fill="#fef3c7" stroke="none" points="482.11,-1368.6 482.11,-1393.8 737.61,-1393.8 737.61,-1368.6 482.11,-1368.6"/>
-<text xml:space="preserve" text-anchor="start" x="529.47" y="-1378.9" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_subscriptions</text>
-<text xml:space="preserve" text-anchor="start" x="488.11" y="-1351.6" font-family="Arial" font-size="11.00">PK, FK</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1351.6" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1351.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="488.11" y="-1326.4" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1326.4" font-family="Arial" font-size="11.00">customer_id</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1326.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="488.11" y="-1301.2" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1301.2" font-family="Arial" font-size="11.00">subscription_id</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1301.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1276" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1276" font-family="Arial" font-size="11.00">VarChar(32)</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1250.8" font-family="Arial" font-size="11.00">cancel_at_period_end</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1250.8" font-family="Arial" font-size="11.00">Boolean</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1225.6" font-family="Arial" font-size="11.00">scheduled_interval</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1225.6" font-family="Arial" font-size="11.00">VarChar(8)?</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1200.4" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1200.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="534.95" y="-1175.2" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="655.21" y="-1175.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="481.11,-1395 481.11,-1623.8 738.61,-1623.8 738.61,-1395 481.11,-1395"/>
+<polygon fill="none" stroke="#94a3b8" points="481.11,-1395 481.11,-1623.8 738.61,-1623.8 738.61,-1395 481.11,-1395"/>
+<polygon fill="#fef3c7" stroke="none" points="482.11,-1597.6 482.11,-1622.8 737.61,-1622.8 737.61,-1597.6 482.11,-1597.6"/>
+<text xml:space="preserve" text-anchor="start" x="529.47" y="-1607.9" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_subscriptions</text>
+<text xml:space="preserve" text-anchor="start" x="488.11" y="-1580.6" font-family="Arial" font-size="11.00">PK, FK</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1580.6" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1580.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="488.11" y="-1555.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1555.4" font-family="Arial" font-size="11.00">customer_id</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1555.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="488.11" y="-1530.2" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1530.2" font-family="Arial" font-size="11.00">subscription_id</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1530.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1505" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1505" font-family="Arial" font-size="11.00">VarChar(32)</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1479.8" font-family="Arial" font-size="11.00">cancel_at_period_end</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1479.8" font-family="Arial" font-size="11.00">Boolean</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1454.6" font-family="Arial" font-size="11.00">scheduled_interval</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1454.6" font-family="Arial" font-size="11.00">VarChar(8)?</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1429.4" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1429.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="534.95" y="-1404.2" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="655.21" y="-1404.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -740,14 +794,14 @@
 <g id="table_users" class="node">
 <title>users</title>
 <g id="a_table_users"><a xlink:title="users — Identity, authentication &amp; MCP (related table; keys only)">
-<polygon fill="white" stroke="none" points="873.53,-1747.2 873.53,-1799.6 986.57,-1799.6 986.57,-1747.2 873.53,-1747.2"/>
-<polygon fill="none" stroke="#94a3b8" points="873.53,-1747.2 873.53,-1799.6 986.57,-1799.6 986.57,-1747.2 873.53,-1747.2"/>
-<polygon fill="#ffe4e6" stroke="none" points="874.53,-1773.4 874.53,-1798.6 985.57,-1798.6 985.57,-1773.4 874.53,-1773.4"/>
-<text xml:space="preserve" text-anchor="start" x="880.53" y="-1783.7" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
-<text xml:space="preserve" text-anchor="start" x="909.88" y="-1783.7" font-family="Arial" font-size="11.00"> (related keys)</text>
-<text xml:space="preserve" text-anchor="start" x="880.53" y="-1756.4" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="920.39" y="-1756.4" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="954.15" y="-1756.4" font-family="Arial" font-size="11.00">Int</text>
+<polygon fill="white" stroke="none" points="873.53,-1976.2 873.53,-2028.6 986.57,-2028.6 986.57,-1976.2 873.53,-1976.2"/>
+<polygon fill="none" stroke="#94a3b8" points="873.53,-1976.2 873.53,-2028.6 986.57,-2028.6 986.57,-1976.2 873.53,-1976.2"/>
+<polygon fill="#ffe4e6" stroke="none" points="874.53,-2002.4 874.53,-2027.6 985.57,-2027.6 985.57,-2002.4 874.53,-2002.4"/>
+<text xml:space="preserve" text-anchor="start" x="880.53" y="-2012.7" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
+<text xml:space="preserve" text-anchor="start" x="909.88" y="-2012.7" font-family="Arial" font-size="11.00"> (related keys)</text>
+<text xml:space="preserve" text-anchor="start" x="880.53" y="-1985.4" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="920.39" y="-1985.4" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="954.15" y="-1985.4" font-family="Arial" font-size="11.00">Int</text>
 </a>
 </g>
 </g>
