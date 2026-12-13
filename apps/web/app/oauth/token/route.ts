@@ -3,6 +3,7 @@ import {
   exchangeAuthorizationCode,
   exchangeRefreshToken,
   OAuthRequestError,
+  requestedMcpResource,
 } from "@/lib/mcp/oauth";
 
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
   const form = new URLSearchParams(body);
   const grant = form.get("grant_type");
   const clientId = form.get("client_id") ?? "";
-  const resource = form.get("resource") ?? "";
+  const resource = requestedMcpResource(form.get("resource"));
   if (!clientId || clientId.length > 128) return errorResponse("invalid_client", 401);
   try {
     const tokens = grant === "authorization_code"
