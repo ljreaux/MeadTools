@@ -33,6 +33,10 @@ import { Chips, Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
+import { useAllBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
+import { brewListSyncState, outboxRecordsByBrew } from "@/outbox/list-sync-state";
+import { effectiveStage } from "@/outbox/stage-change";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
 const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
@@ -60,7 +64,17 @@ const ALL = "all";
 const NO_RECIPE = "none";
 
 export default function BrewsScreen() {
+  const { mode } = useSplitLayout();
+  const { t } = useTranslation();
+  // Beside the list, the stack's first screen is the empty detail pane.
+  if (mode === "split") return <SplitPlaceholder message={t("mobileBrews.splitPlaceholder")} />;
+  return <BrewList />;
+}
+
+/** The brew list, as its own screen or in the list pane beside a brew. */
+export function BrewList({ selectedId }: { selectedId?: string }) {
   const contentWidth = useScrollContentWidth("wide", spacing.lg);
+  const { mode, open } = useSplitLayout();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -81,6 +95,14 @@ export default function BrewsScreen() {
   const allBrews = useMemo(
     () => (isSessionError ? [] : (brewsQuery.data ?? [])),
     [brewsQuery.data, isSessionError]
+  );
+
+  // Beside an open brew, rows also show queued entries, so a change made
+  // offline in the detail pane shows up in the list too.
+  const outboxRecords = useAllBrewEntryOutboxRecords();
+  const recordsByBrew = useMemo(
+    () => (mode === "split" ? outboxRecordsByBrew(outboxRecords) : null),
+    [mode, outboxRecords]
   );
 
   const [status, setStatus] = useState<BrewListStatus>("active");
@@ -317,20 +339,24 @@ export default function BrewsScreen() {
   function renderBrew({ item: brew }: { item: BrewViewListItem }) {
     const name = brew.name?.trim() || brew.recipe_name || t("mobileBrews.untitled");
     const volume = brew.current_volume_liters;
+    const records = recordsByBrew?.get(brew.id);
+    const shownStage = records ? effectiveStage(brew.stage, records) : brew.stage;
+    const syncState = records ? brewListSyncState(records) : null;
 
     return (
       // A style function on a Pressable inside <Link asChild> is dropped, so
       // navigate directly to keep the card style and press feedback.
       <Pressable
         accessibilityRole="link"
-        onPress={() => router.push({ pathname: "/brews/[id]", params: { id: brew.id } })}
-        style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+        accessibilityState={{ selected: brew.id === selectedId }}
+        onPress={() => open({ pathname: "/brews/[id]", params: { id: brew.id } })}
+        style={({ pressed }) => [styles.card, brew.id === selectedId && styles.cardSelected, pressed && styles.cardPressed]}
       >
         <View style={[styles.cardHeading, stackHeading && styles.cardHeadingStacked]}>
           <Text numberOfLines={2} style={styles.brewName}>
             {name}
           </Text>
-          <Text style={styles.stage}>{t(`brewStage.${brew.stage}`)}</Text>
+          <Text style={styles.stage}>{t(`brewStage.${shownStage}`)}</Text>
         </View>
         {brew.recipe_name && brew.recipe_name !== name ? (
           <Text numberOfLines={1} style={styles.detailText}>
@@ -360,6 +386,17 @@ export default function BrewsScreen() {
             {t("mobileBrews.entries", { count: brew.entry_count })}
           </Text>
         </View>
+        {syncState ? (
+          <Text
+            style={[
+              styles.detailText,
+              syncState.tone === "warning" && styles.syncWarning,
+              syncState.tone === "error" && styles.syncError
+            ]}
+          >
+            {t(`mobileBrews.${syncState.message}`)}
+          </Text>
+        ) : null}
       </Pressable>
     );
   }
@@ -473,6 +510,10 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.sm,
       padding: spacing.lg
     },
+    // Same outer size as a card: the thicker border takes from the padding.
+    syncWarning: { color: colors.warning },
+    syncError: { color: colors.error },
+    cardSelected: { borderColor: colors.accent, borderWidth: 2, padding: spacing.lg - 1 },
     cardPressed: { opacity: 0.7 },
     cardHeading: {
       alignItems: "flex-start",
