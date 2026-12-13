@@ -72,9 +72,9 @@ export default function BrewsScreen() {
 }
 
 /** The brew list, as its own screen or in the list pane beside a brew. */
-export function BrewList({ selectedId }: { selectedId?: string }) {
+export function BrewList() {
   const contentWidth = useScrollContentWidth("wide", spacing.lg);
-  const { mode, open } = useSplitLayout();
+  const { mode, open, selectedId } = useSplitLayout();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
