@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { WINDOW_CLASS_BREAKPOINTS, windowClassFor } from "../src/layout/window-class";
+import {
+  splitLayoutModeFor,
+  splitListPaneWidth,
+  WINDOW_CLASS_BREAKPOINTS,
+  windowClassFor
+} from "../src/layout/window-class";
 
 test("phone-width windows are compact", () => {
   for (const width of [320, 375, 393, 402, 430, 440, 599]) {
@@ -25,4 +30,17 @@ test("expanded starts at 840", () => {
 test("an unmeasured window is compact", () => {
   assert.equal(windowClassFor(0), "compact");
   assert.equal(windowClassFor(Number.NaN), "compact");
+});
+
+test("only expanded windows split a list from its detail", () => {
+  assert.equal(splitLayoutModeFor("compact"), "stack");
+  assert.equal(splitLayoutModeFor("medium"), "stack");
+  assert.equal(splitLayoutModeFor("expanded"), "split");
+});
+
+test("the list pane stays between a phone's width and a readable list", () => {
+  assert.equal(splitListPaneWidth(840), 320);
+  assert.equal(splitListPaneWidth(1032), 351);
+  assert.equal(splitListPaneWidth(1376), 420);
+  assert.equal(splitListPaneWidth(2560), 420);
 });
