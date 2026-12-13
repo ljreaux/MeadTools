@@ -6,7 +6,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import prisma from "@/lib/prisma";
 import { getPremiumAccessStatus } from "@/lib/db/premium-access";
 import { isMcpRolloutEnabled } from "@/lib/mcp/access";
-import { MCP_SCOPE, mcpOrigin, mcpResource } from "@/lib/mcp/metadata";
+import { MCP_SCOPES, mcpOrigin, mcpResource } from "@/lib/mcp/metadata";
 import { isAllowedMcpRedirect } from "@/lib/mcp/redirect-uri";
 import { parseMcpClientRegistration } from "@/lib/mcp/client-registration";
 import { isAllowedMcpOAuthState } from "@/lib/mcp/oauth-state";
@@ -23,6 +23,25 @@ export class OAuthRequestError extends Error {
 
 export function oauthHash(value: string) {
   return createHash("sha256").update(value).digest("hex");
+}
+
+/**
+ * RFC 8707 lets an authorization server apply a default when a client omits
+ * `resource`. MeadTools protects exactly one resource, so an omitted or empty
+ * value means it; any other explicit value is still rejected by callers.
+ * OpenAI's plugin portal omits `resource` on its OAuth requests.
+ */
+export function requestedMcpResource(value: string | null): string {
+  return value ? value : mcpResource();
+}
+
+/**
+ * A client that omits `scope` requests every advertised scope (as MCP clients
+ * do from `scopes_supported`). Consent still defaults to basic access and only
+ * the user's explicit choice grants account reads.
+ */
+export function requestedMcpScope(value: string | null): string | null {
+  return normalizeMcpScope(value ?? MCP_SCOPES.join(" "));
 }
 
 function randomToken(prefix: string) {
@@ -105,8 +124,8 @@ export async function validateAuthorizationRequest(params: URLSearchParams, user
   const clientId = params.get("client_id") ?? "";
   const redirectUri = params.get("redirect_uri") ?? "";
   const codeChallenge = params.get("code_challenge") ?? "";
-  const resource = params.get("resource") ?? "";
-  const scope = normalizeMcpScope(params.get("scope") ?? MCP_SCOPE);
+  const resource = requestedMcpResource(params.get("resource"));
+  const scope = requestedMcpScope(params.get("scope"));
   const state = params.get("state") ?? "";
   if (
     params.get("response_type") !== "code" ||
