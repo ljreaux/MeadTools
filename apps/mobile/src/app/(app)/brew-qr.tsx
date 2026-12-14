@@ -3,7 +3,7 @@ import { File, Paths } from "expo-file-system";
 import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import type Svg from "react-native-svg";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { MeadToolsApiError } from "@meadtools/api-client";
 import { generateOwnedBrewQr, type BrewQrResult } from "@meadtools/brew-domain/qr";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";

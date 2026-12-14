@@ -1,11 +1,12 @@
 import { router, Stack, useNavigation } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useCatalog } from "@/catalogs/use-catalog";
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { InitialDetailsSection, ResultsSection } from "@/recipes/builder-sections";
 import { AdditivesSection, NotesSection, StabilizersSection } from "@/recipes/builder-extras";

@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { readScan, scanFailure, scanOrigins } from "@/brews/brew-qr-logic";
+import { Pressable } from "@/components/pressable";
 import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";

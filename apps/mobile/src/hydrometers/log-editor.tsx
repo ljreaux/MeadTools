@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
   HydrometerLogResponse,
@@ -14,6 +14,7 @@ import {
   Segmented
 } from "@/components/calculator-ui";
 import { DateTimeField } from "@/components/date-time-field";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { logDraft, logNumberFields, parseLogDraft } from "./log-draft";
 

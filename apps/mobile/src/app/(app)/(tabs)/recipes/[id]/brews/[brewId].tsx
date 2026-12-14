@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { PublicBrewDetailResponse } from "@meadtools/api-contract/contracts";
@@ -17,6 +17,7 @@ import { BrewTabs, type BrewTab } from "@/brews/brew-detail-ui";
 import { BrewCover, BrewPhotos } from "@/brews/brew-photos";
 import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summary";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
+import { Pressable } from "@/components/pressable";
 import { PublicBrewCosts } from "@/components/recipe-costs";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";

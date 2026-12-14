@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, type Href } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, type TextStyle, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, type TextStyle, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -8,6 +8,7 @@ import type { HydrometerDeviceResponse } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { HydrometerDeviceManagement } from "./device-management";
 import { HydrometerDeviceActions } from "./device-actions";

@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import {
-  ActivityIndicator, Alert, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  useWindowDimensions, type ScrollViewProps
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+  type ScrollViewProps
 } from "react-native";
 import { SafeAreaView as NativeSafeAreaView } from "react-native-screens/experimental";
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 import { useTranslation } from "react-i18next";
+import { Pressable } from "@/components/pressable";
 import { CommentMarkdown } from "@/recipes/comment-markdown-view";
 import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
 import { citationWebUrl } from "./conversation-data";

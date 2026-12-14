@@ -4,7 +4,6 @@ import { router } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -31,6 +30,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 
 import { Chips, Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";

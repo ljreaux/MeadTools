@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { RecipeSource } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
+import { Pressable } from "@/components/pressable";
 import { Mug } from "@/components/rating-mugs";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";

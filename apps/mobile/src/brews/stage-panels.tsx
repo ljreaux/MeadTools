@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { type ReactNode, useMemo, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { BrewResponse } from "@meadtools/api-contract";
@@ -10,6 +10,7 @@ import { stageMoveDecision, trackerStage } from "@meadtools/brew-domain/stage-fl
 import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 import { roundAmountText } from "./display-amount";

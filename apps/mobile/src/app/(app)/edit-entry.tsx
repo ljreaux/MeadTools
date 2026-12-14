@@ -4,7 +4,6 @@ import { type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -25,6 +24,7 @@ import {
   needsStockReview,
   type EditFields
 } from "@/entries/entry-edit";
+import { Pressable } from "@/components/pressable";
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";

@@ -5,8 +5,16 @@ import { openURL } from "expo-linking";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator, Alert, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, Switch,
-  Text, TextInput, View
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -17,6 +25,7 @@ import {
 } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { webPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockLinkRow } from "@/inventory/stock-ui";

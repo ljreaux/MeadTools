@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { DatePickerDialog, Host, TimePickerDialog } from "@expo/ui/jetpack-compose";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { pickerDayFor, withPickedDay, withPickedTime } from "@/brews/date-part";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 export type DateTimeFieldProps = {

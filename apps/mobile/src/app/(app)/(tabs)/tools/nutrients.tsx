@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
@@ -15,6 +15,7 @@ import {
   YanResult,
   YeastFields
 } from "@/components/nutrient-sections";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useNutrientCalculator } from "@/tools/use-nutrient-calculator";
 

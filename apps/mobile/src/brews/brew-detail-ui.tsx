@@ -1,11 +1,12 @@
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 type SymbolName = SymbolViewProps["name"];

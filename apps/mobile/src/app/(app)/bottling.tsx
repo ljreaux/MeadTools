@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextStyle, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, type TextStyle, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -21,6 +21,7 @@ import {
   BottlingReviewError, buildBottlingSelection, buildPackaging, emptyBottle, initialPackagingDraft,
   packagingStockReview, wholeCount, type BottleDraft, type PackagingDraft, type PackagingPayload
 } from "@/entries/bottling";
+import { Pressable } from "@/components/pressable";
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";

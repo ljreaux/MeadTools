@@ -1,13 +1,14 @@
 import { randomUUID } from "expo-crypto";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, Switch } from "react-native";
+import { Switch } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { InventoryOrganizationResponse, UpdateInventoryStorageRequestBody } from "@meadtools/api-contract";
 import { validateAllocationTotal } from "@meadtools/inventory-domain";
 
 import { CalculatorField, CalculatorScreen, Chips, Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { CollectionGate, CollectionSave, useBottleLabel } from "@/inventory/collection-ui";
 import { StockButton, StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { StorageEditor, StorageHistory } from "@/inventory/storage-editor";

@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { listedRecipeGravities } from "@meadtools/core/recipe";
 import { spacing } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { RatingMugs, ratingSummaryLabel } from "@/components/rating-mugs";
 import { RecipeCoverThumbnail } from "@/components/recipe-cover-thumbnail";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";

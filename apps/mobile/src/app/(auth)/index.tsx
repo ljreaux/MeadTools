@@ -3,7 +3,6 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -20,6 +19,7 @@ import {
   typography
 } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { isGoogleAuthConfigured } from "@/config/google-auth";

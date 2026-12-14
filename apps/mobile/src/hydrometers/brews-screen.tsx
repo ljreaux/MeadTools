@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -21,6 +20,7 @@ import {
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { isConnectionError } from "@/api/errors";
 import { CalculatorSwitch, Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";

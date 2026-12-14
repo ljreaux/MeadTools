@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   FlatList,
   Modal,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -18,6 +17,7 @@ import {
 } from "@meadtools/brew-domain/hydrometer-lifecycle";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 

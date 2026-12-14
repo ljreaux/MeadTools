@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -13,6 +13,7 @@ import {
 import { parseNumber } from "@meadtools/core/numeric";
 import type { RecipeDataV2 } from "@meadtools/schemas";
 
+import { Pressable } from "@/components/pressable";
 import { RecipeRow, RecipeSection, useRecipeStyles } from "@/components/recipe-view";
 import { formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
 

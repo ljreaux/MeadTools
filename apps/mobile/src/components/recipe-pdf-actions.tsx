@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
 import { useNavigation } from "expo-router";
-import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { radii, spacing } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient } from "@/providers/app-providers";
 

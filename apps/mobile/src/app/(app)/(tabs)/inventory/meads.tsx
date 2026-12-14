@@ -1,6 +1,6 @@
 import { Stack, useFocusEffect } from "expo-router";
 import { memo, useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { FinishedMeadOverviewResponse } from "@meadtools/api-contract";
@@ -8,6 +8,7 @@ import { spacing, typography } from "@meadtools/design-tokens";
 import { finishedMeadTotals } from "@meadtools/inventory-domain";
 
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { CollectionGate, useBottleLabel } from "@/inventory/collection-ui";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";

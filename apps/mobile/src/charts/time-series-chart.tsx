@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import type { ChartSample } from "@meadtools/brew-domain/hydrometer";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { legendLabel, overlayChartGeometry } from "./chart-geometry";
 

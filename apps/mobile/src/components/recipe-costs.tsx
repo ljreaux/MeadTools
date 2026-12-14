@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { InventoryCostSummary, PublicCostSummary } from "@meadtools/api-contract/contracts";
 import { VOLUME_TO_L } from "@meadtools/core/recipe";
 
+import { Pressable } from "@/components/pressable";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
 

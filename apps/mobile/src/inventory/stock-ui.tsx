@@ -1,8 +1,9 @@
 import type { ReactNode, Ref } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from "react-native";
+import { StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from "react-native";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 export function useStockStyles() {

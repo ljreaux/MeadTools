@@ -1,11 +1,12 @@
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { combinedCatalogStatus } from "@/catalogs/resolve-catalog";
 import { useAllCatalogs } from "@/catalogs/use-catalog";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { toolGroups } from "@/tools/tool-list";
 import { useScrollContentWidth } from "@/layout/use-content-width";

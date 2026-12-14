@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { InventoryStockItem } from "@meadtools/api-contract";
@@ -8,6 +8,7 @@ import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { stockInputSchema } from "@meadtools/inventory-domain";
 
 import { Chips } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useStockCostLabel } from "@/inventory/stock-costs";
 import { queryStockList, stockFilterOptions, type StockFilter } from "@/inventory/stock-list";

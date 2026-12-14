@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View
@@ -42,6 +41,7 @@ import {
 import { BrewCover, BrewPhotos, useRefreshBrewPhotos } from "@/brews/brew-photos";
 import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summary";
 import { BrewContainers, useRefreshBrewContainers } from "@/brews/brew-containers";
+import { Pressable } from "@/components/pressable";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";

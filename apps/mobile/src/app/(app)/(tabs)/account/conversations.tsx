@@ -2,12 +2,13 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { router, Stack } from "expo-router";
 import { AppSymbol } from "@/components/app-symbol";
 import { useState } from "react";
-import { ActivityIndicator, Keyboard, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ChatEmptyState, ChatIconButton, ChatNotice, ChatPill, useChatStyles } from "@/chat/chat-ui";
 import { privateChatUnavailable } from "@/chat/conversation-data";
 import { ChatAccessBoundary } from "@/chat/access-boundary";
 import { CalculatorScreen, Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockButton, StockCard, StockInput } from "@/inventory/stock-ui";

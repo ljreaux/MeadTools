@@ -3,7 +3,6 @@ import { useState, type ReactNode } from "react";
 import {
   ActionSheetIOS,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useContentWidth } from "@/layout/use-content-width";
 

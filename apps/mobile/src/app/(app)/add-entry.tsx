@@ -5,7 +5,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -38,6 +37,7 @@ import {
   type StockChoice
 } from "@/entries/inventory-deduction";
 import { matchInventoryStock, planEntryInventory, tryInventoryEntryLines, InventoryError } from "@meadtools/inventory-domain";
+import { Pressable } from "@/components/pressable";
 import { brewOriginalGravitySuggestion, buildOriginalGravityEnqueueInputs } from "@/entries/original-gravity";
 import { buildPlannedAddition, buildYeastPitch, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
 import { applyScaledSuggestion, scaledSuggestions } from "@/brews/stage-panel-data";

@@ -5,7 +5,6 @@ import {
   Alert,
   AppState,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View
@@ -24,6 +23,7 @@ import { isConnectionError } from "@/api/errors";
 import { Segmented } from "@/components/calculator-ui";
 import { DateTimeField } from "@/components/date-time-field";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";

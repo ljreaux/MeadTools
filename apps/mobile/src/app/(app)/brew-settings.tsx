@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   InteractionManager,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -27,6 +26,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 import { isConnectionError } from "@/api/errors";
 import { brewDeleteOutboxState } from "@/brews/brew-delete";
 import { DateTimeField } from "@/components/date-time-field";
+import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { useThemeColors } from "@/hooks/useThemeColors";
