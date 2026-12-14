@@ -85,55 +85,59 @@ function ConnectContent() {
   };
 
   return (
-    <main className="mx-auto mt-24 w-11/12 max-w-xl space-y-5 rounded-xl bg-background p-6">
-      <h1 className="text-2xl font-semibold">{t("premium.mcpConsentTitle")}</h1>
-      {consent && <>
-        <p>{t("premium.mcpConsentRequest", {
-          client: consent.clientName, host: consent.redirectHost,
-        })}</p>
-        <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">{t("premium.mcpConsentCallback")}</p>
-          <code className="block break-all rounded-md border border-border bg-background p-3 text-sm text-foreground">
-            {consent.redirectUri}
-          </code>
-        </div>
-        <div className="space-y-3 rounded-md border p-4">
-          <p id="mcp-consent-access-title" className="text-sm font-medium">{t("premium.mcpConsentAccessTitle")}</p>
-          <RadioGroup value={accountRead ? "account" : "basic"} disabled={busy}
-            aria-labelledby="mcp-consent-access-title" className="gap-4"
-            onValueChange={value => setAccountRead(value === "account")}>
-            <div className="flex items-start gap-3">
-              <RadioGroupItem value="basic" id="mcp-access-basic" className="mt-1"
-                aria-describedby="mcp-access-basic-description" />
-              <div className="space-y-1">
-                <Label htmlFor="mcp-access-basic" className="block leading-normal">{t("premium.mcpConsentBasicLabel")}</Label>
-                <p id="mcp-access-basic-description" className="text-sm text-muted-foreground">{t("premium.mcpConsentBasicChoice")}</p>
+    // Padding, not margin: the body is h-screen, so a trailing margin would not
+    // add scroll room above the fixed bottom bar and chat button.
+    <div className="pb-24 pt-24">
+      <main className="mx-auto w-11/12 max-w-xl space-y-5 rounded-xl bg-background p-6 [overflow-wrap:anywhere]">
+        <h1 className="text-2xl font-semibold">{t("premium.mcpConsentTitle")}</h1>
+        {consent && <>
+          <p>{t("premium.mcpConsentRequest", {
+            client: consent.clientName, host: consent.redirectHost,
+          })}</p>
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">{t("premium.mcpConsentCallback")}</p>
+            <code className="block break-all rounded-md border border-border bg-background p-3 text-sm text-foreground">
+              {consent.redirectUri}
+            </code>
+          </div>
+          <div className="space-y-3 rounded-md border p-4">
+            <p id="mcp-consent-access-title" className="text-sm font-medium">{t("premium.mcpConsentAccessTitle")}</p>
+            <RadioGroup value={accountRead ? "account" : "basic"} disabled={busy}
+              aria-labelledby="mcp-consent-access-title" className="gap-4"
+              onValueChange={value => setAccountRead(value === "account")}>
+              <div className="flex items-start gap-3">
+                <RadioGroupItem value="basic" id="mcp-access-basic" className="mt-1"
+                  aria-describedby="mcp-access-basic-description" />
+                <div className="min-w-0 space-y-1">
+                  <Label htmlFor="mcp-access-basic" className="block leading-normal">{t("premium.mcpConsentBasicLabel")}</Label>
+                  <p id="mcp-access-basic-description" className="text-sm text-muted-foreground">{t("premium.mcpConsentBasicChoice")}</p>
+                </div>
               </div>
-            </div>
-            {consent.accountRead && <div className="flex items-start gap-3">
-              <RadioGroupItem value="account" id="mcp-access-account" className="mt-1"
-                aria-describedby="mcp-access-account-description" />
-              <div className="space-y-1">
-                <Label htmlFor="mcp-access-account" className="block leading-normal">{t("premium.mcpConsentAccountChoice")}</Label>
-                <p id="mcp-access-account-description" className="text-sm text-muted-foreground">{t("premium.mcpConsentAccountRead")}</p>
-              </div>
-            </div>}
-          </RadioGroup>
-          {!consent.accountRead && <p className="text-sm text-muted-foreground">{t("premium.mcpConsentBasicOnly")}</p>}
-        </div>
-        <p className="text-sm text-muted-foreground">{t("premium.mcpConsentLimits")}</p>
-        <div className="flex gap-3">
-          <Button disabled={busy} onClick={() => void decide("approve")}>
-            {t("premium.mcpConsentAllow")}
-          </Button>
-          <Button variant="outline" disabled={busy} onClick={() => void decide("deny")}>
-            {t("premium.mcpConsentDeny")}
-          </Button>
-        </div>
-      </>}
-      {!consent && !error && <p role="status">{t("premium.mcpConsentLoading")}</p>}
-      {error && <p role="alert">{t("premium.mcpConsentFailed")}</p>}
-    </main>
+              {consent.accountRead && <div className="flex items-start gap-3">
+                <RadioGroupItem value="account" id="mcp-access-account" className="mt-1"
+                  aria-describedby="mcp-access-account-description" />
+                <div className="min-w-0 space-y-1">
+                  <Label htmlFor="mcp-access-account" className="block leading-normal">{t("premium.mcpConsentAccountChoice")}</Label>
+                  <p id="mcp-access-account-description" className="text-sm text-muted-foreground">{t("premium.mcpConsentAccountRead")}</p>
+                </div>
+              </div>}
+            </RadioGroup>
+            {!consent.accountRead && <p className="text-sm text-muted-foreground">{t("premium.mcpConsentBasicOnly")}</p>}
+          </div>
+          <p className="text-sm text-muted-foreground">{t("premium.mcpConsentLimits")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button disabled={busy} onClick={() => void decide("approve")}>
+              {t("premium.mcpConsentAllow")}
+            </Button>
+            <Button variant="outline" disabled={busy} onClick={() => void decide("deny")}>
+              {t("premium.mcpConsentDeny")}
+            </Button>
+          </div>
+        </>}
+        {!consent && !error && <p role="status">{t("premium.mcpConsentLoading")}</p>}
+        {error && <p role="alert">{t("premium.mcpConsentFailed")}</p>}
+      </main>
+    </div>
   );
 }
 
