@@ -32,6 +32,7 @@ import { StockLinkRow } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 export default function AccountScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
@@ -248,7 +249,7 @@ function AccountStatus({ userId }: { userId: number }) {
         ) : null}
         {credits.data ? (
           <Text style={styles.statValue}>
-            {new Intl.NumberFormat(i18n.language).format(credits.data.availableCredits)}
+            {numberFormat(i18n.language).format(credits.data.availableCredits)}
           </Text>
         ) : null}
       </View>

@@ -1,6 +1,8 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { SideInset } from "@/layout/side-inset";
+
 // Keep the tab shell behind a modal that was opened from a deep link.
 export const unstable_settings = { anchor: "(tabs)" };
 
@@ -8,7 +10,13 @@ export default function AppLayout() {
   const { t } = useTranslation();
 
   return (
-    <Stack>
+    <Stack
+      // The tabs keep their own side inset; a modal over them needs one too,
+      // or the iPhone Duo's camera covers the end of its first lines.
+      screenLayout={({ route, children }) =>
+        route.name === "(tabs)" ? <>{children}</> : <SideInset>{children}</SideInset>
+      }
+    >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="hydrometer-readings" options={{ title: t("mobileHydrometers.readings"), presentation: "modal" }} />
       <Stack.Screen

@@ -9,6 +9,7 @@ import { isConnectionError } from "@/api/errors";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 export function RecipeLoadStatus({
   loading = false,
@@ -74,7 +75,7 @@ export function RecipeSection({
       <View style={styles.sectionHeader}>
         <Text accessibilityRole="header" style={[styles.heading, styles.flexText]}>{title}</Text>
         {count !== undefined ? (
-          <Text style={styles.caption}>{new Intl.NumberFormat(i18n.language).format(count)}</Text>
+          <Text style={styles.caption}>{numberFormat(i18n.language).format(count)}</Text>
         ) : null}
       </View>
       {children}

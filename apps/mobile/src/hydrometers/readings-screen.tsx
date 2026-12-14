@@ -28,6 +28,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import { HydrometerLogEditor } from "./log-editor";
+import { numberFormat } from "@/number-format";
 
 const metrics = ["gravity", "temperature", "battery", "abv"] as const;
 
@@ -119,7 +120,7 @@ export function HydrometerReadingsScreen({
     [points, gravityUnit, tempUnit, colors, t]
   );
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 4 });
   const expired = query.error instanceof MeadToolsApiError && query.error.status === 401;
   const mutation = useMutation({
     mutationFn: (action: () => Promise<unknown>) => action(),

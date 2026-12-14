@@ -38,6 +38,7 @@ import { useAllBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { brewListSyncState, outboxRecordsByBrew } from "@/outbox/list-sync-state";
 import { effectiveStage } from "@/outbox/stage-change";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
 const STAGES = [
@@ -376,7 +377,7 @@ export function BrewList() {
           {volume !== null ? (
             <Text style={styles.detailText}>
               {t("mobileBrews.volume", {
-                value: new Intl.NumberFormat(i18n.language, {
+                value: numberFormat(i18n.language, {
                   maximumFractionDigits: 1
                 }).format(volume)
               })}

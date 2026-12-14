@@ -55,6 +55,7 @@ import {
 } from "@/outbox/timeline-delivery";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 export default function BrewScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.lg);
@@ -99,7 +100,7 @@ export default function BrewScreen() {
     () => mergeTimelineWithOutbox(timeline, outboxRecords, brew?.stage ?? null),
     [brew?.stage, outboxRecords, timeline]
   );
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 1 });
   // Volumes in the stage card's unit, so both show the same number.
   const volumeUnit = useMemo(
     () => (brewQuery.data ? brewVolumeUnit(brewQuery.data, outboxRecords) : "gal") as VolumeUnit,
@@ -108,12 +109,12 @@ export default function BrewScreen() {
   const formatVolume = (liters: number | null) =>
     liters === null
       ? t("mobileBrews.notRecorded")
-      : `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(liters * (L_TO_VOLUME[volumeUnit] ?? 1))} ${t(`units.${volumeUnit}`, { defaultValue: volumeUnit })}`;
+      : `${numberFormat(i18n.language, { maximumFractionDigits: 2 }).format(liters * (L_TO_VOLUME[volumeUnit] ?? 1))} ${t(`units.${volumeUnit}`, { defaultValue: volumeUnit })}`;
 
   function formatGravity(value: number | null, unit: "SG" | "BRIX") {
     if (value === null) return t("mobileBrews.notRecorded");
     if (unit === "BRIX") return `${number.format(toBrix(value))} °Bx`;
-    return `${new Intl.NumberFormat(i18n.language, {
+    return `${numberFormat(i18n.language, {
       minimumFractionDigits: 3,
       maximumFractionDigits: 3
     }).format(value)} SG`;

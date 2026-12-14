@@ -17,6 +17,7 @@ import { useApiClient, useSession } from "@/providers/app-providers";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
 import { photoAccess, photoErrorCode, preparePhotoUpload } from "./brew-photos-logic";
+import { numberFormat } from "@/number-format";
 
 type Stage = "idle" | "processing" | "uploading";
 
@@ -279,7 +280,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
     ]);
   }
 
-  const usedMb = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
+  const usedMb = numberFormat(i18n.language, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
     (images.data?.used_bytes ?? 0) / 1024 / 1024
   );
 

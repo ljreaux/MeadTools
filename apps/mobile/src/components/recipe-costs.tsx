@@ -8,6 +8,7 @@ import { VOLUME_TO_L } from "@meadtools/core/recipe";
 import { Pressable } from "@/components/pressable";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 export function RecipeCosts({ recipeId }: { recipeId: number }) {
   const { t } = useTranslation();
@@ -134,7 +135,7 @@ function CostTotals({
   const { styles } = useRecipeStyles();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const money = (amount: number, currency: string) =>
-    new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount);
+    numberFormat(locale, { style: "currency", currency }).format(amount);
   const currency = summary.totals.length === 1 ? summary.totals[0].currency : null;
   const status = summary.complete
     ? summary.totals.length ? "complete" : "allExcluded"
@@ -155,7 +156,7 @@ function CostTotals({
           {t("inventoryCosts.perVolume", {
             perLiter: money(summary.per_liter, currency),
             perGallon: money(summary.per_liter * VOLUME_TO_L.gal, currency),
-            liters: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(summary.volume_liters)
+            liters: numberFormat(locale, { maximumFractionDigits: 3 }).format(summary.volume_liters)
           })}
         </Text>
       ) : null}

@@ -28,6 +28,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 type Review = {
   payload: PackagingPayload | null;
@@ -119,7 +120,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
     stockError = error instanceof InventoryError ? error.code : "INVALID_QUANTITY";
   }
 
-  const n = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 });
+  const n = numberFormat(i18n.language, { maximumFractionDigits: 3 });
   const unitLabel = (unit: string) => t(`units.${unit}`, { defaultValue: unit });
   const newSplit = (rowId: string, count: string): Split => ({
     id: Crypto.randomUUID(), rowId, count, target: "new", location: null, position: ""

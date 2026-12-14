@@ -8,7 +8,7 @@ import { spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 
-import { SidebarInset } from "./sidebar-inset";
+import { SideInset } from "./side-inset";
 import { matchSplitRoute, nextSplitState, splitOpenAction, type SplitRoutes, type SplitState } from "./split-route";
 import { PaneWidthContext } from "./use-content-width";
 import { useSplitLayoutMode } from "./use-window-class";
@@ -30,6 +30,18 @@ const SplitLayoutContext = createContext<SplitLayoutValue | null>(null);
  */
 export function useSplitLayout(): SplitLayoutValue {
   return use(SplitLayoutContext) ?? { mode: "stack", selectedId: undefined, open: (href) => router.push(href) };
+}
+
+/**
+ * Opens an item of a split tab from a modal when the window is split. The
+ * modal closes and the tab's stack goes back to its list first, so the item
+ * opens beside the list instead of on top of the item that was open. Callers
+ * keep their own navigation for stacked windows.
+ */
+export function openInSplitTabFromModal(rootPath: string, href: Href) {
+  router.dismiss();
+  router.dismissTo(rootPath as Href);
+  router.push(href);
 }
 
 /** One list and the routes that open beside it. */
@@ -100,7 +112,7 @@ export function SplitLayout({
 
   return (
     <SplitLayoutContext value={value}>
-      <SidebarInset>
+      <SideInset>
         <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)} style={styles.row}>
           {split ? (
             // Hidden rather than removed behind a full-width screen, so the
@@ -115,7 +127,7 @@ export function SplitLayout({
             <View style={styles.fill}>{children}</View>
           </PaneWidthContext>
         </View>
-      </SidebarInset>
+      </SideInset>
     </SplitLayoutContext>
   );
 }
@@ -158,7 +170,7 @@ function ListPane({
   );
   // The pane's size sits on a plain View: the native safe area view does not
   // take a width. On iOS the native safe area also covers the floating tab
-  // bar; its side is left to SidebarInset, around the whole split, since
+  // bar; its side is left to SideInset, around the whole split, since
   // this view would take the iPad sidebar's inset again from the screen.
   // On Android the tab bar sits above the navigation bar already, and a
   // native safe area view that appears mid-rotation can miss the status bar,

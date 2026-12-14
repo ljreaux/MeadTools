@@ -31,6 +31,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
 import { containerErrorKey } from "./brew-containers-logic";
+import { numberFormat } from "@/number-format";
 
 const keys = {
   inventory: (userId: unknown, brewId: string) => ["brew-inventory", userId, brewId] as const,
@@ -170,7 +171,7 @@ export function ContainerEditor({
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const [editing, setEditing] = useState(false);
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
   const groups = vesselGroups(data.equipment);
   const { selected } = draft;
   const active = activeContainerGroups(groups, selected, draft.includedGroups);

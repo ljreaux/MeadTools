@@ -13,6 +13,8 @@ import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { openInSplitTabFromModal } from "@/layout/split-layout";
+import { useSplitLayoutMode } from "@/layout/use-window-class";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 
 const origins = scanOrigins(publicWebOrigin, apiBaseUrl);
@@ -38,6 +40,7 @@ export default function ScanBrewScreen() {
   const api = useApiClient();
   const { session } = useSession();
   const online = useIsOnline();
+  const splitMode = useSplitLayoutMode();
   const [permission, requestPermission] = useCameraPermissions();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   // The camera reports the same code many times a second; handle each once.
@@ -50,6 +53,10 @@ export default function ScanBrewScreen() {
   });
 
   function openBrew(id: string) {
+    if (splitMode === "split") {
+      openInSplitTabFromModal("/brews", `/brews/${id}`);
+      return;
+    }
     router.dismiss();
     router.push(`/brews/${id}`);
   }

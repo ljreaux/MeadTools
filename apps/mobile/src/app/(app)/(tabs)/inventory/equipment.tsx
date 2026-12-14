@@ -15,6 +15,7 @@ import { EquipmentEditor } from "@/inventory/equipment-editor";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 type Editor =
   | { mode: "details"; item?: EquipmentItem; total: number; occupied: number }
@@ -47,7 +48,7 @@ export default function EquipmentScreen() {
     )
   ));
   const untitled = t("equipment.untitledBrew");
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
   const disabled = change.busy || change.retryOnly || isFetching;
 
   function open(next: Editor) {

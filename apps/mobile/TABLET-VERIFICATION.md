@@ -66,10 +66,10 @@ Only expanded windows show a list beside its item.
 | Recipe builder | Pass. Two columns in portrait and landscape, results updating while inputs change, focus in the results column. | Pass. Two columns in landscape, one in portrait with state kept, the keyboard in both columns; a saved private recipe matched the builder. |
 | Calculators | Pass. Capped and centered in both orientations. | Pass |
 | Inventory: stock and finished meads beside their lists; Equipment, Storage & categories and Costs at full width | Pass. Back from Costs returns to the list with the item still selected. | Pass |
-| Hydrometers: devices, device detail, Open brew | Pass. Open brew from Tools opens the brew beside the Brews list. | Not run |
-| AI chat: overview, conversations, a thread and its composer | Pass. Thread and composer share the capped column. No message was sent. | Not run |
+| Hydrometers: devices, device detail, Open brew | Pass. Open brew from Tools opens the brew beside the Brews list. | Pass (December 14) |
+| AI chat: overview, conversations, a thread and its composer | Pass. Thread and composer share the capped column. No message was sent. | Pass (December 14). No message was sent. |
 | Account | Pass | Pass |
-| German | Pass. The sidebar and floating tab bar labels (Ansätze, Rezepte, Werkzeuge, Bestand, Konto) fit. The new placeholder strings show in English until Weblate translates them. | Not run |
+| German | Pass. The sidebar and floating tab bar labels (Ansätze, Rezepte, Werkzeuge, Bestand, Konto) fit. The new placeholder strings show in English until Weblate translates them. | Pass (December 14) |
 
 ## Pointer and hardware keyboard
 
@@ -79,10 +79,29 @@ Recorded on [#685](https://github.com/ljreaux/MeadTools/issues/685#issuecomment-
 | --- | --- |
 | Android: Tab and arrow keys move focus through the list and detail | Pass. A 2 pt outline shows the focused control; touching the screen clears it. |
 | Android: Enter activates the focused control | Pass. Opened a brew beside the list, opened Add entry, and saved a gravity reading with the keyboard alone. |
-| Android: Escape on a sheet | Doesn't close it; Back and the header's back button do. |
+| Android: Escape on a sheet | Pass after a fix on December 14 (see below). It did nothing before. |
 | iPad: typing with the Simulator's hardware keyboard in the builder, entry and sign-in forms | Pass |
 | iPad pointer | Taps stand in for clicks in the Simulator. Native controls (tab bar, sidebar, header buttons) keep their own pointer effects; app buttons have no hover state. |
-| Keyboard shortcuts | Not added. A spike built and loaded, but it couldn't be verified and needs native code on both platforms. |
+| Keyboard shortcuts | ⌘1 to ⌘5 on iPad and Ctrl+1 to Ctrl+5 on Android switch tabs, each keeping its own stack. On iPad they also appear in the View menu. See below. |
+
+## iPadOS 27, iPhone Duo and fixes — December 14, 2026
+
+Run on the iOS 27.2 runtime with a dev client rebuilt from the branch, after
+the fixes below. Same local backend and test account.
+
+| Check | Result |
+| --- | --- |
+| Launch on iPadOS 27 | Pass, after a fix: the iOS 27 SDK requires the UIScene life cycle, so the app now turns on scene support through `expo-build-properties`. |
+| New Brew from a split brew list | Pass, after a fix: the new brew replaced the open one instead of stacking on it, so going back shows the empty pane. |
+| Decimal rounding on iOS | Pass, after a fix: halves rounded to even on iOS (2.25 L showed as 2.2 L) and up on Android and the web. All number formatting now rounds halves up; "Inventory bottling example" shows 2.3 L on iPad. |
+| ⌘1 to ⌘5 | Pass. Xcode 27's Device Hub sends synthesized keys as held down, so a temporary UI test (not committed) pressed ⌘2 to ⌘5 and then ⌘1: each selected its tab, and the brew open in Brews was still open afterwards. Also checked by hand with a hardware keyboard. |
+| iPhone Duo, closed (portrait), half open and open (landscape) | Pass, after a fix: iOS puts the Duo's tab bar on the trailing edge and its camera in the top trailing corner, and it covered stage badges, the end of New Brew and the end of sheet text. Tabs and sheets now keep clear of the trailing safe area too. Open and half open show the split, and sheets open centered. |
+| Android startup warning ("Can't perform a React state update on a component that hasn't mounted yet") | Not reproduced in eight cold starts on the Pixel Tablet and the phone, signed in and out. It was a dev-only toast that also showed on `preview`. |
+| iPhone 18 Pro (iOS 27.2) | Pass. The brew list and the New Brew sheet keep their usual even margins; the side inset is zero on this iPhone. |
+| Android tablet: Ctrl+1 to Ctrl+5 | Pass, after adding them: the key-commands module gained an Android side, so the dev client was rebuilt. Ctrl+3 and Ctrl+2 switched tabs; Ctrl+1 returned to Brews. |
+| Android tablet: Escape | Pass, after a fix: Escape now goes back as the Back button does. It closed the New Brew sheet, went from a hydrometer back to Hydrometers and then to the empty pane, and on the Tools list switched to Brews, as Back does there. It never leaves the app. |
+| Android tablet: rounding, Hydrometers, AI chat | Pass. "Inventory bottling example" shows 2.3 L. Hydrometers and a device sit in the capped column, and Open brew opens the brew beside the Brews list. A chat thread and its composer share the capped column, and the composer stays above the keyboard. No message was sent. |
+| Android tablet: German | Pass. Brews split, brew detail and Inventory fit. The split placeholders show in English until Weblate translates them. |
 
 ## Checks
 
@@ -98,6 +117,7 @@ Run on the final commit:
 
 ## Not covered
 
+- Escape on iPad sheets: not tested.
 - iPad mini: see above.
 - Real devices: an iPad and an Android tablet once tester builds exist
   ([#662](https://github.com/ljreaux/MeadTools/issues/662)) or in
@@ -107,6 +127,6 @@ Run on the final commit:
   widths.
 - App Store upload validation for the iPad build and store screenshots
   ([#666](https://github.com/ljreaux/MeadTools/issues/666)).
-- German on the Android tablet, and German for the strings added here, which
-  arrive through Weblate after merge.
+- German for the strings added here, which arrive through Weblate after
+  merge.
 - Free and expired accounts in Inventory: none exist in the local database.

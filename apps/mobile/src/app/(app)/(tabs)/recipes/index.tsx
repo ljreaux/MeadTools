@@ -22,6 +22,7 @@ import {
   type RecipeSort
 } from "@/recipes/recipe-summary";
 import { formatCalculatorResult } from "@/tools/calculator-input";
+import { numberFormat } from "@/number-format";
 
 export default function RecipesScreen() {
   const { mode } = useSplitLayout();
@@ -194,7 +195,7 @@ const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountR
       : null,
     summary.abv !== null
       ? t("mobileRecipes.rowAbv", {
-        value: new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 })
+        value: numberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 })
           .format(summary.abv / 100)
       })
       : null,

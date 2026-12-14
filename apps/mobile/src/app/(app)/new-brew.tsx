@@ -26,6 +26,8 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { openInSplitTabFromModal } from "@/layout/split-layout";
+import { useSplitLayoutMode } from "@/layout/use-window-class";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
 type CreateFailure = "offline" | "session" | "notFound" | "failed";
@@ -59,6 +61,7 @@ export default function NewBrewScreen() {
   const { session } = useSession();
   const queryClient = useQueryClient();
   const online = useIsOnline();
+  const splitMode = useSplitLayoutMode();
   // A recipe page (another brewer's public recipe) opens this for one recipe.
   const params = useLocalSearchParams<{ recipeId?: string; recipeName?: string }>();
   const preset = presetRecipe(params, t("untitledRecipe"));
@@ -106,8 +109,13 @@ export default function NewBrewScreen() {
     try {
       const brew = await create.mutateAsync(selected);
       void queryClient.invalidateQueries({ queryKey: ["brews", session?.id] });
-      router.back();
-      router.push({ pathname: "/brews/[id]", params: { id: brew.id } });
+      const href = { pathname: "/brews/[id]", params: { id: brew.id } } as const;
+      if (splitMode === "split") {
+        openInSplitTabFromModal("/brews", href);
+      } else {
+        router.back();
+        router.push(href);
+      }
     } catch (error) {
       setFailure(failureFor(error));
     } finally {

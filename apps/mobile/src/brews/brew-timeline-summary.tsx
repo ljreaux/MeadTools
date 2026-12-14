@@ -6,6 +6,7 @@ import { toBrix } from "@meadtools/core/gravity";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { numberFormat } from "@/number-format";
 
 /**
  * One brew timeline entry's text: its type and stage, when it happened, what
@@ -57,12 +58,12 @@ function timelineDetail(
 ): string | null {
   const detail = item.detail;
   if (!detail) return null;
-  const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+  const number = numberFormat(language, { maximumFractionDigits: 2 });
   switch (detail.kind) {
     case "gravity": {
       const value = gravityUnit === "BRIX"
-        ? `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(toBrix(detail.value))} °Bx`
-        : `${new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(detail.value)} SG`;
+        ? `${numberFormat(language, { maximumFractionDigits: 1 }).format(toBrix(detail.value))} °Bx`
+        : `${numberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(detail.value)} SG`;
       return `${t(`mobileBrews.timeline.roles.${detail.role}`)}: ${value}`;
     }
     case "temperature":

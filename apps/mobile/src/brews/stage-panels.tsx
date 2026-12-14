@@ -30,6 +30,7 @@ import {
   supplementalStabilizerInputs,
   type LoggedStatus
 } from "./stage-panel-data";
+import { numberFormat } from "@/number-format";
 
 type Props = {
   brew: BrewResponse;
@@ -67,7 +68,7 @@ function usePanelTools() {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
-  const formatter = (digits: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits });
+  const formatter = (digits: number) => numberFormat(i18n.language, { maximumFractionDigits: digits });
   return {
     colors,
     styles,
@@ -76,7 +77,7 @@ function usePanelTools() {
       typeof value === "number" && Number.isFinite(value) ? formatter(digits).format(value) : "—",
     gravity: (value: number | null | undefined) =>
       typeof value === "number" && Number.isFinite(value)
-        ? new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value)
+        ? numberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value)
         : "—",
     /** A recipe or catalog item name, translated where the web translates it. */
     itemLabel: (itemName: string) => {

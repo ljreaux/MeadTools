@@ -77,6 +77,7 @@ import {
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 const ENTRY_TYPES = [
   "GRAVITY", "TEMPERATURE", "PH", "VOLUME", "ADDITION", "NOTE", "TASTING", "ISSUE"
@@ -91,7 +92,7 @@ const TEMPERATURE_UNITS: TemperatureUnit[] = ["F", "C"];
 function gravityTextFor(sg: number | null, unit: GravityEntryUnit, language: string) {
   if (sg == null) return "";
   const digits = unit === "BRIX" ? 2 : 3;
-  return new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
+  return numberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
     .format(unit === "BRIX" ? toBrix(sg) : sg);
 }
 
@@ -230,8 +231,8 @@ export default function AddEntryScreen() {
   const [body, setBody] = useState("");
 
   const number = (digits: number) =>
-    new Intl.NumberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const plain = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 });
+    numberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const plain = numberFormat(i18n.language, { maximumFractionDigits: 3 });
 
   // The brew's recorded OG, including an OG queued on this device.
   const originalGravity = useMemo(() => {

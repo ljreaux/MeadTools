@@ -16,6 +16,7 @@ import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@
 import { useStockOverview } from "@/inventory/use-stock";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 const categories = stockInputSchema.shape.category.options;
 /** The pinned search and filter bar, kept in the list so it can stick. */
@@ -205,7 +206,7 @@ const StockRow = memo(function StockRow({ item, onPress }: {
   const { selectedId } = useSplitLayout();
   const selected = item.id === selectedId;
   const costLabel = useStockCostLabel();
-  const amount = `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(item.quantity.value)} ${
+  const amount = `${numberFormat(i18n.language, { maximumFractionDigits: 3 }).format(item.quantity.value)} ${
     t(`inventory.units.${item.quantity.unit}`)}`;
   const detail = [
     t(`inventory.categories.${item.category}`),

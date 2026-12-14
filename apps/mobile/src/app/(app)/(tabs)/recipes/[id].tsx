@@ -39,6 +39,7 @@ import {
   formatCalculatorResult,
   localizeDecimalText
 } from "@/tools/calculator-input";
+import { numberFormat } from "@/number-format";
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -263,7 +264,7 @@ function RecipeTargets({ data, derived }: { data: RecipeDataV2; derived: RecipeD
           {
             key: "abv",
             label: t("mobileRecipes.estimatedAbv"),
-            value: summary.abv === null ? null : new Intl.NumberFormat(i18n.language, {
+            value: summary.abv === null ? null : numberFormat(i18n.language, {
               style: "percent",
               maximumFractionDigits: 2
             }).format(summary.abv / 100)

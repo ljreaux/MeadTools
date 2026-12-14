@@ -44,6 +44,14 @@
       ],
       "expo-localization",
       [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "MeadTools uses your photo library so you can add photos to your brews.",

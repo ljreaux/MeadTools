@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { SidebarInset } from "@/layout/sidebar-inset";
+import { SideInset } from "@/layout/side-inset";
 
 // A deep link to a calculator keeps the Tools list behind it.
 export const unstable_settings = { anchor: "index" };
@@ -10,7 +10,7 @@ export default function ToolsLayout() {
   const { t } = useTranslation();
 
   return (
-    <SidebarInset>
+    <SideInset>
       <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
         <Stack.Screen name="index" options={{ title: t("mobileNav.tools") }} />
         <Stack.Screen name="hydrometers/setup" options={{ title: t("mobileHydrometers.setup.title") }} />
@@ -35,6 +35,6 @@ export default function ToolsLayout() {
         <Stack.Screen name="juice" options={{ title: t("juiceHeading") }} />
         <Stack.Screen name="yeasts" options={{ title: t("YeastTable:title") }} />
       </Stack>
-    </SidebarInset>
+    </SideInset>
   );
 }

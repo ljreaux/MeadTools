@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { StockButton, StockCard, StockText, useStockStyles } from "./stock-ui";
+import { numberFormat } from "@/number-format";
 
 export function CollectionGate({ pending, error, allowed, retry, children }: {
   pending: boolean;
@@ -52,7 +53,7 @@ export function CollectionSave({ busy, retryOnly, error, label, onSave, onCancel
 
 export function useBottleLabel() {
   const { t, i18n } = useTranslation();
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
   return (bottle: { size_liters: number; display_size?: { value: number; unit: string } | null }) => {
     const size = bottle.display_size ?? { value: bottle.size_liters, unit: "L" };
     return `${number.format(size.value)} ${t(`inventory.units.${size.unit}`)}`;

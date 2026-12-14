@@ -15,6 +15,7 @@ import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@
 import { useFinishedMeads } from "@/inventory/use-collections";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 type Mead = FinishedMeadOverviewResponse["meads"][number];
 
@@ -123,7 +124,7 @@ const MeadRow = memo(function MeadRow({ mead, onPress }: { mead: Mead; onPress: 
   const selected = mead.id === selectedId;
   const label = useBottleLabel();
   const total = finishedMeadTotals(mead.bottles);
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 3 });
   const detail = [
     t("inventory.meads.totalVolume", { volume: number.format(total.liters) }),
     ...mead.bottles.map((bottle) => `${label(bottle)} × ${number.format(bottle.quantity)}`)

@@ -30,6 +30,7 @@ import {
   publicBrewRecipeSummary,
   wirelessTemperatureUnit
 } from "@/recipes/public-brews";
+import { numberFormat } from "@/number-format";
 
 const NO_RECORDS: readonly BrewEntryOutboxRecord[] = [];
 const WIRELESS_METRICS = ["gravity", "temperature", "battery", "abv"] as const;
@@ -192,11 +193,11 @@ function PublicBrewDetails({ brew }: { brew: PublicBrewDetailResponse }) {
   const gravity = (value: number | null) =>
     value === null
       ? "-"
-      : new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
+      : numberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
   const volume = (liters: number | null) => {
     if (liters === null) return "-";
     const factor = L_TO_VOLUME[summary.volumeUnit];
-    const amount = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const amount = numberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return factor ? `${amount.format(liters * factor)} ${summary.volumeUnit}` : `${amount.format(liters)} L`;
   };
   const batch: [string, string][] = [
@@ -205,7 +206,7 @@ function PublicBrewDetails({ brew }: { brew: PublicBrewDetailResponse }) {
     [t("end"), brew.end_date ? date(brew.end_date) : capitalize(t("ongoing"), i18n.language)],
     [t("brews.volume.currentVolume"), volume(brew.current_volume_liters)],
     [t("iSpindelDashboard.brews.latestGrav"), gravity(brew.latest_gravity)],
-    [t("brews.entries"), new Intl.NumberFormat(i18n.language).format(brew.entry_count)]
+    [t("brews.entries"), numberFormat(i18n.language).format(brew.entry_count)]
   ];
   const recipe: [string, string][] = [
     [t("mobileRecipes.estimatedOg"), gravity(summary.estimatedOg)],
@@ -216,7 +217,7 @@ function PublicBrewDetails({ brew }: { brew: PublicBrewDetailResponse }) {
       t("ABV"),
       summary.abv === null
         ? "-"
-        : `${new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.abv)}%`
+        : `${numberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.abv)}%`
     ],
     [t("volume"), volume(summary.volumeLiters)]
   ];

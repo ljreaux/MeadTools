@@ -14,6 +14,7 @@ import { HydrometerDeviceManagement } from "./device-management";
 import { HydrometerDeviceActions } from "./device-actions";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
@@ -64,7 +65,7 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
   }
 
   function detail(item: HydrometerDeviceResponse) {
-    const number = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 12 });
+    const number = numberFormat(i18n.language, { maximumSignificantDigits: 12 });
     return (
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.title}>{deviceName(item)}</Text>
