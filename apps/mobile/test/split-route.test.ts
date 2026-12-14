@@ -9,12 +9,13 @@ import {
   type SplitState
 } from "../src/layout/split-route";
 
-// The routes the Brews and Inventory tabs pass to their split layouts.
+// The routes the Brews, Inventory and Tools tabs pass to their split layouts.
 const brews: SplitRoutes[] = [{ rootPath: "/brews", detailPath: /^\/brews\/([^/]+)$/ }];
 const inventory: SplitRoutes[] = [
   { rootPath: "/inventory", detailPath: /^\/inventory\/(?!(?:meads|equipment|organization|costs)$)([^/]+)$/ },
   { rootPath: "/inventory/meads", detailPath: /^\/inventory\/mead\/([^/]+)$/ }
 ];
+const tools: SplitRoutes[] = [{ rootPath: "/tools", detailPath: /^\/tools\/([^/]+)$/ }];
 const inventoryFullWidth = ["/inventory/equipment", "/inventory/organization", "/inventory/costs"];
 
 const initial: SplitState = { section: 0, selectedId: undefined, listShown: true };
@@ -25,6 +26,19 @@ test("a list's own route and its items match that list", () => {
   assert.deepEqual(matchSplitRoute(inventory, "/inventory/meads"), { section: 1, kind: "root" });
   assert.deepEqual(matchSplitRoute(inventory, "/inventory/mead/7"), { section: 1, kind: "detail", selectedId: "7" });
   assert.deepEqual(matchSplitRoute(inventory, "/inventory/42"), { section: 0, kind: "detail", selectedId: "42" });
+});
+
+test("each tool opens beside the Tools list, and screens under Hydrometers stay below it", () => {
+  assert.deepEqual(matchSplitRoute(tools, "/tools"), { section: 0, kind: "root" });
+  assert.deepEqual(matchSplitRoute(tools, "/tools/abv"), { section: 0, kind: "detail", selectedId: "abv" });
+  assert.deepEqual(matchSplitRoute(tools, "/tools/hydrometers"), { section: 0, kind: "detail", selectedId: "hydrometers" });
+  const hydrometers = nextSplitState(initial, matchSplitRoute(tools, "/tools/hydrometers"), "/tools/hydrometers", []);
+  for (const path of ["/tools/hydrometers/device-1", "/tools/hydrometers/readings", "/tools/hydrometers/brews/7"]) {
+    const match = matchSplitRoute(tools, path);
+    assert.equal(match, null, path);
+    assert.deepEqual(nextSplitState(hydrometers, match, path, []), hydrometers, path);
+    assert.equal(splitOpenAction("split", match), "dismissToRootThenPush", path);
+  }
 });
 
 test("ids are decoded", () => {

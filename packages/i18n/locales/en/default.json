@@ -4370,6 +4370,7 @@
     "allExcluded": "Nothing to cost: every line is left out by your choice."
   },
   "mobileTools": {
+    "splitPlaceholder": "Choose a tool to open it here.",
     "groups": {
       "nutrients": "Nutrients",
       "gravity": "Gravity and ABV",

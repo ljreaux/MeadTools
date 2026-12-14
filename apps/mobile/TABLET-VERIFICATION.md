@@ -64,7 +64,7 @@ Only expanded windows show a list beside its item.
 | Charts, photos and sharing | Pass. The share sheet opens as a popover. | Pass. The photo picker and charts through rotation. |
 | Recipes: list beside detail, public brews on a recipe | Pass | Pass |
 | Recipe builder | Pass. Two columns in portrait and landscape, results updating while inputs change, focus in the results column. | Pass. Two columns in landscape, one in portrait with state kept, the keyboard in both columns; a saved private recipe matched the builder. |
-| Calculators | Pass. Capped and centered in both orientations. | Pass |
+| Calculators | Pass. Capped and centered in both orientations. Since December 14, beside the Tools list. | Pass. Beside the Tools list since December 14. |
 | Inventory: stock and finished meads beside their lists; Equipment, Storage & categories and Costs at full width | Pass. Back from Costs returns to the list with the item still selected. | Pass |
 | Hydrometers: devices, device detail, Open brew | Pass. Open brew from Tools opens the brew beside the Brews list. | Pass (December 14) |
 | AI chat: overview, conversations, a thread and its composer | Pass. Thread and composer share the capped column. No message was sent. | Pass (December 14). No message was sent. |
@@ -101,6 +101,7 @@ the fixes below. Same local backend and test account.
 | Android tablet: Ctrl+1 to Ctrl+5 | Pass, after adding them: the key-commands module gained an Android side, so the dev client was rebuilt. Ctrl+3 and Ctrl+2 switched tabs; Ctrl+1 returned to Brews. |
 | Android tablet: Escape | Pass, after a fix: Escape now goes back as the Back button does. It closed the New Brew sheet, went from a hydrometer back to Hydrometers and then to the empty pane, and on the Tools list switched to Brews, as Back does there. It never leaves the app. |
 | Android tablet: rounding, Hydrometers, AI chat | Pass. "Inventory bottling example" shows 2.3 L. Hydrometers and a device sit in the capped column, and Open brew opens the brew beside the Brews list. A chat thread and its composer share the capped column, and the composer stays above the keyboard. No message was sent. |
+| Tools beside its list | Pass on the iPad Pro 13-inch and the Pixel Tablet: each tool opens beside the list with its row highlighted and no back button; a hydrometer device opens under Hydrometers in the same pane, with a back button, and Hydrometers stays highlighted. On the Android phone, Tools pushes and goes back as before. |
 | Android tablet: German | Pass. Brews split, brew detail and Inventory fit. The split placeholders show in English until Weblate translates them. |
 
 ## Checks
