@@ -9,6 +9,7 @@ import { spacing, typography } from "@meadtools/design-tokens";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 import { SidebarInset } from "./sidebar-inset";
+import { matchSplitRoute, nextSplitState, splitOpenAction, type SplitRoutes, type SplitState } from "./split-route";
 import { PaneWidthContext } from "./use-content-width";
 import { useSplitLayoutMode } from "./use-window-class";
 import { splitListPaneWidth, type SplitLayoutMode } from "./window-class";
@@ -32,14 +33,7 @@ export function useSplitLayout(): SplitLayoutValue {
 }
 
 /** One list and the routes that open beside it. */
-export type SplitSection = {
-  /** The list's route, such as "/brews". */
-  rootPath: string;
-  /**
-   * Matches an item's detail route, capturing the item's id first, such as
-   * /^\/brews\/([^/]+)$/. Screens under it keep the item selected.
-   */
-  detailPath: RegExp;
+export type SplitSection = SplitRoutes & {
   list: ReactNode;
   /** The list pane's heading. */
   title: string;
@@ -73,61 +67,36 @@ export function SplitLayout({
   const width = rowWidth ?? windowWidth;
   const pathname = usePathname();
 
-  let matched = -1;
-  let detail: RegExpExecArray | null = null;
-  for (const [index, section] of sections.entries()) {
-    if (pathname === section.rootPath) {
-      matched = index;
-      break;
-    }
-    detail = section.detailPath.exec(pathname);
-    if (detail) {
-      matched = index;
-      break;
-    }
+  const match = matchSplitRoute(sections, pathname);
+  const [state, setState] = useState<SplitState>({ section: 0, selectedId: undefined, listShown: true });
+  const next = nextSplitState(state, match, pathname, fullWidthPaths);
+  if (next.section !== state.section || next.selectedId !== state.selectedId || next.listShown !== state.listShown) {
+    setState(next);
   }
 
-  // A sheet over the stack, a screen under an item, or another tab in front
-  // moves the path elsewhere; the section, selection and list stay as they
-  // were until the tab's own list and detail routes change them.
-  const [activeSection, setActiveSection] = useState(0);
-  const nextActiveSection = matched >= 0 ? matched : activeSection;
-  if (nextActiveSection !== activeSection) setActiveSection(nextActiveSection);
-  const [selectedId, setSelectedId] = useState<string>();
-  const nextSelectedId = matched >= 0 ? (detail ? decodeURIComponent(detail[1]) : undefined) : selectedId;
-  if (nextSelectedId !== selectedId) setSelectedId(nextSelectedId);
-  const [listShown, setListShown] = useState(true);
-  const nextListShown = matched >= 0 ? true : fullWidthPaths.includes(pathname) ? false : listShown;
-  if (nextListShown !== listShown) setListShown(nextListShown);
-
-  const section = sections[nextActiveSection];
-  const atRoot = matched >= 0 && !detail;
-  const atDetail = detail !== null;
+  const section = sections[next.section];
+  const action = splitOpenAction(mode, match);
   const rootPath = section.rootPath;
   const value = useMemo<SplitLayoutValue>(
     () => ({
       mode,
-      selectedId: nextSelectedId,
+      selectedId: next.selectedId,
       open: (href) => {
-        if (mode !== "split" || atRoot) {
-          // From the placeholder, push so back returns to it.
+        if (action === "push") {
           router.push(href);
-        } else if (atDetail) {
-          // Replace the open item, so the stack stays one item deep.
+        } else if (action === "replace") {
           router.replace(href);
         } else {
-          // From a screen under the open item, go back to the list's own
-          // placeholder first.
           router.dismissTo(rootPath as Href);
           router.push(href);
         }
       }
     }),
-    [mode, nextSelectedId, atRoot, atDetail, rootPath]
+    [mode, next.selectedId, action, rootPath]
   );
   const split = mode === "split";
   const listWidth = splitListPaneWidth(width);
-  const listBeside = split && nextListShown;
+  const listBeside = split && next.listShown;
 
   return (
     <SplitLayoutContext value={value}>
@@ -137,7 +106,7 @@ export function SplitLayout({
             // Hidden rather than removed behind a full-width screen, so the
             // list keeps its search, filters and scroll position.
             <PaneWidthContext value={listWidth}>
-              <ListPane hidden={!nextListShown} key={nextActiveSection} title={section.title} width={listWidth}>
+              <ListPane hidden={!next.listShown} key={next.section} title={section.title} width={listWidth}>
                 {section.list}
               </ListPane>
             </PaneWidthContext>
