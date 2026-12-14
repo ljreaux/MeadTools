@@ -174,8 +174,8 @@ export function useBrewEntryOutbox() {
 const EMPTY: readonly BrewEntryOutboxRecord[] = [];
 const noopSubscribe = () => () => undefined;
 
-/** Outbox records for one brew, oldest first, for timeline rendering. */
-export function useBrewEntryOutboxRecords(brewId: string | undefined) {
+/** Every outbox record for the signed-in account, oldest first. */
+export function useAllBrewEntryOutboxRecords(): readonly BrewEntryOutboxRecord[] {
   const outbox = useBrewEntryOutbox();
   const subscribe = useCallback(
     (listener: () => void) => outbox?.subscribe(listener) ?? noopSubscribe(),
@@ -191,6 +191,12 @@ export function useBrewEntryOutboxRecords(brewId: string | undefined) {
     void outbox?.load().catch(() => undefined);
   }, [outbox]);
 
+  return all;
+}
+
+/** Outbox records for one brew, oldest first, for timeline rendering. */
+export function useBrewEntryOutboxRecords(brewId: string | undefined) {
+  const all = useAllBrewEntryOutboxRecords();
   return useMemo(
     () => (brewId ? all.filter((record) => record.brewId === brewId) : EMPTY),
     [all, brewId]

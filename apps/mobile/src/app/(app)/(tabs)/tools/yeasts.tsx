@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { YeastResponse } from "@meadtools/api-contract";
@@ -8,8 +8,10 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 
 import { useCatalog } from "@/catalogs/use-catalog";
 import { Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { formatCalculatorResult } from "@/tools/calculator-input";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 const BRANDS = [
   { value: null, label: "mobileTools.yeasts.allBrands" },
@@ -32,6 +34,7 @@ const SCALES = ["F", "C"] as const;
 const PAGE_SIZE = 20;
 
 export default function YeastTableScreen() {
+  const contentWidth = useScrollContentWidth("wide", spacing.xl);
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { colors } = useThemeColors();
@@ -138,7 +141,8 @@ export default function YeastTableScreen() {
         ) : null
       }
       ListHeaderComponent={header}
-      contentContainerStyle={styles.content}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       data={shown}
       initialNumToRender={PAGE_SIZE}

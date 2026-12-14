@@ -12,6 +12,7 @@ import { StockButton, StockCard, StockHistoryRow, StockText, useStockStyles } fr
 import { useFinishedMeads } from "@/inventory/use-collections";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 const amountActions = ["receipt", "manual_use", "correction"] as const;
 
@@ -36,7 +37,7 @@ export default function FinishedMeadScreen() {
   const change = useInventoryChange("meads");
   const mead = history.data?.mead;
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
-  const delta = new Intl.NumberFormat(i18n.language, { signDisplay: "exceptZero" });
+  const delta = numberFormat(i18n.language, { signDisplay: "exceptZero" });
 
   function open(next: MeadAction) {
     change.clear();

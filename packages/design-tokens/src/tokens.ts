@@ -156,6 +156,16 @@ export const typography = {
   }
 } as const;
 
+// Widest a column of content grows on a large window (tablets, resized
+// windows). Forms and reading screens use `readable`; lists of cards use
+// `wide`. Narrower windows use their full width.
+export const layout = {
+  contentWidth: {
+    readable: 720,
+    wide: 960
+  }
+} as const;
+
 export const designTokens = {
   color: {
     brand: brandColors,
@@ -167,7 +177,8 @@ export const designTokens = {
   },
   spacing,
   radius: radii,
-  typography
+  typography,
+  layout
 } as const;
 
 export type DesignTokens = typeof designTokens;

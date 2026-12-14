@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   InteractionManager,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -27,10 +26,13 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 import { isConnectionError } from "@/api/errors";
 import { brewDeleteOutboxState } from "@/brews/brew-delete";
 import { DateTimeField } from "@/components/date-time-field";
+import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 type SaveFailure = "offline" | "session" | "notFound" | "failed";
 
@@ -52,6 +54,7 @@ export default function BrewSettingsScreen() {
 }
 
 function BrewSettingsForm({ brewId }: { brewId: string }) {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -172,151 +175,154 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
   const canDelete = online && !busy && !outboxState.sending;
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardDismissMode="on-drag"
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={styles.field}>
-        <Text style={styles.label}>{t("mobileBrews.newBrew.nameLabel")}</Text>
-        <TextInput
-          accessibilityLabel={t("mobileBrews.newBrew.nameLabel")}
-          autoCorrect={false}
-          clearButtonMode="while-editing"
-          editable={!busy}
-          onChangeText={(name) => update({ name })}
-          placeholder={brew.recipe_name ?? t("mobileBrews.untitled")}
-          placeholderTextColor={colors.placeholder}
-          returnKeyType="done"
-          style={styles.input}
-          value={draft.name}
-        />
-        <Text style={styles.hint}>{t("mobileBrews.settings.nameHint")}</Text>
-      </View>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>{t("mobileBrews.settings.batchLabel")}</Text>
-        <TextInput
-          accessibilityLabel={t("mobileBrews.settings.batchLabel")}
-          editable={!busy}
-          inputMode="numeric"
-          keyboardType="number-pad"
-          onChangeText={(batch) => update({ batch })}
-          placeholder="1"
-          placeholderTextColor={colors.placeholder}
-          returnKeyType="done"
-          style={styles.input}
-          value={draft.batch}
-        />
-        {result.ok || result.error !== "batch" ? (
-          <Text style={styles.hint}>{t("mobileBrews.settings.batchHint")}</Text>
-        ) : (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t("mobileBrews.settings.batchInvalid")}
-          </Text>
-        )}
-      </View>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>{t("mobileBrews.settings.startLabel")}</Text>
-        <DateTimeField
-          disabled={busy}
-          label={t("mobileBrews.settings.startLabel")}
-          onChange={(startDate) => update({ startDate })}
-          value={draft.startDate}
-        />
-      </View>
-
-      <View style={styles.card}>
-        <SettingSwitch
-          description={t("mobileBrews.settings.emailAlertsHint")}
-          disabled={busy}
-          label={t("emailAlerts.title")}
-          onValueChange={(emailAlerts) => update({ emailAlerts })}
-          styles={styles}
-          value={draft.emailAlerts}
-        />
-        <View style={styles.divider} />
-        <SettingSwitch
-          description={
-            !visibilityEditable
-              ? t("brews.visibility.recipeMustBePublic")
-              : draft.public
-                ? t("brews.visibility.publicDescription")
-                : t("brews.visibility.privateDescription")
-          }
-          disabled={busy || (!visibilityEditable && !draft.public)}
-          label={t("mobileBrews.settings.publicLabel")}
-          onValueChange={(value) => update({ public: value })}
-          styles={styles}
-          value={draft.public}
-        />
-      </View>
-
-      {!online ? (
-        <Text accessibilityRole="alert" style={styles.notice}>
-          {t("mobileBrews.settings.offline")}
-        </Text>
-      ) : null}
-      {failure ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t(`mobileBrews.settings.errors.${failure}`)}
-        </Text>
-      ) : null}
-
-      <Pressable
-        // An explicit label: on Android a Pressable without one keeps
-        // "busy" as its description after `busy` turns false.
-        accessibilityLabel={save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canSave, busy }}
-        disabled={!canSave}
-        onPress={() => void submit()}
-        style={({ pressed }) => [
-          styles.primaryButton,
-          !canSave && styles.buttonDisabled,
-          pressed && styles.pressed
-        ]}
+    <KeyboardInsetView style={styles.keyboardInset}>
+      <ScrollView
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
       >
-        {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
-        <Text style={styles.primaryButtonText}>
-          {save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
-        </Text>
-      </Pressable>
+        <View style={styles.field}>
+          <Text style={styles.label}>{t("mobileBrews.newBrew.nameLabel")}</Text>
+          <TextInput
+            accessibilityLabel={t("mobileBrews.newBrew.nameLabel")}
+            autoCorrect={false}
+            clearButtonMode="while-editing"
+            editable={!busy}
+            onChangeText={(name) => update({ name })}
+            placeholder={brew.recipe_name ?? t("mobileBrews.untitled")}
+            placeholderTextColor={colors.placeholder}
+            returnKeyType="done"
+            style={styles.input}
+            value={draft.name}
+          />
+          <Text style={styles.hint}>{t("mobileBrews.settings.nameHint")}</Text>
+        </View>
 
-      <View style={styles.dangerZone}>
-        {outboxState.sending ? (
-          <Text style={styles.hint}>{t("mobileBrews.delete.sending")}</Text>
-        ) : null}
-        {deleteFailure ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t(
-              deleteFailure === "offline"
-                ? "mobileBrews.delete.errors.offline"
-                : deleteFailure === "session"
-                  ? "mobileBrews.settings.errors.session"
-                  : deleteFailure === "notFound"
-                    ? "mobileBrews.settings.errors.notFound"
-                    : "brews.delete.error"
-            )}
+        <View style={styles.field}>
+          <Text style={styles.label}>{t("mobileBrews.settings.batchLabel")}</Text>
+          <TextInput
+            accessibilityLabel={t("mobileBrews.settings.batchLabel")}
+            editable={!busy}
+            inputMode="numeric"
+            keyboardType="number-pad"
+            onChangeText={(batch) => update({ batch })}
+            placeholder="1"
+            placeholderTextColor={colors.placeholder}
+            returnKeyType="done"
+            style={styles.input}
+            value={draft.batch}
+          />
+          {result.ok || result.error !== "batch" ? (
+            <Text style={styles.hint}>{t("mobileBrews.settings.batchHint")}</Text>
+          ) : (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {t("mobileBrews.settings.batchInvalid")}
+            </Text>
+          )}
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>{t("mobileBrews.settings.startLabel")}</Text>
+          <DateTimeField
+            disabled={busy}
+            label={t("mobileBrews.settings.startLabel")}
+            onChange={(startDate) => update({ startDate })}
+            value={draft.startDate}
+          />
+        </View>
+
+        <View style={styles.card}>
+          <SettingSwitch
+            description={t("mobileBrews.settings.emailAlertsHint")}
+            disabled={busy}
+            label={t("emailAlerts.title")}
+            onValueChange={(emailAlerts) => update({ emailAlerts })}
+            styles={styles}
+            value={draft.emailAlerts}
+          />
+          <View style={styles.divider} />
+          <SettingSwitch
+            description={
+              !visibilityEditable
+                ? t("brews.visibility.recipeMustBePublic")
+                : draft.public
+                  ? t("brews.visibility.publicDescription")
+                  : t("brews.visibility.privateDescription")
+            }
+            disabled={busy || (!visibilityEditable && !draft.public)}
+            label={t("mobileBrews.settings.publicLabel")}
+            onValueChange={(value) => update({ public: value })}
+            styles={styles}
+            value={draft.public}
+          />
+        </View>
+
+        {!online ? (
+          <Text accessibilityRole="alert" style={styles.notice}>
+            {t("mobileBrews.settings.offline")}
           </Text>
         ) : null}
+        {failure ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t(`mobileBrews.settings.errors.${failure}`)}
+          </Text>
+        ) : null}
+
         <Pressable
-          accessibilityLabel={remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
+          // An explicit label: on Android a Pressable without one keeps
+          // "busy" as its description after `busy` turns false.
+          accessibilityLabel={save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
           accessibilityRole="button"
-          accessibilityState={{ disabled: !canDelete, busy: remove.isPending }}
-          disabled={!canDelete}
-          onPress={confirmDelete}
-          style={({ pressed }) => [styles.deleteButton, !canDelete && styles.buttonDisabled, pressed && styles.pressed]}
+          accessibilityState={{ disabled: !canSave, busy }}
+          disabled={!canSave}
+          onPress={() => void submit()}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            !canSave && styles.buttonDisabled,
+            pressed && styles.pressed
+          ]}
         >
-          {remove.isPending ? <ActivityIndicator color={colors.error} /> : null}
-          <Text style={styles.deleteButtonText}>
-            {remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
+          {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
+          <Text style={styles.primaryButtonText}>
+            {save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
           </Text>
         </Pressable>
-      </View>
-    </ScrollView>
+
+        <View style={styles.dangerZone}>
+          {outboxState.sending ? (
+            <Text style={styles.hint}>{t("mobileBrews.delete.sending")}</Text>
+          ) : null}
+          {deleteFailure ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {t(
+                deleteFailure === "offline"
+                  ? "mobileBrews.delete.errors.offline"
+                  : deleteFailure === "session"
+                    ? "mobileBrews.settings.errors.session"
+                    : deleteFailure === "notFound"
+                      ? "mobileBrews.settings.errors.notFound"
+                      : "brews.delete.error"
+              )}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityLabel={remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canDelete, busy: remove.isPending }}
+            disabled={!canDelete}
+            onPress={confirmDelete}
+            style={({ pressed }) => [styles.deleteButton, !canDelete && styles.buttonDisabled, pressed && styles.pressed]}
+          >
+            {remove.isPending ? <ActivityIndicator color={colors.error} /> : null}
+            <Text style={styles.deleteButtonText}>
+              {remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardInsetView>
   );
 }
 
@@ -363,6 +369,7 @@ function SettingSwitch({
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
+    keyboardInset: { flex: 1 },
     content: { gap: spacing.lg, padding: spacing.xl },
     centered: {
       alignItems: "center",

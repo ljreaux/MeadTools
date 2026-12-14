@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useTabKeyCommands } from "@/layout/tab-key-commands";
 
 // Icons follow the web account menu (Beer, NotebookPen, Package, CircleUser);
 // Tools uses a calculator glyph. Android shows at most five native tabs, so
@@ -10,6 +11,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
+  useTabKeyCommands();
 
   return (
     <NativeTabs
@@ -26,6 +28,7 @@ export default function TabsLayout() {
         selected: { color: colors.text, fontWeight: "700" }
       }}
       labelVisibilityMode="labeled"
+      sidebarAdaptable
       tintColor={colors.text}
     >
       <NativeTabs.Trigger name="brews">

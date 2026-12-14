@@ -4,17 +4,20 @@ import { Image } from "expo-image";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { BrewImageResponse, CreateBrewImageRequestBody } from "@meadtools/api-contract/contracts";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 import { photoAccess, photoErrorCode, preparePhotoUpload } from "./brew-photos-logic";
+import { numberFormat } from "@/number-format";
 
 type Stage = "idle" | "processing" | "uploading";
 
@@ -156,6 +159,7 @@ const coverStyle = { width: "100%", aspectRatio: 16 / 9, borderRadius: radii.lg 
  * brewer's public photos with none of the owner's controls.
  */
 export function BrewPhotos({ brewId, publicView = false }: { brewId: string; publicView?: boolean }) {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const api = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
@@ -276,7 +280,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
     ]);
   }
 
-  const usedMb = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
+  const usedMb = numberFormat(i18n.language, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
     (images.data?.used_bytes ?? 0) / 1024 / 1024
   );
 
@@ -388,7 +392,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
 
       <Modal visible={selected !== null} animationType="slide" onRequestClose={() => setSelected(null)}>
         {selected ? (
-          <ScrollView style={styles.modal} contentContainerStyle={styles.modalContent}>
+          <ScrollView style={styles.modal} onLayout={contentWidth.onLayout} contentContainerStyle={[styles.modalContent, contentWidth.style]}>
             <Text accessibilityRole="header" style={styles.heading}>{t("brewImages.photoAlt")}</Text>
             <Photo
               brewId={brewId}

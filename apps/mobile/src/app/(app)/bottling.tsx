@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextStyle, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, type TextStyle, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -21,10 +21,14 @@ import {
   BottlingReviewError, buildBottlingSelection, buildPackaging, emptyBottle, initialPackagingDraft,
   packagingStockReview, wholeCount, type BottleDraft, type PackagingDraft, type PackagingPayload
 } from "@/entries/bottling";
+import { Pressable } from "@/components/pressable";
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 type Review = {
   payload: PackagingPayload | null;
@@ -60,6 +64,7 @@ export default function BottlingScreen() {
 }
 
 function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: string; entry?: BrewEntryResponse; online: boolean }) {
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -115,7 +120,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
     stockError = error instanceof InventoryError ? error.code : "INVALID_QUANTITY";
   }
 
-  const n = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 });
+  const n = numberFormat(i18n.language, { maximumFractionDigits: 3 });
   const unitLabel = (unit: string) => t(`units.${unit}`, { defaultValue: unit });
   const newSplit = (rowId: string, count: string): Split => ({
     id: Crypto.randomUUID(), rowId, count, target: "new", location: null, position: ""
@@ -385,8 +390,8 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
     </>;
   }
 
-  return <KeyboardAvoidingView style={styles.screen} behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined}>
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
+  return <KeyboardAwareScreen style={styles.screen}>
+    <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
       <Text style={styles.heading}>{name}</Text>
       {!online ? <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.bottling.offline")}</Text> : null}
       {online || review ? review ? renderReview(review) : renderDraft() : null}
@@ -394,7 +399,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       {busy ? <ActivityIndicator accessibilityLabel={t("mobileBrews.addEntry.saving")} color={colors.accent} /> : null}
       {message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{message}</Text> : null}
     </ScrollView>
-  </KeyboardAvoidingView>;
+  </KeyboardAwareScreen>;
 }
 
 function createStyles(colors: typeof colorThemes.light) {

@@ -5,8 +5,16 @@ import { openURL } from "expo-linking";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator, Alert, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, Switch,
-  Text, TextInput, View
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -17,12 +25,17 @@ import {
 } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { webPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockLinkRow } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 export default function AccountScreen() {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t } = useTranslation();
@@ -62,44 +75,47 @@ export default function AccountScreen() {
   }
 
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        session ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} /> : undefined
-      }
-      style={styles.screen}
-    >
-      {session ? (
-        <View key={session.id} style={styles.accountSections}>
-          <ProfileSettings userId={session.id} email={session.email} />
-          <StockLinkRow first label={t("mobileChat.title")} onPress={() => router.push("/(app)/(tabs)/account/chat")} />
-          <AccountStatus userId={session.id} />
-          <EmailPreferences userId={session.id} />
-        </View>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void signOut()}
-        style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
+    <KeyboardInsetView style={styles.keyboardInset}>
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          session ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} /> : undefined
+        }
+        style={styles.screen}
       >
-        <Text style={styles.signOutText}>{t("account.logout")}</Text>
-      </Pressable>
-      {session ? (
+        {session ? (
+          <View key={session.id} style={styles.accountSections}>
+            <ProfileSettings userId={session.id} email={session.email} />
+            <StockLinkRow first label={t("mobileChat.title")} onPress={() => router.push("/(app)/(tabs)/account/chat")} />
+            <AccountStatus userId={session.id} />
+            <EmailPreferences userId={session.id} />
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
-          onPress={requestAccountDeletion}
-          style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
+          onPress={() => void signOut()}
+          style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
         >
-          <Text style={styles.destructiveText}>{t("mobileAccount.deletionRequest")}</Text>
+          <Text style={styles.signOutText}>{t("account.logout")}</Text>
         </Pressable>
-      ) : null}
-      {version ? (
-        <Text style={styles.version}>{t("mobileNav.version", { version })}</Text>
-      ) : null}
-    </ScrollView>
+        {session ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={requestAccountDeletion}
+            style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
+          >
+            <Text style={styles.destructiveText}>{t("mobileAccount.deletionRequest")}</Text>
+          </Pressable>
+        ) : null}
+        {version ? (
+          <Text style={styles.version}>{t("mobileNav.version", { version })}</Text>
+        ) : null}
+      </ScrollView>
+    </KeyboardInsetView>
   );
 }
 
@@ -233,7 +249,7 @@ function AccountStatus({ userId }: { userId: number }) {
         ) : null}
         {credits.data ? (
           <Text style={styles.statValue}>
-            {new Intl.NumberFormat(i18n.language).format(credits.data.availableCredits)}
+            {numberFormat(i18n.language).format(credits.data.availableCredits)}
           </Text>
         ) : null}
       </View>
@@ -410,6 +426,7 @@ function ProfileUpdateFeedback({ success, error, setting }: {
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
+    keyboardInset: { flex: 1 },
     screen: { backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.xl },
     accountSections: { gap: spacing.lg },

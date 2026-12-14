@@ -7,7 +7,6 @@ import {
 import {
   ActivityIndicator,
   Platform,
-  Pressable,
   StyleSheet,
   Text
 } from "react-native";
@@ -21,6 +20,7 @@ import {
   typography
 } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { googleAuthClientIds } from "@/config/google-auth";
 import { useSession } from "@/providers/app-providers";
 

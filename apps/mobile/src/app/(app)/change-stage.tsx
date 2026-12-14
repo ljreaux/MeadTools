@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -31,6 +30,7 @@ import {
   useContainerDraft
 } from "@/brews/brew-containers";
 import { PREREQUISITE_KEYS, WARNING_KEYS, prerequisiteRoute } from "@/brews/stage-guidance";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import {
@@ -40,8 +40,10 @@ import {
   stageContextFor
 } from "@/outbox/stage-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export default function ChangeStageScreen() {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const params = useLocalSearchParams<{ brewId: string; name?: string }>();
   const brewId = params.brewId ?? "";
   const { colors } = useThemeColors();
@@ -186,7 +188,7 @@ export default function ChangeStageScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
       {params.name ? <Text style={styles.brewName}>{params.name}</Text> : null}
       {saveFailed ? (
         <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.changeStage.saveFailed")}</Text>

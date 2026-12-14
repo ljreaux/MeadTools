@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   FlatList,
   Modal,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -18,7 +17,9 @@ import {
 } from "@meadtools/brew-domain/hydrometer-lifecycle";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export function HydrometerActionButton({
   label,
@@ -80,6 +81,7 @@ export function HydrometerChoiceSheet({
   onClose: () => void;
   onRetry: () => void;
 }) {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const [search, setSearch] = useState("");
@@ -92,7 +94,8 @@ export function HydrometerChoiceSheet({
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={styles.content}
+          onLayout={contentWidth.onLayout}
+          contentContainerStyle={[styles.content, contentWidth.style]}
           ListHeaderComponent={
             <View style={styles.section}>
               <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>

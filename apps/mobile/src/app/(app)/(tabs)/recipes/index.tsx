@@ -1,14 +1,17 @@
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { AccountRecipeResponse } from "@meadtools/api-contract/contracts";
-import { spacing } from "@meadtools/design-tokens";
+import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
+import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { PublicRecipeList } from "@/recipes/public-recipe-list";
 import { RECIPE_SCOPES, type RecipeScope } from "@/recipes/public-recipes";
@@ -19,9 +22,21 @@ import {
   type RecipeSort
 } from "@/recipes/recipe-summary";
 import { formatCalculatorResult } from "@/tools/calculator-input";
+import { numberFormat } from "@/number-format";
 
 export default function RecipesScreen() {
+  const { mode } = useSplitLayout();
   const { t } = useTranslation();
+  // Beside the list, the stack's first screen is the empty detail pane.
+  if (mode === "split") return <SplitPlaceholder message={t("mobileRecipes.splitPlaceholder")} />;
+  return <RecipeList />;
+}
+
+/** Your recipes or public recipes, as their own screen or in the list pane beside a recipe. */
+export function RecipeList() {
+  const { t } = useTranslation();
+  const { mode } = useSplitLayout();
+  const { colors } = useRecipeStyles();
   const [scope, setScope] = useState<RecipeScope>("mine");
   const scopeSwitch = (
     <Segmented
@@ -33,16 +48,31 @@ export default function RecipesScreen() {
       value={scope}
     />
   );
+  // Beside a recipe the stack's header is the detail's, so the builder
+  // button moves from it into the list.
+  const header = mode === "split" ? (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push("/recipes/builder")}
+        style={({ pressed }) => [listStyles.builderButton, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
+      >
+        <Text style={[listStyles.builderButtonText, { color: colors.text }]}>{t("recipeBuilder.homeHeading")}</Text>
+      </Pressable>
+      {scopeSwitch}
+    </>
+  ) : scopeSwitch;
 
   return scope === "public"
-    ? <PublicRecipeList header={scopeSwitch} />
-    : <MyRecipeList header={scopeSwitch} />;
+    ? <PublicRecipeList header={header} />
+    : <MyRecipeList header={header} />;
 }
 
 /** The account's own recipes, searched and sorted on the device. */
 function MyRecipeList({ header }: { header: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { colors, styles } = useRecipeStyles();
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const apiClient = useApiClient();
   const { session } = useSession();
   const [search, setSearch] = useState("");
@@ -78,7 +108,8 @@ function MyRecipeList({ header }: { header: ReactNode }) {
       ref={listRef}
       data={matches}
       keyExtractor={(recipe) => String(recipe.id)}
-      contentContainerStyle={[styles.content, listStyles.content]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, listStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       keyboardShouldPersistTaps="handled"
@@ -155,6 +186,8 @@ function MyRecipeList({ header }: { header: ReactNode }) {
 const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountRecipeResponse }) {
   const { t, i18n } = useTranslation();
   const { colors, styles } = useRecipeStyles();
+  const { open, selectedId } = useSplitLayout();
+  const selected = String(recipe.id) === selectedId;
   const summary = summarizeRecipe(recipe.dataV2);
   const metadata = summary ? [
     summary.og !== null
@@ -162,7 +195,7 @@ const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountR
       : null,
     summary.abv !== null
       ? t("mobileRecipes.rowAbv", {
-        value: new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 })
+        value: numberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 })
           .format(summary.abv / 100)
       })
       : null,
@@ -178,8 +211,14 @@ const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountR
     // navigate directly to keep the card style and press feedback.
     <Pressable
       accessibilityRole="link"
-      onPress={() => router.push({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })}
-      style={({ pressed }) => [styles.card, listStyles.row, pressed && styles.pressed]}
+      accessibilityState={{ selected }}
+      onPress={() => open({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })}
+      style={({ pressed }) => [
+        styles.card,
+        listStyles.row,
+        selected && [listStyles.selected, { borderColor: colors.accent }],
+        pressed && styles.pressed
+      ]}
     >
       <View style={listStyles.rowText}>
         <Text numberOfLines={2} style={styles.heading}>{recipe.name.trim() || t("untitledRecipe")}</Text>
@@ -200,6 +239,17 @@ const listStyles = StyleSheet.create({
   toolbar: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   count: { flexGrow: 1 },
   sort: { flexBasis: 160, flexGrow: 0 },
+  builderButton: {
+    alignItems: "center",
+    borderRadius: radii.md,
+    borderWidth: 1,
+    justifyContent: "center",
+    minHeight: 44,
+    paddingHorizontal: spacing.lg
+  },
+  builderButtonText: { fontWeight: typography.weight.bold, textAlign: "center" },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
+  // A thicker border, with the padding taking up the difference.
+  selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },
   rowText: { flex: 1, gap: spacing.xs }
 });

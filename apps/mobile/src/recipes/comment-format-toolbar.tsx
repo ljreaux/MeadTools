@@ -1,10 +1,11 @@
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { radii, spacing } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 import { COMMENT_FORMATS, type CommentFormat, type FormatPlaceholders } from "./comment-format";

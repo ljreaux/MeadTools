@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Pressable } from "@/components/pressable";
 import { HydrometerReadingsScreen } from "@/hydrometers/readings-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 export default function BrewReadings() {

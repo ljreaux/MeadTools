@@ -6,6 +6,7 @@ import { roundForDisplay } from "@meadtools/core/numeric";
 import { convertTemperature } from "@meadtools/core/temperature";
 
 import { isIncompleteDecimal, parseDecimalInput } from "../outbox/gravity-entry-form";
+import { numberFormat } from "@/number-format";
 
 /**
  * Reads a calculator field typed with `.` or `,` as the decimal separator.
@@ -37,7 +38,7 @@ export function formatCalculatorResult(
   digits: number,
   fixed = false
 ): string {
-  return new Intl.NumberFormat(locale, {
+  return numberFormat(locale, {
     maximumFractionDigits: digits,
     minimumFractionDigits: fixed ? digits : 0
   }).format(roundForDisplay(value, digits));
@@ -45,7 +46,7 @@ export function formatCalculatorResult(
 
 /** Text for a prefilled field, using the device locale's decimal separator. */
 export function calculatorInputText(locale: string, value: number, digits = 3): string {
-  return new Intl.NumberFormat(locale, {
+  return numberFormat(locale, {
     maximumFractionDigits: digits,
     useGrouping: false
   }).format(value);

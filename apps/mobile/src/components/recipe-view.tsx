@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 export function RecipeLoadStatus({
   loading = false,
@@ -73,7 +75,7 @@ export function RecipeSection({
       <View style={styles.sectionHeader}>
         <Text accessibilityRole="header" style={[styles.heading, styles.flexText]}>{title}</Text>
         {count !== undefined ? (
-          <Text style={styles.caption}>{new Intl.NumberFormat(i18n.language).format(count)}</Text>
+          <Text style={styles.caption}>{numberFormat(i18n.language).format(count)}</Text>
         ) : null}
       </View>
       {children}
@@ -156,7 +158,7 @@ export function useRecipeStyles() {
       paddingVertical: spacing.sm
     },
     rowDivider: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
-    rowLabel: { flexBasis: "55%", flexGrow: 1, flexShrink: 1, gap: 2 },
+    rowLabel: { flexGrow: 1, flexShrink: 1, gap: 2, width: "55%" },
     rowValue: {
       color: colors.text,
       flexShrink: 0,
@@ -172,12 +174,12 @@ export function useRecipeStyles() {
       borderColor: colors.border,
       borderRadius: radii.md,
       borderWidth: StyleSheet.hairlineWidth,
-      flexBasis: "30%",
       flexGrow: 1,
       gap: 2,
       minWidth: 96,
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm
+      paddingVertical: spacing.sm,
+      width: "30%"
     },
     statValue: {
       color: colors.text,

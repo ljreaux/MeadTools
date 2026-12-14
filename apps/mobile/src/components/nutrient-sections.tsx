@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { L_PER_GAL } from "@meadtools/core/extra-calculators";
@@ -19,6 +19,7 @@ import {
   ResultCard,
   Segmented
 } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { calculatorInputText, convertVolumeText, formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
 import { NUTRIENT_KEYS, type NutrientCalculator } from "@/tools/use-nutrient-calculator";

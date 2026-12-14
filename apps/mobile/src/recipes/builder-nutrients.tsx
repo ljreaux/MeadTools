@@ -47,7 +47,11 @@ export function useNutrientAutoSync() {
   }, [needsSync, data, dispatch]);
 }
 
-export function NutrientsSection() {
+/**
+ * The nutrient step. With `showResults` off (the two-column builder) its
+ * results move to the results column as `NutrientResultsSection`.
+ */
+export function NutrientsSection({ showResults = true }: { showResults?: boolean }) {
   const { t } = useTranslation();
   const calc = useRecipeNutrients();
   const [showSettings, setShowSettings] = useState(false);
@@ -69,6 +73,27 @@ export function NutrientsSection() {
       {showSettings ? <NutrientSettingsFields calc={calc} /> : null}
       <CalculatorSection title={t("gfDetails")} />
       <GoFermFields calc={calc} />
+      {showResults ? <NutrientResults calc={calc} /> : null}
+    </>
+  );
+}
+
+/**
+ * Target and remaining YAN, nutrient amounts and Go-Ferm, for the results
+ * column. Like the recipe results, they wait for a volume and fermentable
+ * sugar; until then the nutrient step's own inputs are all there is.
+ */
+export function NutrientResultsSection() {
+  const { view } = useRecipeBuilder();
+  const calc = useRecipeNutrients();
+  if (view.derived.totalVolume <= 0 || view.derived.ogPrimary <= 1) return null;
+  return <NutrientResults calc={calc} />;
+}
+
+function NutrientResults({ calc }: { calc: ReturnType<typeof useRecipeNutrients> }) {
+  const { t } = useTranslation();
+  return (
+    <>
       <CalculatorSection title={t("nuteResults.label")} />
       <YanResult calc={calc} />
       <NutrientAmounts calc={calc} />

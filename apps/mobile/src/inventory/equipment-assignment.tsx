@@ -1,6 +1,6 @@
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { EquipmentBrewSummary, EquipmentItem, UpdateEquipmentRequestBody } from "@meadtools/api-contract";
@@ -8,6 +8,8 @@ import type { EquipmentBrewSummary, EquipmentItem, UpdateEquipmentRequestBody } 
 import { CollectionSave } from "./collection-ui";
 import { buildEquipmentAssignment } from "./equipment-draft";
 import { StockCard, StockInput, StockText, useStockStyles } from "./stock-ui";
+
+import { Pressable } from "@/components/pressable";
 
 export function brewLabel(brew: EquipmentBrewSummary, fallback: string) {
   return brew.name || brew.recipe_name || fallback;

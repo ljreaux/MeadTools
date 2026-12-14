@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { type ReactNode, useMemo, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { BrewResponse } from "@meadtools/api-contract";
@@ -10,6 +10,7 @@ import { stageMoveDecision, trackerStage } from "@meadtools/brew-domain/stage-fl
 import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 import { roundAmountText } from "./display-amount";
@@ -29,6 +30,7 @@ import {
   supplementalStabilizerInputs,
   type LoggedStatus
 } from "./stage-panel-data";
+import { numberFormat } from "@/number-format";
 
 type Props = {
   brew: BrewResponse;
@@ -66,7 +68,7 @@ function usePanelTools() {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
-  const formatter = (digits: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits });
+  const formatter = (digits: number) => numberFormat(i18n.language, { maximumFractionDigits: digits });
   return {
     colors,
     styles,
@@ -75,7 +77,7 @@ function usePanelTools() {
       typeof value === "number" && Number.isFinite(value) ? formatter(digits).format(value) : "—",
     gravity: (value: number | null | undefined) =>
       typeof value === "number" && Number.isFinite(value)
-        ? new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value)
+        ? numberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value)
         : "—",
     /** A recipe or catalog item name, translated where the web translates it. */
     itemLabel: (itemName: string) => {
@@ -1028,7 +1030,7 @@ function createStyles(colors: typeof colorThemes.light) {
     chip: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
     warnText: { color: colors.warning },
     tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    tile: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexBasis: "45%", flexGrow: 1, gap: spacing.xs, padding: spacing.md },
+    tile: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexGrow: 1, gap: spacing.xs, padding: spacing.md, width: "45%" },
     tileLabel: { color: colors.textMuted, fontSize: typography.size.caption, textTransform: "uppercase" },
     tileValue: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },

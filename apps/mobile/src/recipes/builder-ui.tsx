@@ -1,11 +1,12 @@
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps } from "react-native";
+import { StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 type Colors = typeof colorThemes.light;
@@ -339,8 +340,8 @@ function createStyles(colors: Colors) {
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
     error: { color: colors.error },
     row: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    grow: { flexBasis: "28%", flexGrow: 1 },
-    growStacked: { flexBasis: "100%" },
+    grow: { flexGrow: 1, width: "28%" },
+    growStacked: { width: "100%" },
     columns: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
     column: { flexBasis: 140, flexGrow: 1, flexShrink: 1, justifyContent: "flex-end", minWidth: 0 },
     columnStacked: { flexBasis: "100%" },
@@ -379,7 +380,7 @@ function createStyles(colors: Colors) {
       paddingHorizontal: spacing.lg
     },
     inputMultiline: { minHeight: 88, paddingVertical: spacing.md, textAlignVertical: "top" },
-    value: { flexBasis: "45%", flexGrow: 1, gap: 2 },
+    value: { flexGrow: 1, gap: 2, width: "45%" },
     valueLabel: { color: colors.textMuted, fontSize: typography.size.caption },
     valueText: {
       color: colors.text,

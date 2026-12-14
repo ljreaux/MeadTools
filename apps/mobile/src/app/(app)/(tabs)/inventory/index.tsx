@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { InventoryStockItem } from "@meadtools/api-contract";
@@ -8,11 +8,15 @@ import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { stockInputSchema } from "@meadtools/inventory-domain";
 
 import { Chips } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useStockCostLabel } from "@/inventory/stock-costs";
 import { queryStockList, stockFilterOptions, type StockFilter } from "@/inventory/stock-list";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
+import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 const categories = stockInputSchema.shape.category.options;
 /** The pinned search and filter bar, kept in the list so it can stick. */
@@ -20,6 +24,21 @@ const CONTROLS = "controls" as const;
 type Row = typeof CONTROLS | InventoryStockItem;
 
 export default function InventoryScreen() {
+  const { mode } = useSplitLayout();
+  const { t } = useTranslation();
+  const { data } = useStockOverview();
+  // Beside the list, the stack's first screen is the empty detail pane. An
+  // account without inventory sees only the list's Premium explanation.
+  if (mode === "split") {
+    return <SplitPlaceholder message={data?.can_manage ? t("mobileInventory.splitPlaceholder") : ""} />;
+  }
+  return <StockList />;
+}
+
+/** Stock items, as their own screen or in the list pane beside an item. */
+export function StockList() {
+  const { open } = useSplitLayout();
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useThemeColors();
@@ -61,8 +80,8 @@ export default function InventoryScreen() {
     listRef.current?.scrollToIndex({ index: 0, animated: false, viewPosition: 0 });
   };
   const openStock = useCallback(
-    (stockId: string) => router.push({ pathname: "/inventory/[stockId]", params: { stockId } }),
-    [router]
+    (stockId: string) => open({ pathname: "/inventory/[stockId]", params: { stockId } }),
+    [open]
   );
   const renderItem = useCallback(({ item }: { item: Row }) => item === CONTROLS ? (
     <View style={[listStyles.controls, { backgroundColor: colors.background }]}>
@@ -96,7 +115,7 @@ export default function InventoryScreen() {
 
   if (error || isPending || !data?.can_manage) {
     return (
-      <ScrollView contentContainerStyle={listStyles.content} contentInsetAdjustmentBehavior="automatic"
+      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[listStyles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: colors.background }}>
         {isPending ? <ActivityIndicator accessibilityLabel={t("inventory.loading")} /> : error ? (
           <StockCard>
@@ -121,7 +140,8 @@ export default function InventoryScreen() {
       renderItem={renderItem}
       // Index 0 is the header, so the search and filter bar at index 1 stays pinned.
       stickyHeaderIndices={rows.length ? [1] : undefined}
-      contentContainerStyle={listStyles.content}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[listStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
       keyboardDismissMode="on-drag"
@@ -150,7 +170,7 @@ export default function InventoryScreen() {
             : t("inventoryCosts.currencyUnset")}</StockText>
           <StockButton
             label={t("inventory.add")}
-            onPress={() => router.push({ pathname: "/inventory/[stockId]", params: { stockId: "new" } })}
+            onPress={() => openStock("new")}
             primary
           />
           {total === 0 ? (
@@ -183,8 +203,10 @@ const StockRow = memo(function StockRow({ item, onPress }: {
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const styles = useStockStyles();
+  const { selectedId } = useSplitLayout();
+  const selected = item.id === selectedId;
   const costLabel = useStockCostLabel();
-  const amount = `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(item.quantity.value)} ${
+  const amount = `${numberFormat(i18n.language, { maximumFractionDigits: 3 }).format(item.quantity.value)} ${
     t(`inventory.units.${item.quantity.unit}`)}`;
   const detail = [
     t(`inventory.categories.${item.category}`),
@@ -196,8 +218,14 @@ const StockRow = memo(function StockRow({ item, onPress }: {
       accessibilityRole="button"
       accessibilityLabel={[item.name, amount, detail, item.reconciliation_required ? t("inventory.reconcile.title") : ""]
         .filter(Boolean).join(", ")}
+      accessibilityState={{ selected }}
       onPress={() => onPress(item.id)}
-      style={({ pressed }) => [styles.card, listStyles.row, pressed && styles.dim]}
+      style={({ pressed }) => [
+        styles.card,
+        listStyles.row,
+        selected && [listStyles.selected, { borderColor: colors.accent }],
+        pressed && styles.dim
+      ]}
     >
       <View style={listStyles.rowTop}>
         <Text numberOfLines={2} style={[styles.body, styles.heading, listStyles.name]}>{item.name}</Text>
@@ -219,10 +247,12 @@ const listStyles = StyleSheet.create({
   content: { gap: spacing.sm, padding: spacing.lg, paddingTop: spacing.lg },
   header: { gap: spacing.md, marginBottom: spacing.xs },
   links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  link: { flexBasis: "45%", flexGrow: 1 },
+  link: { flexGrow: 1, width: "45%" },
   controls: { gap: spacing.xs, paddingBottom: spacing.xs, paddingTop: spacing.xs },
   count: { fontSize: typography.size.caption },
   row: { gap: spacing.xs, paddingVertical: spacing.md },
+  // A thicker border, with the padding taking up the difference.
+  selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },
   rowTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   name: { flex: 1 },
   amount: { fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },

@@ -10,6 +10,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockButton, StockCard, StockHistoryRow, StockText } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { creditActivityLabelKey } from "@/chat/credit-activity";
+import { numberFormat } from "@/number-format";
 
 export default function ChatScreen() {
   const { session } = useSession();
@@ -40,7 +41,7 @@ function ChatAccount({ userId }: { userId: number }) {
   const activities = Array.from(new Map(wallet.data?.pages.flatMap((page) =>
     page.activities.map((activity) => [activity.operationId, activity] as const)
   )).values());
-  const format = new Intl.NumberFormat(i18n.language);
+  const format = numberFormat(i18n.language);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
 
   return (

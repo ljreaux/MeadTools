@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { isValidNumber, parseNumber } from "@meadtools/core/numeric";
 import { isValidLossPercentage } from "@meadtools/core/loss";
 
 import { CalculatorField, CalculatorSwitch, DecimalInput, Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { calculatorInputText, formatCalculatorResult, readCalculatorNumber } from "@/tools/calculator-input";
 
 import {

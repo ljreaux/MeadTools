@@ -32,16 +32,20 @@ import { RecipeComments } from "@/recipes/recipe-comments-section";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { copiedRecipeDraft, recipeCopyKey } from "@/recipes/recipe-copy";
 import { summarizeDerivedRecipe } from "@/recipes/recipe-summary";
+import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 import {
   catalogLabelKey,
   formatCalculatorResult,
   localizeDecimalText
 } from "@/tools/calculator-input";
+import { numberFormat } from "@/number-format";
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { styles } = useRecipeStyles();
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const apiClient = useApiClient();
   const { session } = useSession();
   const recipeId = typeof id === "string" && /^\d+$/.test(id) ? Number(id) : NaN;
@@ -60,59 +64,62 @@ export default function RecipeDetailScreen() {
     : null;
 
   return (
-    <ScrollView
-      // The comment boxes stay above the keyboard.
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      style={styles.screen}
-    >
-      {ownedRecipe ? (
-        <>
-          <View style={{ gap: spacing.sm }}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {ownedRecipe.name.trim() || t("untitledRecipe")}
-            </Text>
-            <Text style={[styles.pill, ownedRecipe.private && styles.pillPrivate]}>
-              {t(ownedRecipe.private ? "brews.visibility.private" : "brews.visibility.public")}
-            </Text>
-            {/* As on the web's owner page: the average, but owners don't rate their own recipes. */}
-            <RatingMugs average={ownedRecipe.averageRating ?? 0} count={ownedRecipe.ratings.length} size={20} />
-          </View>
-          {ownedRecipe.cover_image_id !== null ? (
-            <RecipeCover
-              key={`${ownedRecipe.id}:${ownedRecipe.cover_image_id ?? ""}`}
+    <KeyboardInsetView style={styles.screen}>
+      <ScrollView
+        // The comment boxes stay above the keyboard.
+        automaticallyAdjustKeyboardInsets
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        style={styles.screen}
+      >
+        {ownedRecipe ? (
+          <>
+            <View style={{ gap: spacing.sm }}>
+              <Text accessibilityRole="header" style={styles.title}>
+                {ownedRecipe.name.trim() || t("untitledRecipe")}
+              </Text>
+              <Text style={[styles.pill, ownedRecipe.private && styles.pillPrivate]}>
+                {t(ownedRecipe.private ? "brews.visibility.private" : "brews.visibility.public")}
+              </Text>
+              {/* As on the web's owner page: the average, but owners don't rate their own recipes. */}
+              <RatingMugs average={ownedRecipe.averageRating ?? 0} count={ownedRecipe.ratings.length} size={20} />
+            </View>
+            {ownedRecipe.cover_image_id !== null ? (
+              <RecipeCover
+                key={`${ownedRecipe.id}:${ownedRecipe.cover_image_id ?? ""}`}
+                recipeId={ownedRecipe.id}
+                coverId={ownedRecipe.cover_image_id}
+              />
+            ) : null}
+            <RecipeContents
+              storedData={ownedRecipe.dataV2}
               recipeId={ownedRecipe.id}
-              coverId={ownedRecipe.cover_image_id}
+              view={{
+                kind: "owned",
+                details: {
+                  name: ownedRecipe.name,
+                  private: ownedRecipe.private,
+                  notify: ownedRecipe.activityEmailsEnabled
+                }
+              }}
             />
-          ) : null}
-          <RecipeContents
-            storedData={ownedRecipe.dataV2}
-            recipeId={ownedRecipe.id}
-            view={{
-              kind: "owned",
-              details: {
-                name: ownedRecipe.name,
-                private: ownedRecipe.private,
-                notify: ownedRecipe.activityEmailsEnabled
-              }
-            }}
+          </>
+        ) : publicRecipe ? (
+          <PublicRecipeDetails recipe={publicRecipe} />
+        ) : (
+          <RecipeLoadStatus
+            loading={validId && recipe.isPending}
+            error={recipe.error}
+            message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileCommunity.unavailable")}
+            // The recipe may be another brewer's private recipe, not only a deleted one.
+            unavailableMessage={t("mobileCommunity.unavailable")}
+            retry={() => void recipe.refetch()}
           />
-        </>
-      ) : publicRecipe ? (
-        <PublicRecipeDetails recipe={publicRecipe} />
-      ) : (
-        <RecipeLoadStatus
-          loading={validId && recipe.isPending}
-          error={recipe.error}
-          message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileCommunity.unavailable")}
-          // The recipe may be another brewer's private recipe, not only a deleted one.
-          unavailableMessage={t("mobileCommunity.unavailable")}
-          retry={() => void recipe.refetch()}
-        />
-      )}
-    </ScrollView>
+        )}
+      </ScrollView>
+    </KeyboardInsetView>
   );
 }
 
@@ -257,7 +264,7 @@ function RecipeTargets({ data, derived }: { data: RecipeDataV2; derived: RecipeD
           {
             key: "abv",
             label: t("mobileRecipes.estimatedAbv"),
-            value: summary.abv === null ? null : new Intl.NumberFormat(i18n.language, {
+            value: summary.abv === null ? null : numberFormat(i18n.language, {
               style: "percent",
               maximumFractionDigits: 2
             }).format(summary.abv / 100)

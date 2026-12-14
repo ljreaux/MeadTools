@@ -1,15 +1,17 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { listedRecipeGravities } from "@meadtools/core/recipe";
 import { spacing } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { RatingMugs, ratingSummaryLabel } from "@/components/rating-mugs";
 import { RecipeCoverThumbnail } from "@/components/recipe-cover-thumbnail";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
+import { useSplitLayout } from "@/layout/split-layout";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import {
   mergePublicRecipePages,
@@ -30,6 +32,7 @@ import { formatCalculatorResult } from "@/tools/calculator-input";
 export function PublicRecipeList({ header }: { header: ReactNode }) {
   const { t } = useTranslation();
   const { colors, styles } = useRecipeStyles();
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const api = useApiClient();
   const { session } = useSession();
   const listRef = useRef<FlatList<PublicRecipe>>(null);
@@ -70,7 +73,8 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
       ref={listRef}
       data={items}
       keyExtractor={(recipe) => String(recipe.id)}
-      contentContainerStyle={[styles.content, listStyles.content]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, listStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       keyboardShouldPersistTaps="handled"
@@ -152,6 +156,8 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
 const PublicRecipeRow = memo(function PublicRecipeRow({ recipe }: { recipe: PublicRecipe }) {
   const { t, i18n } = useTranslation();
   const { colors, styles } = useRecipeStyles();
+  const { open, selectedId } = useSplitLayout();
+  const selected = String(recipe.id) === selectedId;
   const name = recipe.name.trim() || t("untitledRecipe");
   const byLine = t("byUser", { public_username: publicRecipeAuthor(recipe) ?? t("mobileCommunity.anonymous") });
   const { og, fg } = listedRecipeGravities(recipe);
@@ -166,8 +172,14 @@ const PublicRecipeRow = memo(function PublicRecipeRow({ recipe }: { recipe: Publ
     <Pressable
       accessibilityLabel={[name, byLine, rating, gravities].filter(Boolean).join(", ")}
       accessibilityRole="link"
-      onPress={() => router.push({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })}
-      style={({ pressed }) => [styles.card, listStyles.row, pressed && styles.pressed]}
+      accessibilityState={{ selected }}
+      onPress={() => open({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })}
+      style={({ pressed }) => [
+        styles.card,
+        listStyles.row,
+        selected && [listStyles.selected, { borderColor: colors.accent }],
+        pressed && styles.pressed
+      ]}
     >
       {recipe.cover_image_id ? (
         <RecipeCoverThumbnail coverId={recipe.cover_image_id} publicView recipeId={recipe.id} />
@@ -190,6 +202,8 @@ const listStyles = StyleSheet.create({
   controls: { gap: spacing.sm, paddingBottom: spacing.sm, paddingTop: spacing.lg },
   footer: { marginVertical: spacing.md },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
+  // A thicker border, with the padding taking up the difference.
+  selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },
   rowText: { flex: 1, gap: spacing.xs },
   meta: { alignItems: "center", columnGap: spacing.md, flexDirection: "row", flexWrap: "wrap", rowGap: spacing.xs }
 });

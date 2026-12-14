@@ -1,15 +1,16 @@
 import { router, Stack, useNavigation } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useCatalog } from "@/catalogs/use-catalog";
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { InitialDetailsSection, ResultsSection } from "@/recipes/builder-sections";
 import { AdditivesSection, NotesSection, StabilizersSection } from "@/recipes/builder-extras";
-import { NutrientsSection, useNutrientAutoSync } from "@/recipes/builder-nutrients";
+import { NutrientResultsSection, NutrientsSection, useNutrientAutoSync } from "@/recipes/builder-nutrients";
 import { ResultsBar, StepFooter, StepTabs, type BuilderStep } from "@/recipes/builder-steps";
 import {
   BuilderButton,
@@ -26,11 +27,18 @@ import { IngredientCard } from "@/recipes/ingredient-card";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { recipeSaveFailureKey } from "@/recipes/recipe-save-failure";
 import { useRecipeSave, type RecipeSaveProblem } from "@/recipes/use-recipe-save";
+import { useContentWidth } from "@/layout/use-content-width";
+import { splitListPaneWidth, windowClassFor } from "@/layout/window-class";
 
 /** The web builder's limit on ingredient lines. */
 const MAX_INGREDIENTS = 15;
 
 export default function RecipeBuilderScreen() {
+  const widthStyle = useContentWidth();
+  // Expanded windows (the builder always has the whole window) put the
+  // results in a column of their own.
+  const { width: windowWidth } = useWindowDimensions();
+  const twoColumn = windowClassFor(windowWidth) === "expanded";
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const navigation = useNavigation();
@@ -43,6 +51,12 @@ export default function RecipeBuilderScreen() {
   const { saving } = recipeSave;
   const justSaved = editing && savedAt !== null && !state.isDirty;
   const [step, setStep] = useState<BuilderStep>("ingredients");
+  const changeStep = (next: BuilderStep) => {
+    // A focused field on the step being left would unmount, and Android
+    // then focuses another field, which beside the steps is a results field.
+    if (twoColumn) TextInput.State.currentlyFocusedInput()?.blur();
+    setStep(next);
+  };
   const scrollRef = useRef<ScrollView>(null);
   // One ingredient's fields are open at a time; a newly added one opens.
   const [openLine, setOpenLine] = useState<string | null>(null);
@@ -113,6 +127,75 @@ export default function RecipeBuilderScreen() {
     ]);
   });
 
+  const stepContent = (
+    <>
+      {step === "ingredients" ? (
+        <>
+          {editing ? (
+            <EditRecipeCard
+              justSaved={justSaved}
+              onSave={() => void saveChanges()}
+              recipeSave={recipeSave}
+            />
+          ) : null}
+          {target.kind === "draft" ? <DraftRecipeCard /> : null}
+          <InitialDetailsSection />
+          <BuilderInfo>
+            <BuilderText kind="muted">{t("mobileRecipes.builder.ingredientHint")}</BuilderText>
+          </BuilderInfo>
+          {catalog.isError ? <BuilderText kind="muted">{t("mobileRecipes.builder.catalogUnavailable")}</BuilderText> : null}
+          {state.ingredients.length === 0 ? (
+            <BuilderText kind="muted">{t("mobileRecipes.builder.emptyIngredients")}</BuilderText>
+          ) : null}
+          {([false, true] as const).map((secondary) => {
+            const lines = state.ingredients
+              .map((line, index) => ({ line, index }))
+              .filter(({ line }) => line.secondary === secondary);
+            if (lines.length === 0) return null;
+            return (
+              <View key={String(secondary)}>
+                <BuilderGroupLabel>{t(secondary ? "PDF.secondary" : "PDF.primary")}</BuilderGroupLabel>
+                <View style={{ marginTop: 16 }}>
+                  {lines.map(({ line, index }) => (
+                    <IngredientCard
+                      catalog={ingredients}
+                      expanded={openLine === line.lineId}
+                      index={index}
+                      key={line.lineId}
+                      line={line}
+                      onToggle={() => setOpenLine((current) => (current === line.lineId ? null : line.lineId))}
+                      unitDefaults={state.unitDefaults}
+                    />
+                  ))}
+                </View>
+              </View>
+            );
+          })}
+          <BuilderButton
+            disabled={state.ingredients.length >= MAX_INGREDIENTS}
+            label={t("recipeBuilder.addNew")}
+            onPress={() => dispatch({ type: "ingredient/add" })}
+          />
+          <BuilderLink
+            detail={t("mobileRecipes.builder.settingsSummary")}
+            onPress={() => router.push("/recipes/builder-settings")}
+            title={t("mobileRecipes.builder.settings")}
+          />
+          {twoColumn ? null : <ResultsSection />}
+        </>
+      ) : step === "nutrients" ? (
+        <NutrientsSection showResults={!twoColumn} />
+      ) : step === "stabilizers" ? (
+        <StabilizersSection />
+      ) : step === "additives" ? (
+        <AdditivesSection />
+      ) : (
+        <NotesSection />
+      )}
+      <StepFooter onChange={changeStep} value={step} />
+    </>
+  );
+
   return (
     <>
       <Stack.Screen
@@ -153,79 +236,47 @@ export default function RecipeBuilderScreen() {
         }}
       />
       {ready ? (
-        <View style={{ flex: 1, backgroundColor: colors.background }}>
-          <ResultsBar />
-          <StepTabs onChange={setStep} value={step} />
-          <CalculatorScreen scrollRef={scrollRef}>
-            {step === "ingredients" ? (
-              <>
-                {editing ? (
-                  <EditRecipeCard
-                    justSaved={justSaved}
-                    onSave={() => void saveChanges()}
-                    recipeSave={recipeSave}
-                  />
-                ) : null}
-                {target.kind === "draft" ? <DraftRecipeCard /> : null}
-                <InitialDetailsSection />
-                <BuilderInfo>
-                  <BuilderText kind="muted">{t("mobileRecipes.builder.ingredientHint")}</BuilderText>
-                </BuilderInfo>
-                {catalog.isError ? <BuilderText kind="muted">{t("mobileRecipes.builder.catalogUnavailable")}</BuilderText> : null}
-                {state.ingredients.length === 0 ? (
-                  <BuilderText kind="muted">{t("mobileRecipes.builder.emptyIngredients")}</BuilderText>
-                ) : null}
-                {([false, true] as const).map((secondary) => {
-                  const lines = state.ingredients
-                    .map((line, index) => ({ line, index }))
-                    .filter(({ line }) => line.secondary === secondary);
-                  if (lines.length === 0) return null;
-                  return (
-                    <View key={String(secondary)}>
-                      <BuilderGroupLabel>{t(secondary ? "PDF.secondary" : "PDF.primary")}</BuilderGroupLabel>
-                      <View style={{ marginTop: 16 }}>
-                        {lines.map(({ line, index }) => (
-                          <IngredientCard
-                            catalog={ingredients}
-                            expanded={openLine === line.lineId}
-                            index={index}
-                            key={line.lineId}
-                            line={line}
-                            onToggle={() => setOpenLine((current) => (current === line.lineId ? null : line.lineId))}
-                            unitDefaults={state.unitDefaults}
-                          />
-                        ))}
-                      </View>
-                    </View>
-                  );
-                })}
-                <BuilderButton
-                  disabled={state.ingredients.length >= MAX_INGREDIENTS}
-                  label={t("recipeBuilder.addNew")}
-                  onPress={() => dispatch({ type: "ingredient/add" })}
-                />
-                <BuilderLink
-                  detail={t("mobileRecipes.builder.settingsSummary")}
-                  onPress={() => router.push("/recipes/builder-settings")}
-                  title={t("mobileRecipes.builder.settings")}
-                />
+        twoColumn ? (
+          // Inputs on the left, results on the right, each scrolling on its own
+          // so the results stay in view while the inputs scroll.
+          <View style={[builderStyles.columns, { backgroundColor: colors.background }]}>
+            <View style={builderStyles.inputs}>
+              <View style={widthStyle}>
+                <StepTabs onChange={changeStep} value={step} />
+              </View>
+              <CalculatorScreen scrollRef={scrollRef}>{stepContent}</CalculatorScreen>
+            </View>
+            {/* About a phone's width, like a list beside its item. */}
+            <View
+              style={[builderStyles.results, { borderLeftColor: colors.border, width: splitListPaneWidth(windowWidth) }]}
+            >
+              <View style={widthStyle}>
+                <ResultsBar />
+              </View>
+              <CalculatorScreen>
                 <ResultsSection />
-              </>
-            ) : step === "nutrients" ? (
-              <NutrientsSection />
-            ) : step === "stabilizers" ? (
-              <StabilizersSection />
-            ) : step === "additives" ? (
-              <AdditivesSection />
-            ) : (
-              <NotesSection />
-            )}
-            <StepFooter onChange={setStep} value={step} />
-          </CalculatorScreen>
-        </View>
+                <NutrientResultsSection />
+              </CalculatorScreen>
+            </View>
+          </View>
+        ) : (
+          <View style={{ flex: 1, backgroundColor: colors.background }}>
+            <View style={widthStyle}>
+              <ResultsBar />
+              <StepTabs onChange={changeStep} value={step} />
+            </View>
+            <CalculatorScreen scrollRef={scrollRef}>{stepContent}</CalculatorScreen>
+          </View>
+        )
       ) : (
         <ActivityIndicator accessibilityLabel={t("mobileRecipes.builder.loading")} style={{ flex: 1 }} />
       )}
     </>
   );
 }
+
+const builderStyles = StyleSheet.create({
+  columns: { flex: 1, flexDirection: "row" },
+  inputs: { flex: 1 },
+  results: { borderLeftWidth: StyleSheet.hairlineWidth }
+});

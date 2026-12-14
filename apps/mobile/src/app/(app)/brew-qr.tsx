@@ -3,7 +3,7 @@ import { File, Paths } from "expo-file-system";
 import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import type Svg from "react-native-svg";
 import { useTranslation } from "react-i18next";
@@ -12,10 +12,12 @@ import { MeadToolsApiError } from "@meadtools/api-client";
 import { generateOwnedBrewQr, type BrewQrResult } from "@meadtools/brew-domain/qr";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 
 // Size of the hidden copy the PNG is drawn from, in points. toDataURL draws a
 // view at its own size (times the screen scale on iOS); asking it for another
@@ -29,6 +31,7 @@ const PNG_POINTS = 512;
  * before every share.
  */
 export default function BrewQrScreen() {
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -100,7 +103,7 @@ export default function BrewQrScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
       <Text style={styles.body}>{t("brews.qr.description")}</Text>
       {!online && !result ? (
         <Text style={styles.notice}>{t("mobileBrews.qr.offline")}</Text>
@@ -170,7 +173,7 @@ function createStyles(colors: typeof colorThemes.light) {
     row: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
     gap: { gap: spacing.sm },
     // White behind the code keeps the quiet zone in dark mode too.
-    codeBox: { alignSelf: "center", aspectRatio: 1, backgroundColor: "#ffffff", borderRadius: radii.md, maxWidth: 320, width: "80%" },
+    codeBox: { alignSelf: "center", aspectRatio: 1, backgroundColor: "#ffffff", borderRadius: radii.md, maxHeight: 320, maxWidth: 320, width: "80%" },
     pngSource: { height: PNG_POINTS, left: -10_000, position: "absolute", top: 0, width: PNG_POINTS },
     url: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" },
     primary: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radii.md, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },

@@ -17,6 +17,7 @@ import { StorageSourceField } from "./storage-source-field";
 import { StockCatalogField } from "./stock-catalog-field";
 import { buildStockCommand, type StockAction, type StockCommand, type StockDraft } from "./stock-draft";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "./stock-ui";
+import { numberFormat } from "@/number-format";
 
 const categories = stockInputSchema.shape.category.options;
 
@@ -68,7 +69,7 @@ export function StockEditor({
   const nameLabel = t("inventory.name");
   const notesLabel = t("inventory.notes");
   const format = (quantity: NonNullable<typeof item>["quantity"]) =>
-    `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(quantity.value)} ${t(`inventory.units.${quantity.unit}`)}`;
+    `${numberFormat(i18n.language, { maximumFractionDigits: 6 }).format(quantity.value)} ${t(`inventory.units.${quantity.unit}`)}`;
 
   function submit() {
     if (retryOnly) { onSave(null); return; }

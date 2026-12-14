@@ -1,11 +1,12 @@
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 type SymbolName = SymbolViewProps["name"];
@@ -150,11 +151,13 @@ function createStyles(colors: typeof colorThemes.light) {
       borderColor: colors.accent,
       borderRadius: radii.md,
       borderWidth: 1,
-      flexBasis: "40%",
       flexGrow: 1,
       justifyContent: "center",
       minHeight: 48,
-      paddingHorizontal: spacing.md
+      paddingHorizontal: spacing.md,
+      // A percentage width, not flexBasis: Yoga keeps a flexBasis it has
+      // computed once, so it would not follow the window when it resizes.
+      width: "40%"
     },
     actionPrimary: { backgroundColor: colors.accent },
     actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
@@ -164,13 +167,13 @@ function createStyles(colors: typeof colorThemes.light) {
       borderColor: colors.border,
       borderRadius: radii.md,
       borderWidth: 1,
-      flexBasis: "40%",
       flexDirection: "row",
       flexGrow: 1,
       gap: spacing.sm,
       justifyContent: "center",
       minHeight: 44,
-      paddingHorizontal: spacing.md
+      paddingHorizontal: spacing.md,
+      width: "40%"
     },
     quickText: { color: colors.text, flexShrink: 1, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
     warnings: {

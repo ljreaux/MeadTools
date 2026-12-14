@@ -14,6 +14,7 @@ import { StockEditor } from "@/inventory/stock-editor";
 import { StockButton, StockCard, StockHistoryRow, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 const adjustmentActions = ["receipt", "manual_use", "correction"] as const;
 const reloadCodes = new Set([
@@ -48,8 +49,8 @@ export default function InventoryStockScreen() {
 
   const item = history.data?.stock;
   const units = item ? t(`inventory.units.${item.quantity.unit}`) : "";
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
-  const delta = new Intl.NumberFormat(i18n.language, { signDisplay: "exceptZero", maximumFractionDigits: 6 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const delta = numberFormat(i18n.language, { signDisplay: "exceptZero", maximumFractionDigits: 6 });
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
 
   function refreshInventory() {

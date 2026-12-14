@@ -5,8 +5,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -39,6 +37,7 @@ import {
   type StockChoice
 } from "@/entries/inventory-deduction";
 import { matchInventoryStock, planEntryInventory, tryInventoryEntryLines, InventoryError } from "@meadtools/inventory-domain";
+import { Pressable } from "@/components/pressable";
 import { brewOriginalGravitySuggestion, buildOriginalGravityEnqueueInputs } from "@/entries/original-gravity";
 import { buildPlannedAddition, buildYeastPitch, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
 import { applyScaledSuggestion, scaledSuggestions } from "@/brews/stage-panel-data";
@@ -76,6 +75,9 @@ import {
   validateGravityInput
 } from "@/outbox/gravity-entry-form";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 const ENTRY_TYPES = [
   "GRAVITY", "TEMPERATURE", "PH", "VOLUME", "ADDITION", "NOTE", "TASTING", "ISSUE"
@@ -90,7 +92,7 @@ const TEMPERATURE_UNITS: TemperatureUnit[] = ["F", "C"];
 function gravityTextFor(sg: number | null, unit: GravityEntryUnit, language: string) {
   if (sg == null) return "";
   const digits = unit === "BRIX" ? 2 : 3;
-  return new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
+  return numberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
     .format(unit === "BRIX" ? toBrix(sg) : sg);
 }
 
@@ -105,6 +107,7 @@ type Validation = {
 };
 
 export default function AddEntryScreen() {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const params = useLocalSearchParams<{
     brewId: string;
     name?: string;
@@ -228,8 +231,8 @@ export default function AddEntryScreen() {
   const [body, setBody] = useState("");
 
   const number = (digits: number) =>
-    new Intl.NumberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const plain = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 });
+    numberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const plain = numberFormat(i18n.language, { maximumFractionDigits: 3 });
 
   // The brew's recorded OG, including an OG queued on this device.
   const originalGravity = useMemo(() => {
@@ -1081,7 +1084,7 @@ export default function AddEntryScreen() {
 
   if (plannedMode && !selectedPlan) {
     return (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView style={styles.screen} onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
         <Text style={styles.brewName}>{t("mobileBrews.plannedAdditions.title")}</Text>
         {plan?.hasNutrientPlan ? <Text style={styles.hint}>
           {t("mobileBrews.plannedAdditions.remaining", {
@@ -1119,9 +1122,10 @@ export default function AddEntryScreen() {
   const isTextType = type === "NOTE" || type === "TASTING" || type === "ISSUE";
 
   return (
-    <KeyboardAvoidingView behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined} style={styles.screen}>
+    <KeyboardAwareScreen style={styles.screen}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
@@ -1182,7 +1186,7 @@ export default function AddEntryScreen() {
           <Text style={styles.secondaryButtonText}>{t("mobileBrews.addEntry.cancel")}</Text>
         </Pressable>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 

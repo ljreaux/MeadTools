@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import type { ChartSample } from "@meadtools/brew-domain/hydrometer";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { legendLabel, overlayChartGeometry } from "./chart-geometry";
+import { numberFormat } from "@/number-format";
 
 export type TimeSeries = {
   key: string;
@@ -45,7 +47,7 @@ export function TimeSeriesChart({
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
   // Adding 0 turns -0 into 0, so a value that rounds to zero never shows as "-0".
   const formatNumber = (value: number, digits: number) =>
-    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits }).format(
+    numberFormat(i18n.language, { maximumFractionDigits: digits }).format(
       Number(value.toFixed(digits)) + 0
     );
   const format = (value: number, item: TimeSeries) => `${formatNumber(value, item.digits ?? 2)} ${item.unit}`.trim();

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { PublicBrewDetailResponse } from "@meadtools/api-contract/contracts";
@@ -17,8 +17,10 @@ import { BrewTabs, type BrewTab } from "@/brews/brew-detail-ui";
 import { BrewCover, BrewPhotos } from "@/brews/brew-photos";
 import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summary";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
+import { Pressable } from "@/components/pressable";
 import { PublicBrewCosts } from "@/components/recipe-costs";
 import { useRecipeStyles } from "@/components/recipe-view";
+import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import type { BrewEntryOutboxRecord } from "@/outbox/entry-outbox-record";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -28,6 +30,7 @@ import {
   publicBrewRecipeSummary,
   wirelessTemperatureUnit
 } from "@/recipes/public-brews";
+import { numberFormat } from "@/number-format";
 
 const NO_RECORDS: readonly BrewEntryOutboxRecord[] = [];
 const WIRELESS_METRICS = ["gravity", "temperature", "battery", "abv"] as const;
@@ -38,6 +41,8 @@ const WIRELESS_METRICS = ["gravity", "temperature", "battery", "abv"] as const;
  * timeline, charts, photos and summaries. Nothing here changes the brew.
  */
 export default function PublicBrewScreen() {
+  const contentWidth = useScrollContentWidth("readable", spacing.lg);
+  const widthStyle = useContentWidth();
   const params = useLocalSearchParams<{ id: string; brewId: string }>();
   const recipeId = /^[1-9]\d*$/.test(params.id ?? "") ? Number(params.id) : null;
   const brewId = params.brewId ?? "";
@@ -60,28 +65,30 @@ export default function PublicBrewScreen() {
     const missing = !recipeId || !brewId || (query.error instanceof MeadToolsApiError && query.error.status === 404);
     const offline = isConnectionError(query.error);
     return (
-      <View style={[styles.screen, styles.content]}>
-        <View style={styles.card}>
-          {query.isPending && !missing ? (
-            <>
-              <ActivityIndicator color={colors.accent} />
-              <Text style={styles.muted}>{t("mobileBrews.detailLoading")}</Text>
-            </>
-          ) : (
-            <>
-              <Text accessibilityRole="alert" style={styles.heading}>
-                {t(missing ? "publicBrews.unavailableTitle" : offline ? "mobileBrews.offlineTitle" : "mobileBrews.detailError")}
-              </Text>
-              <Text style={styles.body}>
-                {t(missing ? "publicBrews.unavailableDescription" : offline ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
-              </Text>
-              {missing ? null : (
-                <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={styles.action}>
-                  <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
-                </Pressable>
-              )}
-            </>
-          )}
+      <View style={styles.screen}>
+        <View style={[styles.content, widthStyle]}>
+          <View style={styles.card}>
+            {query.isPending && !missing ? (
+              <>
+                <ActivityIndicator color={colors.accent} />
+                <Text style={styles.muted}>{t("mobileBrews.detailLoading")}</Text>
+              </>
+            ) : (
+              <>
+                <Text accessibilityRole="alert" style={styles.heading}>
+                  {t(missing ? "publicBrews.unavailableTitle" : offline ? "mobileBrews.offlineTitle" : "mobileBrews.detailError")}
+                </Text>
+                <Text style={styles.body}>
+                  {t(missing ? "publicBrews.unavailableDescription" : offline ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
+                </Text>
+                {missing ? null : (
+                  <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={styles.action}>
+                    <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
+                  </Pressable>
+                )}
+              </>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -105,7 +112,8 @@ export default function PublicBrewScreen() {
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <TimelineRow item={item} gravityUnit={brew.gravity_unit_preference} />}
       ItemSeparatorComponent={TimelineSeparator}
-      contentContainerStyle={screenStyles.content}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[screenStyles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       onRefresh={() => void query.refetch()}
@@ -185,11 +193,11 @@ function PublicBrewDetails({ brew }: { brew: PublicBrewDetailResponse }) {
   const gravity = (value: number | null) =>
     value === null
       ? "-"
-      : new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
+      : numberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
   const volume = (liters: number | null) => {
     if (liters === null) return "-";
     const factor = L_TO_VOLUME[summary.volumeUnit];
-    const amount = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const amount = numberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return factor ? `${amount.format(liters * factor)} ${summary.volumeUnit}` : `${amount.format(liters)} L`;
   };
   const batch: [string, string][] = [
@@ -198,7 +206,7 @@ function PublicBrewDetails({ brew }: { brew: PublicBrewDetailResponse }) {
     [t("end"), brew.end_date ? date(brew.end_date) : capitalize(t("ongoing"), i18n.language)],
     [t("brews.volume.currentVolume"), volume(brew.current_volume_liters)],
     [t("iSpindelDashboard.brews.latestGrav"), gravity(brew.latest_gravity)],
-    [t("brews.entries"), new Intl.NumberFormat(i18n.language).format(brew.entry_count)]
+    [t("brews.entries"), numberFormat(i18n.language).format(brew.entry_count)]
   ];
   const recipe: [string, string][] = [
     [t("mobileRecipes.estimatedOg"), gravity(summary.estimatedOg)],
@@ -209,7 +217,7 @@ function PublicBrewDetails({ brew }: { brew: PublicBrewDetailResponse }) {
       t("ABV"),
       summary.abv === null
         ? "-"
-        : `${new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.abv)}%`
+        : `${numberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.abv)}%`
     ],
     [t("volume"), volume(summary.volumeLiters)]
   ];

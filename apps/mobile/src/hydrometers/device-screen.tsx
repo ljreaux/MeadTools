@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, type Href } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, type TextStyle, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, type TextStyle, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -8,12 +8,16 @@ import type { HydrometerDeviceResponse } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { HydrometerDeviceManagement } from "./device-management";
 import { HydrometerDeviceActions } from "./device-actions";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
 
 export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -61,7 +65,7 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
   }
 
   function detail(item: HydrometerDeviceResponse) {
-    const number = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 12 });
+    const number = numberFormat(i18n.language, { maximumSignificantDigits: 12 });
     return (
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.title}>{deviceName(item)}</Text>
@@ -91,7 +95,8 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
 
   return (
     <FlatList
-      contentContainerStyle={styles.content}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
       data={deviceId === undefined ? devices : device ? [device] : []}
       keyExtractor={(item) => item.id}

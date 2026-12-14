@@ -12,6 +12,7 @@ import { useApiClient, useSession } from "@/providers/app-providers";
 import { buildStorageChange, type AllocationDraft } from "./collection-draft";
 import { CollectionSave } from "./collection-ui";
 import { StockButton, StockCard, StockInput, StockText } from "./stock-ui";
+import { numberFormat } from "@/number-format";
 
 export function StorageEditor({ stock, locations, wholeUnits, busy, retryOnly, error, onSave, onCancel }: {
   stock: InventoryOrganizedStock;
@@ -33,7 +34,7 @@ export function StorageEditor({ stock, locations, wholeUnits, busy, retryOnly, e
   const [operationId] = useState(randomUUID);
   const valid = buildStorageChange(snapshot, rows, operationId, wholeUnits);
   const unit = t(`inventory.units.${snapshot.quantity.unit}`);
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
 
   function patch(key: string, change: Partial<AllocationDraft>) {
     setRows((current) => current.map((row) => row.key === key ? { ...row, ...change } : row));
@@ -86,7 +87,7 @@ export function StorageHistory({ stockId }: { stockId: string }) {
     queryFn: () => api.getInventoryStorageHistory(stockId)
   });
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
   if (isPending) return <ActivityIndicator accessibilityLabel={t("inventory.loading")} />;
   if (isError || !data) return (
     <StockCard>

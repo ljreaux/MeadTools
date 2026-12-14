@@ -1,13 +1,14 @@
 import { randomUUID } from "expo-crypto";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, Switch } from "react-native";
+import { Switch } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { InventoryOrganizationResponse, UpdateInventoryStorageRequestBody } from "@meadtools/api-contract";
 import { validateAllocationTotal } from "@meadtools/inventory-domain";
 
 import { CalculatorField, CalculatorScreen, Chips, Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { CollectionGate, CollectionSave, useBottleLabel } from "@/inventory/collection-ui";
 import { StockButton, StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { StorageEditor, StorageHistory } from "@/inventory/storage-editor";
@@ -15,6 +16,7 @@ import { useInventoryOrganization } from "@/inventory/use-collections";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useStockOverview } from "@/inventory/use-stock";
 import { useApiClient } from "@/providers/app-providers";
+import { numberFormat } from "@/number-format";
 
 const modes = ["categories", "storage", "storageHistory"] as const;
 
@@ -35,7 +37,7 @@ export default function OrganizeStockScreen() {
   const rows = data?.stock.filter((row) => targetKind === "mead" ? row.mead_id === targetId : row.id === targetId) ?? [];
   const row = rows.find(({ id }) => id === selection) ?? rows[0];
   const assigned = data?.assignments.find((entry) => entry.kind === targetKind && entry.id === targetId)?.label_ids ?? [];
-  const count = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const count = numberFormat(i18n.language, { maximumFractionDigits: 6 });
   const unit = row ? t(`inventory.units.${row.quantity.unit}`) : "";
   const unlocated = row ? validateAllocationTotal(row.quantity, row.allocations.map(({ quantity }) => quantity)) : null;
   const stockCategory = stockOverview.data?.stock.find(({ id }) => id === targetId)?.category;

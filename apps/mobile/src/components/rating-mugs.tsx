@@ -6,6 +6,7 @@ import { typography } from "@meadtools/design-tokens";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { mugFillWidth, mugFills } from "@/recipes/public-recipes";
+import { numberFormat } from "@/number-format";
 
 // The web's rating mug (Lucide "beer", ISC license), drawn on a 24-unit grid.
 const MUG_PATHS = [
@@ -57,7 +58,7 @@ export function RatingMugs({ average, count, size: baseSize = 16 }: { average: n
       ))}
       {count > 0 ? (
         <Text importantForAccessibility="no" style={[styles.count, { color: colors.textMuted }]}>
-          {`(${new Intl.NumberFormat(i18n.language).format(count)})`}
+          {`(${numberFormat(i18n.language).format(count)})`}
         </Text>
       ) : null}
     </View>
@@ -72,7 +73,7 @@ export function ratingSummaryLabel(
 ) {
   if (count <= 0) return t("mobileCommunity.noRatings");
   return t("mobileCommunity.ratingSummary", {
-    average: new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
+    average: numberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
       Math.min(Math.max(average, 0), 5)
     ),
     count

@@ -1,8 +1,9 @@
 import type { ReactNode, Ref } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from "react-native";
+import { StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from "react-native";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 export function useStockStyles() {
@@ -169,6 +170,6 @@ function createStyles(colors: typeof colorThemes.light) {
     listTitle: { flex: 1 },
     listValue: { fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },
     rowName: { flex: 1 },
-    grow: { flexBasis: "45%", flexGrow: 1 }
+    grow: { flexGrow: 1, width: "45%" }
   });
 }

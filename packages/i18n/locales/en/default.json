@@ -2365,6 +2365,7 @@
     "errorTitle": "Could not load brews",
     "ingredients": "Ingredients",
     "latestGravity": "Latest gravity",
+    "listSyncFailed": "Not saved. Open the brew to review.",
     "loading": "Loading your brews…",
     "notFoundBody": "This brew may have been removed or is no longer available to your account.",
     "notFoundTitle": "Brew not found",
@@ -2379,6 +2380,7 @@
     "sessionExpiredBody": "Sign in again to see your brews.",
     "sessionExpiredTitle": "Session expired",
     "signInAgain": "Sign in again",
+    "splitPlaceholder": "Choose a brew to see its details.",
     "started": "Started {{date}}",
     "targetFg": "Target FG",
     "targetOg": "Target OG",
@@ -2503,6 +2505,8 @@
     "stockCount_other": "{{count}} items",
     "stockShown": "{{shown}} of {{total}} items",
     "clearFilters": "Clear search and filters",
+    "splitPlaceholder": "Choose an item to see its details.",
+    "meadsSplitPlaceholder": "Choose a mead to see its details.",
     "recipeLimit": "Showing {{shown}} of {{total}} recipes. Search to find others.",
     "afterChange": "After: {{value}} {{unit}}",
     "bottlesLeft_one": "{{count}} left",
@@ -2768,6 +2772,7 @@
     "rowAbv": "{{value}} ABV",
     "showMore": "Show more",
     "showLess": "Show less",
+    "splitPlaceholder": "Choose a recipe to see its details.",
     "builder": {
       "loading": "Loading your recipe draft…",
       "emptyIngredients": "Add an ingredient to start building your recipe.",
@@ -4365,6 +4370,7 @@
     "allExcluded": "Nothing to cost: every line is left out by your choice."
   },
   "mobileTools": {
+    "splitPlaceholder": "Choose a tool to open it here.",
     "groups": {
       "nutrients": "Nutrients",
       "gravity": "Gravity and ABV",

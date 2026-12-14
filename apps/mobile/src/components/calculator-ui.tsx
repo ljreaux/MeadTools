@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { type ReactNode, type Ref } from "react";
+import { ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { isImplausibleAbv } from "@meadtools/core/extra-calculators";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useAndroidKeyboardInset } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
 type Colors = typeof colorThemes.light;
@@ -13,36 +16,6 @@ type Colors = typeof colorThemes.light;
 function useStyles() {
   const { colors } = useThemeColors();
   return { colors, styles: createStyles(colors) };
-}
-
-/**
- * Room for the Android keyboard. Android draws edge to edge, so the window no
- * longer shrinks when the keyboard opens. This measures where the screen really
- * sits in the window (below the header, above the tabs) and returns how much of
- * it the keyboard covers. KeyboardAvoidingView measures from its parent instead
- * and leaves fields near the bottom hidden.
- */
-function useAndroidKeyboardInset() {
-  const containerRef = useRef<View>(null);
-  const [inset, setInset] = useState(0);
-
-  useEffect(() => {
-    if (process.env.EXPO_OS !== "android") return;
-    const show = Keyboard.addListener("keyboardDidShow", (event) => {
-      // The container keeps its height while padded, so this stays correct
-      // when the keyboard changes size while open.
-      containerRef.current?.measureInWindow((_x, y, _width, height) => {
-        setInset(Math.max(0, y + height - event.endCoordinates.screenY));
-      });
-    });
-    const hide = Keyboard.addListener("keyboardDidHide", () => setInset(0));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
-
-  return { containerRef, inset };
 }
 
 /**
@@ -59,6 +32,7 @@ export function CalculatorScreen({
   stickyHeaderIndices?: number[];
 }) {
   const { styles } = useStyles();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { containerRef, inset } = useAndroidKeyboardInset();
   // iOS insets the scroll view itself. On Android the padding shrinks the
   // scroll view, which scrolls the focused field back into view.
@@ -66,7 +40,8 @@ export function CalculatorScreen({
     <View ref={containerRef} style={[styles.screen, { paddingBottom: inset }]}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={styles.content}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"

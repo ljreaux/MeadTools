@@ -1,6 +1,6 @@
 import * as Crypto from "expo-crypto";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -17,6 +17,7 @@ import { colorThemes, radii, spacing, typography } from "@meadtools/design-token
 
 import { BatchVolumeField, type BatchVolumeUnit } from "@/components/batch-volume-field";
 import { CalculatorScreen, ResultCard, Segmented } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
   calculatorInputText,
