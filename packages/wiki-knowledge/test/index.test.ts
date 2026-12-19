@@ -14,7 +14,7 @@ test("loads the reviewed Modern Meadmaking Wiki catalog", () => {
 
   assert.equal(index.site, "Modern Meadmaking Wiki");
   assert.equal(index.source, "https://wiki.meadtools.com/");
-  assert.equal(index.pages.length, 75);
+  assert.equal(index.pages.length, 131);
   assert.equal(index.pages[0]?.url, "https://wiki.meadtools.com/en/home");
 });
 
@@ -23,8 +23,8 @@ test("exposes source metadata while preserving an absent source revision honestl
     site: "Modern Meadmaking Wiki",
     source: "https://wiki.meadtools.com/",
     crawlScope:
-      "Main page + all first-level linked pages + second-level pages discovered within them",
-    generated: "2026-07-21",
+      "English home page and live pages linked within two levels, plus recipe and book pages linked from the historical recipes index; unavailable pages excluded",
+    generated: "2026-12-19",
     sourceRevision: null,
   });
 });
@@ -39,7 +39,7 @@ test("ranks a specific process page above broad matches", () => {
     results.some(
       (result) =>
         result.url ===
-        "https://wiki.meadtools.com/en/process/nutrient_schedules",
+        "https://wiki.meadtools.com/en/process/nutrient-schedules",
     ),
   );
 });
@@ -48,14 +48,51 @@ test("returns no candidates for a query without meaningful tokens", () => {
   assert.deepEqual(searchWikiIndex("! ?"), []);
 });
 
+test("finds the priming guide and historical recipe sources", () => {
+  assert.equal(
+    searchWikiIndex("priming sugar", { limit: 1 })[0]?.url,
+    "https://wiki.meadtools.com/en/process/priming",
+  );
+  for (const [query, path] of [
+    ["historical recipes", "historical"],
+    ["Hopped Sage Mead", "historical/good-mead-wuerzburg-1350"],
+    ["Kenelm Digby", "historical/digby-1669-part-1"],
+    ["White Metheglin of Lady Hungerford", "historical/digby-1669-part-1"],
+    ["Olaus Magnus", "historical/olaus-magnus-1555"],
+  ]) {
+    assert.ok(
+      searchWikiIndex(query).some(
+        (page) => page.url === `https://wiki.meadtools.com/en/recipes/${path}`,
+      ),
+      `Missing historical source for ${query}`,
+    );
+  }
+});
+
+test("reviewed catalog uses unique current paths and reviewed related pages", () => {
+  const pages = loadWikiIndex().pages;
+  const urls = new Set(pages.map((page) => page.url));
+  assert.equal(urls.size, pages.length);
+  for (const page of pages) {
+    const url = new URL(page.url);
+    assert.equal(url.origin, "https://wiki.meadtools.com");
+    assert.ok(url.pathname.startsWith("/en/"));
+    assert.ok(!url.pathname.includes("_"), `Legacy path: ${page.url}`);
+    for (const related of page.related_pages) assert.ok(urls.has(related));
+  }
+  for (const removed of ["competition", "barrels", "fruit"]) {
+    assert.ok(!urls.has(`https://wiki.meadtools.com/en/guides/${removed}`));
+  }
+});
+
 test("caps result sets at ten entries", () => {
   assert.ok(searchWikiIndex("mead", { limit: 100 }).length <= 10);
 });
 
 test("normalizes a wiki path and rejects off-host URLs", () => {
   assert.equal(
-    normalizeWikiUrl("/en/process/nutrient_schedules"),
-    "https://wiki.meadtools.com/en/process/nutrient_schedules",
+    normalizeWikiUrl("/en/process/nutrient-schedules"),
+    "https://wiki.meadtools.com/en/process/nutrient-schedules",
   );
   assert.throws(
     () => normalizeWikiUrl("https://example.com/"),
@@ -64,7 +101,7 @@ test("normalizes a wiki path and rejects off-host URLs", () => {
 });
 
 test("retrieves readable text and same-host links from an approved page", async () => {
-  const result = await fetchWikiPage("/en/process/nutrient_schedules", {
+  const result = await fetchWikiPage("/en/process/nutrient-schedules", {
     fetcher: async () =>
       response({
         body: `
@@ -166,7 +203,7 @@ test("matches other word forms of a query term", () => {
   const urls = searchWikiIndex("stabilizing mead", { limit: 3 }).map((r) => r.url);
   assert.ok(urls.includes("https://wiki.meadtools.com/en/process/stabilization"));
   assert.ok(
-    urls.includes("https://wiki.meadtools.com/en/faq/stabilization_and_backsweetening"),
+    urls.includes("https://wiki.meadtools.com/en/faq/stabilization-and-backsweetening"),
   );
   assert.equal(
     searchWikiIndex("stabilize", { limit: 1 })[0]?.url,
