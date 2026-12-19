@@ -7,6 +7,7 @@ import {
 } from "react-native-nitro-google-signin";
 import {
   ActivityIndicator,
+  Alert,
   Platform,
   StyleSheet,
   Text
@@ -38,8 +39,28 @@ export function GoogleSignInButton() {
     reset,
     mutateAsync: exchangeGoogleToken
   } = useMutation({
-    mutationFn: signInWithGoogle
+    mutationFn: ({ idToken, createAccount }: { idToken: string; createAccount?: boolean }) =>
+      signInWithGoogle(idToken, { createAccount })
   });
+
+  /** Asks before creating an account for a Google address that has none. */
+  function offerAccount(idToken: string, email: string | null) {
+    Alert.alert(
+      t("mobileAuth.googleCreateTitle"),
+      email
+        ? t("mobileAuth.googleCreateMessage", { email })
+        : t("mobileAuth.googleCreateMessageNoEmail"),
+      [
+        { text: t("cancel"), style: "cancel" },
+        {
+          text: t("mobileAuth.googleCreateAction"),
+          onPress: () => {
+            void exchangeGoogleToken({ idToken, createAccount: true }).catch(() => {});
+          }
+        }
+      ]
+    );
+  }
 
   async function handleGoogleSignIn() {
     setNativeError(false);
@@ -70,7 +91,17 @@ export function GoogleSignInButton() {
       throw new Error("Google did not return an ID token");
     }
 
-    await exchangeGoogleToken(response.data.idToken);
+    const { idToken } = response.data;
+    try {
+      await exchangeGoogleToken({ idToken });
+    } catch (error) {
+      // The server answers 404 when no MeadTools account uses the address.
+      if (error instanceof MeadToolsApiError && error.status === 404) {
+        offerAccount(idToken, response.data.user.email);
+        return;
+      }
+      throw error;
+    }
   }
 
   function startGoogleSignIn() {

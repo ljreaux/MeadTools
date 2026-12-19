@@ -126,6 +126,17 @@ Tilt telemetry requires a hydrometer token in the query string and accepts both
 `public_username`, and `show_google_avatar`. Malformed requests and updates
 containing other fields return HTTP 400 before any changes are saved.
 
+Mobile account creation (#668) adds the new account's `id` to
+`RegisterSuccessResponse`, so the app can start its session straight away, and
+optional `createAccount` to `VerifyTokenRequestBody`. Without it, or with
+`false`, `POST /auth/verify-token` still answers 404 when no account uses the
+verified Google address. With `true`, the server creates that account as the
+web's Google sign-in does (Google account id and picture stored, picture
+hidden until chosen) and returns the usual tokens; an existing account just
+signs in. Mobile sends it only after the person agrees in the app. Both routes'
+statuses and descriptions are unchanged, so only the reviewed document hash
+moves.
+
 ## OpenAPI compatibility
 
 Before the Zod migration, `apps/web/public/openapi.json` was regenerated with

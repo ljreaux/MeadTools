@@ -7,6 +7,10 @@ export default function AuthLayout() {
   return (
     <Stack>
       <Stack.Screen name="index" options={{ title: t("account.login") }} />
+      <Stack.Screen
+        name="sign-up"
+        options={{ title: t("mobileAuth.createAccount"), headerBackButtonDisplayMode: "minimal" }}
+      />
     </Stack>
   );
 }

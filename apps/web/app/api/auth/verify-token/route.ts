@@ -5,7 +5,9 @@ import jwt from "jsonwebtoken";
 import {
   getAllowedGoogleAudiences
 } from "@/lib/auth/google-audience";
-import { verifyGoogleTokenEmail } from "@/lib/auth/google-token";
+import { verifyGoogleTokenProfile } from "@/lib/auth/google-token";
+import { findOrCreateGoogleUser } from "@/lib/auth/google-account";
+import { createUser } from "@/lib/db/users";
 const {
   ACCESS_TOKEN_SECRET = "",
   REFRESH_TOKEN_SECRET = ""
@@ -27,15 +29,15 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
  */
 export async function POST(req: NextRequest) {
   try {
-    const { token, provider } = await req.json();
+    const { token, provider, createAccount } = await req.json();
 
     if (provider !== "google") {
       return NextResponse.json({ error: "Invalid provider" }, { status: 400 });
     }
 
-    let email: string | null;
+    let profile: Awaited<ReturnType<typeof verifyGoogleTokenProfile>>;
     try {
-      email = await verifyGoogleTokenEmail({
+      profile = await verifyGoogleTokenProfile({
         token,
         allowedAudiences: getAllowedGoogleAudiences(),
         client: googleClient
@@ -48,14 +50,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!email) {
+    if (!profile) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
-    const user = await prisma.users.findUnique({ where: { email } });
-    if (!user) {
+    // Mobile asks before creating an account and then sends createAccount.
+    const found = await findOrCreateGoogleUser(profile, createAccount === true, {
+      findByEmail: (email) => prisma.users.findUnique({ where: { email } }),
+      create: createUser
+    });
+    if (!found) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+    const { user } = found;
 
     const accessToken = jwt.sign({ id: user.id }, ACCESS_TOKEN_SECRET, {
       expiresIn: "1w"

@@ -40,7 +40,10 @@ type SessionContextValue = {
     options?: { forceRefresh?: boolean }
   ): Promise<string | null>;
   signIn(input: { email: string; password: string }): Promise<void>;
-  signInWithGoogle(idToken: string): Promise<void>;
+  /** Creates a password account and signs it in on this device. */
+  register(input: { email: string; password: string; public_username?: string }): Promise<void>;
+  /** With `createAccount`, creates the account for a Google address that has none. */
+  signInWithGoogle(idToken: string, options?: { createAccount?: boolean }): Promise<void>;
   signOut(): Promise<void>;
 };
 
@@ -149,6 +152,23 @@ function SessionProvider({
     [apiClient, updateSession]
   );
 
+  const register = useCallback(
+    async (input: { email: string; password: string; public_username?: string }) => {
+      const response = await apiClient.register(input);
+      const nextSession: MobileSession = {
+        accessToken: response.accessToken,
+        email: response.email,
+        id: response.id,
+        refreshToken: response.refreshToken,
+        role: response.role
+      };
+
+      await saveSession(nextSession);
+      updateSession(nextSession);
+    },
+    [apiClient, updateSession]
+  );
+
   const refreshRef = useRef<Promise<MobileSession | null> | null>(null);
 
   const getAccessTokenForUser = useCallback(
@@ -207,8 +227,8 @@ function SessionProvider({
   }, [queryClient, updateSession]);
 
   const signInWithGoogle = useCallback(
-    async (idToken: string) => {
-      const response = await apiClient.signInWithGoogle(idToken);
+    async (idToken: string, options?: { createAccount?: boolean }) => {
+      const response = await apiClient.signInWithGoogle(idToken, options);
       const nextSession: MobileSession = {
         accessToken: response.accessToken,
         email: response.user.email,
@@ -229,6 +249,7 @@ function SessionProvider({
         getAccessTokenForUser,
         session,
         status,
+        register,
         signIn,
         signInWithGoogle,
         signOut

@@ -33,7 +33,8 @@ export const registerSuccessResponseSchema =
     accessToken: z.string(),
     refreshToken: z.string(),
     role: z.string().nullable(),
-    email: z.string()
+    email: z.string(),
+    id: z.number()
   });
 export const registerValidationErrorResponseSchema =
   z.object({
@@ -82,7 +83,8 @@ export const verifyTokenRequestBodySchema =
   z.object({
     token: z.string(),
     provider: z.literal("google"),
-    email: z.string().optional()
+    email: z.string().optional(),
+    createAccount: z.boolean().optional()
   });
 export const verifyTokenUserResponseSchema =
   z.object({ id: z.number(), email: z.string(), role: z.string() });

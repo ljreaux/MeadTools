@@ -4652,6 +4652,19 @@
   "mobileAuth": {
     "privacyPolicy": "Privacy policy",
     "linkError": "Couldn't open that page. Try again.",
-    "googleNoAccount": "No MeadTools account uses this Google address. Sign in with your email and password, or choose another Google account."
+    "googleNoAccount": "No MeadTools account uses this Google address. Create one, sign in with your email and password, or choose another Google account.",
+    "createAccount": "Create an account",
+    "signUpTitle": "Create your account",
+    "usernameOptional": "Public username (optional)",
+    "usernameHint": "Shown next to recipes you share publicly. You can change it later.",
+    "signUp": "Create account",
+    "agreement": "By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
+    "termsOfService": "Terms of service",
+    "emailTaken": "An account already uses this email. Sign in instead, or reset your password if you've forgotten it.",
+    "signInInstead": "Sign in instead",
+    "googleCreateTitle": "Create a MeadTools account?",
+    "googleCreateMessage": "No MeadTools account uses {{email}}. Create one with this Google account? By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
+    "googleCreateMessageNoEmail": "No MeadTools account uses this Google address. Create one with this Google account? By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
+    "googleCreateAction": "Create account"
   }
 }

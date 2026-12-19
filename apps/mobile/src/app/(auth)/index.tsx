@@ -1,12 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Linking,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View
@@ -14,12 +14,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
-import {
-  colorThemes,
-  radii,
-  spacing,
-  typography
-} from "@meadtools/design-tokens";
+import { spacing } from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
@@ -28,17 +23,23 @@ import { localizedWebPageUrl } from "@/config/api";
 import { isGoogleAuthConfigured } from "@/config/google-auth";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { createAuthStyles } from "@/auth/auth-styles";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
 export default function SignInScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
 
-  const styles = createStyles(colors);
+  const styles = createAuthStyles(colors);
 
   const { t, i18n } = useTranslation();
   const { signIn } = useSession();
-  const [email, setEmail] = useState("");
+  // Sign-up sends people back here with the email they tried.
+  const params = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(params.email ?? "");
+  useEffect(() => {
+    if (params.email) setEmail(params.email);
+  }, [params.email]);
   const [password, setPassword] = useState("");
   const signInMutation = useMutation({
     mutationFn: signIn
@@ -143,6 +144,13 @@ export default function SignInScreen() {
               <GoogleSignInButton />
             </>
           ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: "/sign-up", params: email.trim() ? { email: email.trim() } : {} })}
+            style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.secondaryButtonText}>{t("mobileAuth.createAccount")}</Text>
+          </Pressable>
           <View style={styles.links}>
             <Pressable
               accessibilityRole="link"
@@ -167,92 +175,4 @@ export default function SignInScreen() {
       </ScrollView>
     </KeyboardInsetView>
   );
-}
-
-function createStyles(colors: typeof colorThemes.light) {
-  return StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: colors.background
-    },
-    content: {
-      flexGrow: 1,
-      overflow: "hidden",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: spacing.xl
-    },
-    glow: {
-      position: "absolute",
-      width: 360,
-      height: 360,
-      borderRadius: 180,
-      backgroundColor: colors.accent,
-      opacity: 0.1
-    },
-    form: {
-      width: "100%",
-      gap: spacing.lg
-    },
-    mark: {
-      width: 140,
-      height: 120,
-      alignSelf: "center"
-    },
-    heading: {
-      color: colors.text,
-      fontSize: typography.size.title,
-      fontWeight: typography.weight.bold,
-      textAlign: "center"
-    },
-    input: {
-      minHeight: 52,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      backgroundColor: colors.surface,
-      color: colors.text,
-      fontSize: typography.size.body,
-      paddingHorizontal: spacing.lg
-    },
-    error: {
-      color: colors.error,
-      fontSize: typography.size.caption
-    },
-    button: {
-      minHeight: 52,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: radii.lg,
-      backgroundColor: colors.accent,
-      paddingHorizontal: 20
-    },
-    buttonDisabled: {
-      opacity: 0.45
-    },
-    buttonPressed: {
-      opacity: 0.8
-    },
-    buttonText: {
-      color: colors.onAccent,
-      fontSize: typography.size.action,
-      fontWeight: typography.weight.bold
-    },
-    links: {
-      alignItems: "center",
-      gap: spacing.md,
-      paddingTop: spacing.sm
-    },
-    link: {
-      color: colors.text,
-      fontSize: typography.size.body,
-      textAlign: "center",
-      textDecorationLine: "underline"
-    },
-    dividerLabel: {
-      color: colors.textMuted,
-      fontSize: typography.size.caption,
-      textAlign: "center"
-    }
-  });
 }

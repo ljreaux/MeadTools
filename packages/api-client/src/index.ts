@@ -114,6 +114,8 @@ import {
   updateInventoryStockRequestBodySchema,
   loginRequestBodySchema,
   loginSuccessResponseSchema,
+  registerRequestBodySchema,
+  registerSuccessResponseSchema,
   recipeDataV2Schema,
   recipeDerivedStateResponseBodySchema,
   refreshTokenRequestBodySchema,
@@ -184,6 +186,8 @@ import {
   type UpdateInventoryStockRequestBody,
   type LoginRequestBody,
   type LoginSuccessResponse,
+  type RegisterRequestBody,
+  type RegisterSuccessResponse,
   type PublicRecipesPageResponse,
   type RecipeDataV2Input,
   type RecipeDerivedStateResponseBody,
@@ -508,12 +512,43 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       return parsed.data;
     },
 
+    /** Creates a password account and returns its session. */
+    async register(input: RegisterRequestBody): Promise<RegisterSuccessResponse> {
+      if (!registerRequestBodySchema.safeParse(input).success) {
+        throw new MeadToolsContractError(
+          "Registration request does not match the MeadTools API contract",
+          input
+        );
+      }
+
+      const body = await request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(input)
+      });
+      const parsed = registerSuccessResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError(
+          "Registration response does not match the MeadTools API contract",
+          body
+        );
+      }
+
+      return parsed.data;
+    },
+
+    /**
+     * Signs in with a Google ID token. With `createAccount`, a missing
+     * account is created for the Google address; without it the server
+     * answers 404. Send it only after the person agreed.
+     */
     async signInWithGoogle(
-      idToken: string
+      idToken: string,
+      options: { createAccount?: boolean } = {}
     ): Promise<VerifyTokenSuccessResponse> {
       const input = {
         token: idToken,
-        provider: "google" as const
+        provider: "google" as const,
+        ...(options.createAccount ? { createAccount: true } : {})
       };
 
       if (!verifyTokenRequestBodySchema.safeParse(input).success) {

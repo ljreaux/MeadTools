@@ -140,3 +140,29 @@ failure. Tested against the local web server.
 
 Not checked: the Google no-account message on Android, which needs a Google
 account signed in on the emulator; it uses the same code as iOS.
+
+## Create an account (#668) — December 19, 2026
+
+The sign-in screen's "Create an account" opens a sign-up screen (email,
+optional public username up to 50 characters, password, and links to the terms
+of service and privacy policy) that posts to `POST /api/auth/register` and
+signs the new account in straight away. An email that already has an account
+shows a message with "Sign in instead" (back to sign-in, email filled in) and
+the password-reset link. When Google sign-in finds no account, the app asks
+before creating one for that Google address and only then sends
+`createAccount: true` to `POST /api/auth/verify-token`. Tested against the
+local web server with throwaway `@example.test` accounts.
+
+| Check | Result |
+| --- | --- |
+| Android phone emulator (API 36), sign-up screen | Pass. Fields, username hint, agreement text and both links show; the header reads "Create an account". |
+| Same, email already registered | Pass. The message and "Sign in instead" showed; it returned to sign-in with the email filled in. |
+| Same, new account | Pass. The account was created with its public username and no Google id, the app opened on Brews, and Account showed the new email; signed out afterwards. |
+| Web register page (`/register`), backend regression | Pass. A new account registered ("Registration successful"), then signed in and the account page greeted it by username. |
+| Web login with the app-created account | Pass. The account made on Android signed in on the web. |
+| Google sign-up, iPad Pro 13-inch (M5) (iPadOS 27.2) | Pass (tried by Larry). Google sign-in with an address that had no local account asked first; after Create, the app signed in. The account was stored with its Google id and picture, picture hidden, as the web's Google sign-up does. |
+| Route errors unchanged | Pass. `verify-token` still answers 400 for another provider and 401 for a bad token, with or without `createAccount`; `register` still answers 400 for a taken email and for a missing password. |
+
+Not checked: Google sign-up on Android, which needs a Google account signed
+in on the emulator; it uses the same code as iOS. Cancel on the Google prompt
+was not tried.

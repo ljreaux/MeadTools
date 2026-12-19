@@ -98,6 +98,71 @@ test("exchanges a Google ID token for a refreshable MeadTools session", async ()
   });
 });
 
+test("asks for a Google account only when the person agreed", async () => {
+  const bodies: unknown[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (_url, init) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "access-token",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          user: { id: 43, email: "new@example.com", role: "user" }
+        })
+      };
+    }
+  });
+
+  await client.signInWithGoogle("google-id-token", { createAccount: true });
+
+  assert.deepEqual(bodies, [{ token: "google-id-token", provider: "google", createAccount: true }]);
+});
+
+test("registers a password account and returns its session", async () => {
+  let request: { url: string; init: ApiRequestInit } | undefined;
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      request = { url, init };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          message: "Thank you for signing up!",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          role: "user",
+          email: "new@example.com",
+          id: 44
+        })
+      };
+    }
+  });
+
+  const session = await client.register({ email: "new@example.com", password: "secret", public_username: "Brewer" });
+
+  assert.equal(session.id, 44);
+  assert.equal(request?.url, "https://meadtools.test/api/auth/register");
+  assert.deepEqual(JSON.parse(String(request?.init.body)), { email: "new@example.com", password: "secret", public_username: "Brewer" });
+});
+
+test("rejects a registration response without the account id", async () => {
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ message: "Thank you for signing up!", accessToken: "a", refreshToken: "r", role: "user", email: "new@example.com" })
+    })
+  });
+
+  await assert.rejects(client.register({ email: "new@example.com", password: "secret" }), /does not match/);
+});
+
 const recipe: RecipeDataV2Input = {
   version: 2,
   unitDefaults: { weight: "lb", volume: "gal" },

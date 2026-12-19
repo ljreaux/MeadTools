@@ -5160,6 +5160,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "id": {
+            "type": "number"
           }
         },
         "required": [
@@ -5167,7 +5170,8 @@
           "accessToken",
           "refreshToken",
           "role",
-          "email"
+          "email",
+          "id"
         ]
       },
       "RegisterValidationErrorResponse": {
@@ -5310,6 +5314,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "createAccount": {
+            "type": "boolean"
           }
         },
         "required": [
