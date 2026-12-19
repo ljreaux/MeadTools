@@ -58,7 +58,8 @@ export async function POST(req: NextRequest) {
       accessToken,
       refreshToken,
       role: newUser.role,
-      email
+      email,
+      id: newUser.id
     });
   } catch (error) {
     console.error("Error registering user:", error);

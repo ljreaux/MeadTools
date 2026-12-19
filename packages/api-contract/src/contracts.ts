@@ -2,6 +2,13 @@
 // Do not edit directly; update the corresponding Zod schema instead.
 import type { z } from "zod";
 import {
+  accountDeletionConfirmBodySchema,
+  accountDeletionConfirmErrorResponseSchema,
+  accountDeletionConfirmResponseSchema,
+  accountDeletionErrorResponseSchema,
+  accountDeletionRequestBodySchema,
+  accountDeletionRequestResponseSchema,
+  accountDeletionSummaryResponseSchema,
   accountInfoFetchErrorResponseSchema,
   accountInfoNotFoundErrorResponseSchema,
   accountInfoResponseSchema,
@@ -51,6 +58,13 @@ import {
   adoptLogsForBrewRequestBodySchema,
   adoptLogsForBrewResponseSchema,
   apiErrorResponseSchema,
+  appleSignInConflictErrorResponseSchema,
+  appleSignInFailureErrorResponseSchema,
+  appleSignInNotFoundErrorResponseSchema,
+  appleSignInRequestBodySchema,
+  appleSignInSuccessResponseSchema,
+  appleSignInUnauthorizedErrorResponseSchema,
+  appleSignInValidationErrorResponseSchema,
   attachDeviceToBrewRequestBodySchema,
   attachDeviceToBrewResponseSchema,
   authenticatedRouteErrorResponseSchema,
@@ -504,6 +518,13 @@ import {
   yeastsResponseSchema,
 } from "./schemas";
 
+export type AccountDeletionConfirmBody = z.infer<typeof accountDeletionConfirmBodySchema>;
+export type AccountDeletionConfirmErrorResponse = z.infer<typeof accountDeletionConfirmErrorResponseSchema>;
+export type AccountDeletionConfirmResponse = z.infer<typeof accountDeletionConfirmResponseSchema>;
+export type AccountDeletionErrorResponse = z.infer<typeof accountDeletionErrorResponseSchema>;
+export type AccountDeletionRequestBody = z.infer<typeof accountDeletionRequestBodySchema>;
+export type AccountDeletionRequestResponse = z.infer<typeof accountDeletionRequestResponseSchema>;
+export type AccountDeletionSummaryResponse = z.infer<typeof accountDeletionSummaryResponseSchema>;
 export type AccountInfoFetchErrorResponse = z.infer<typeof accountInfoFetchErrorResponseSchema>;
 export type AccountInfoNotFoundErrorResponse = z.infer<typeof accountInfoNotFoundErrorResponseSchema>;
 export type AccountInfoResponse = z.infer<typeof accountInfoResponseSchema>;
@@ -553,6 +574,13 @@ export type AdminUserUpdateErrorResponse = z.infer<typeof adminUserUpdateErrorRe
 export type AdoptLogsForBrewRequestBody = z.infer<typeof adoptLogsForBrewRequestBodySchema>;
 export type AdoptLogsForBrewResponse = z.infer<typeof adoptLogsForBrewResponseSchema>;
 export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
+export type AppleSignInConflictErrorResponse = z.infer<typeof appleSignInConflictErrorResponseSchema>;
+export type AppleSignInFailureErrorResponse = z.infer<typeof appleSignInFailureErrorResponseSchema>;
+export type AppleSignInNotFoundErrorResponse = z.infer<typeof appleSignInNotFoundErrorResponseSchema>;
+export type AppleSignInRequestBody = z.infer<typeof appleSignInRequestBodySchema>;
+export type AppleSignInSuccessResponse = z.infer<typeof appleSignInSuccessResponseSchema>;
+export type AppleSignInUnauthorizedErrorResponse = z.infer<typeof appleSignInUnauthorizedErrorResponseSchema>;
+export type AppleSignInValidationErrorResponse = z.infer<typeof appleSignInValidationErrorResponseSchema>;
 export type AttachDeviceToBrewRequestBody = z.infer<typeof attachDeviceToBrewRequestBodySchema>;
 export type AttachDeviceToBrewResponse = z.infer<typeof attachDeviceToBrewResponseSchema>;
 export type AuthenticatedRouteErrorResponse = z.infer<typeof authenticatedRouteErrorResponseSchema>;

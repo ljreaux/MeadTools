@@ -1,20 +1,30 @@
 import { isAllowedGoogleAudience } from "./google-audience";
 
+type GoogleTokenClaims = {
+  email?: string;
+  email_verified?: boolean;
+  sub?: string;
+  picture?: string;
+};
+
 type GoogleTokenClient = {
-  getTokenInfo(token: string): Promise<{
-    aud: string;
-    email?: string;
-    email_verified?: boolean;
-  }>;
+  getTokenInfo(token: string): Promise<GoogleTokenClaims & { aud: string }>;
   verifyIdToken(options: {
     audience: string[];
     idToken: string;
   }): Promise<{
-    getPayload(): { email?: string; email_verified?: boolean } | undefined;
+    getPayload(): GoogleTokenClaims | undefined;
   }>;
 };
 
-export async function verifyGoogleTokenEmail({
+/** The verified Google identity behind a token: email, account id and picture. */
+export type GoogleTokenProfile = {
+  email: string;
+  googleId?: string;
+  picture?: string;
+};
+
+export async function verifyGoogleTokenProfile({
   allowedAudiences,
   client,
   token
@@ -22,34 +32,39 @@ export async function verifyGoogleTokenEmail({
   allowedAudiences: string[];
   client: GoogleTokenClient;
   token: string;
-}) {
+}): Promise<GoogleTokenProfile | null> {
   if (allowedAudiences.length === 0) {
     throw new Error("No Google OAuth client IDs are configured");
   }
 
+  let claims: GoogleTokenClaims | undefined;
   if (token.startsWith("ya29.")) {
     const tokenInfo = await client.getTokenInfo(token);
-
-    if (
-      !isAllowedGoogleAudience(tokenInfo.aud, allowedAudiences) ||
-      !tokenInfo.email ||
-      tokenInfo.email_verified === false
-    ) {
+    if (!isAllowedGoogleAudience(tokenInfo.aud, allowedAudiences)) {
       return null;
     }
-
-    return tokenInfo.email;
+    claims = tokenInfo;
+  } else {
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: allowedAudiences
+    });
+    claims = ticket.getPayload();
   }
 
-  const ticket = await client.verifyIdToken({
-    idToken: token,
-    audience: allowedAudiences
-  });
-  const payload = ticket.getPayload();
-
-  if (!payload?.email || payload.email_verified === false) {
+  if (!claims?.email || claims.email_verified === false) {
     return null;
   }
 
-  return payload.email;
+  return {
+    email: claims.email,
+    googleId: claims.sub || undefined,
+    picture: claims.picture || undefined
+  };
+}
+
+export async function verifyGoogleTokenEmail(
+  options: Parameters<typeof verifyGoogleTokenProfile>[0]
+) {
+  return (await verifyGoogleTokenProfile(options))?.email ?? null;
 }

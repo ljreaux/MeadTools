@@ -121,3 +121,139 @@ real model turn. The conversation is created when that message is sent, and its
 thread sends it on opening; a unit test covers the one-time handoff. The chat
 layout change was not checked on Android; the same screens run there, and the
 Android export builds.
+
+## Sign-in screen links and the Google no-account message (#658) — December 19, 2026
+
+The sign-in screen links to the web's password reset and privacy policy pages
+in the app's language (English without a prefix, German under `/de`), opened in
+the system browser. Google sign-in shows its own message when the server finds
+no MeadTools account for the Google address (404) instead of the generic
+failure. Tested against the local web server.
+
+| Check | Result |
+| --- | --- |
+| iPad Pro 13-inch (M5) (iPadOS 27.2), English | Pass. "Forgot your password?" and "Privacy policy" show under Google sign-in; the first opened `/reset` in Safari, showing the reset form. |
+| Same, German | Pass. The links read "Passwort vergessen?" and "Privacy policy" (German arrives through Weblate); the privacy link requested `/de/privacy-policy`, which the web serves in English only. |
+| Sign-in afterwards | Pass. Password sign-in with the local account returned to the tabs. |
+| Google no-account message, iPad | Pass (tried by Larry). Google sign-in with an address that has no local MeadTools account showed the new message. |
+| Android phone emulator (API 36) | Pass. The links show under Google sign-in; "Forgot your password?" handed `http://10.0.2.2:3000/reset` (the local server as the emulator sees it) to Chrome. Chrome stopped at its first-run screen on the freshly wiped emulator, so the page itself was checked on iOS. |
+
+Not checked: the Google no-account message on Android, which needs a Google
+account signed in on the emulator; it uses the same code as iOS.
+
+## Create an account (#668) — December 19, 2026
+
+The sign-in screen's "Create an account" opens a sign-up screen (email,
+optional public username up to 50 characters, password, and links to the terms
+of service and privacy policy) that posts to `POST /api/auth/register` and
+signs the new account in straight away. An email that already has an account
+shows a message with "Sign in instead" (back to sign-in, email filled in) and
+the password-reset link. When Google sign-in finds no account, the app asks
+before creating one for that Google address and only then sends
+`createAccount: true` to `POST /api/auth/verify-token`. Tested against the
+local web server with throwaway `@example.test` accounts.
+
+| Check | Result |
+| --- | --- |
+| Android phone emulator (API 36), sign-up screen | Pass. Fields, username hint, agreement text and both links show; the header reads "Create an account". |
+| Same, email already registered | Pass. The message and "Sign in instead" showed; it returned to sign-in with the email filled in. |
+| Same, new account | Pass. The account was created with its public username and no Google id, the app opened on Brews, and Account showed the new email; signed out afterwards. |
+| Web register page (`/register`), backend regression | Pass. A new account registered ("Registration successful"), then signed in and the account page greeted it by username. |
+| Web login with the app-created account | Pass. The account made on Android signed in on the web. |
+| Google sign-up, iPad Pro 13-inch (M5) (iPadOS 27.2) | Pass (tried by Larry). Google sign-in with an address that had no local account asked first; after Create, the app signed in. The account was stored with its Google id and picture, picture hidden, as the web's Google sign-up does. |
+| Route errors unchanged | Pass. `verify-token` still answers 400 for another provider and 401 for a bad token, with or without `createAccount`; `register` still answers 400 for a taken email and for a missing password. |
+
+Not checked: Google sign-up on Android, which needs a Google account signed
+in on the emulator; it uses the same code as iOS. Cancel on the Google prompt
+was not tried.
+
+## Sign in with Apple (#659) — December 19, 2026
+
+iOS shows "Continue with Apple" above Google sign-in. The app makes a random
+nonce per attempt and gives Apple its SHA-256; `POST /api/auth/apple` checks
+Apple's signature, issuer, audience, expiry and nonce, signs in the account
+linked to that Apple ID (or links one with the same verified email), and asks
+before creating a missing account, as Google sign-up does (#668). The server
+trades Apple's one-time code for a refresh token and stores it encrypted in
+`apple_accounts`, for revocation when the account is deleted (#669). The Google
+button now uses Google's dark branding with the "G" mark, matching the Apple
+button's height and corners. Tested on the iPad Pro 13-inch (M5) simulator
+(iPadOS 27.2) against the local web server with the Sign in with Apple key and
+token encryption key set locally.
+
+| Check | Result |
+| --- | --- |
+| Local Apple credentials | Pass. Apple's token endpoint accepted the client secret (it answered `invalid_grant` for a made-up code, not `invalid_client`); the encryption key round-trips. |
+| First sign-in, Share My Email (tried by Larry) | Pass. The server answered 404, the app asked to create an account, and after Create it answered 200 and opened Brews. The account has no password or Google link, its Apple link is stored, and the refresh token is stored encrypted. |
+| Second sign-in (Larry) | Pass. Signed straight in by Apple ID with no prompt; no second account or link was created, and the stored token was refreshed. |
+| Cancel on Apple's sheet (Larry) | Pass. Back on sign-in with no error. |
+| Button layout | Pass. Apple (black) and Google (dark, "G" mark) buttons share height, corners and label size. |
+| Web regression | Pass. Web sign-in reaches the account page; `verify-token` and `login` answer as before; the new route answers 400 for a bad body and 401 for a bad token. |
+
+The simulator build needed the entitlement applied to the native project
+(`expo prebuild`); a debug simulator build works without a signing
+certificate. Hide My Email and private relay delivery were checked after
+account deletion (#669); see that section. Not checked: linking an
+existing account by email and the 409 and no-email answers, which server tests
+cover; a physical iPhone.
+
+## Delete account (#669) — December 19, 2026
+
+A signed-in person starts deletion from Account → Delete account (Mobile),
+account settings (web) or `/account-deletion` (web, the Google Play page). They
+see what is lost (Premium time, a Stripe subscription that will be canceled,
+chat credits, a Ko-fi membership to cancel themselves) and choose whether
+public recipes are deleted (the default) or kept without their name. MeadTools
+emails a one-time link (30 minutes, single use, cancelled by a password
+change; only its hash is stored). Opening the link deletes nothing; its page
+has a final "Delete my account" button. Deletion cancels Stripe first (and
+stops if that fails), revokes Sign in with Apple, removes the account's data in
+one transaction and leaves an anonymous stub row for billing records. Every
+token for the account stops working at once. Tested against the local web
+server.
+
+| Check | Result |
+| --- | --- |
+| Deletion order against the database | Pass. Run in a rolled-back transaction on the seeded main account, twice: brews, recipes, stock, locations, equipment, devices, comments and chats were removed and the stub anonymized; with "keep", its 3 public recipes stayed. The account was unchanged afterwards. |
+| Invalid link (web) | Pass. "This link is invalid or has expired." |
+| Valid link opened (web) | Pass. The page showed the account's email and warnings; the database showed nothing deleted and the link unused. |
+| Account settings dialog (web) | Pass. Premium end date, chat credits and the public-recipe choice showed; Cancel sent nothing. |
+| `/account-deletion` signed in and signed out (web) | Pass. Signed in shows the delete section; signed out shows a sign-in link and the request form. No hydration error. |
+| Full deletion, web, main local account (Larry) | Pass. The emailed link deleted the account: anonymized stub, 3 public recipes kept without a name and with activity emails off, brews and stock gone, manual Premium revoked, link used. |
+| Kept recipe byline | Pass after a fix. The recipe page and its PDF show "by Anonymous"; the PDF had shown a bare "by". |
+| Apple account deletion (Larry) | Pass. A link made in the local database deleted the Apple-linked account; its Apple link was removed and Apple accepted the token revocation (200). |
+| Stripe, active subscription | Pass. Stripe test mode: the subscription (made with Stripe's test card and recorded through the app's `invoice.paid` handler) was canceled at Stripe, the local row says canceled, Premium was revoked and the paid invoice stayed on the stub. |
+| Stripe, renewal already set to end | Pass. Canceled immediately instead of at period end. |
+| Stripe, canceled remotely but the local row missed the webhook | Pass. Deletion went ahead. |
+| Stripe refuses the cancel | Pass. Deletion stopped with "Couldn't cancel the Premium subscription"; the account, its subscription and its link were untouched, and a retry with Stripe working deleted the account and canceled the subscription. |
+
+The Stripe cases ran the deletion code in a script with the mail login removed
+from that process, so the "account deleted" email failed instead of being sent
+(logged, as designed). After the Apple deletion, MeadTools no longer appears
+under Sign in with Apple on Larry's other devices, so the revocation removed
+it from the Apple ID. The iPad simulator still showed Apple's returning-user
+sheet (no Share or Hide My Email choice), which looks like a stale simulator
+cache; its Sign in with Apple settings screen would not load.
+After Larry signed the simulator out of the Apple Account and back in, the
+first-time sheet came back. Hide My Email (Larry): Pass. The server answered
+404, the app asked to create an account, and the new account is stored with
+the `privaterelay.appleid.com` address, no password or Google link, and an
+encrypted Apple refresh token; Account shows the relay address.
+
+The sending domain, meadtools.com, is registered with Apple's private email
+relay and passes SPF (its record includes `spf.protection.outlook.com` through
+GoDaddy's). Relay delivery (Larry): Pass. After Larry pointed the relay's
+forwarding at a mailbox he can read, the deletion link requested in the app
+arrived, in the spam folder. MeadTools email sent directly reaches inboxes, so
+the likely causes are specific to this test: the link pointed at
+`http://localhost:3000`, and forwarding through the relay leaves only SPF,
+which then checks Apple's servers, because meadtools.com has no DKIM records
+(`selector1`/`selector2`). Recheck from Preview, where links use the real
+HTTPS site.
+
+Mobile sign-out after deletion (Larry, iPad, Hide My Email account): Pass. The
+account was deleted through a link while the app was on Brews, which then
+showed the usual "Session expired" prompt (the app can't tell deletion from an
+expired session there; Larry accepted this). Back on Account → Delete account,
+the next request was refused and the app discarded the account's unsent
+entries and signed out.

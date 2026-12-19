@@ -82,6 +82,7 @@ export const accountQueryKeys = [
   "account-premium",
   "account-credits",
   "account-release-email",
+  "account-deletion-summary",
   "chat-credit-activity"
 ] as const;
 

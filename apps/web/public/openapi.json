@@ -21,6 +21,129 @@
       }
     },
     "schemas": {
+      "AccountDeletionConfirmBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "AccountDeletionConfirmResponse": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "AccountDeletionConfirmErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid request",
+              "This link is invalid or has expired",
+              "Admin accounts can't be deleted here",
+              "Couldn't cancel the Premium subscription",
+              "Account deletion failed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AccountDeletionSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "canDelete": {
+            "type": "boolean"
+          },
+          "premiumPaidThrough": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasStripeSubscription": {
+            "type": "boolean"
+          },
+          "hasKofiLink": {
+            "type": "boolean"
+          },
+          "creditBalance": {
+            "type": "number"
+          },
+          "publicRecipeCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "canDelete",
+          "premiumPaidThrough",
+          "hasStripeSubscription",
+          "hasKofiLink",
+          "creditBalance",
+          "publicRecipeCount"
+        ]
+      },
+      "AccountDeletionErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Unauthorized",
+              "Account not found",
+              "Admin accounts can't be deleted here",
+              "Wait a minute before requesting another link",
+              "Couldn't send the confirmation email",
+              "Invalid request"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AccountDeletionRequestBody": {
+        "type": "object",
+        "properties": {
+          "keepPublicRecipes": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountDeletionRequestResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "expiresAt"
+        ]
+      },
       "UpdateEquipmentRequestBody": {
         "oneOf": [
           {
@@ -4901,6 +5024,108 @@
           "error"
         ]
       },
+      "AppleSignInRequestBody": {
+        "type": "object",
+        "properties": {
+          "identityToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorizationCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16
+          },
+          "createAccount": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "identityToken",
+          "nonce"
+        ]
+      },
+      "AppleSignInSuccessResponse": {
+        "$ref": "#/components/schemas/VerifyTokenSuccessResponse"
+      },
+      "AppleSignInValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid request",
+              "Apple did not share an email address"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInUnauthorizedErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid Apple token"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInNotFoundErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "User not found"
+            ]
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "email"
+        ]
+      },
+      "AppleSignInConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Account is linked to another Apple ID"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInFailureErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Authentication failed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
       "CreateUsernameRequestBody": {
         "type": "object",
         "properties": {
@@ -5160,6 +5385,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "id": {
+            "type": "number"
           }
         },
         "required": [
@@ -5167,7 +5395,8 @@
           "accessToken",
           "refreshToken",
           "role",
-          "email"
+          "email",
+          "id"
         ]
       },
       "RegisterValidationErrorResponse": {
@@ -5310,6 +5539,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "createAccount": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -14359,6 +14591,139 @@
     }
   },
   "paths": {
+    "/account/deletion": {
+      "get": {
+        "operationId": "get-account-deletion",
+        "summary": "Account deletion summary",
+        "description": "What deleting the signed-in account removes or ends: Premium time, a Stripe subscription that will be canceled, chat credits, a Ko-fi link and public recipes.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionSummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "post-account-deletion",
+        "summary": "Request account deletion",
+        "description": "Emails the signed-in account a one-time link that confirms deletion. Nothing is deleted until the link's page is confirmed. The link works once and expires in 30 minutes.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/account-info": {
       "get": {
         "operationId": "get-auth-account-info",
@@ -14559,6 +14924,78 @@
         }
       }
     },
+    "/account/deletion/confirm": {
+      "post": {
+        "operationId": "post-account-deletion-confirm",
+        "summary": "Confirm account deletion",
+        "description": "Deletes the account behind an emailed deletion link. The link's token is the credential, so no sign-in is needed. Deletion is immediate and permanent; an open Stripe subscription is canceled first.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionConfirmBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/additives": {
       "get": {
         "operationId": "get-additives",
@@ -14647,6 +15084,88 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdditiveFetchErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple": {
+      "post": {
+        "operationId": "post-auth-apple",
+        "summary": "Sign in with Apple",
+        "description": "Verifies an Apple identity token from the iOS app and returns MeadTools tokens. An account is matched by its Apple ID, then by verified email; a missing account is created only when createAccount is true.",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleSignInRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInUnauthorizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInConflictErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInFailureErrorResponse"
                 }
               }
             }

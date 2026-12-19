@@ -126,6 +126,48 @@ Tilt telemetry requires a hydrometer token in the query string and accepts both
 `public_username`, and `show_google_avatar`. Malformed requests and updates
 containing other fields return HTTP 400 before any changes are saved.
 
+Sign in with Apple (#659) adds `POST /auth/apple` for the iOS app. It takes
+Apple's identity token, the raw nonce (the app gives Apple its SHA-256 in hex)
+and Apple's one-time authorization code, and returns the same tokens as
+`POST /auth/verify-token`. The server checks Apple's signature, issuer,
+audience (`APPLE_CLIENT_IDS`, default `com.meadtools.mobile`), expiry and
+nonce. It signs in the account linked to that Apple ID, or links an account
+with the same verified email; with no match it answers 404 with the address,
+and creates the account (private relay addresses included) only with
+`createAccount: true`, sent after the person agrees in the app. 409 means the
+matching account is already linked to another Apple ID; 400 covers a bad body
+or an Apple token with no email. On sign-in the server trades the code for an
+Apple refresh token and keeps it encrypted in `apple_accounts`, so account
+deletion can revoke it (#669); a failed exchange is logged and retried at the
+next sign-in. The path is listed as an approved addition in the historical
+parity test.
+
+Mobile account creation (#668) adds the new account's `id` to
+`RegisterSuccessResponse`, so the app can start its session straight away, and
+optional `createAccount` to `VerifyTokenRequestBody`. Without it, or with
+`false`, `POST /auth/verify-token` still answers 404 when no account uses the
+verified Google address. With `true`, the server creates that account as the
+web's Google sign-in does (Google account id and picture stored, picture
+hidden until chosen) and returns the usual tokens; an existing account just
+signs in. Mobile sends it only after the person agrees in the app. Both routes'
+statuses and descriptions are unchanged, so only the reviewed document hash
+moves.
+
+Self-service account deletion (#669) adds two routes. `GET /account/deletion`
+returns what deleting the signed-in account removes or ends (Premium time, a
+Stripe subscription that will be canceled, chat credits, a Ko-fi link, the
+public recipe count) and whether the account may delete itself (admins may
+not). `POST /account/deletion` takes optional `keepPublicRecipes` and answers
+202 after emailing a one-time link (30 minutes, single use, invalidated by a
+password change; only its hash is stored); 403 is an admin account and 429 a
+second request within a minute. `POST /account/deletion/confirm` takes the
+link's token, needs no sign-in, and deletes the account: 400 for an invalid,
+used or expired link, 409 when Stripe can't cancel the subscription (nothing is
+deleted and the link stays usable). A deleted account's row stays as an
+anonymized stub with `deleted_at` set, and every route that checks a bearer
+token or web session now answers 401 for it, as for a deactivated account.
+Both paths are listed as approved additions in the historical parity test.
+
 ## OpenAPI compatibility
 
 Before the Zod migration, `apps/web/public/openapi.json` was regenerated with

@@ -98,6 +98,125 @@ test("exchanges a Google ID token for a refreshable MeadTools session", async ()
   });
 });
 
+test("asks for a Google account only when the person agreed", async () => {
+  const bodies: unknown[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (_url, init) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "access-token",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          user: { id: 43, email: "new@example.com", role: "user" }
+        })
+      };
+    }
+  });
+
+  await client.signInWithGoogle("google-id-token", { createAccount: true });
+
+  assert.deepEqual(bodies, [{ token: "google-id-token", provider: "google", createAccount: true }]);
+});
+
+test("signs in with Apple and rejects a short nonce before sending", async () => {
+  const requests: { url: string; body: unknown }[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, body: JSON.parse(String(init.body)) });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "access-token",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          user: { id: 45, email: "relay@privaterelay.appleid.com", role: "user" }
+        })
+      };
+    }
+  });
+
+  const input = { identityToken: "apple-jwt", authorizationCode: "code", nonce: "0123456789abcdef0123", createAccount: true };
+  const session = await client.signInWithApple(input);
+
+  assert.equal(session.user.id, 45);
+  assert.deepEqual(requests, [{ url: "https://meadtools.test/api/auth/apple", body: input }]);
+  await assert.rejects(client.signInWithApple({ identityToken: "apple-jwt", nonce: "short" }), /does not match/);
+  assert.equal(requests.length, 1);
+});
+
+test("requests an account deletion link and reads the summary", async () => {
+  const requests: { url: string; method?: string; body?: unknown }[] = [];
+  const responses: unknown[] = [
+    { email: "brewer@example.com", canDelete: true, premiumPaidThrough: null, hasStripeSubscription: false, hasKofiLink: false, creditBalance: 0, publicRecipeCount: 2 },
+    { email: "brewer@example.com", expiresAt: "2026-12-19T20:30:00.000Z" }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    getAccessToken: async () => "access-token",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      return { ok: true, status: 200, json: async () => responses.shift() };
+    }
+  });
+
+  const summary = await client.getAccountDeletionSummary();
+  const sent = await client.requestAccountDeletion({ keepPublicRecipes: true });
+
+  assert.equal(summary.publicRecipeCount, 2);
+  assert.equal(sent.email, "brewer@example.com");
+  assert.deepEqual(requests, [
+    { url: "https://meadtools.test/api/account/deletion", method: "GET", body: undefined },
+    { url: "https://meadtools.test/api/account/deletion", method: "POST", body: { keepPublicRecipes: true } }
+  ]);
+});
+
+test("registers a password account and returns its session", async () => {
+  let request: { url: string; init: ApiRequestInit } | undefined;
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      request = { url, init };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          message: "Thank you for signing up!",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          role: "user",
+          email: "new@example.com",
+          id: 44
+        })
+      };
+    }
+  });
+
+  const session = await client.register({ email: "new@example.com", password: "secret", public_username: "Brewer" });
+
+  assert.equal(session.id, 44);
+  assert.equal(request?.url, "https://meadtools.test/api/auth/register");
+  assert.deepEqual(JSON.parse(String(request?.init.body)), { email: "new@example.com", password: "secret", public_username: "Brewer" });
+});
+
+test("rejects a registration response without the account id", async () => {
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ message: "Thank you for signing up!", accessToken: "a", refreshToken: "r", role: "user", email: "new@example.com" })
+    })
+  });
+
+  await assert.rejects(client.register({ email: "new@example.com", password: "secret" }), /does not match/);
+});
+
 const recipe: RecipeDataV2Input = {
   version: 2,
   unitDefaults: { weight: "lb", volume: "gal" },

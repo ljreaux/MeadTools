@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**78 tables · 667 columns · 90 foreign keys · 19 enums.**
+**80 tables · 681 columns · 92 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,16 +30,18 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `00c082a49684df284e83920d0243b4d4e04deece7693d578b87aed1c8caf3d40`
+Schema SHA-256: `2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586`
 
-Migration-set SHA-256: `277e9f9b7287516fc28ca0361094c8a36a82b809ad34995558a2d9ad02cf998b`
+Migration-set SHA-256: `73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
 ## Table index
 
 - [Account](#table-account) — Identity, authentication & MCP
+- [account_deletion_requests](#table-account_deletion_requests) — Other tables
 - [additives](#table-additives) — Recipes, catalog & community
+- [apple_accounts](#table-apple_accounts) — Other tables
 - [bjcp_chat_control](#table-bjcpchatcontrol) — Other tables
 - [bjcp_chat_sessions](#table-bjcpchatsession) — Other tables
 - [bjcp_chat_turns](#table-bjcpchatturn) — Other tables
@@ -150,6 +152,35 @@ Foreign keys:
 
 - (`userId`) → `User` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 
+<a id="table-account_deletion_requests"></a>
+
+### account_deletion_requests
+
+Prisma model: `account_deletion_requests`. Area: Other tables.
+
+Emailed confirmation links for self-service account deletion (#669).\nOnly the SHA-256 of the link's token is stored.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `token_hash` | `VarChar(64)` | UK |  |
+| `keep_public_recipes` | `Boolean` |  | false |
+| `password_fingerprint` | `VarChar(64)?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `expires_at` | `Timestamptz(6)` |  |  |
+| `used_at` | `Timestamptz(6)?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id, created_at])`
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
+
 <a id="table-additives"></a>
 
 ### additives
@@ -165,6 +196,28 @@ Prisma model: `additives`. Area: Recipes, catalog & community.
 | `unit` | `additive_unit` ([enum](#enum-additive_unit)) |  |  |
 
 Primary key: `id`.
+
+<a id="table-apple_accounts"></a>
+
+### apple_accounts
+
+Prisma model: `apple_accounts`. Area: Other tables.
+
+Sign in with Apple link for an account (#659). The refresh token is kept,\nencrypted, so account deletion can revoke the Apple sign-in (#669).
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `user_id` | `Int` | PK, FK |  |
+| `apple_sub` | `VarChar(255)` | UK |  |
+| `refresh_token_encrypted` | `String?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+
+Primary key: `user_id`.
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 
 <a id="table-bjcpchatcontrol"></a>
 
@@ -2288,6 +2341,7 @@ Prisma model: `users`. Area: Identity, authentication & MCP.
 | `product_updates_opt_in` | `Boolean?` |  |  |
 | `product_updates_last_emailed_date` | `Date?` |  |  |
 | `inventory_currency` | `Char(3)?` |  |  |
+| `deleted_at` | `Timestamptz(6)?` |  |  |
 
 Primary key: `id`.
 

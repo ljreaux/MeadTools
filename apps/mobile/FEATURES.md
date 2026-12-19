@@ -53,6 +53,12 @@ reached through links to the web.
 - Navigation shell: native tabs for Brews, Recipes, Tools, Inventory and
   Account, with placeholders until each area lands (#562); AI chat later took
   Account's tab, and Account opens from a header button (#690)
+- Parity areas 2–12 (#550–#560): platform, calculators, brews and the brew
+  tracker, recipes and the recipe builder, hydrometers, inventory and equipment,
+  community, AI chat and account
+- Tablet layouts: lists beside the open item on iPad and Android tablets (#633)
+- Native builds declare English and German, so the system language settings
+  offer them (#582)
 
 ## Parity areas
 
@@ -66,30 +72,22 @@ accounts, tester distribution) in parallel.
 
 ### 1. Release readiness (#549)
 
-- Branding: app icon, Android adaptive icon colors, splash, store name and slug
-- Sign in with Apple on iOS (App Review guideline 4.8 expects it alongside
-  Google sign-in), with a server endpoint
-- Sign-in screen: forgot-password, create-account (in app or on the web) and
-  privacy-policy links; clear message when Google finds no MeadTools account.
-  If accounts can be created in the app, the stores also require in-app account
-  deletion (area 12)
-- Crash and error reporting
-- Production configuration: Google client IDs for both platforms, EAS production
-  environment
-- Store setup: App Store Connect and Play Console listings, screenshots, privacy
-  labels and Data safety, support and privacy URLs, age rating
-- Early tester distribution: a real-device iOS build (the `preview` profile
-  builds for the simulator only) through internal distribution or TestFlight,
-  and a Play internal-testing track, so parity work can be tried on real phones
-- Universal Links (iOS) and App Links (Android) for `https://meadtools.com`:
-  a tapped MeadTools link opens the app when installed and the website
-  otherwise, with web paths mapped to app routes; needs the production domain
-  and Play signing key, so alongside tester distribution (`meadtools://` deep
-  links already work)
-- Over-the-air JavaScript updates (`expo-updates`) per channel once tester
-  builds exist
-- Google Play's closed-testing requirement, if it applies to the account, near
-  the end with a near-final build
+Split on December 19, 2026 into three parents, each one PR with one commit per
+child, so each part lands on its own release:
+
+- **1A: Accounts and sign-in (#694):** sign-in screen links and a clear Google
+  no-account message (#658), account creation in the app (#668), Sign in with
+  Apple on iOS (#659) and account deletion that starts in the app (#669). The
+  server and web changes ship in the February 1, 2027 release.
+- **1B: Builds, tester distribution and app services (#695):** branding (#657),
+  crash and error reporting (#660), over-the-air updates per channel (#664),
+  Universal Links and App Links for `https://meadtools.com` (#663), production
+  build configuration (#661) and TestFlight and Play internal testing (#662).
+  Aiming for the February 1 release, otherwise March 1.
+- **1C: Device testing and store submission (#696):** Google Play's closed test
+  (#667; it applies to the account), real-device checks of every area (#665)
+  and the store listings (#666), landing with the March 1 release and the first
+  production build (#439).
 
 ### 2. Platform (#550)
 

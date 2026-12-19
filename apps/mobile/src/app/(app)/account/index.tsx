@@ -1,12 +1,10 @@
 import Constants from "expo-constants";
-import { openURL } from "expo-linking";
 import { router } from "expo-router";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AccountScrollScreen, AccountSummary, createAccountStyles } from "@/account/account-sections";
 import { Pressable } from "@/components/pressable";
-import { webPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockCard, StockLinkRow } from "@/inventory/stock-ui";
 import { useSession } from "@/providers/app-providers";
@@ -21,24 +19,6 @@ export default function AccountScreen() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
   const version = Constants.expoConfig?.version;
-
-  function requestAccountDeletion() {
-    Alert.alert(
-      t("mobileAccount.deletionRequest"),
-      t("mobileAccount.deletionRequestDescription"),
-      [
-        { text: t("cancel"), style: "cancel" },
-        {
-          text: t("mobileAccount.deletionRequestOpen"),
-          onPress: () => {
-            void openURL(webPageUrl("/account-deletion")).catch(() => {
-              Alert.alert(t("mobileAccount.deletionRequestOpenError"));
-            });
-          }
-        }
-      ]
-    );
-  }
 
   return (
     <AccountScrollScreen queryKeys={["account-profile"]}>
@@ -62,10 +42,10 @@ export default function AccountScreen() {
       {session ? (
         <Pressable
           accessibilityRole="button"
-          onPress={requestAccountDeletion}
+          onPress={() => router.push("/account/delete")}
           style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
         >
-          <Text style={styles.destructiveText}>{t("mobileAccount.deletionRequest")}</Text>
+          <Text style={styles.destructiveText}>{t("mobileAccount.deleteAccount")}</Text>
         </Pressable>
       ) : null}
       {version ? (

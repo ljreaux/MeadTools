@@ -81,7 +81,7 @@ function PublicRecipe({
 
         <p className="w-full text-right">
           {t("byUser", {
-            public_username: recipe.public_username ?? "Anonymous"
+            public_username: recipe.public_username?.trim() || t("anonymousAuthor")
           })}
         </p>
 

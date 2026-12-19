@@ -300,9 +300,8 @@ export default function RecipeList({
                   >
                     <p className="text-muted-foreground group-hover:text-foreground">
                       {t("byUser", {
-                        public_username: !!recipe.public_username
-                          ? recipe.public_username
-                          : "Anonymous"
+                        public_username:
+                          recipe.public_username?.trim() || t("anonymousAuthor")
                       })}
                     </p>
 

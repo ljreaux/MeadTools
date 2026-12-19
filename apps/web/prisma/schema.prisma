@@ -177,7 +177,13 @@ model users {
   product_updates_last_emailed_date DateTime? @db.Date
   /// ISO 4217 code for new inventory prices. No conversion between currencies.
   inventory_currency String? @db.Char(3)
+  /// Set when the person deleted their account (#669). The row stays as an
+  /// anonymized stub so kept billing records and kept public recipes still
+  /// have an owner; every sign-in and token check rejects it.
+  deleted_at DateTime? @db.Timestamptz(6)
 
+  apple_account            apple_accounts?
+  account_deletion_requests account_deletion_requests[]
   brew_images              brew_images[]
   brews                    brews[]
   brew_entries             brew_entries[]
@@ -1600,6 +1606,37 @@ model premium_manual_changes {
 
   user users @relation("premium_manual_target", fields: [user_id], references: [id], onDelete: Restrict)
   actor users @relation("premium_manual_actor", fields: [actor_user_id], references: [id], onDelete: Restrict)
+
+  @@index([user_id, created_at])
+}
+
+/// Sign in with Apple link for an account (#659). The refresh token is kept,
+/// encrypted, so account deletion can revoke the Apple sign-in (#669).
+model apple_accounts {
+  user_id                 Int      @id
+  apple_sub               String   @unique @db.VarChar(255)
+  /// AES-256-GCM, see apps/web/lib/auth/token-crypto.ts. Null until a code
+  /// exchange succeeds.
+  refresh_token_encrypted String?
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  user                    users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+/// Emailed confirmation links for self-service account deletion (#669).
+/// Only the SHA-256 of the link's token is stored.
+model account_deletion_requests {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id              Int
+  token_hash           String    @unique @db.VarChar(64)
+  keep_public_recipes  Boolean   @default(false)
+  /// SHA-256 of the password hash when the link was sent; a password change
+  /// since then invalidates the link.
+  password_fingerprint String?   @db.VarChar(64)
+  created_at           DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at           DateTime  @db.Timestamptz(6)
+  used_at              DateTime? @db.Timestamptz(6)
+  user                 users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id, created_at])
 }
