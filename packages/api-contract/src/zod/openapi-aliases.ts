@@ -50,6 +50,13 @@ import {
   adoptLogsForBrewRequestBodySchema,
   adoptLogsForBrewResponseSchema,
   apiErrorResponseSchema,
+  appleSignInConflictErrorResponseSchema,
+  appleSignInFailureErrorResponseSchema,
+  appleSignInNotFoundErrorResponseSchema,
+  appleSignInRequestBodySchema,
+  appleSignInSuccessResponseSchema,
+  appleSignInUnauthorizedErrorResponseSchema,
+  appleSignInValidationErrorResponseSchema,
   attachDeviceToBrewRequestBodySchema,
   attachDeviceToBrewResponseSchema,
   authenticatedRouteErrorResponseSchema,
@@ -552,6 +559,13 @@ export const AdminUserUpdateErrorResponse = adminUserUpdateErrorResponseSchema;
 export const AdoptLogsForBrewRequestBody = adoptLogsForBrewRequestBodySchema;
 export const AdoptLogsForBrewResponse = adoptLogsForBrewResponseSchema;
 export const ApiErrorResponse = apiErrorResponseSchema;
+export const AppleSignInConflictErrorResponse = appleSignInConflictErrorResponseSchema;
+export const AppleSignInFailureErrorResponse = appleSignInFailureErrorResponseSchema;
+export const AppleSignInNotFoundErrorResponse = appleSignInNotFoundErrorResponseSchema;
+export const AppleSignInRequestBody = appleSignInRequestBodySchema;
+export const AppleSignInSuccessResponse = appleSignInSuccessResponseSchema;
+export const AppleSignInUnauthorizedErrorResponse = appleSignInUnauthorizedErrorResponseSchema;
+export const AppleSignInValidationErrorResponse = appleSignInValidationErrorResponseSchema;
 export const AttachDeviceToBrewRequestBody = attachDeviceToBrewRequestBodySchema;
 export const AttachDeviceToBrewResponse = attachDeviceToBrewResponseSchema;
 export const AuthenticatedRouteErrorResponse = authenticatedRouteErrorResponseSchema;

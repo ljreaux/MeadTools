@@ -166,3 +166,33 @@ local web server with throwaway `@example.test` accounts.
 Not checked: Google sign-up on Android, which needs a Google account signed
 in on the emulator; it uses the same code as iOS. Cancel on the Google prompt
 was not tried.
+
+## Sign in with Apple (#659) — December 19, 2026
+
+iOS shows "Continue with Apple" above Google sign-in. The app makes a random
+nonce per attempt and gives Apple its SHA-256; `POST /api/auth/apple` checks
+Apple's signature, issuer, audience, expiry and nonce, signs in the account
+linked to that Apple ID (or links one with the same verified email), and asks
+before creating a missing account, as Google sign-up does (#668). The server
+trades Apple's one-time code for a refresh token and stores it encrypted in
+`apple_accounts`, for revocation when the account is deleted (#669). The Google
+button now uses Google's dark branding with the "G" mark, matching the Apple
+button's height and corners. Tested on the iPad Pro 13-inch (M5) simulator
+(iPadOS 27.2) against the local web server with the Sign in with Apple key and
+token encryption key set locally.
+
+| Check | Result |
+| --- | --- |
+| Local Apple credentials | Pass. Apple's token endpoint accepted the client secret (it answered `invalid_grant` for a made-up code, not `invalid_client`); the encryption key round-trips. |
+| First sign-in, Share My Email (tried by Larry) | Pass. The server answered 404, the app asked to create an account, and after Create it answered 200 and opened Brews. The account has no password or Google link, its Apple link is stored, and the refresh token is stored encrypted. |
+| Second sign-in (Larry) | Pass. Signed straight in by Apple ID with no prompt; no second account or link was created, and the stored token was refreshed. |
+| Cancel on Apple's sheet (Larry) | Pass. Back on sign-in with no error. |
+| Button layout | Pass. Apple (black) and Google (dark, "G" mark) buttons share height, corners and label size. |
+| Web regression | Pass. Web sign-in reaches the account page; `verify-token` and `login` answer as before; the new route answers 400 for a bad body and 401 for a bad token. |
+
+The simulator build needed the entitlement applied to the native project
+(`expo prebuild`); a debug simulator build works without a signing
+certificate. Not checked: Hide My Email and private relay delivery, left for
+after account deletion (#669) so the Apple ID can start clean; linking an
+existing account by email and the 409 and no-email answers, which server tests
+cover; a physical iPhone.

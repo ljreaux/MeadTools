@@ -178,6 +178,7 @@ model users {
   /// ISO 4217 code for new inventory prices. No conversion between currencies.
   inventory_currency String? @db.Char(3)
 
+  apple_account            apple_accounts?
   brew_images              brew_images[]
   brews                    brews[]
   brew_entries             brew_entries[]
@@ -1602,4 +1603,17 @@ model premium_manual_changes {
   actor users @relation("premium_manual_actor", fields: [actor_user_id], references: [id], onDelete: Restrict)
 
   @@index([user_id, created_at])
+}
+
+/// Sign in with Apple link for an account (#659). The refresh token is kept,
+/// encrypted, so account deletion can revoke the Apple sign-in (#669).
+model apple_accounts {
+  user_id                 Int      @id
+  apple_sub               String   @unique @db.VarChar(255)
+  /// AES-256-GCM, see apps/web/lib/auth/token-crypto.ts. Null until a code
+  /// exchange succeeds.
+  refresh_token_encrypted String?
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  user                    users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }

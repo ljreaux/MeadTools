@@ -44,6 +44,13 @@ type SessionContextValue = {
   register(input: { email: string; password: string; public_username?: string }): Promise<void>;
   /** With `createAccount`, creates the account for a Google address that has none. */
   signInWithGoogle(idToken: string, options?: { createAccount?: boolean }): Promise<void>;
+  /** Signs in with Apple (iOS); with `createAccount`, creates a missing account. */
+  signInWithApple(input: {
+    identityToken: string;
+    authorizationCode?: string;
+    nonce: string;
+    createAccount?: boolean;
+  }): Promise<void>;
   signOut(): Promise<void>;
 };
 
@@ -243,6 +250,28 @@ function SessionProvider({
     [apiClient, updateSession]
   );
 
+  const signInWithApple = useCallback(
+    async (input: {
+      identityToken: string;
+      authorizationCode?: string;
+      nonce: string;
+      createAccount?: boolean;
+    }) => {
+      const response = await apiClient.signInWithApple(input);
+      const nextSession: MobileSession = {
+        accessToken: response.accessToken,
+        email: response.user.email,
+        id: response.user.id,
+        refreshToken: response.refreshToken,
+        role: response.user.role
+      };
+
+      await saveSession(nextSession);
+      updateSession(nextSession);
+    },
+    [apiClient, updateSession]
+  );
+
   return (
     <SessionContext
       value={{
@@ -251,6 +280,7 @@ function SessionProvider({
         status,
         register,
         signIn,
+        signInWithApple,
         signInWithGoogle,
         signOut
       }}

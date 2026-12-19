@@ -122,6 +122,34 @@ test("asks for a Google account only when the person agreed", async () => {
   assert.deepEqual(bodies, [{ token: "google-id-token", provider: "google", createAccount: true }]);
 });
 
+test("signs in with Apple and rejects a short nonce before sending", async () => {
+  const requests: { url: string; body: unknown }[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, body: JSON.parse(String(init.body)) });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "access-token",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          user: { id: 45, email: "relay@privaterelay.appleid.com", role: "user" }
+        })
+      };
+    }
+  });
+
+  const input = { identityToken: "apple-jwt", authorizationCode: "code", nonce: "0123456789abcdef0123", createAccount: true };
+  const session = await client.signInWithApple(input);
+
+  assert.equal(session.user.id, 45);
+  assert.deepEqual(requests, [{ url: "https://meadtools.test/api/auth/apple", body: input }]);
+  await assert.rejects(client.signInWithApple({ identityToken: "apple-jwt", nonce: "short" }), /does not match/);
+  assert.equal(requests.length, 1);
+});
+
 test("registers a password account and returns its session", async () => {
   let request: { url: string; init: ApiRequestInit } | undefined;
   const client = createMeadToolsApiClient({

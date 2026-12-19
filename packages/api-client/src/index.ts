@@ -116,6 +116,8 @@ import {
   loginSuccessResponseSchema,
   registerRequestBodySchema,
   registerSuccessResponseSchema,
+  appleSignInRequestBodySchema,
+  appleSignInSuccessResponseSchema,
   recipeDataV2Schema,
   recipeDerivedStateResponseBodySchema,
   refreshTokenRequestBodySchema,
@@ -187,6 +189,8 @@ import {
   type LoginRequestBody,
   type LoginSuccessResponse,
   type RegisterRequestBody,
+  type AppleSignInRequestBody,
+  type AppleSignInSuccessResponse,
   type RegisterSuccessResponse,
   type PublicRecipesPageResponse,
   type RecipeDataV2Input,
@@ -505,6 +509,34 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       if (!parsed.success) {
         throw new MeadToolsContractError(
           "Login response does not match the MeadTools API contract",
+          body
+        );
+      }
+
+      return parsed.data;
+    },
+
+    /**
+     * Signs in with Apple's identity token (iOS). The server answers 404,
+     * with the address, when no account matches; retry with `createAccount`
+     * only after the person agreed.
+     */
+    async signInWithApple(input: AppleSignInRequestBody): Promise<AppleSignInSuccessResponse> {
+      if (!appleSignInRequestBodySchema.safeParse(input).success) {
+        throw new MeadToolsContractError(
+          "Apple sign-in request does not match the MeadTools API contract",
+          input
+        );
+      }
+
+      const body = await request("/api/auth/apple", {
+        method: "POST",
+        body: JSON.stringify(input)
+      });
+      const parsed = appleSignInSuccessResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError(
+          "Apple sign-in response does not match the MeadTools API contract",
           body
         );
       }

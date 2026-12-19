@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**78 tables · 667 columns · 90 foreign keys · 19 enums.**
+**79 tables · 672 columns · 91 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `00c082a49684df284e83920d0243b4d4e04deece7693d578b87aed1c8caf3d40`
+Schema SHA-256: `31cbd4a63ad42898978b1b590cd5cfb3236c9615a24f7ee8a323f8a5651f99f3`
 
-Migration-set SHA-256: `277e9f9b7287516fc28ca0361094c8a36a82b809ad34995558a2d9ad02cf998b`
+Migration-set SHA-256: `ca08279a4113da2e5c77329db64d422cc467e868ae03d03d296177f8cfadf97e`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -40,6 +40,7 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 
 - [Account](#table-account) — Identity, authentication & MCP
 - [additives](#table-additives) — Recipes, catalog & community
+- [apple_accounts](#table-apple_accounts) — Other tables
 - [bjcp_chat_control](#table-bjcpchatcontrol) — Other tables
 - [bjcp_chat_sessions](#table-bjcpchatsession) — Other tables
 - [bjcp_chat_turns](#table-bjcpchatturn) — Other tables
@@ -165,6 +166,28 @@ Prisma model: `additives`. Area: Recipes, catalog & community.
 | `unit` | `additive_unit` ([enum](#enum-additive_unit)) |  |  |
 
 Primary key: `id`.
+
+<a id="table-apple_accounts"></a>
+
+### apple_accounts
+
+Prisma model: `apple_accounts`. Area: Other tables.
+
+Sign in with Apple link for an account (#659). The refresh token is kept,\nencrypted, so account deletion can revoke the Apple sign-in (#669).
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `user_id` | `Int` | PK, FK |  |
+| `apple_sub` | `VarChar(255)` | UK |  |
+| `refresh_token_encrypted` | `String?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+
+Primary key: `user_id`.
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 
 <a id="table-bjcpchatcontrol"></a>
 

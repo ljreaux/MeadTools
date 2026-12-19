@@ -126,6 +126,22 @@ Tilt telemetry requires a hydrometer token in the query string and accepts both
 `public_username`, and `show_google_avatar`. Malformed requests and updates
 containing other fields return HTTP 400 before any changes are saved.
 
+Sign in with Apple (#659) adds `POST /auth/apple` for the iOS app. It takes
+Apple's identity token, the raw nonce (the app gives Apple its SHA-256 in hex)
+and Apple's one-time authorization code, and returns the same tokens as
+`POST /auth/verify-token`. The server checks Apple's signature, issuer,
+audience (`APPLE_CLIENT_IDS`, default `com.meadtools.mobile`), expiry and
+nonce. It signs in the account linked to that Apple ID, or links an account
+with the same verified email; with no match it answers 404 with the address,
+and creates the account (private relay addresses included) only with
+`createAccount: true`, sent after the person agrees in the app. 409 means the
+matching account is already linked to another Apple ID; 400 covers a bad body
+or an Apple token with no email. On sign-in the server trades the code for an
+Apple refresh token and keeps it encrypted in `apple_accounts`, so account
+deletion can revoke it (#669); a failed exchange is logged and retried at the
+next sign-in. The path is listed as an approved addition in the historical
+parity test.
+
 Mobile account creation (#668) adds the new account's `id` to
 `RegisterSuccessResponse`, so the app can start its session straight away, and
 optional `createAccount` to `VerifyTokenRequestBody`. Without it, or with

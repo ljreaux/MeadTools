@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "00c082a49684df284e83920d0243b4d4e04deece7693d578b87aed1c8caf3d40",
-    "migrations": "277e9f9b7287516fc28ca0361094c8a36a82b809ad34995558a2d9ad02cf998b"
+    "schema": "31cbd4a63ad42898978b1b590cd5cfb3236c9615a24f7ee8a323f8a5651f99f3",
+    "migrations": "ca08279a4113da2e5c77329db64d422cc467e868ae03d03d296177f8cfadf97e"
   },
   "migrations": [
     {
@@ -199,6 +199,10 @@
     {
       "name": "20261213180000_add_premium_manual_changes",
       "sha256": "3b8c83529a1ad585231c7d4014bcf024ca8bbbcf3aad23e0df55ebfdc8abcfa6"
+    },
+    {
+      "name": "20261219200000_add_apple_accounts",
+      "sha256": "765dd18c351cda2c008bd8eff743cb5c1f4a2e49ee241d0282dbff2377d340d8"
     }
   ],
   "models": [
@@ -522,6 +526,115 @@
       "unique": [
         [
           "id"
+        ]
+      ],
+      "indexes": []
+    },
+    {
+      "name": "apple_accounts",
+      "table": "apple_accounts",
+      "area": "other",
+      "documentation": "Sign in with Apple link for an account (#659). The refresh token is kept,\\nencrypted, so account deletion can revoke the Apple sign-in (#669).",
+      "fields": [
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "apple_accounts_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "apple_sub",
+          "column": "apple_sub",
+          "type": "String",
+          "nativeType": "VarChar(255)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "apple_sub"
+            ]
+          ]
+        },
+        {
+          "name": "refresh_token_encrypted",
+          "column": "refresh_token_encrypted",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "AES-256-GCM, see apps/web/lib/auth/token-crypto.ts. Null until a code\\nexchange succeeds.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": true,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "user_id"
+      ],
+      "unique": [
+        [
+          "user_id"
+        ],
+        [
+          "apple_sub"
         ]
       ],
       "indexes": []
@@ -13469,6 +13582,22 @@
       ],
       "parentCardinality": "1",
       "childCardinality": "0..N",
+      "onDelete": "Cascade",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "apple_accounts_user",
+      "child": "apple_accounts",
+      "parent": "users",
+      "name": "apple_accountsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..1",
       "onDelete": "Cascade",
       "onUpdate": "Cascade (Prisma default)"
     },

@@ -4901,6 +4901,108 @@
           "error"
         ]
       },
+      "AppleSignInRequestBody": {
+        "type": "object",
+        "properties": {
+          "identityToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorizationCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16
+          },
+          "createAccount": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "identityToken",
+          "nonce"
+        ]
+      },
+      "AppleSignInSuccessResponse": {
+        "$ref": "#/components/schemas/VerifyTokenSuccessResponse"
+      },
+      "AppleSignInValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid request",
+              "Apple did not share an email address"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInUnauthorizedErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid Apple token"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInNotFoundErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "User not found"
+            ]
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "email"
+        ]
+      },
+      "AppleSignInConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Account is linked to another Apple ID"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInFailureErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Authentication failed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
       "CreateUsernameRequestBody": {
         "type": "object",
         "properties": {
@@ -14654,6 +14756,88 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdditiveFetchErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple": {
+      "post": {
+        "operationId": "post-auth-apple",
+        "summary": "Sign in with Apple",
+        "description": "Verifies an Apple identity token from the iOS app and returns MeadTools tokens. An account is matched by its Apple ID, then by verified email; a missing account is created only when createAccount is true.",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleSignInRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInUnauthorizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInConflictErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInFailureErrorResponse"
                 }
               }
             }

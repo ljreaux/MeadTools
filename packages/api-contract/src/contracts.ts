@@ -51,6 +51,13 @@ import {
   adoptLogsForBrewRequestBodySchema,
   adoptLogsForBrewResponseSchema,
   apiErrorResponseSchema,
+  appleSignInConflictErrorResponseSchema,
+  appleSignInFailureErrorResponseSchema,
+  appleSignInNotFoundErrorResponseSchema,
+  appleSignInRequestBodySchema,
+  appleSignInSuccessResponseSchema,
+  appleSignInUnauthorizedErrorResponseSchema,
+  appleSignInValidationErrorResponseSchema,
   attachDeviceToBrewRequestBodySchema,
   attachDeviceToBrewResponseSchema,
   authenticatedRouteErrorResponseSchema,
@@ -553,6 +560,13 @@ export type AdminUserUpdateErrorResponse = z.infer<typeof adminUserUpdateErrorRe
 export type AdoptLogsForBrewRequestBody = z.infer<typeof adoptLogsForBrewRequestBodySchema>;
 export type AdoptLogsForBrewResponse = z.infer<typeof adoptLogsForBrewResponseSchema>;
 export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
+export type AppleSignInConflictErrorResponse = z.infer<typeof appleSignInConflictErrorResponseSchema>;
+export type AppleSignInFailureErrorResponse = z.infer<typeof appleSignInFailureErrorResponseSchema>;
+export type AppleSignInNotFoundErrorResponse = z.infer<typeof appleSignInNotFoundErrorResponseSchema>;
+export type AppleSignInRequestBody = z.infer<typeof appleSignInRequestBodySchema>;
+export type AppleSignInSuccessResponse = z.infer<typeof appleSignInSuccessResponseSchema>;
+export type AppleSignInUnauthorizedErrorResponse = z.infer<typeof appleSignInUnauthorizedErrorResponseSchema>;
+export type AppleSignInValidationErrorResponse = z.infer<typeof appleSignInValidationErrorResponseSchema>;
 export type AttachDeviceToBrewRequestBody = z.infer<typeof attachDeviceToBrewRequestBodySchema>;
 export type AttachDeviceToBrewResponse = z.infer<typeof attachDeviceToBrewResponseSchema>;
 export type AuthenticatedRouteErrorResponse = z.infer<typeof authenticatedRouteErrorResponseSchema>;

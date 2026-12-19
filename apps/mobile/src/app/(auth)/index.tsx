@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Linking,
   ScrollView,
   Text,
@@ -18,6 +19,7 @@ import { spacing } from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
+import { AppleSignInButton } from "@/components/apple-sign-in-button";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { localizedWebPageUrl } from "@/config/api";
 import { isGoogleAuthConfigured } from "@/config/google-auth";
@@ -136,12 +138,14 @@ export default function SignInScreen() {
               <Text style={styles.buttonText}>{t("accountPage.login")}</Text>
             )}
           </Pressable>
-          {googleAuthConfigured ? (
+          {/* Sign in with Apple is iOS only; Google needs its client ids. */}
+          {googleAuthConfigured || Platform.OS === "ios" ? (
             <>
               <Text selectable style={styles.dividerLabel}>
                 {t("accountPage.or")}
               </Text>
-              <GoogleSignInButton />
+              <AppleSignInButton />
+              {googleAuthConfigured ? <GoogleSignInButton /> : null}
             </>
           ) : null}
           <Pressable

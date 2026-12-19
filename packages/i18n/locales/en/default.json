@@ -4665,6 +4665,10 @@
     "googleCreateTitle": "Create a MeadTools account?",
     "googleCreateMessage": "No MeadTools account uses {{email}}. Create one with this Google account? By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
     "googleCreateMessageNoEmail": "No MeadTools account uses this Google address. Create one with this Google account? By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
-    "googleCreateAction": "Create account"
+    "googleCreateAction": "Create account",
+    "appleCreateMessage": "No MeadTools account uses {{email}}. Create one with your Apple ID? By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
+    "appleError": "Couldn't sign in with Apple. Try again.",
+    "appleNoEmail": "Apple didn't share an email address, so MeadTools can't find or create your account. Remove MeadTools from Sign in with Apple in your Apple ID settings, then try again and share your email.",
+    "appleLinkedElsewhere": "This MeadTools account is already linked to a different Apple ID. Sign in with that Apple ID, or with your email and password."
   }
 }
