@@ -1,11 +1,11 @@
 {
   "site": "Modern Meadmaking Wiki",
   "source": "https://wiki.meadtools.com/",
-  "crawl_scope": "Main page + all first-level linked pages + second-level pages discovered within them",
-  "generated": "2026-07-21",
+  "crawl_scope": "English home page and live pages linked within two levels, plus recipe and book pages linked from the historical recipes index; unavailable pages excluded",
+  "generated": "2026-12-19",
   "pages": [
     {
-      "title": "Main Page",
+      "title": "Modern Meadmaking Wiki",
       "url": "https://wiki.meadtools.com/en/home",
       "level": 0,
       "category": ["Home"],
@@ -26,15 +26,15 @@
         "discord"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/please_help",
-        "https://wiki.meadtools.com/en/faq/getting_started",
+        "https://wiki.meadtools.com/en/please-help",
+        "https://wiki.meadtools.com/en/faq/getting-started",
         "https://wiki.meadtools.com/en/recipes",
-        "https://wiki.meadtools.com/en/resources/reading_list"
+        "https://wiki.meadtools.com/en/resources/reading-list"
       ]
     },
     {
-      "title": "Please Help",
-      "url": "https://wiki.meadtools.com/en/please_help",
+      "title": "Contributing to the Wiki",
+      "url": "https://wiki.meadtools.com/en/please-help",
       "level": 1,
       "category": ["Meta"],
       "summary": "A living checklist of wiki pages that need new content, proofreading, or expansion, used to coordinate volunteer contributors.",
@@ -51,17 +51,14 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/guides/filtration",
-        "https://wiki.meadtools.com/en/guides/barrels",
-        "https://wiki.meadtools.com/en/guides/fruit",
-        "https://wiki.meadtools.com/en/guides/competition",
         "https://wiki.meadtools.com/en/process/balancing",
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/process/ph_adjustment"
+        "https://wiki.meadtools.com/en/process/ph-adjustment"
       ]
     },
     {
       "title": "Getting Started",
-      "url": "https://wiki.meadtools.com/en/faq/getting_started",
+      "url": "https://wiki.meadtools.com/en/faq/getting-started",
       "level": 1,
       "category": ["FAQ", "Beginner"],
       "summary": "Introduces brand-new meadmakers to the core ingredients (honey, water, yeast), why nutrients matter, and beginner techniques like aeration and staggered nutrients, with book and recipe recommendations.",
@@ -87,12 +84,12 @@
         "https://wiki.meadtools.com/en/ingredients/yeast",
         "https://wiki.meadtools.com/en/ingredients/nutrients",
         "https://wiki.meadtools.com/en/recipes",
-        "https://wiki.meadtools.com/en/resources/advanced_nutrients"
+        "https://wiki.meadtools.com/en/resources/advanced-nutrients"
       ]
     },
     {
-      "title": "Glass Vs. Plastic",
-      "url": "https://wiki.meadtools.com/en/faq/glass_vs_plastic",
+      "title": "Glass vs. Plastic Fermenters",
+      "url": "https://wiki.meadtools.com/en/faq/glass-vs-plastic",
       "level": 1,
       "category": ["FAQ", "Equipment"],
       "summary": "Weighs the tradeoffs between glass and plastic carboys/fermenters: breakage risk, weight, scratching, and cost.",
@@ -109,11 +106,11 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/resources/equipment",
-        "https://wiki.meadtools.com/en/process/general_safety"
+        "https://wiki.meadtools.com/en/process/general-safety"
       ]
     },
     {
-      "title": "Hydrometers",
+      "title": "Using a Hydrometer",
       "url": "https://wiki.meadtools.com/en/faq/hydrometer",
       "level": 1,
       "category": ["FAQ", "Equipment"],
@@ -131,13 +128,13 @@
         "stabilization"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/faq/basic_problems",
-        "https://wiki.meadtools.com/en/protocol/stuck_fermentation",
+        "https://wiki.meadtools.com/en/faq/basic-problems",
+        "https://wiki.meadtools.com/en/protocol/stuck-fermentation",
         "https://wiki.meadtools.com/en/process/stabilization"
       ]
     },
     {
-      "title": "Honey (FAQ)",
+      "title": "Finding and Choosing Honey (FAQ)",
       "url": "https://wiki.meadtools.com/en/faq/honey",
       "level": 1,
       "category": ["FAQ", "Ingredients"],
@@ -157,7 +154,7 @@
     },
     {
       "title": "Yeast Selection",
-      "url": "https://wiki.meadtools.com/en/faq/yeast_selection",
+      "url": "https://wiki.meadtools.com/en/faq/yeast-selection",
       "level": 1,
       "category": ["FAQ", "Ingredients"],
       "summary": "Recommends a handful of reliable beginner yeast strains (71B-1122, Pasteur Blanc, EC-1118) with tolerance/temperature notes and buying advice.",
@@ -176,8 +173,8 @@
       ]
     },
     {
-      "title": "LD Carlson Additives",
-      "url": "https://wiki.meadtools.com/en/faq/ld_carlson_additives",
+      "title": "L.D. Carlson Additives",
+      "url": "https://wiki.meadtools.com/en/faq/ld-carlson-additives",
       "level": 1,
       "category": ["FAQ", "Ingredients"],
       "summary": "Gives dosing math for L.D. Carlson's generic Nutrient and Energizer products, estimating their YAN contribution per teaspoon.",
@@ -192,13 +189,13 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/faq/alternative_nutrient_sources",
-        "https://wiki.meadtools.com/en/process/nutrient_schedules"
+        "https://wiki.meadtools.com/en/faq/alternative-nutrient-sources",
+        "https://wiki.meadtools.com/en/process/nutrient-schedules"
       ]
     },
     {
       "title": "Alternative Nutrient Sources",
-      "url": "https://wiki.meadtools.com/en/faq/alternative_nutrient_sources",
+      "url": "https://wiki.meadtools.com/en/faq/alternative-nutrient-sources",
       "level": 1,
       "category": ["FAQ", "Ingredients"],
       "summary": "Surveys non-standard nitrogen sources (dead yeast, fruit, organic products, raisins) and quantifies just how little nitrogen raisins actually add.",
@@ -214,12 +211,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/faq/ld_carlson_additives"
+        "https://wiki.meadtools.com/en/faq/ld-carlson-additives"
       ]
     },
     {
       "title": "Basic Problems",
-      "url": "https://wiki.meadtools.com/en/faq/basic_problems",
+      "url": "https://wiki.meadtools.com/en/faq/basic-problems",
       "level": 1,
       "category": ["FAQ", "Troubleshooting"],
       "summary": "A troubleshooting rundown of the most common /r/mead questions: stuck fermentation, separated honey, cloudy mead, off smells, and minor mistakes.",
@@ -235,13 +232,13 @@
         "mistakes"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/protocol/stuck_fermentation",
+        "https://wiki.meadtools.com/en/protocol/stuck-fermentation",
         "https://wiki.meadtools.com/en/faq/hydrometer",
         "https://wiki.meadtools.com/en/faq/infection"
       ]
     },
     {
-      "title": "Overflow",
+      "title": "Fermentation Overflow",
       "url": "https://wiki.meadtools.com/en/faq/overflow",
       "level": 1,
       "category": ["FAQ", "Troubleshooting"],
@@ -260,8 +257,8 @@
       ]
     },
     {
-      "title": "Stuck Fermentation",
-      "url": "https://wiki.meadtools.com/en/protocol/stuck_fermentation",
+      "title": "Stuck or Sluggish Fermentation",
+      "url": "https://wiki.meadtools.com/en/protocol/stuck-fermentation",
       "level": 1,
       "category": ["FAQ", "Troubleshooting"],
       "summary": "A detailed diagnostic and restart protocol for stuck or sluggish fermentations, covering nutrition, temperature, pH/acid, and restart-yeast selection.",
@@ -278,13 +275,13 @@
         "fermentation never started"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/faq/basic_problems",
+        "https://wiki.meadtools.com/en/faq/basic-problems",
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/process/step_feeding"
+        "https://wiki.meadtools.com/en/process/step-feeding"
       ]
     },
     {
-      "title": "Infection",
+      "title": "Signs of Infection",
       "url": "https://wiki.meadtools.com/en/faq/infection",
       "level": 1,
       "category": ["FAQ", "Troubleshooting"],
@@ -300,7 +297,7 @@
         "spoilage"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/general_safety",
+        "https://wiki.meadtools.com/en/process/general-safety",
         "https://wiki.meadtools.com/en/process/sanitation"
       ]
     },
@@ -326,7 +323,7 @@
     },
     {
       "title": "Stabilization and Backsweetening (FAQ)",
-      "url": "https://wiki.meadtools.com/en/faq/stabilization_and_backsweetening",
+      "url": "https://wiki.meadtools.com/en/faq/stabilization-and-backsweetening",
       "level": 1,
       "category": ["FAQ", "Process"],
       "summary": "A condensed overview of why and how to stabilize mead before backsweetening: chemical stabilization, ABV tolerance, filtration, and pasteurization.",
@@ -341,13 +338,13 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/stabilization",
-        "https://wiki.meadtools.com/en/process/back_sweeten",
+        "https://wiki.meadtools.com/en/process/back-sweeten",
         "https://wiki.meadtools.com/en/faq/hydrometer"
       ]
     },
     {
       "title": "Illegal Ingredients",
-      "url": "https://wiki.meadtools.com/en/faq/illegal_ingredients",
+      "url": "https://wiki.meadtools.com/en/faq/illegal-ingredients",
       "level": 1,
       "category": ["FAQ", "Process"],
       "summary": "A short community-norms note discouraging the use of controlled or dangerous substances in mead, without policing what people actually do.",
@@ -361,7 +358,7 @@
       "related_pages": ["https://wiki.meadtools.com/en/faq/chemicals"]
     },
     {
-      "title": "Chemicals",
+      "title": "Chemicals in Meadmaking",
       "url": "https://wiki.meadtools.com/en/faq/chemicals",
       "level": 1,
       "category": ["FAQ", "Process"],
@@ -421,13 +418,13 @@
         "flocculation"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/faq/yeast_selection",
+        "https://wiki.meadtools.com/en/faq/yeast-selection",
         "https://wiki.meadtools.com/en/process/rehydration",
         "https://wiki.meadtools.com/en/process/fermentation"
       ]
     },
     {
-      "title": "Water",
+      "title": "Choosing Water",
       "url": "https://wiki.meadtools.com/en/ingredients/water",
       "level": 1,
       "category": ["Ingredients"],
@@ -443,10 +440,10 @@
         "Consumer Confidence Report",
         "campden tablets"
       ],
-      "related_pages": ["https://wiki.meadtools.com/en/process/process_summary"]
+      "related_pages": ["https://wiki.meadtools.com/en/process/process-summary"]
     },
     {
-      "title": "Nutrients (Ingredients)",
+      "title": "Yeast Nutrients",
       "url": "https://wiki.meadtools.com/en/ingredients/nutrients",
       "level": 1,
       "category": ["Ingredients"],
@@ -464,13 +461,13 @@
         "nitrogen sources"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/nutrient_schedules",
-        "https://wiki.meadtools.com/en/process/staggered_nutrient_additions",
-        "https://wiki.meadtools.com/en/faq/alternative_nutrient_sources"
+        "https://wiki.meadtools.com/en/process/nutrient-schedules",
+        "https://wiki.meadtools.com/en/process/staggered-nutrient-additions",
+        "https://wiki.meadtools.com/en/faq/alternative-nutrient-sources"
       ]
     },
     {
-      "title": "Fruit (Ingredients)",
+      "title": "Fruit",
       "url": "https://wiki.meadtools.com/en/ingredients/fruit",
       "level": 1,
       "category": ["Ingredients"],
@@ -486,13 +483,13 @@
         "primary vs secondary fruit addition"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/ingredients/herbs_and_spices",
-        "https://wiki.meadtools.com/en/faq/getting_started"
+        "https://wiki.meadtools.com/en/ingredients/herbs-and-spices",
+        "https://wiki.meadtools.com/en/faq/getting-started"
       ]
     },
     {
       "title": "Herbs and Spices",
-      "url": "https://wiki.meadtools.com/en/ingredients/herbs_and_spices",
+      "url": "https://wiki.meadtools.com/en/ingredients/herbs-and-spices",
       "level": 1,
       "category": ["Ingredients"],
       "summary": "A reference list of common metheglin herbs and spices, sourcing/storage tips, and extraction methods (tea, tincture, direct addition).",
@@ -511,12 +508,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/ingredients/fruit",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
       "title": "Process Summary",
-      "url": "https://wiki.meadtools.com/en/process/process_summary",
+      "url": "https://wiki.meadtools.com/en/process/process-summary",
       "level": 1,
       "category": ["Process", "Preparation"],
       "summary": "A dense, all-in-one walkthrough of a brew day and fermentation, using Meadcalc/BatchBuildr, YAN calculations, and staggered nutrients, plus a terminology table (ABV, OG, FG, YAN, SNA).",
@@ -537,14 +534,14 @@
         "rack"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/nutrient_schedules",
+        "https://wiki.meadtools.com/en/process/nutrient-schedules",
         "https://wiki.meadtools.com/en/process/fermentation",
         "https://wiki.meadtools.com/en/process/stabilization"
       ]
     },
     {
       "title": "General Safety",
-      "url": "https://wiki.meadtools.com/en/process/general_safety",
+      "url": "https://wiki.meadtools.com/en/process/general-safety",
       "level": 1,
       "category": ["Safety"],
       "summary": "Covers safe handling of glass, plastic, stainless, and pressure equipment, plus mold/bacteria risks and bottle-bomb prevention.",
@@ -563,7 +560,7 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/sanitation",
-        "https://wiki.meadtools.com/en/faq/glass_vs_plastic",
+        "https://wiki.meadtools.com/en/faq/glass-vs-plastic",
         "https://wiki.meadtools.com/en/process/packaging"
       ]
     },
@@ -602,7 +599,7 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/cleaning",
-        "https://wiki.meadtools.com/en/process/general_safety"
+        "https://wiki.meadtools.com/en/process/general-safety"
       ]
     },
     {
@@ -621,12 +618,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/ingredients/yeast",
-        "https://wiki.meadtools.com/en/faq/yeast_selection"
+        "https://wiki.meadtools.com/en/faq/yeast-selection"
       ]
     },
     {
       "title": "pH Adjustment",
-      "url": "https://wiki.meadtools.com/en/process/ph_adjustment",
+      "url": "https://wiki.meadtools.com/en/process/ph-adjustment",
       "level": 1,
       "category": ["Process", "Preparation"],
       "summary": "Explains when (rarely) pH adjustment is needed, safe pH ranges, and additives like potassium carbonate/bicarbonate.",
@@ -642,7 +639,7 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/fermentation",
-        "https://wiki.meadtools.com/en/protocol/stuck_fermentation"
+        "https://wiki.meadtools.com/en/protocol/stuck-fermentation"
       ]
     },
     {
@@ -665,14 +662,14 @@
         "aging"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/aeration_degassing",
+        "https://wiki.meadtools.com/en/process/aeration-degassing",
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/process/process_summary"
+        "https://wiki.meadtools.com/en/process/process-summary"
       ]
     },
     {
-      "title": "Aeration & Degassing",
-      "url": "https://wiki.meadtools.com/en/process/aeration_degassing",
+      "title": "Aeration and Degassing",
+      "url": "https://wiki.meadtools.com/en/process/aeration-degassing",
       "level": 1,
       "category": ["Process", "Fermentation"],
       "summary": "Explains why and how to aerate and degas must during early fermentation, and cautions around fruit/adjunct caps trapping CO2.",
@@ -689,12 +686,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/fermentation",
-        "https://wiki.meadtools.com/en/process/staggered_nutrient_additions"
+        "https://wiki.meadtools.com/en/process/staggered-nutrient-additions"
       ]
     },
     {
       "title": "Staggered Nutrient Additions",
-      "url": "https://wiki.meadtools.com/en/process/staggered_nutrient_additions",
+      "url": "https://wiki.meadtools.com/en/process/staggered-nutrient-additions",
       "level": 1,
       "category": ["Process", "Fermentation"],
       "summary": "Explains the rationale for SNA (smoothing fermentation temperature/speed spikes to reduce fusel alcohols) with a worked nutrient example.",
@@ -708,16 +705,16 @@
         "fermentation temperature spike"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/nutrient_schedules",
+        "https://wiki.meadtools.com/en/process/nutrient-schedules",
         "https://wiki.meadtools.com/en/ingredients/nutrients"
       ]
     },
     {
       "title": "Nutrient Schedules",
-      "url": "https://wiki.meadtools.com/en/process/nutrient_schedules",
+      "url": "https://wiki.meadtools.com/en/process/nutrient-schedules",
       "level": 1,
       "category": ["Process", "Fermentation"],
-      "summary": "Compares specific nutrient protocols (Upfront, TOSNA, Balathustrius, Bray Denard) with their ingredients and dosing steps.",
+      "summary": "Compares Upfront, TOSNA, Balathustrius, and Bray Denard nutrient protocols, with ingredients and dosing steps. The article explicitly dates these schedules to October 2021 and points to source material for later changes.",
       "keywords": [
         "nutrient schedules",
         "TOSNA",
@@ -730,13 +727,13 @@
         "potassium carbonate"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/staggered_nutrient_additions",
+        "https://wiki.meadtools.com/en/process/staggered-nutrient-additions",
         "https://wiki.meadtools.com/en/ingredients/nutrients"
       ]
     },
     {
       "title": "Step Feeding",
-      "url": "https://wiki.meadtools.com/en/process/step_feeding",
+      "url": "https://wiki.meadtools.com/en/process/step-feeding",
       "level": 1,
       "category": ["Process", "Fermentation"],
       "summary": "Explains adding honey in steps during fermentation to reduce stress on yeast, push past alcohol tolerance, or make sweet mead without stabilizers.",
@@ -749,7 +746,7 @@
         "ABV boost"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/protocol/stuck_fermentation",
+        "https://wiki.meadtools.com/en/protocol/stuck-fermentation",
         "https://wiki.meadtools.com/en/process/stabilization"
       ]
     },
@@ -758,7 +755,7 @@
       "url": "https://wiki.meadtools.com/en/process/stabilization",
       "level": 1,
       "category": ["Process", "Post-Fermentation"],
-      "summary": "The definitive guide to stabilizing mead via chemical additives, alcohol tolerance, sterile filtration, or pasteurization, with dosing charts.",
+      "summary": "Overview of stabilizing mead via chemical additives, alcohol tolerance, sterile filtration, or pasteurization, including dosing charts and gravity checks before backsweetening and packaging.",
       "keywords": [
         "stabilization",
         "potassium metabisulfite",
@@ -772,13 +769,13 @@
         "bottle bombs"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/faq/stabilization_and_backsweetening",
-        "https://wiki.meadtools.com/en/process/back_sweeten"
+        "https://wiki.meadtools.com/en/faq/stabilization-and-backsweetening",
+        "https://wiki.meadtools.com/en/process/back-sweeten"
       ]
     },
     {
       "title": "Bench Trials",
-      "url": "https://wiki.meadtools.com/en/process/bench_trials",
+      "url": "https://wiki.meadtools.com/en/process/bench-trials",
       "level": 1,
       "category": ["Process", "Post-Fermentation"],
       "summary": "A methodology for testing acid/tannin/sweetness/fining doses on small samples using stock solutions before scaling to a full batch.",
@@ -794,13 +791,13 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/fining",
-        "https://wiki.meadtools.com/en/process/back_sweeten",
+        "https://wiki.meadtools.com/en/process/back-sweeten",
         "https://wiki.meadtools.com/en/process/balancing"
       ]
     },
     {
-      "title": "Back Sweetening",
-      "url": "https://wiki.meadtools.com/en/process/back_sweeten",
+      "title": "Backsweetening",
+      "url": "https://wiki.meadtools.com/en/process/back-sweeten",
       "level": 1,
       "category": ["Process", "Post-Fermentation"],
       "summary": "Process for sweetening a stabilized mead to a target gravity, with a honey-dose formula and non-fermentable sugar alternatives.",
@@ -815,7 +812,7 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/process/stabilization",
-        "https://wiki.meadtools.com/en/process/bench_trials"
+        "https://wiki.meadtools.com/en/process/bench-trials"
       ]
     },
     {
@@ -841,7 +838,7 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/process/aging",
         "https://wiki.meadtools.com/en/guides/filtration",
-        "https://wiki.meadtools.com/en/process/bench_trials"
+        "https://wiki.meadtools.com/en/process/bench-trials"
       ]
     },
     {
@@ -869,7 +866,7 @@
       ]
     },
     {
-      "title": "Packaging",
+      "title": "Bottling and Kegging",
       "url": "https://wiki.meadtools.com/en/process/packaging",
       "level": 1,
       "category": ["Process", "Packaging"],
@@ -887,11 +884,38 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/resources/equipment",
-        "https://wiki.meadtools.com/en/process/aging"
+        "https://wiki.meadtools.com/en/process/aging",
+        "https://wiki.meadtools.com/en/process/priming"
       ]
     },
     {
-      "title": "Equipment Overview",
+      "title": "Priming for Bottle Conditioning",
+      "url": "https://wiki.meadtools.com/en/process/priming",
+      "level": 1,
+      "category": ["Process", "Packaging"],
+      "summary": "Covers priming sugar for natural bottle carbonation, fermentation-completion checks, pressure-rated bottles, dosing variables, and comparison with force carbonation in a keg.",
+      "keywords": [
+        "priming",
+        "priming sugar",
+        "bottle conditioning",
+        "natural carbonation",
+        "carbonation",
+        "dextrose",
+        "corn sugar",
+        "table sugar",
+        "CO2 volumes",
+        "bottle pressure",
+        "bottle safety",
+        "force carbonation"
+      ],
+      "related_pages": [
+        "https://wiki.meadtools.com/en/process/packaging",
+        "https://wiki.meadtools.com/en/process/stabilization",
+        "https://wiki.meadtools.com/en/process/back-sweeten"
+      ]
+    },
+    {
+      "title": "Meadmaking Equipment",
       "url": "https://wiki.meadtools.com/en/resources/equipment",
       "level": 1,
       "category": ["Resources"],
@@ -910,14 +934,14 @@
         "kegging equipment"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/faq/glass_vs_plastic",
+        "https://wiki.meadtools.com/en/faq/glass-vs-plastic",
         "https://wiki.meadtools.com/en/process/packaging",
         "https://wiki.meadtools.com/en/process/sanitation"
       ]
     },
     {
-      "title": "Additive Weight to Volume Conversions",
-      "url": "https://wiki.meadtools.com/en/resources/additive_weight_to_volume_conversions",
+      "title": "Additive Weight-to-Volume Conversions",
+      "url": "https://wiki.meadtools.com/en/resources/additive-weight-to-volume-conversions",
       "level": 1,
       "category": ["Resources"],
       "summary": "A quick reference table converting common additive weights (Fermaid O/K, GoFerm, honey, potassium sorbate) to teaspoon measures.",
@@ -934,20 +958,20 @@
       "related_pages": ["https://wiki.meadtools.com/en/ingredients/nutrients"]
     },
     {
-      "title": "Advanced Nutrients in Mead Making",
-      "url": "https://wiki.meadtools.com/en/resources/advanced_nutrients",
+      "title": "Advanced Nutrients",
+      "url": "https://wiki.meadtools.com/en/resources/advanced-nutrients",
       "level": 1,
       "category": ["Resources"],
       "summary": "Points to an external, frequently-updated white paper on YAN and nutrition rather than duplicating fast-changing content on the wiki itself.",
       "keywords": ["advanced nutrients", "YAN", "white paper", "nutrition"],
       "related_pages": [
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/process/nutrient_schedules"
+        "https://wiki.meadtools.com/en/process/nutrient-schedules"
       ]
     },
     {
-      "title": "Additional Reading",
-      "url": "https://wiki.meadtools.com/en/resources/reading_list",
+      "title": "Reading List",
+      "url": "https://wiki.meadtools.com/en/resources/reading-list",
       "level": 1,
       "category": ["Resources"],
       "summary": "A curated list of books (The Compleat Meadmaker, Understanding Wine Chemistry) and online references considered cornerstones of meadmaking.",
@@ -961,12 +985,12 @@
         "resources"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/resources/academic_journals"
+        "https://wiki.meadtools.com/en/resources/academic-journals"
       ]
     },
     {
       "title": "Academic Journals",
-      "url": "https://wiki.meadtools.com/en/resources/academic_journals",
+      "url": "https://wiki.meadtools.com/en/resources/academic-journals",
       "level": 1,
       "category": ["Resources"],
       "summary": "Summaries of peer-reviewed studies on yeast nitrogen metabolism, fusel alcohols, and mead-specific fermentation experiments.",
@@ -982,15 +1006,15 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/ingredients/nutrients",
-        "https://wiki.meadtools.com/en/resources/reading_list"
+        "https://wiki.meadtools.com/en/resources/reading-list"
       ]
     },
     {
       "title": "Style Guidelines",
-      "url": "https://wiki.meadtools.com/en/guides/style_guidelines",
+      "url": "https://wiki.meadtools.com/en/guides/style-guidelines",
       "level": 1,
       "category": ["Guides"],
-      "summary": "Summarizes BJCP mead style categories (traditional, fruit, spiced, specialty) plus community style names not in the BJCP guidelines (acerglyn, bochet, capsicumel).",
+      "summary": "Summarizes the 2015 BJCP mead style categories (traditional, fruit, spiced, specialty) and community names such as acerglyn, bochet, and capsicumel. This page is not the 2026 BJCP classification reference.",
       "keywords": [
         "BJCP",
         "mead styles",
@@ -1012,11 +1036,11 @@
       ]
     },
     {
-      "title": "Starter Recipes",
+      "title": "Recipes",
       "url": "https://wiki.meadtools.com/en/recipes",
       "level": 1,
       "category": ["Recipes", "Official"],
-      "summary": "Index of wiki-maintained starter recipes across beginner, traditional, metheglin, melomel, cyser, capsicumel, hydromel, and other categories.",
+      "summary": "Index of wiki-maintained beginner and advanced recipes across traditional, metheglin, melomel, cyser, capsicumel, hydromel, and other styles, plus translated medieval and early modern historical recipes.",
       "keywords": [
         "recipes",
         "beginner recipes",
@@ -1025,13 +1049,15 @@
         "cyser recipe",
         "metheglin recipe",
         "braggot recipe",
-        "bochet recipe"
+        "bochet recipe",
+        "historical recipes"
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes/beginner/0001",
         "https://wiki.meadtools.com/en/recipes/beginner/0004",
         "https://wiki.meadtools.com/en/userrecipes",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines",
+        "https://wiki.meadtools.com/en/recipes/historical"
       ]
     },
     {
@@ -1085,7 +1111,7 @@
       ]
     },
     {
-      "title": "Balancing",
+      "title": "Balancing Mead",
       "url": "https://wiki.meadtools.com/en/process/balancing",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/please_help"],
@@ -1102,71 +1128,13 @@
         "flavor structure"
       ],
       "related_pages": [
-        "https://wiki.meadtools.com/en/process/bench_trials",
-        "https://wiki.meadtools.com/en/process/back_sweeten",
+        "https://wiki.meadtools.com/en/process/bench-trials",
+        "https://wiki.meadtools.com/en/process/back-sweeten",
         "https://wiki.meadtools.com/en/process/fining"
       ]
     },
     {
-      "title": "Guides: Competition",
-      "url": "https://wiki.meadtools.com/en/guides/competition",
-      "level": 2,
-      "parent_pages": ["https://wiki.meadtools.com/en/please_help"],
-      "category": ["Guides", "Stub"],
-      "summary": "Flagged on the wiki's \"Please Help\" list as needing content; intended to cover entering meads into competitions (e.g., BJCP-judged events).",
-      "keywords": [
-        "competitions",
-        "BJCP judging",
-        "stub page",
-        "entering mead"
-      ],
-      "related_pages": [
-        "https://wiki.meadtools.com/en/guides/style_guidelines",
-        "https://wiki.meadtools.com/en/please_help"
-      ]
-    },
-    {
-      "title": "Guides: Barrels",
-      "url": "https://wiki.meadtools.com/en/guides/barrels",
-      "level": 2,
-      "parent_pages": ["https://wiki.meadtools.com/en/please_help"],
-      "category": ["Guides", "Stub"],
-      "summary": "Flagged as needing content; intended to cover barrel and oak aging of mead (oak types, toast levels, barrel vs. chips/cubes).",
-      "keywords": [
-        "barrels",
-        "oak aging",
-        "stub page",
-        "French oak",
-        "American oak",
-        "Hungarian oak"
-      ],
-      "related_pages": [
-        "https://wiki.meadtools.com/en/process/aging",
-        "https://wiki.meadtools.com/en/please_help"
-      ]
-    },
-    {
-      "title": "Guides: Fruit",
-      "url": "https://wiki.meadtools.com/en/guides/fruit",
-      "level": 2,
-      "parent_pages": ["https://wiki.meadtools.com/en/please_help"],
-      "category": ["Guides", "Stub"],
-      "summary": "Flagged as needing content; envisioned to cover fruit selection, fruit presses, and using bulk frozen must (BFM) in melomels.",
-      "keywords": [
-        "fruit guide",
-        "fruit presses",
-        "BFM",
-        "bulk frozen must",
-        "stub page",
-        "melomel"
-      ],
-      "related_pages": [
-        "https://wiki.meadtools.com/en/ingredients/fruit",
-        "https://wiki.meadtools.com/en/please_help"
-      ]
-    },
-    {
-      "title": "Beginner Recipe: Basic Traditional",
+      "title": "Beginner Traditional",
       "url": "https://wiki.meadtools.com/en/recipes/beginner/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1182,12 +1150,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
-        "https://wiki.meadtools.com/en/faq/getting_started",
+        "https://wiki.meadtools.com/en/faq/getting-started",
         "https://wiki.meadtools.com/en/recipes/traditionals/0001"
       ]
     },
     {
-      "title": "Beginner Recipe: Basic Metheglin",
+      "title": "Beginner Metheglin",
       "url": "https://wiki.meadtools.com/en/recipes/beginner/0002",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1202,12 +1170,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
-        "https://wiki.meadtools.com/en/ingredients/herbs_and_spices",
+        "https://wiki.meadtools.com/en/ingredients/herbs-and-spices",
         "https://wiki.meadtools.com/en/recipes/metheglins/0001"
       ]
     },
     {
-      "title": "Beginner Recipe: Basic Melomel",
+      "title": "Beginner Melomel",
       "url": "https://wiki.meadtools.com/en/recipes/beginner/0003",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1227,7 +1195,7 @@
       ]
     },
     {
-      "title": "Beginner Recipe: Basic Cyser",
+      "title": "Beginner Cyser",
       "url": "https://wiki.meadtools.com/en/recipes/beginner/0004",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1247,7 +1215,7 @@
       ]
     },
     {
-      "title": "Traditional Recipe (5-gallon)",
+      "title": "Traditional Mead",
       "url": "https://wiki.meadtools.com/en/recipes/traditionals/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1266,7 +1234,7 @@
       ]
     },
     {
-      "title": "Metheglin Recipe: Rhodomel",
+      "title": "Rhodomel",
       "url": "https://wiki.meadtools.com/en/recipes/metheglins/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1280,17 +1248,17 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
-        "https://wiki.meadtools.com/en/ingredients/herbs_and_spices",
+        "https://wiki.meadtools.com/en/ingredients/herbs-and-spices",
         "https://wiki.meadtools.com/en/userrecipes/metheglin"
       ]
     },
     {
-      "title": "Metheglin Recipe: Chai Metheglin",
+      "title": "Chai Metheglin",
       "url": "https://wiki.meadtools.com/en/recipes/metheglins/0002",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
       "category": ["Recipes", "Official", "Metheglin"],
-      "summary": "A five-gallon chai-spiced metheglin recipe by /u/StormBeforeDawn and /u/Cyberrequin, using classic chai spices (cinnamon, cardamom, ginger, clove).",
+      "summary": "A five-gallon chai tea metheglin recipe by /u/Cyberrequin, with honey, tea blend, yeast, nutrients, fermentation, and aging instructions.",
       "keywords": [
         "chai metheglin",
         "spiced mead",
@@ -1299,12 +1267,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
-        "https://wiki.meadtools.com/en/ingredients/herbs_and_spices",
+        "https://wiki.meadtools.com/en/ingredients/herbs-and-spices",
         "https://wiki.meadtools.com/en/userrecipes/metheglin"
       ]
     },
     {
-      "title": "Melomel Recipe: Cherry Melomel",
+      "title": "Cherry Melomel",
       "url": "https://wiki.meadtools.com/en/recipes/melomels/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1318,7 +1286,7 @@
       ]
     },
     {
-      "title": "Melomel Recipe: Blackberry Orange Blossom Melomel",
+      "title": "Blackberry Orange Blossom Melomel",
       "url": "https://wiki.meadtools.com/en/recipes/melomels/0002",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1337,7 +1305,7 @@
       ]
     },
     {
-      "title": "Cyser Recipe: Standard Cyser",
+      "title": "Standard Cyser",
       "url": "https://wiki.meadtools.com/en/recipes/cysers/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1351,7 +1319,7 @@
       ]
     },
     {
-      "title": "Capsicumel Recipe: Oaked, Smoked Capsicumel",
+      "title": "Smoked Capsicumel",
       "url": "https://wiki.meadtools.com/en/recipes/capsicumels/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1367,11 +1335,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
         "https://wiki.meadtools.com/en/userrecipes/capsicumel",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "Hydromel Recipe: Sparkling Hydromel",
+      "title": "Sparkling Hydromel",
       "url": "https://wiki.meadtools.com/en/recipes/hydromels/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1387,11 +1355,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
         "https://wiki.meadtools.com/en/process/packaging",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "Other Recipe: Bochet",
+      "title": "Bochet",
       "url": "https://wiki.meadtools.com/en/recipes/other/0001",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1406,11 +1374,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
         "https://wiki.meadtools.com/en/userrecipes/bochet",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "Other Recipe: Braggot",
+      "title": "Braggot",
       "url": "https://wiki.meadtools.com/en/recipes/other/0002",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/recipes"],
@@ -1426,11 +1394,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/recipes",
         "https://wiki.meadtools.com/en/userrecipes/braggot",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "User Recipes: Traditional (Dwojniak Traditional)",
+      "title": "User Traditional Mead Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/traditional",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1445,11 +1413,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/userrecipes",
         "https://wiki.meadtools.com/en/recipes/traditionals/0001",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "User Recipes: Cyser (Champagne Cyser)",
+      "title": "User Cyser Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/cyser",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1470,7 +1438,7 @@
       ]
     },
     {
-      "title": "User Recipes: Bochet",
+      "title": "User Bochet Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/bochet",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1487,11 +1455,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/userrecipes",
         "https://wiki.meadtools.com/en/recipes/other/0001",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "User Recipes: Capsicumel",
+      "title": "User Capsicumel Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/capsicumel",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1508,11 +1476,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/userrecipes",
         "https://wiki.meadtools.com/en/recipes/capsicumels/0001",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "User Recipes: Metheglin",
+      "title": "User Metheglin Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/metheglin",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1528,12 +1496,12 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/userrecipes",
-        "https://wiki.meadtools.com/en/ingredients/herbs_and_spices",
+        "https://wiki.meadtools.com/en/ingredients/herbs-and-spices",
         "https://wiki.meadtools.com/en/recipes/metheglins/0001"
       ]
     },
     {
-      "title": "User Recipes: Braggot",
+      "title": "User Braggot Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/braggot",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1549,11 +1517,11 @@
       "related_pages": [
         "https://wiki.meadtools.com/en/userrecipes",
         "https://wiki.meadtools.com/en/recipes/other/0002",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "User Recipes: Acerglyn",
+      "title": "User Acerglyn Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/acerglyn",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1567,11 +1535,11 @@
       ],
       "related_pages": [
         "https://wiki.meadtools.com/en/userrecipes",
-        "https://wiki.meadtools.com/en/guides/style_guidelines"
+        "https://wiki.meadtools.com/en/guides/style-guidelines"
       ]
     },
     {
-      "title": "User Recipes: Melomel",
+      "title": "User Melomel Recipes",
       "url": "https://wiki.meadtools.com/en/userrecipes/melomel",
       "level": 2,
       "parent_pages": ["https://wiki.meadtools.com/en/userrecipes"],
@@ -1592,6 +1560,1054 @@
         "https://wiki.meadtools.com/en/ingredients/fruit",
         "https://wiki.meadtools.com/en/recipes/melomels/0001"
       ]
+    },
+    {
+      "title": "Historical Recipes",
+      "url": "https://wiki.meadtools.com/en/recipes/historical",
+      "level": 2,
+      "category": ["Recipes", "Historical"],
+      "summary": "Introduction and index to medieval and early modern mead recipes (c. 1350–1700), translated or edited into English by u/ralfv. Explains period measures, yeast practices, approximate gravities, and historical versus modern brewing approaches; links to individual recipes and book collections.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "early modern mead",
+        "period recipes",
+        "experimental archaeology",
+        "historical yeast",
+        "beer barm",
+        "old measures",
+        "ralfv",
+        "fyndling",
+        "recipe translations"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes"]
+    },
+    {
+      "title": "Alsatian household book (Wolfenbüttel, Cod. Guelf. 16.17 Aug. 4°), Probably Strasbourg, 2nd quarter of the 15th century",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/alsatian-household-book-1430",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Alsatian Household Book, 2nd quarter of the 15th century, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "alsatian household book 1430",
+        "Cherry wine with honey and spices",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Swedish mead and travel notes (Aschaneus manuscript), Sweden, c. 1500",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/aschaneus-ms-1500",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Aschaneus MS, c. 1500, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "aschaneus ms 1500",
+        "Mead with Egg Test and Malt Wort",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Blackberry Honey Wine, Boiled Twice (Küchenmeisterei, c. 1487)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/blackberry-honey-wine-kuechenmeisterei-1487",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Honey, blackberries and wine boiled together and fermented twice. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "blackberry honey wine kuechenmeisterei 1487",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Spiced Bochet (Paris, c. 1393)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/bochet-paris-1393",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Caramelized-honey mead with spices from Le Ménagier de Paris. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "bochet paris 1393",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Bourgeois, Recueil des secrets (Paris, 1653)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/bourgeois-1653",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "3 mead recipes from Bourgeois, 1653, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "bourgeois 1653",
+        "Hydromel with quince juice, egg test and summer sun",
+        "Hydromel with a muscatel flavour from flowers",
+        "Good hydromel from twelve pounds of honey, boiled down by a third",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Charles Butler, The Feminine Monarchie (England (Hampshire; printed in London), 1623)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/butler-1623",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "5 mead recipes from Butler, 1623, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "butler 1623",
+        "The dressing of the second part for Meth",
+        "Mede: boiled mead with a spice bag",
+        "Methæglen: the stronger mead with herbs and spices",
+        "The Queen's Methæglen",
+        "Burnt Methæglen: heated with egg yolk and set alight while being poured",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Catchmay, A booke of medicens (England, c. 1625)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/catchmay-1625",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Catchmay, c. 1625, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "catchmay 1625",
+        "Herbal metheglin in a large batch",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Buolach's Spiced Cherry Mead (Rottweil, c. 1450)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/cherry-wine-donaueschingen-1450",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Honey and unfermented cherry juice, spiced in the cask. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "cherry wine donaueschingen 1450",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "The Chur Cookbook (Churer Kochbuch), Chur (Graubünden), 1559 (core; additions up to the late 17th century)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/chur-cookbook-1559",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Chur Cookbook, 1559 (core; additions up to the late 17th century), in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "chur cookbook 1559",
+        "Mead of honey and water",
+        "Another mead, to make in haste",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Outgert Cluyt, Of Bees (Van de Byen), Leiden (Holland), 1597",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/clutius-1597",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "6 mead recipes from Clutius, 1597, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "clutius 1597",
+        "Mead from rinsed honey residue",
+        "Another mead: 10 parts honey to 90 parts water",
+        "Wine-like honey water with quince juice",
+        "Red wine-like honey water with sour cherry juice",
+        "Distilling Brandy from Mead",
+        "Wormwood wine made with a mead base",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "W. M., The Compleat Cook (London, 1658)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/compleat-cook-1658",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Compleat Cook, 1658, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "compleat cook 1658",
+        "Metheglin made from many kinds of herbs with ale barm",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Concordia of the Barcelona apothecaries (Concordie pharmacopolarum Barcinonensium), Barcelona, Catalonia, 1535",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/concordie-barcelona-1535",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Concordie Barcelona, 1535, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "concordie barcelona 1535",
+        "Mead after Mesue, second kind: fermented with fenugreek in a wooden cask",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Kenelm Digby, The Closet Opened (London, 1669), part 1 of 5",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/digby-1669-part-1",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "21 mead recipes from Digby, 1669, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "digby 1669 part 1",
+        "Mr. Masillon's Liège Metheglin",
+        "White Metheglin of Lady Hungerford",
+        "Mr. Corsellis' Antwerp Meath",
+        "Excellent Mead with Blue Raisins",
+        "A weaker, but very pleasant, mead with mother of wine",
+        "An Excellent White Meathe with Cinnamon",
+        "A Tun of Metheglin from Field and Garden Herbs",
+        "The Countess of Bullingbrook's White Metheglin",
+        "Mr. Webbe's Meath",
+        "Mead according to Digby's own considerations",
+        "Sack with Clove-gilly-flowers and Notes on Mead",
+        "Digby's Metheglin Composed Out of Sundry Receipts",
+        "My Lady Gower's White Mead, Used at Salisbury",
+        "Sir Thomas Gower's Metheglin for Health",
+        "Metheglin for Taste and Colour",
+        "An excellent way of making white metheglin",
+        "White Metheglin, another way, with maidenhair fern and wild marjoram",
+        "Metheglin with Hearts-tongue and Scum Boiled In",
+        "White Metheglin with Herbs and Musk",
+        "Strong Mead",
+        "Mead with strawberry and violet leaves",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Kenelm Digby, The Closet Opened (London, 1669), part 2 of 5",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/digby-1669-part-2",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "21 mead recipes from Digby, 1669, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "digby 1669 part 2",
+        "My Lord Hollis's Hydromel",
+        "White Metheglin with Rosemary, Bottled after a Few Days",
+        "Digby's weak hydromel for the Queen Mother",
+        "Several Ways of Making Metheglin",
+        "Lady Morice's Mead with Herbs",
+        "My Lady Morice's Sister: Mead with Sea-wormwood",
+        "To Make White Meath",
+        "Sir William Paston's Mead with Rosemary and Bay",
+        "Sir William Paston's Marjoram and Bay Mead",
+        "Mead with sweet briar and marjoram",
+        "Sir Baynam Throckmorton's Mead",
+        "White metheglin with ginger, cloves and cinnamon in a bag",
+        "Mistress Hebden's Russian Mead",
+        "Lady Bellassis' Mead with Cardamom",
+        "Another Metheglin with Cowslips",
+        "Mr. Pierce's Excellent White Metheglin",
+        "Herb Metheglin, called Liquor of Life",
+        "To Make Good Metheglin",
+        "White Metheglin of Sir John Fortescue",
+        "Mead with parsley and fennel roots",
+        "My Lord Gorge his Meathe (herb mead)",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Kenelm Digby, The Closet Opened (London, 1669), part 3 of 5",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/digby-1669-part-3",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "21 mead recipes from Digby, 1669, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "digby 1669 part 3",
+        "Lady Vernon's White Metheglin",
+        "Several Sorts of Meath, Small and Strong",
+        "Mead in stone bottles with lemon peel and cloves",
+        "Sir John Arundel's white mead",
+        "Metheglin with nutmeg and malt",
+        "White mead with nutmeg and herbs",
+        "Herbal Mead for the Liver and Lungs",
+        "White Metheglin, bottled after twelve hours",
+        "A very good mead, the spices half boiled, half in a bag",
+        "To make white metheglin",
+        "An Excellent Sun-Brewed Metheglin with Mustard Seed",
+        "White Metheglin of the Countess of Dorset",
+        "White Metheglin, another way, with Muscovy and thirty egg whites",
+        "Good Mead with Nutmeg",
+        "Mead with nutmeg and lemon",
+        "Strong Metheglin with Muscovy, Marjoram and Sweet-briar",
+        "Metheglin from twenty-three herbs, boiled under a lead weight",
+        "Another sort of metheglin, honey to water 1:3",
+        "My Lord Herbert's Meath",
+        "White mead with agrimony",
+        "Metheglin with a bag of spice in a Sack or white wine cask",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Kenelm Digby, The Closet Opened (London, 1669), part 4 of 5",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/digby-1669-part-4",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "21 mead recipes from Digby, 1669, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "digby 1669 part 4",
+        "Small Metheglin with Ginger",
+        "Metheglin with Ginger, Cinnamon and Nutmeg",
+        "An Excellent Herb Metheglin with Sassafras",
+        "White Mead with Marjoram and Thyme",
+        "Mead with marjoram and ginger",
+        "Another very good white meath",
+        "White metheglin with clove-gilly-flowers, bottled after twelve hours",
+        "To make white meath",
+        "Metheglin with a spice bag at the tap-hole",
+        "Another sort of mead with black currants",
+        "To make very good metheglin",
+        "Plain mead, water to honey 6:1 or 4:1",
+        "White mead with a double egg test, made at Michaelmas",
+        "Small white mead with orris roots",
+        "Metheglin with rosemary, bay and orange peel",
+        "Metheglin with Yarrow and Wild Carrot",
+        "Meath from the Muscovian Ambassador's Steward",
+        "Mead with herbs and ale",
+        "White Meath with a herb decoction, for about 70 l (eighteen gallons)",
+        "Metheglin with nutmeg and malt, second printing",
+        "Honey drink with cloves and ginger",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Kenelm Digby, The Closet Opened (London, 1669), part 5 of 5",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/digby-1669-part-5",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "17 mead recipes from Digby, 1669, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "digby 1669 part 5",
+        "The Earl of Denbigh's Metheglin",
+        "Meath with asparagus, fennel and parsley roots",
+        "Metheglin with rosemary and ginger, flour and bran on top",
+        "Another Meath, about 80 l (twenty gallons), with rosemary and ginger",
+        "Mead with six herbs and a ginger bag in the cask",
+        "Sussex Mead with Savory and Marjoram",
+        "Mead with thyme and strawberry leaves, second barm on top",
+        "Metheglin that looks like white wine",
+        "White Metheglin after Sir Edward Bainton",
+        "To make a small metheglin",
+        "Mead with ginger and rosemary, drinkable in ten days",
+        "Metheglin or sweet drink of Lady Stuart",
+        "Lady Stuart's Metheglin for the Colic and Stone",
+        "A Receipt for Metheglin of My Lady Windebanke",
+        "Second Metheglin of Lady Windebanke, with the Spice Decoction Skimmed",
+        "To make metheglin",
+        "Mead with raisins, boiled in a bag",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Domostroi (Household Order), Muscovite Russia, 17th century (ed. 1867)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/domostroi-1650",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "8 mead recipes from Domostroi, 17th century (ed. 1867), in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "domostroi 1650",
+        "Boiled mead with hops and a bread crust",
+        "White mead from pure strained honey",
+        "Mead from virgin honey, made with lukewarm water",
+        "Plain Mead from Raw Honey",
+        "Boyar mead, fed with Honigseim in the cask",
+        "Spiced mead with nutmeg and cloves",
+        "Berry mead: berries boiled in sour mead",
+        "Simple honey kvass, started with a kalach",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Joseph Du Chesne (Quercetanus), Pharmacopoea dogmaticorum restituta (Frankfurt am Main (author in Paris), 1607)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/du-chesne-1607",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Du Chesne, 1607, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "du chesne 1607",
+        "Du Chesne's mead from Narbonne honey, fermented warm in a small malmsey cask",
+        "Electoral Palatine spiced mead with a herb bag and a spice bag in the cask",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Johann Rudolph Glauber, Reicher Schatz- und Sammelkasten (Amsterdam (German-language print), 1660)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/glauber-1660",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Glauber, 1660, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "glauber 1660",
+        "Mead from honey boiled down brown, with water magnet",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Hopped Sage Mead (Würzburg, c. 1350)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/good-mead-wuerzburg-1350",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Hopped mead with sage from the Book of Good Food. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "good mead wuerzburg 1350",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Green Mead from Young Bees' Honey (Bavaria, mid-15th c.)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/green-mead-bavaria-1450",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Pale mead from the honey of young bees, without colouring. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "green mead bavaria 1450",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Hartlib, The Reformed Common-Wealth of Bees (London, 1655)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/hartlib-1655",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "3 mead recipes from Hartlib, 1655, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "hartlib 1655",
+        "Mead that connoisseurs took for Greek wine (letter without quantities)",
+        "Pure mead like wine, fermented by itself and buried for three months",
+        "Wine-like mead with Rhenish wine must, buried for two months",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Johann Hermann von Neidenburg, The Livonian Countryman (Lieffländischer Landman), Livonia (Riga), 1695",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/hermann-1695",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Hermann, 1695, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "hermann 1695",
+        "Strong mead and tavern mead with yeast straw rings",
+        "Strong mead from malt wort, mashed with hot stones",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Wolf Helmhard von Hohberg, Georgica Curiosa (Lower Austria (printed in Nuremberg), 1682)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/hohberg-1682",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "5 mead recipes from Hohberg, 1682, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "hohberg 1682",
+        "Brewing mead in the dog days",
+        "Mead with hops, pickled coriander and sage",
+        "Mead after the Bienenbüchlein, with hops and a spice bag",
+        "Malvasia from honey (de Serres)",
+        "Improve spoiled mead or wine with a small cask of brandy",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Hopped Red Mead (Nuremberg, c. 1389)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/hopped-mead-nuremberg-1389",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Hopped mead with a warm-room starter and caramelized honey for colour. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "hopped mead nuremberg 1389",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Juniper and Zedoary Small Mead (Master Hans, 1460)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/juniper-drink-meister-hans-1460",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Juniper-berry water sweetened with honey or sugar, fermented in a pitched cask. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "juniper drink meister hans 1460",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "L. Cromwell's cookbook (Folger Shakespeare Library), England, 17th century",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/l-cromwell-1650",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "5 mead recipes from L. Cromwell, 17th century, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "l cromwell 1650",
+        "Mead with yeast on brown bread, optionally with galangal",
+        "Mirth, spiced mead from honey leavings and honeycomb",
+        "Lady Winwood's metheglin of twenty-eight herbs and roots",
+        "White mead with endive, succory and fennel roots",
+        "White metheglin with sweet briar, boiled briskly and briefly",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Egg-Test Mead with Beer Barm (Bavaria, mid-15th c.)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/mead-egg-test-bavaria-1450",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Honey and water adjusted until an egg floats, pitched with beer barm. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "mead egg test bavaria 1450",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "The Mleczko convolute (Lithuania), Grand Duchy of Lithuania (Mir, Chołopienicze), c. 1630",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/mleczko-1630",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Mleczko, c. 1630, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "mleczko 1630",
+        "Mead from Mir according to Mr Skorulski",
+        "Old spiced mead with hops",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Thomas Moufet, Theatre of Insects (Insectorum theatrum), London, 1634",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/moufet-1634",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "8 mead recipes from Moufet, 1634, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "moufet 1634",
+        "Galen's honey water and mead with a fermenting agent in a wooden cask",
+        "English ship's mead-water with malt decoction",
+        "Muscovite Mead with Hop Decoction",
+        "Mead after Pliny: boiled-down rainwater with old honey, forty days in the sun",
+        "Oenomeli: honey wine with salt, aniseed and elecampane root",
+        "Spiced mead-wine with pepper",
+        "Nectar: boiled-down grape must with a tenth part of honey",
+        "Honey wine after Dioscorides: two parts old wine to one part honey",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Noble Mead, Boiled Down by a Third (Lake Constance, c. 1450)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/noble-mead-donaueschingen-1450",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Plain honey-and-water mead on a commercial scale, boiled down by a third. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "noble mead donaueschingen 1450",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Medical book of Johannes Offenbach (Berlin, Ms. germ. oct. 477), Area around Beßlich on the Rhine, 1424-1427",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/offenbach-medical-book-1424",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Offenbach Medical Book, 1424-1427, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "offenbach medical book 1424",
+        "Cherry wine from trodden amarelle cherries with boiling honey",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Olaus Magnus, History of the Northern Peoples (1555)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/olaus-magnus-1555",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Four translated mead recipes from Olaus Magnus, covering Nordic hopped mead, Polish and Lithuanian methods, and Gothic mead. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "olaus magnus 1555",
+        "Nordic Hop Mead",
+        "Mead: Substitute for Hops and Brewer's Yeast, Summer Mixture",
+        "Mead in the Polish or Lithuanian manner, with hops",
+        "Mead in a large batch with bog myrtle instead of hops",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Adam Olearius, Travels to Muscovy and Persia (Newe Orientalische Reise), Moscow (account printed in Schleswig-Holstein), 1647",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/olearius-1647",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Olearius, 1647, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "olearius 1647",
+        "Russian raspberry mead with yeast on toast, and Leschmeeth",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Bernard G. Penot, Tractatus varii (Frankfurt am Main (author from Port-Sainte-Marie, Aquitaine), 1594)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/penot-1594",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Penot, 1594, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "penot 1594",
+        "Penot's base mead in a Malvasia cask, fermented in the sun with a mustard bag",
+        "Wine-like mead with hop blossom juice",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Plat, The Jewel House of Art and Nature (London, 1594)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/plat-1594",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Plat, 1594, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "plat 1594",
+        "The making of a Bragget, which is many times mistaken for a Muscadel by the simple sort of people",
+        "Artificial Malmsey from Honey",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Johann Rasch, Wine Book (Weinbuch), Vienna / Munich, c. 1580",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/rasch-1580",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "7 mead recipes from Rasch, c. 1580, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "rasch 1580",
+        "Mead in the cask, one Maß of honey to eight Maß of water",
+        "Mead for immediate drinking, unfermented",
+        "Mead buried in a bunged cask (Livonia)",
+        "Mead in haste, with nutmeg and cinnamon",
+        "Cherry wine with honey and a bag of spices",
+        "Noble drink of blackberries, boiled with honey in wine",
+        "Mead with rosebuds, browned honey and bay berries",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Rose and Laurel Berry Mead (Marx Rumpolt, 1581)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/rose-laurel-mead-rumpolt-1581",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Rose-petal mead coloured with caramelized honey, with crushed laurel berries. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "rose laurel mead rumpolt 1581",
+        "Quantities",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Walther Hermann Ryff, Confect oder Latwergen büchlin (Strasbourg, 1562)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/ryff-1562",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Ryff, 1562, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "ryff 1562",
+        "Mead or honey water, drunk fresh or fermented in the cask",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Angelus Sala, Saccharologia (Mecklenburg (printed in Rostock), 1637)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/sala-1637",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "3 mead recipes from Sala, 1637, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "sala 1637",
+        "Spiced Mead (Hydromel spirituosum)",
+        "Raisin honey drink (Hydromel passulatum)",
+        "Fermentatum Cephalicum: fermented head tonic of honey and betony water",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Salzburg dietary guide after Anthimus (Place of origin unknown, first half of the 15th century)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/salzburg-dietary-guide-1430",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Salzburg Dietary Guide, first half of the 15th century, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "salzburg dietary guide 1430",
+        "Beer and mead: good, if well boiled",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Salzburg medical book (M I 89), Bavarian-speaking region (place of origin unknown); now Universitätsbibliothek Salzburg, end of the 14th / beginning of the 15th century",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/salzburg-medical-book-1400",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Salzburg Medical Book, end of the 14th / beginning of the 15th century, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "salzburg medical book 1400",
+        "Sour cherry wine at court from raw sour cherries and honey must",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "The Recipe Book of Sarah Longe (England, 17th century, additions up to the 18th century)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/sarah-longe-1610",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Sarah Longe, 17th century, additions up to the 18th century, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "sarah longe 1610",
+        "Metheglin with herbs and ginger",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Serres, Le Théâtre d'agriculture (France (Vivarais/Paris), 1605)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/serres-1605",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "4 mead recipes from Serres, 1605, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "serres 1605",
+        "Hydromel, fermented in the sun",
+        "Better hydromel: more honey, spices, elderflower",
+        "Artificial Malvasia from Narbonne Honey",
+        "Hydromel with brandy, long-keeping",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Nutmeg and Cinnamon Mead (Ludwig Neer, 1543)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/spiced-mead-wolfenbuettel-1543",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "Light mead with nutmeg and cinnamon. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "spiced mead wolfenbuettel 1543",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Frances Springatt's recipe book, Wellcome MS.4683 (England, from 1686)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/springatt-ms-4683-1690",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "3 mead recipes from Springatt MS.4683, from 1686, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "springatt ms 4683 1690",
+        "White mead with three spices and three herbs",
+        "Mead with ginger, mace and yeast toast",
+        "Metheglin with mother of thyme and a bag of spices, stopped close for one to two years",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Szymon Syreński, Herbal (Zielnik), Kraków, 1613",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/syreniusz-1613",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "9 mead recipes from Syreniusz, 1613, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "syreniusz 1613",
+        "Barley mead with sandalwood and spikenard",
+        "Fennel mead from fennel root or seed",
+        "Fennel mead with pimpernel and pepper",
+        "Spiced anise wine with honey and sugar, fermented in must (second method)",
+        "Anise mead, with the aniseed scattered into the boiled mead or boiled beforehand in the water",
+        "Aniseed mead with chickpeas, roots, plums and sour cherries",
+        "Dill mead with pepper",
+        "Parsley wine with rue and honey",
+        "Parsley mead on wine with nard and myrrh",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "English composite volume with the Tractatus de Magnete (England, 14th century)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/tractatus-miscellany-1350",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "2 mead recipes from Tractatus Miscellany, 14th century, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "tractatus miscellany 1350",
+        "Mead with ale dregs, drawn off sweet or sharp",
+        "Herbal mead with twelve herbs (mede eglyn)",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Christoph Weigel, Die Haupt-Stände (Nuremberg (printed in Regensburg), 1698)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/weigel-1698",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Weigel, 1698, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "weigel 1698",
+        "Stronger mead with a spice bag",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Recipe book, Wellcome MS.144 (England, c. 1650 to 1731)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/wellcome-ms-144-1650",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "6 mead recipes from Wellcome MS.144, c. 1650 to 1731, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "wellcome ms 144 1650",
+        "Hydromel with a Yeast Toast",
+        "Comb mead with cloves, ginger and nutmeg in a bag",
+        "Mead that Drinks like Sherry, with Rosemary and Cinnamon",
+        "Mead with Ginger, Bay and Lemon Peel",
+        "A Receipt to Make Mead",
+        "Mead with raisins and currants (1731)",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Receipt book, Wellcome MS.4054 (England, c. 1690–1710)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/wellcome-ms-4054-1700",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "4 mead recipes from Wellcome MS.4054, c. 1690–1710, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "wellcome ms 4054 1700",
+        "White mead with herbs, Rhenish wine and lemon",
+        "Braggot: Spiced Honey Ale",
+        "Metheglin with Ginger and Rosemary That Will Keep a Year",
+        "Mead with Aniseed, Fennel and Coriander",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Medical miscellany, Wellcome MS.550 (England, early 15th century)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/wellcome-ms-550-1410",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "3 mead recipes from Wellcome MS.550, early 15th century, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "wellcome ms 550 1410",
+        "Honey and spice drink with ale after Henry de Kendale",
+        "Mellicium with egg test",
+        "Braggot: Honey Drink with Fresh Ale",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Medical book, Wellcome MS.MSL.136 (England, mid-15th century)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/wellcome-ms-msl-136-1450",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "3 mead recipes from Wellcome MS.MSL.136, mid-15th century, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "medieval mead",
+        "wellcome ms msl 136 1450",
+        "A precious drink for the cough and for the breast (mede eglyn)",
+        "Fruit mead with damsons or cherries, rosemary and sage",
+        "Hydromel, honey water with sourdough",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Christoph Wirsung, Medicine Book (Arzneibuch), Heidelberg (Electoral Palatinate), 1568",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/wirsung-1568",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "5 mead recipes from Wirsung, 1568, in English translation. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "wirsung 1568",
+        "Mellicraton or wine mead made from wine or must with honey",
+        "Common mead, fermented in the cask and bunged for three months",
+        "Quick mead with nutmeg and cinnamon",
+        "The Ancients' Honeycomb Mead with Coriander, Sage and Hops",
+        "Sage and marjoram honey drink, with browned honey if desired",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "Hannah Woolley, The Queen-like Closet (London, 1670)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/woolley-1670",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "One mead recipe from Woolley, 1670, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "woolley 1670",
+        "Metheglin, brown or white",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
+    },
+    {
+      "title": "John Worlidge, Vinetum Britannicum (England, 1676)",
+      "url": "https://wiki.meadtools.com/en/recipes/historical/worlidge-1676",
+      "level": 3,
+      "category": ["Recipes", "Historical"],
+      "summary": "5 mead recipes from Worlidge, 1676, with notes for mead makers. Historical source text with context and brewing notes; not a modern standardized recipe.",
+      "keywords": [
+        "historical recipes",
+        "early modern mead",
+        "worlidge 1676",
+        "Raspberry mead of the Swedes and Russians, for drinking soon",
+        "Raspberry Metheglin for Keeping",
+        "Mead with raspberry aqua vitae and other fruit juices",
+        "Metheglin with egg test and coarsely beaten spices",
+        "Birch wine with honey, fermented like metheglin",
+        "Credits"
+      ],
+      "related_pages": ["https://wiki.meadtools.com/en/recipes/historical"]
     }
   ]
 }
