@@ -3,6 +3,8 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,6 +24,7 @@ import {
 import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { localizedWebPageUrl } from "@/config/api";
 import { isGoogleAuthConfigured } from "@/config/google-auth";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
@@ -33,7 +36,7 @@ export default function SignInScreen() {
 
   const styles = createStyles(colors);
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { signIn } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,6 +51,12 @@ export default function SignInScreen() {
       ? t("auth.login.error")
       : t("error");
   const googleAuthConfigured = isGoogleAuthConfigured();
+
+  function openWebPage(path: string) {
+    void Linking.openURL(localizedWebPageUrl(path, i18n.language)).catch(() => {
+      Alert.alert(t("mobileAuth.linkError"));
+    });
+  }
 
   function handleSignIn() {
     if (!canSubmit) {
@@ -134,6 +143,26 @@ export default function SignInScreen() {
               <GoogleSignInButton />
             </>
           ) : null}
+          <View style={styles.links}>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => openWebPage("/reset")}
+              style={({ pressed }) => pressed && styles.buttonPressed}
+            >
+              <Text style={styles.link}>
+                {t("accountPage.buttonMessage.forgotPassword")}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => openWebPage("/privacy-policy")}
+              style={({ pressed }) => pressed && styles.buttonPressed}
+            >
+              <Text style={styles.link}>{t("mobileAuth.privacyPolicy")}</Text>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
     </KeyboardInsetView>
@@ -208,6 +237,17 @@ function createStyles(colors: typeof colorThemes.light) {
       color: colors.onAccent,
       fontSize: typography.size.action,
       fontWeight: typography.weight.bold
+    },
+    links: {
+      alignItems: "center",
+      gap: spacing.md,
+      paddingTop: spacing.sm
+    },
+    link: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      textAlign: "center",
+      textDecorationLine: "underline"
     },
     dividerLabel: {
       color: colors.textMuted,

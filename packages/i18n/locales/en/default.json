@@ -4648,5 +4648,10 @@
       "calibrationSaved": "Calibration coefficients saved.",
       "removeConfirm": "Remove {{device}}? This permanently deletes its unassigned readings and removes the device link from readings associated with brews. The brews and their readings are kept. This cannot be undone."
     }
+  },
+  "mobileAuth": {
+    "privacyPolicy": "Privacy policy",
+    "linkError": "Couldn't open that page. Try again.",
+    "googleNoAccount": "No MeadTools account uses this Google address. Sign in with your email and password, or choose another Google account."
   }
 }

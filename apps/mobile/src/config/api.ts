@@ -1,3 +1,5 @@
+import { defaultLocale, supportedLocales } from "@meadtools/i18n";
+
 const DEFAULT_API_BASE_URL = "https://meadtools.com";
 
 export function resolveApiBaseUrl(
@@ -34,4 +36,16 @@ export const publicWebOrigin = resolvePublicWebOrigin();
 /** A MeadTools web page on the same server the app talks to. */
 export function webPageUrl(path: string, baseUrl = apiBaseUrl) {
   return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/**
+ * A MeadTools web page in the app's language. The website serves its default
+ * language without a prefix and the others under one, such as /de/reset.
+ * An unsupported language gets the default page.
+ */
+export function localizedWebPageUrl(path: string, language: string | undefined, baseUrl = apiBaseUrl) {
+  const code = language?.split(/[-_]/)[0]?.toLowerCase();
+  const locale = supportedLocales.find((candidate) => candidate === code);
+  const page = path.startsWith("/") ? path : `/${path}`;
+  return webPageUrl(locale && locale !== defaultLocale ? `/${locale}${page}` : page, baseUrl);
 }

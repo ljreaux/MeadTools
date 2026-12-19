@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { MeadToolsApiError } from "@meadtools/api-client";
 import {
   GoogleOneTapSignIn,
   isCancelledResponse,
@@ -31,8 +32,10 @@ export function GoogleSignInButton() {
   const { signInWithGoogle } = useSession();
   const [nativeError, setNativeError] = useState(false);
   const {
+    error,
     isError,
     isPending,
+    reset,
     mutateAsync: exchangeGoogleToken
   } = useMutation({
     mutationFn: signInWithGoogle
@@ -40,6 +43,7 @@ export function GoogleSignInButton() {
 
   async function handleGoogleSignIn() {
     setNativeError(false);
+    reset();
     const webClientId = googleAuthClientIds.webClientId;
 
     if (!webClientId) {
@@ -97,7 +101,10 @@ export function GoogleSignInButton() {
       </Pressable>
       {isError || nativeError ? (
         <Text accessibilityRole="alert" selectable style={styles.error}>
-          {t("auth.googleLogin.error")}
+          {/* The server answers 404 when no MeadTools account uses the address. */}
+          {error instanceof MeadToolsApiError && error.status === 404
+            ? t("mobileAuth.googleNoAccount")
+            : t("auth.googleLogin.error")}
         </Text>
       ) : null}
     </>

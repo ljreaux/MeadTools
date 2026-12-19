@@ -121,3 +121,22 @@ real model turn. The conversation is created when that message is sent, and its
 thread sends it on opening; a unit test covers the one-time handoff. The chat
 layout change was not checked on Android; the same screens run there, and the
 Android export builds.
+
+## Sign-in screen links and the Google no-account message (#658) — December 19, 2026
+
+The sign-in screen links to the web's password reset and privacy policy pages
+in the app's language (English without a prefix, German under `/de`), opened in
+the system browser. Google sign-in shows its own message when the server finds
+no MeadTools account for the Google address (404) instead of the generic
+failure. Tested against the local web server.
+
+| Check | Result |
+| --- | --- |
+| iPad Pro 13-inch (M5) (iPadOS 27.2), English | Pass. "Forgot your password?" and "Privacy policy" show under Google sign-in; the first opened `/reset` in Safari, showing the reset form. |
+| Same, German | Pass. The links read "Passwort vergessen?" and "Privacy policy" (German arrives through Weblate); the privacy link requested `/de/privacy-policy`, which the web serves in English only. |
+| Sign-in afterwards | Pass. Password sign-in with the local account returned to the tabs. |
+| Google no-account message, iPad | Pass (tried by Larry). Google sign-in with an address that has no local MeadTools account showed the new message. |
+| Android phone emulator (API 36) | Pass. The links show under Google sign-in; "Forgot your password?" handed `http://10.0.2.2:3000/reset` (the local server as the emulator sees it) to Chrome. Chrome stopped at its first-run screen on the freshly wiped emulator, so the page itself was checked on iOS. |
+
+Not checked: the Google no-account message on Android, which needs a Google
+account signed in on the emulator; it uses the same code as iOS.
