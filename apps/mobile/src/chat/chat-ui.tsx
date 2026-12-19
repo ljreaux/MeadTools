@@ -259,6 +259,8 @@ function createStyles(colors: typeof colorThemes.light, largeText: boolean) {
     listIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
     listText: { flex: 1, gap: 2, minWidth: 0 },
     listDivider: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    // Beside a conversation on expanded windows, the open one is marked like a selected brew.
+    listRowSelected: { backgroundColor: colors.surfaceRaised, borderRadius: radii.md, marginHorizontal: -spacing.sm, paddingHorizontal: spacing.sm },
     listTitle: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.medium },
     chevron: { color: colors.textMuted, fontSize: 22 },
     draftSummary: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.md },

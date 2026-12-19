@@ -1,12 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Constants from "expo-constants";
 import { Image } from "expo-image";
-import { openURL } from "expo-linking";
-import { router } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Keyboard,
   RefreshControl,
   ScrollView,
@@ -26,52 +22,37 @@ import {
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
-import { webPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockLinkRow } from "@/inventory/stock-ui";
-import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
+import { useApiClient, useSession } from "@/providers/app-providers";
 
-export default function AccountScreen() {
+/**
+ * One Account screen: a readable-width scroll view whose pull to refresh
+ * refetches the given account queries.
+ */
+export function AccountScrollScreen({ queryKeys, children }: {
+  queryKeys: readonly AccountQueryKey[];
+  children: ReactNode;
+}) {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
-  const styles = createStyles(colors);
-  const { t } = useTranslation();
-  const { session, signOut } = useSession();
+  const styles = createAccountStyles(colors);
+  const { session } = useSession();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
-  const version = Constants.expoConfig?.version;
 
   async function refresh() {
     if (!session) return;
     setRefreshing(true);
     try {
       await Promise.all(
-        accountQueryKeys.map((key) => queryClient.refetchQueries({ queryKey: [key, session.id] }))
+        queryKeys.map((key) => queryClient.refetchQueries({ queryKey: [key, session.id] }))
       );
     } finally {
       setRefreshing(false);
     }
-  }
-
-  function requestAccountDeletion() {
-    Alert.alert(
-      t("mobileAccount.deletionRequest"),
-      t("mobileAccount.deletionRequestDescription"),
-      [
-        { text: t("cancel"), style: "cancel" },
-        {
-          text: t("mobileAccount.deletionRequestOpen"),
-          onPress: () => {
-            void openURL(webPageUrl("/account-deletion")).catch(() => {
-              Alert.alert(t("mobileAccount.deletionRequestOpenError"));
-            });
-          }
-        }
-      ]
-    );
   }
 
   return (
@@ -83,53 +64,32 @@ export default function AccountScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          session ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} /> : undefined
+          session && queryKeys.length > 0
+            ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />
+            : undefined
         }
         style={styles.screen}
       >
-        {session ? (
-          <View key={session.id} style={styles.accountSections}>
-            <ProfileSettings userId={session.id} email={session.email} />
-            <StockLinkRow first label={t("mobileChat.title")} onPress={() => router.push("/(app)/(tabs)/account/chat")} />
-            <AccountStatus userId={session.id} />
-            <EmailPreferences userId={session.id} />
-          </View>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void signOut()}
-          style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.signOutText}>{t("account.logout")}</Text>
-        </Pressable>
-        {session ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={requestAccountDeletion}
-            style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
-          >
-            <Text style={styles.destructiveText}>{t("mobileAccount.deletionRequest")}</Text>
-          </Pressable>
-        ) : null}
-        {version ? (
-          <Text style={styles.version}>{t("mobileNav.version", { version })}</Text>
-        ) : null}
+        {children}
       </ScrollView>
     </KeyboardInsetView>
   );
 }
 
 /** Every account query, refetched together by pull to refresh. */
-const accountQueryKeys = [
+export const accountQueryKeys = [
   "account-profile",
   "account-premium",
   "account-credits",
-  "account-release-email"
+  "account-release-email",
+  "chat-credit-activity"
 ] as const;
 
-function EmailPreferences({ userId }: { userId: number }) {
+export type AccountQueryKey = (typeof accountQueryKeys)[number];
+
+export function EmailPreferences({ userId }: { userId: number }) {
   const { colors } = useThemeColors();
-  const styles = createStyles(colors);
+  const styles = createAccountStyles(colors);
   const { t } = useTranslation();
   const apiClient = useApiClient();
   const queryClient = useQueryClient();
@@ -198,9 +158,9 @@ function EmailPreferences({ userId }: { userId: number }) {
   );
 }
 
-function AccountStatus({ userId }: { userId: number }) {
+export function AccountStatus({ userId }: { userId: number }) {
   const { colors } = useThemeColors();
-  const styles = createStyles(colors);
+  const styles = createAccountStyles(colors);
   const { t, i18n } = useTranslation();
   const apiClient = useApiClient();
   const premium = useQuery({
@@ -260,17 +220,47 @@ function AccountStatus({ userId }: { userId: number }) {
   );
 }
 
-function ProfileSettings({ userId, email }: { userId: number; email: string }) {
+/** The signed-in account's profile, shared by the Account screens and the header button. */
+export function useAccountProfile(userId: number) {
+  const apiClient = useApiClient();
+  return useQuery({
+    queryKey: ["account-profile", userId] as const,
+    queryFn: () => apiClient.getAccountProfile()
+  });
+}
+
+/** The Google picture, when the account has one and chose to show it. */
+export function accountAvatarUrl(profile: AccountProfile | undefined) {
+  return profile?.isGoogleUser && profile.show_google_avatar ? profile.google_avatar_url : null;
+}
+
+/** Who is signed in, at the top of Account. */
+export function AccountSummary({ userId, email }: { userId: number; email: string }) {
   const { colors } = useThemeColors();
-  const styles = createStyles(colors);
+  const styles = createAccountStyles(colors);
+  const { t } = useTranslation();
+  const profile = useAccountProfile(userId);
+  const avatarUrl = accountAvatarUrl(profile.data);
+
+  return (
+    <View accessible style={[styles.card, styles.profileHeader]}>
+      {avatarUrl ? <Image source={avatarUrl} style={styles.avatar} /> : null}
+      <View style={styles.identity}>
+        <Text style={styles.label}>{t("mobileNav.signedInAs")}</Text>
+        <Text style={styles.email}>{profile.data?.email ?? email}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function ProfileSettings({ userId, email }: { userId: number; email: string }) {
+  const { colors } = useThemeColors();
+  const styles = createAccountStyles(colors);
   const { t } = useTranslation();
   const apiClient = useApiClient();
   const queryClient = useQueryClient();
   const queryKey = ["account-profile", userId] as const;
-  const profile = useQuery({
-    queryKey,
-    queryFn: () => apiClient.getAccountProfile()
-  });
+  const profile = useAccountProfile(userId);
   const [draft, setDraft] = useState<string | null>(null);
   const [invalidUsername, setInvalidUsername] = useState(false);
   const update = useMutation({
@@ -287,9 +277,7 @@ function ProfileSettings({ userId, email }: { userId: number; email: string }) {
   const savedUsername = profile.data?.public_username ?? "";
   const username = draft ?? savedUsername;
   const saveDisabled = update.isPending || username === savedUsername;
-  const avatarUrl = profile.data?.isGoogleUser && profile.data.show_google_avatar
-    ? profile.data.google_avatar_url
-    : null;
+  const avatarUrl = accountAvatarUrl(profile.data);
 
   function saveUsername() {
     if (saveDisabled) return;
@@ -407,7 +395,7 @@ function ProfileUpdateFeedback({ success, error, setting }: {
   setting: "username" | "avatar";
 }) {
   const { colors } = useThemeColors();
-  const styles = createStyles(colors);
+  const styles = createAccountStyles(colors);
   const { t } = useTranslation();
   if (!success && !error) return null;
 
@@ -424,7 +412,7 @@ function ProfileUpdateFeedback({ success, error, setting }: {
   );
 }
 
-function createStyles(colors: typeof colorThemes.light) {
+export function createAccountStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     keyboardInset: { flex: 1 },
     screen: { backgroundColor: colors.background },

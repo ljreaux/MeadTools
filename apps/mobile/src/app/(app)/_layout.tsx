@@ -18,6 +18,7 @@ export default function AppLayout() {
       }
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="account" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen name="hydrometer-readings" options={{ title: t("mobileHydrometers.readings"), presentation: "modal" }} />
       <Stack.Screen
         name="add-entry"

@@ -51,7 +51,8 @@ reached through links to the web.
   expired accounts (#531)
 - Device verification on iOS and Android, web parity, English and German (#446)
 - Navigation shell: native tabs for Brews, Recipes, Tools, Inventory and
-  Account, with placeholders until each area lands (#562)
+  Account, with placeholders until each area lands (#562); AI chat later took
+  Account's tab, and Account opens from a header button (#690)
 
 ## Parity areas
 

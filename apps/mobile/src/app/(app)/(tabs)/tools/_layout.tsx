@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { AccountButton } from "@/account/account-button";
 import { SplitLayout } from "@/layout/split-layout";
 import { useSplitLayoutMode } from "@/layout/use-window-class";
 
@@ -24,12 +25,13 @@ export default function ToolsLayout() {
 
   return (
     <SplitLayout
+      titleAccessory={<AccountButton />}
       sections={[{ rootPath: "/tools", detailPath: TOOL_DETAIL_PATH, list: <ToolList />, title: t("mobileNav.tools") }]}
     >
       <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
         {/* Beside the list the first screen is an empty pane; its header stays,
             untitled, so the list pane keeps the same top inset either way. */}
-        <Stack.Screen name="index" options={{ title: split ? "" : t("mobileNav.tools") }} />
+        <Stack.Screen name="index" options={{ title: split ? "" : t("mobileNav.tools"), headerLeft: split ? undefined : () => <AccountButton /> }} />
         <Stack.Screen name="hydrometers/setup" options={{ title: t("mobileHydrometers.setup.title") }} />
         <Stack.Screen name="hydrometers/index" options={toolOptions(t("mobileHydrometers.title"))} />
         <Stack.Screen name="hydrometers/brews/index" options={{ title: t("mobileHydrometers.lifecycle.brews") }} />

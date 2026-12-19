@@ -94,3 +94,30 @@ check used the real local backend.
 | Support inbox delivery | Pass. With approval, one clearly labelled test message (“TEST ONLY — please ignore … not an account deletion request”) was sent from the local web contact form. The contact form uses the same `/api/contact` endpoint and support inbox as the deletion form. The real SMTP server accepted it: the endpoint returned 200 after a 3.6-second send, and the page showed “Your message has been sent!” The deletion form itself was not submitted, because its fixed message reads as a real deletion request. Larry confirmed that the message arrived in the support inbox. |
 
 Mobile tests (112) and the Mobile typecheck passed with the label fix.
+
+## Account sections and the Chat tab (#690) — December 18, 2026
+
+Account moved out of the tab bar into a sheet opened from an account button in
+each tab's header, and AI chat took its tab (Android shows at most five). The
+sheet lists Profile, Premium and credits, and Product updates by email, each on
+its own screen, then sign out and the deletion request. Tested against the
+local web server and the seeded account, in English.
+
+| Check | Result |
+| --- | --- |
+| iPhone 18 Pro (iOS 27.2) | Pass. Tabs read Brews, Recipes, Inventory, Tools, Chat. The account button leads each tab's header, beside Recipe Builder on Recipes. Account opens as a sheet; Premium and credits opened its screen with Premium status and prompt credits. Done closed the sheet (checked with Done briefly moved to the left, since the dev client's floating tools button covers the top-right corner). |
+| iPad Pro 13-inch (M5) (iPadOS 27.2) | Pass. The floating tab bar shows the five tabs. Beside the list, the account button leads the list pane's heading; at its end the floating tab bar covered it, so it moved. The sheet opens as a form sheet, and Done closes it. Chat shows its account button in the header. Logout from the sheet went straight to Login, and signing in again returned to the tabs. |
+| Chat opens ready to type, iPhone 18 Pro | Pass. The Chat tab opens on a new conversation with the message field and the credit balance under it; the old landing page and its credit activity are gone. The header's history button opens Conversations (search, Active and Archived, New conversation). A conversation's header gains New conversation, which returns to the blank conversation. Credit activity now shows under Premium and credits in Account. |
+| Chat opens ready to type, iPad Pro 13-inch (M5) | Pass. Chat shows the conversation list beside a new conversation, with New conversation first. Choosing one swaps the pane in place and marks it in the list; New conversation returns the pane to a blank conversation. |
+| Android phone emulator (API 36) | Pass. Five tabs including Chat, the account button in the header, the sheet with the three sections, and Back closing it. No layout warnings after a cold start. |
+
+Not checked: German, because the new strings ("Chat", "Profile", "Premium and
+credits", "Done") arrive through Weblate after merge; until then German shows
+them in English. The Profile and email screens reuse the earlier components
+unchanged and were opened but not edited.
+
+Not sent: a first message from the new-conversation screen, which would start a
+real model turn. The conversation is created when that message is sent, and its
+thread sends it on opening; a unit test covers the one-time handoff. The chat
+layout change was not checked on Android; the same screens run there, and the
+Android export builds.

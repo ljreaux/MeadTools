@@ -2,6 +2,7 @@ import { router, Stack } from "expo-router";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AccountButton } from "@/account/account-button";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
@@ -38,6 +39,7 @@ export default function RecipesLayout() {
     // The builder draft is shared by the builder screens and kept while the tab is open.
     <RecipeBuilderProvider>
       <SplitLayout
+        titleAccessory={<AccountButton />}
         fullWidthPaths={FULL_WIDTH_PATHS}
         sections={[{ rootPath: "/recipes", detailPath: /^\/recipes\/(\d+)$/, list: <RecipeList />, title: t("mobileNav.recipes") }]}
       >
@@ -48,6 +50,7 @@ export default function RecipesLayout() {
             name="index"
             options={{
               title: split ? "" : t("mobileNav.recipes"),
+              headerLeft: split ? undefined : () => <AccountButton />,
               headerRight: split ? undefined : () => builderButton
             }}
           />

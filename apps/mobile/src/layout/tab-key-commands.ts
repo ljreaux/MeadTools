@@ -9,7 +9,7 @@ import {
 } from "../../modules/key-commands";
 
 /** The tabs in the order they appear, which gives the keys 1 to 5. */
-export const TAB_KEY_COMMAND_TABS = ["brews", "recipes", "tools", "inventory", "account"] as const;
+export const TAB_KEY_COMMAND_TABS = ["brews", "recipes", "inventory", "tools", "chat"] as const;
 
 /**
  * With a hardware keyboard, Command-1 to Command-5 on iPad and Ctrl-1 to

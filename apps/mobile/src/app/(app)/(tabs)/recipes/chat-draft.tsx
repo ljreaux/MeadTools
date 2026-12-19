@@ -55,7 +55,7 @@ function OpenChatDraft({ userId, identity }: { userId: number; identity: ChatDra
         <>
           <BuilderText kind="error">{t(failure === "unavailable" ? "mobileChat.draftChanged" : `mobileRecipes.draft.errors.${failure}`)}</BuilderText>
           <BuilderButton label={t("mobileRecipes.draft.tryAgain")} onPress={() => { setFailure(null); setAttempt((value) => value + 1); }} />
-          <BuilderButton label={t("mobileChat.backToConversation")} onPress={() => router.navigate({ pathname: "/(app)/(tabs)/account/conversation/[conversationId]", params: { conversationId } })} />
+          <BuilderButton label={t("mobileChat.backToConversation")} onPress={() => router.navigate({ pathname: "/(app)/(tabs)/chat/conversation/[conversationId]", params: { conversationId } })} />
         </>
       ) : <><ActivityIndicator accessibilityLabel={t("mobileRecipes.draft.opening")} /><BuilderText kind="muted">{t("mobileRecipes.draft.opening")}</BuilderText></>}
     </CalculatorScreen>

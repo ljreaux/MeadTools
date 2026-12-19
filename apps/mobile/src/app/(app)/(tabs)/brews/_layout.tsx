@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { AccountButton } from "@/account/account-button";
 import { SplitLayout } from "@/layout/split-layout";
 import { useSplitLayoutMode } from "@/layout/use-window-class";
 
@@ -14,11 +15,11 @@ export default function BrewsLayout() {
   const split = useSplitLayoutMode() === "split";
 
   return (
-    <SplitLayout sections={[{ rootPath: "/brews", detailPath: /^\/brews\/([^/]+)$/, list: <BrewList />, title: t("brews.label") }]}>
+    <SplitLayout titleAccessory={<AccountButton />} sections={[{ rootPath: "/brews", detailPath: /^\/brews\/([^/]+)$/, list: <BrewList />, title: t("brews.label") }]}>
       <Stack>
         {/* Beside the list the first screen is an empty pane; its header stays,
             untitled, so the list pane keeps the same top inset either way. */}
-        <Stack.Screen name="index" options={{ title: split ? "" : t("brews.label") }} />
+        <Stack.Screen name="index" options={{ title: split ? "" : t("brews.label"), headerLeft: split ? undefined : () => <AccountButton /> }} />
         <Stack.Screen
           name="[id]"
           options={{
