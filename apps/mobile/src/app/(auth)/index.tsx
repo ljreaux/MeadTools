@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -39,9 +39,13 @@ export default function SignInScreen() {
   // Sign-up sends people back here with the email they tried.
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? "");
-  useEffect(() => {
+  // A new email from sign-up replaces the field; adjusted during render, not
+  // in an effect, so the screen doesn't render twice.
+  const [emailParam, setEmailParam] = useState(params.email);
+  if (params.email !== emailParam) {
+    setEmailParam(params.email);
     if (params.email) setEmail(params.email);
-  }, [params.email]);
+  }
   const [password, setPassword] = useState("");
   const signInMutation = useMutation({
     mutationFn: signIn
