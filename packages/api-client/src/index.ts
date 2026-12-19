@@ -116,6 +116,9 @@ import {
   loginSuccessResponseSchema,
   registerRequestBodySchema,
   registerSuccessResponseSchema,
+  accountDeletionRequestBodySchema,
+  accountDeletionRequestResponseSchema,
+  accountDeletionSummaryResponseSchema,
   appleSignInRequestBodySchema,
   appleSignInSuccessResponseSchema,
   recipeDataV2Schema,
@@ -189,6 +192,9 @@ import {
   type LoginRequestBody,
   type LoginSuccessResponse,
   type RegisterRequestBody,
+  type AccountDeletionRequestBody,
+  type AccountDeletionRequestResponse,
+  type AccountDeletionSummaryResponse,
   type AppleSignInRequestBody,
   type AppleSignInSuccessResponse,
   type RegisterSuccessResponse,
@@ -804,6 +810,36 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       const parsed = creditActivityResponseSchema.safeParse(body);
       if (!parsed.success) {
         throw new MeadToolsContractError("Invalid credit activity response", parsed.error.issues);
+      }
+      return parsed.data;
+    },
+
+    /** What deleting the signed-in account would remove or end. */
+    async getAccountDeletionSummary(): Promise<AccountDeletionSummaryResponse> {
+      const body = await request("/api/account/deletion", { method: "GET" });
+      const parsed = accountDeletionSummaryResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Invalid account deletion summary", parsed.error.issues);
+      }
+      return parsed.data;
+    },
+
+    /**
+     * Emails the account a one-time link that confirms deletion on the web.
+     * Nothing is deleted until that page is confirmed.
+     */
+    async requestAccountDeletion(input: AccountDeletionRequestBody): Promise<AccountDeletionRequestResponse> {
+      const valid = accountDeletionRequestBodySchema.safeParse(input);
+      if (!valid.success) {
+        throw new MeadToolsContractError("Invalid account deletion request", valid.error.issues);
+      }
+      const body = await request("/api/account/deletion", {
+        method: "POST",
+        body: JSON.stringify(valid.data)
+      });
+      const parsed = accountDeletionRequestResponseSchema.safeParse(body);
+      if (!parsed.success) {
+        throw new MeadToolsContractError("Invalid account deletion response", parsed.error.issues);
       }
       return parsed.data;
     },

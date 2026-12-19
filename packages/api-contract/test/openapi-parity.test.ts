@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const baselineCanonicalSha256 =
-  "b22f58cd51032d936e58c34a293ec4862885d5efe5ea7a2608cfacdaac3abd61";
+  "1a20b4810937dd7fe30d03d1067fc2f4123b9c131584312638a9b89e010d7774";
 const retainedHistoricalPathsCanonicalSha256 =
   "04af6c89cd661d8d14053ee217d9121e02a835ba0241109c2bb55b21ec2d347e";
 
@@ -274,6 +274,9 @@ test("approved API changes preserve the retained historical endpoint documentati
   delete pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/batch"];
   // Sign in with Apple (#659) for the iOS app.
   delete pathsWithoutApprovedAdditions["/auth/apple"];
+  // Self-service account deletion (#669).
+  delete pathsWithoutApprovedAdditions["/account/deletion"];
+  delete pathsWithoutApprovedAdditions["/account/deletion/confirm"];
   const canonicalPaths = JSON.stringify(
     sortJson(pathsWithoutApprovedAdditions),
   );

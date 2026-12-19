@@ -31,6 +31,7 @@ export default function AccountLayout() {
       <Stack.Screen name="profile" options={{ title: t("mobileAccount.profile") }} />
       <Stack.Screen name="premium" options={{ title: t("mobileAccount.premiumAndCredits") }} />
       <Stack.Screen name="notifications" options={{ title: t("releaseEmails.title") }} />
+      <Stack.Screen name="delete" options={{ title: t("mobileAccount.deleteAccount") }} />
     </Stack>
   );
 }

@@ -94,7 +94,45 @@
     "submitted": "Request received. Check your email for the next step to verify it.",
     "timing": "Verified requests are processed within 30 days. We may retain records needed for legal obligations, disputes, or abuse prevention.",
     "title": "Request deletion of your MeadTools account",
-    "verification": "Use the email address on your MeadTools account. We’ll contact you there to verify your request before deleting your account and associated data."
+    "verification": "Use the email address on your MeadTools account. We’ll contact you there to verify your request before deleting your account and associated data.",
+    "self": {
+      "title": "Delete account",
+      "description": "Permanently delete your MeadTools account and its data. We'll email you a link to confirm.",
+      "open": "Delete account…",
+      "dialogTitle": "Delete your MeadTools account?",
+      "removes": "This permanently deletes your brews, recipes, readings, inventory, equipment, photos, comments, ratings and chats. It can't be undone.",
+      "premium": "Your Premium access ends now. Time left until {{date}} is lost.",
+      "stripe": "Your Premium subscription will be canceled, with no refund for the rest of the period.",
+      "credits_one": "Your {{count}} chat credit is lost.",
+      "credits_other": "Your {{count}} chat credits are lost.",
+      "kofi": "Deleting your account doesn't stop Ko-fi payments. Cancel your membership on Ko-fi.",
+      "recipesTitle_one": "Your public recipe",
+      "recipesTitle_other": "Your {{count}} public recipes",
+      "recipesDelete": "Delete them",
+      "recipesKeep": "Keep them public without my name",
+      "recipesKeepNote": "Kept recipes stay public with their photos, comments and ratings. You can't edit or remove them later.",
+      "send": "Email me a confirmation link",
+      "sent": "We sent a link to {{email}}. Open it within 30 minutes to finish deleting your account.",
+      "protected": "Admin accounts can't be deleted here. Remove the admin role first.",
+      "cooldown": "A link was just sent. Wait a minute before asking for another.",
+      "error": "Couldn't send the confirmation email. Try again.",
+      "confirmTitle": "Confirm account deletion",
+      "confirmFor": "This deletes {{email}}.",
+      "confirmKeep": "Your public recipes stay public without your name.",
+      "confirmDeleteRecipes": "Your public recipes are deleted too.",
+      "confirm": "Delete my account",
+      "deleting": "Deleting…",
+      "deleted": "Your account was deleted. We sent a confirmation email.",
+      "invalid": "This link is invalid or has expired. Ask for a new one from your account settings.",
+      "billingError": "We couldn't cancel your Premium subscription, so nothing was deleted. Try again in a few minutes.",
+      "confirmError": "Something went wrong and nothing was deleted. Try again.",
+      "close": "Close",
+      "loading": "Loading…",
+      "mobileRecipesDeleted_one": "Your public recipe will be deleted. Turn this on to keep it.",
+      "mobileRecipesDeleted_other": "Your {{count}} public recipes will be deleted. Turn this on to keep them."
+    },
+    "signInPrompt": "Sign in to delete your account yourself, from this page or your account settings. If you can't sign in, send a request below.",
+    "signIn": "Sign in"
   },
   "accountPage": {
     "buttonMessage": {
@@ -1599,6 +1637,7 @@
     "next": "Next"
   },
   "byUser": "by {{public_username}}",
+  "anonymousAuthor": "Anonymous",
   "calculateDetailsDialog": "This will reset your ingredients to use only honey and water.",
   "calculators": {
     "extraCalcs": {
@@ -2590,10 +2629,6 @@
   },
   "mobileAccount": {
     "creditsLoadFailed": "Could not load your credit balance.",
-    "deletionRequest": "Request account deletion",
-    "deletionRequestDescription": "Use the MeadTools privacy form in your browser to request deletion of your account and associated data. MeadTools will verify your request before processing it.",
-    "deletionRequestOpen": "Open request form",
-    "deletionRequestOpenError": "Could not open the account deletion form. Try again.",
     "loading": "Loading profile…",
     "loadingCredits": "Loading credits…",
     "loadingEmailPreference": "Loading email preference…",
@@ -2606,7 +2641,8 @@
     "usernameRequired": "Enter a public username.",
     "done": "Done",
     "profile": "Profile",
-    "premiumAndCredits": "Premium and credits"
+    "premiumAndCredits": "Premium and credits",
+    "deleteAccount": "Delete account"
   },
   "mobileCommunity": {
     "scope": "Show recipes",

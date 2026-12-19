@@ -1,7 +1,7 @@
-<svg width="985pt" height="1976pt"
- viewBox="0.00 0.00 985.00 1976.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Identity, authentication &amp; MCP"><metadata>{&quot;schema&quot;:&quot;31cbd4a63ad42898978b1b590cd5cfb3236c9615a24f7ee8a323f8a5651f99f3&quot;,&quot;migrations&quot;:&quot;ca08279a4113da2e5c77329db64d422cc467e868ae03d03d296177f8cfadf97e&quot;}</metadata>
+<svg width="995pt" height="1976pt"
+ viewBox="0.00 0.00 995.00 1976.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Identity, authentication &amp; MCP"><metadata>{&quot;schema&quot;:&quot;2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586&quot;,&quot;migrations&quot;:&quot;73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198&quot;}</metadata>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 1946.8)">
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-1946.8 956.01,-1946.8 956.01,28.8 -28.8,28.8"/>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-1946.8 965.77,-1946.8 965.77,28.8 -28.8,28.8"/>
 <!-- Account&#45;&gt;User -->
 <g id="fk_Account_user" class="edge">
 <title>Account:f_userId&#45;&gt;User:f_id</title>
@@ -17,33 +17,33 @@
 <g id="fk_mcp_access_tokens_user" class="edge">
 <title>mcp_access_tokens:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_access_tokens_user"><a xlink:title="mcp_access_tokens (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M336.95,-1791C344.86,-1791 851.21,-1791 851.21,-1791 851.21,-1791 851.21,-1100.74 851.21,-1100.74"/>
-<polygon fill="#64748b" stroke="#64748b" points="853.49,-1100.74 851.21,-1094.24 848.94,-1100.74 853.49,-1100.74"/>
+<path fill="none" stroke="#64748b" d="M336.95,-1791C344.98,-1791 858.97,-1791 858.97,-1791 858.97,-1791 858.97,-1101.34 858.97,-1101.34"/>
+<polygon fill="#64748b" stroke="#64748b" points="861.24,-1101.34 858.97,-1094.84 856.69,-1101.34 861.24,-1101.34"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="859.66" y="-1108.15" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="867.42" y="-1108.75" font-family="Arial" font-size="9.00">1</text>
 <text xml:space="preserve" text-anchor="middle" x="355.08" y="-1779.85" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- mcp_draft_handoffs&#45;&gt;users -->
 <g id="fk_mcp_draft_handoffs_user" class="edge">
 <title>mcp_draft_handoffs:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_draft_handoffs_user"><a xlink:title="mcp_draft_handoffs (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M357.38,-1575C429.05,-1575 775.21,-1575 775.21,-1575 775.21,-1575 775.21,-1100.7 775.21,-1100.7"/>
-<polygon fill="#64748b" stroke="#64748b" points="777.49,-1100.7 775.21,-1094.2 772.94,-1100.7 777.49,-1100.7"/>
+<path fill="none" stroke="#64748b" d="M357.52,-1575C429.98,-1575 779.97,-1575 779.97,-1575 779.97,-1575 779.97,-1101.3 779.97,-1101.3"/>
+<polygon fill="#64748b" stroke="#64748b" points="782.24,-1101.3 779.97,-1094.8 777.69,-1101.3 782.24,-1101.3"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="783.66" y="-1108.11" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="375.51" y="-1563.85" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="788.42" y="-1108.71" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="375.65" y="-1563.85" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- mcp_oauth_codes&#45;&gt;users -->
 <g id="fk_mcp_oauth_codes_user" class="edge">
 <title>mcp_oauth_codes:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_oauth_codes_user"><a xlink:title="mcp_oauth_codes (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M329.58,-1334C335.27,-1334 699.21,-1334 699.21,-1334 699.21,-1334 699.21,-1100.66 699.21,-1100.66"/>
-<polygon fill="#64748b" stroke="#64748b" points="701.49,-1100.66 699.21,-1094.16 696.94,-1100.66 701.49,-1100.66"/>
+<path fill="none" stroke="#64748b" d="M329.58,-1334C335.31,-1334 701.97,-1334 701.97,-1334 701.97,-1334 701.97,-1101.26 701.97,-1101.26"/>
+<polygon fill="#64748b" stroke="#64748b" points="704.24,-1101.26 701.97,-1094.76 699.69,-1101.26 704.24,-1101.26"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="707.66" y="-1108.07" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="710.42" y="-1108.67" font-family="Arial" font-size="9.00">1</text>
 <text xml:space="preserve" text-anchor="middle" x="347.71" y="-1322.85" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- mcp_oauth_consumed_refresh_tokens&#45;&gt;mcp_oauth_sessions -->
@@ -61,44 +61,44 @@
 <g id="fk_mcp_oauth_sessions_user" class="edge">
 <title>mcp_oauth_sessions:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_oauth_sessions_user"><a xlink:title="mcp_oauth_sessions (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M319.49,-966.5C319.49,-966.5 630.39,-966.5 630.39,-966.5"/>
-<polygon fill="#64748b" stroke="#64748b" points="630.39,-968.78 636.89,-966.5 630.39,-964.23 630.39,-968.78"/>
+<path fill="none" stroke="#64748b" d="M319.49,-966.8C319.49,-966.8 630.39,-966.8 630.39,-966.8"/>
+<polygon fill="#64748b" stroke="#64748b" points="630.39,-969.08 636.89,-966.8 630.39,-964.53 630.39,-969.08"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="620.28" y="-972.25" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="337.61" y="-955.35" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="620.28" y="-972.55" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="337.61" y="-955.65" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- mcp_rate_buckets&#45;&gt;users -->
 <g id="fk_mcp_rate_buckets_user" class="edge">
 <title>mcp_rate_buckets:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_rate_buckets_user"><a xlink:title="mcp_rate_buckets (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M421.21,-738.35C421.21,-741.34 421.21,-789.3 421.21,-789.3 421.21,-789.3 630.29,-789.3 630.29,-789.3"/>
-<polygon fill="#64748b" stroke="#64748b" points="630.29,-791.58 636.79,-789.3 630.29,-787.03 630.29,-791.58"/>
+<path fill="none" stroke="#64748b" d="M339.06,-764.5C339.06,-764.5 630.39,-764.5 630.39,-764.5"/>
+<polygon fill="#64748b" stroke="#64748b" points="630.39,-766.78 636.89,-764.5 630.39,-762.23 630.39,-766.78"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="620.18" y="-795.05" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="429.66" y="-753.77" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="620.28" y="-770.25" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="357.19" y="-753.35" font-family="Arial" font-size="9.00">0..1</text>
 </g>
 <!-- mcp_tool_leases&#45;&gt;users -->
 <g id="fk_mcp_tool_leases_user" class="edge">
 <title>mcp_tool_leases:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_tool_leases_user"><a xlink:title="mcp_tool_leases (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M358.2,-560C425.03,-560 725.21,-560 725.21,-560 725.21,-560 725.21,-1084.49 725.21,-1084.49"/>
-<polygon fill="#64748b" stroke="#64748b" points="722.94,-1084.49 725.21,-1090.99 727.49,-1084.49 722.94,-1084.49"/>
+<path fill="none" stroke="#64748b" d="M358.29,-560C425.61,-560 727.97,-560 727.97,-560 727.97,-560 727.97,-1085.09 727.97,-1085.09"/>
+<polygon fill="#64748b" stroke="#64748b" points="725.69,-1085.09 727.97,-1091.59 730.24,-1085.09 725.69,-1085.09"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="716.76" y="-1071.68" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="376.32" y="-548.85" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="719.52" y="-1072.28" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="376.42" y="-548.85" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- mcp_tool_usage&#45;&gt;users -->
 <g id="fk_mcp_tool_usage_user" class="edge">
 <title>mcp_tool_usage:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_mcp_tool_usage_user"><a xlink:title="mcp_tool_usage (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M340.93,-382C348.39,-382 826.21,-382 826.21,-382 826.21,-382 826.21,-1084.46 826.21,-1084.46"/>
-<polygon fill="#64748b" stroke="#64748b" points="823.94,-1084.46 826.21,-1090.96 828.49,-1084.46 823.94,-1084.46"/>
+<path fill="none" stroke="#64748b" d="M340.93,-382C348.5,-382 832.97,-382 832.97,-382 832.97,-382 832.97,-1085.06 832.97,-1085.06"/>
+<polygon fill="#64748b" stroke="#64748b" points="830.69,-1085.06 832.97,-1091.56 835.24,-1085.06 830.69,-1085.06"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="817.76" y="-1071.64" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="824.52" y="-1072.24" font-family="Arial" font-size="9.00">1</text>
 <text xml:space="preserve" text-anchor="middle" x="359.05" y="-370.85" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- Session&#45;&gt;User -->
@@ -453,39 +453,41 @@
 <g id="table_users" class="node">
 <title>users</title>
 <g id="a_table_users"><a xlink:title="users — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="623.82,-776.6 623.82,-1131.4 927.21,-1131.4 927.21,-776.6 623.82,-776.6"/>
-<polygon fill="none" stroke="#94a3b8" points="623.82,-776.6 623.82,-1131.4 927.21,-1131.4 927.21,-776.6 623.82,-776.6"/>
-<polygon fill="#ffe4e6" stroke="none" points="624.82,-1105.2 624.82,-1130.4 926.21,-1130.4 926.21,-1105.2 624.82,-1105.2"/>
-<text xml:space="preserve" text-anchor="start" x="760.84" y="-1115.5" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
-<text xml:space="preserve" text-anchor="start" x="630.82" y="-1088.2" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-1088.2" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-1088.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="630.82" y="-1063" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-1063" font-family="Arial" font-size="11.00">email</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-1063" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-1037.8" font-family="Arial" font-size="11.00">password</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-1037.8" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-1012.6" font-family="Arial" font-size="11.00">google_id</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-1012.6" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-987.4" font-family="Arial" font-size="11.00">role</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-987.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
-<text xml:space="preserve" text-anchor="start" x="630.82" y="-962.2" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-962.2" font-family="Arial" font-size="11.00">hydro_token</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-962.2" font-family="Arial" font-size="11.00">String?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-937" font-family="Arial" font-size="11.00">public_username</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-937" font-family="Arial" font-size="11.00">VarChar(50)?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-911.8" font-family="Arial" font-size="11.00">google_avatar_url</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-911.8" font-family="Arial" font-size="11.00">String?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-886.6" font-family="Arial" font-size="11.00">show_google_avatar</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-886.6" font-family="Arial" font-size="11.00">Boolean</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-861.4" font-family="Arial" font-size="11.00">active</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-861.4" font-family="Arial" font-size="11.00">Boolean</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-836.2" font-family="Arial" font-size="11.00">product_updates_opt_in</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-836.2" font-family="Arial" font-size="11.00">Boolean?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-811" font-family="Arial" font-size="11.00">product_updates_last_emailed_date</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-811" font-family="Arial" font-size="11.00">Date?</text>
-<text xml:space="preserve" text-anchor="start" x="658.1" y="-785.8" font-family="Arial" font-size="11.00">inventory_currency</text>
-<text xml:space="preserve" text-anchor="start" x="847.45" y="-785.8" font-family="Arial" font-size="11.00">Char(3)?</text>
+<polygon fill="white" stroke="none" points="623.82,-752 623.82,-1132 936.97,-1132 936.97,-752 623.82,-752"/>
+<polygon fill="none" stroke="#94a3b8" points="623.82,-752 623.82,-1132 936.97,-1132 936.97,-752 623.82,-752"/>
+<polygon fill="#ffe4e6" stroke="none" points="624.82,-1105.8 624.82,-1131 935.97,-1131 935.97,-1105.8 624.82,-1105.8"/>
+<text xml:space="preserve" text-anchor="start" x="765.72" y="-1116.1" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
+<text xml:space="preserve" text-anchor="start" x="630.82" y="-1088.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-1088.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-1088.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="630.82" y="-1063.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-1063.6" font-family="Arial" font-size="11.00">email</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-1063.6" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-1038.4" font-family="Arial" font-size="11.00">password</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-1038.4" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-1013.2" font-family="Arial" font-size="11.00">google_id</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-1013.2" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-988" font-family="Arial" font-size="11.00">role</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-988" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="630.82" y="-962.8" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-962.8" font-family="Arial" font-size="11.00">hydro_token</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-962.8" font-family="Arial" font-size="11.00">String?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-937.6" font-family="Arial" font-size="11.00">public_username</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-937.6" font-family="Arial" font-size="11.00">VarChar(50)?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-912.4" font-family="Arial" font-size="11.00">google_avatar_url</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-912.4" font-family="Arial" font-size="11.00">String?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-887.2" font-family="Arial" font-size="11.00">show_google_avatar</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-887.2" font-family="Arial" font-size="11.00">Boolean</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-862" font-family="Arial" font-size="11.00">active</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-862" font-family="Arial" font-size="11.00">Boolean</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-836.8" font-family="Arial" font-size="11.00">product_updates_opt_in</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-836.8" font-family="Arial" font-size="11.00">Boolean?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-811.6" font-family="Arial" font-size="11.00">product_updates_last_emailed_date</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-811.6" font-family="Arial" font-size="11.00">Date?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-786.4" font-family="Arial" font-size="11.00">inventory_currency</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-786.4" font-family="Arial" font-size="11.00">Char(3)?</text>
+<text xml:space="preserve" text-anchor="start" x="658.1" y="-761.2" font-family="Arial" font-size="11.00">deleted_at</text>
+<text xml:space="preserve" text-anchor="start" x="847.45" y="-761.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>

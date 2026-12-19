@@ -150,6 +150,32 @@ test("signs in with Apple and rejects a short nonce before sending", async () =>
   assert.equal(requests.length, 1);
 });
 
+test("requests an account deletion link and reads the summary", async () => {
+  const requests: { url: string; method?: string; body?: unknown }[] = [];
+  const responses: unknown[] = [
+    { email: "brewer@example.com", canDelete: true, premiumPaidThrough: null, hasStripeSubscription: false, hasKofiLink: false, creditBalance: 0, publicRecipeCount: 2 },
+    { email: "brewer@example.com", expiresAt: "2026-12-19T20:30:00.000Z" }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    getAccessToken: async () => "access-token",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      return { ok: true, status: 200, json: async () => responses.shift() };
+    }
+  });
+
+  const summary = await client.getAccountDeletionSummary();
+  const sent = await client.requestAccountDeletion({ keepPublicRecipes: true });
+
+  assert.equal(summary.publicRecipeCount, 2);
+  assert.equal(sent.email, "brewer@example.com");
+  assert.deepEqual(requests, [
+    { url: "https://meadtools.test/api/account/deletion", method: "GET", body: undefined },
+    { url: "https://meadtools.test/api/account/deletion", method: "POST", body: { keepPublicRecipes: true } }
+  ]);
+});
+
 test("registers a password account and returns its session", async () => {
   let request: { url: string; init: ApiRequestInit } | undefined;
   const client = createMeadToolsApiClient({

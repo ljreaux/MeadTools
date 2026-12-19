@@ -48,6 +48,7 @@ import {
 import { Switch } from "../ui/switch";
 import { useChatAccess } from "@/hooks/reactQuery/useChatAccess";
 import { ReleaseEmailPreferences } from "./ReleaseEmailPreferences";
+import { DeleteAccountSection } from "./DeleteAccountSection";
 
 function Header() {
   const { t, i18n } = useTranslation();
@@ -263,6 +264,7 @@ const SettingsDialog = ({
             </div>
           ) : null}
           <ReleaseEmailPreferences />
+          <DeleteAccountSection />
         </div>
       </DialogContent>
     </Dialog>

@@ -192,7 +192,68 @@ token encryption key set locally.
 
 The simulator build needed the entitlement applied to the native project
 (`expo prebuild`); a debug simulator build works without a signing
-certificate. Not checked: Hide My Email and private relay delivery, left for
-after account deletion (#669) so the Apple ID can start clean; linking an
+certificate. Hide My Email and private relay delivery were checked after
+account deletion (#669); see that section. Not checked: linking an
 existing account by email and the 409 and no-email answers, which server tests
 cover; a physical iPhone.
+
+## Delete account (#669) — December 19, 2026
+
+A signed-in person starts deletion from Account → Delete account (Mobile),
+account settings (web) or `/account-deletion` (web, the Google Play page). They
+see what is lost (Premium time, a Stripe subscription that will be canceled,
+chat credits, a Ko-fi membership to cancel themselves) and choose whether
+public recipes are deleted (the default) or kept without their name. MeadTools
+emails a one-time link (30 minutes, single use, cancelled by a password
+change; only its hash is stored). Opening the link deletes nothing; its page
+has a final "Delete my account" button. Deletion cancels Stripe first (and
+stops if that fails), revokes Sign in with Apple, removes the account's data in
+one transaction and leaves an anonymous stub row for billing records. Every
+token for the account stops working at once. Tested against the local web
+server.
+
+| Check | Result |
+| --- | --- |
+| Deletion order against the database | Pass. Run in a rolled-back transaction on the seeded main account, twice: brews, recipes, stock, locations, equipment, devices, comments and chats were removed and the stub anonymized; with "keep", its 3 public recipes stayed. The account was unchanged afterwards. |
+| Invalid link (web) | Pass. "This link is invalid or has expired." |
+| Valid link opened (web) | Pass. The page showed the account's email and warnings; the database showed nothing deleted and the link unused. |
+| Account settings dialog (web) | Pass. Premium end date, chat credits and the public-recipe choice showed; Cancel sent nothing. |
+| `/account-deletion` signed in and signed out (web) | Pass. Signed in shows the delete section; signed out shows a sign-in link and the request form. No hydration error. |
+| Full deletion, web, main local account (Larry) | Pass. The emailed link deleted the account: anonymized stub, 3 public recipes kept without a name and with activity emails off, brews and stock gone, manual Premium revoked, link used. |
+| Kept recipe byline | Pass after a fix. The recipe page and its PDF show "by Anonymous"; the PDF had shown a bare "by". |
+| Apple account deletion (Larry) | Pass. A link made in the local database deleted the Apple-linked account; its Apple link was removed and Apple accepted the token revocation (200). |
+| Stripe, active subscription | Pass. Stripe test mode: the subscription (made with Stripe's test card and recorded through the app's `invoice.paid` handler) was canceled at Stripe, the local row says canceled, Premium was revoked and the paid invoice stayed on the stub. |
+| Stripe, renewal already set to end | Pass. Canceled immediately instead of at period end. |
+| Stripe, canceled remotely but the local row missed the webhook | Pass. Deletion went ahead. |
+| Stripe refuses the cancel | Pass. Deletion stopped with "Couldn't cancel the Premium subscription"; the account, its subscription and its link were untouched, and a retry with Stripe working deleted the account and canceled the subscription. |
+
+The Stripe cases ran the deletion code in a script with the mail login removed
+from that process, so the "account deleted" email failed instead of being sent
+(logged, as designed). After the Apple deletion, MeadTools no longer appears
+under Sign in with Apple on Larry's other devices, so the revocation removed
+it from the Apple ID. The iPad simulator still showed Apple's returning-user
+sheet (no Share or Hide My Email choice), which looks like a stale simulator
+cache; its Sign in with Apple settings screen would not load.
+After Larry signed the simulator out of the Apple Account and back in, the
+first-time sheet came back. Hide My Email (Larry): Pass. The server answered
+404, the app asked to create an account, and the new account is stored with
+the `privaterelay.appleid.com` address, no password or Google link, and an
+encrypted Apple refresh token; Account shows the relay address.
+
+The sending domain, meadtools.com, is registered with Apple's private email
+relay and passes SPF (its record includes `spf.protection.outlook.com` through
+GoDaddy's). Relay delivery (Larry): Pass. After Larry pointed the relay's
+forwarding at a mailbox he can read, the deletion link requested in the app
+arrived, in the spam folder. MeadTools email sent directly reaches inboxes, so
+the likely causes are specific to this test: the link pointed at
+`http://localhost:3000`, and forwarding through the relay leaves only SPF,
+which then checks Apple's servers, because meadtools.com has no DKIM records
+(`selector1`/`selector2`). Recheck from Preview, where links use the real
+HTTPS site.
+
+Mobile sign-out after deletion (Larry, iPad, Hide My Email account): Pass. The
+account was deleted through a link while the app was on Brews, which then
+showed the usual "Session expired" prompt (the app can't tell deletion from an
+expired session there; Larry accepted this). Back on Account → Delete account,
+the next request was refused and the app discarded the account's unsent
+entries and signed out.

@@ -153,6 +153,21 @@ signs in. Mobile sends it only after the person agrees in the app. Both routes'
 statuses and descriptions are unchanged, so only the reviewed document hash
 moves.
 
+Self-service account deletion (#669) adds two routes. `GET /account/deletion`
+returns what deleting the signed-in account removes or ends (Premium time, a
+Stripe subscription that will be canceled, chat credits, a Ko-fi link, the
+public recipe count) and whether the account may delete itself (admins may
+not). `POST /account/deletion` takes optional `keepPublicRecipes` and answers
+202 after emailing a one-time link (30 minutes, single use, invalidated by a
+password change; only its hash is stored); 403 is an admin account and 429 a
+second request within a minute. `POST /account/deletion/confirm` takes the
+link's token, needs no sign-in, and deletes the account: 400 for an invalid,
+used or expired link, 409 when Stripe can't cancel the subscription (nothing is
+deleted and the link stays usable). A deleted account's row stays as an
+anonymized stub with `deleted_at` set, and every route that checks a bearer
+token or web session now answers 401 for it, as for a deactivated account.
+Both paths are listed as approved additions in the historical parity test.
+
 ## OpenAPI compatibility
 
 Before the Zod migration, `apps/web/public/openapi.json` was regenerated with

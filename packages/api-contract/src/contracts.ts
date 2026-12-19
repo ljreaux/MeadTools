@@ -2,6 +2,13 @@
 // Do not edit directly; update the corresponding Zod schema instead.
 import type { z } from "zod";
 import {
+  accountDeletionConfirmBodySchema,
+  accountDeletionConfirmErrorResponseSchema,
+  accountDeletionConfirmResponseSchema,
+  accountDeletionErrorResponseSchema,
+  accountDeletionRequestBodySchema,
+  accountDeletionRequestResponseSchema,
+  accountDeletionSummaryResponseSchema,
   accountInfoFetchErrorResponseSchema,
   accountInfoNotFoundErrorResponseSchema,
   accountInfoResponseSchema,
@@ -511,6 +518,13 @@ import {
   yeastsResponseSchema,
 } from "./schemas";
 
+export type AccountDeletionConfirmBody = z.infer<typeof accountDeletionConfirmBodySchema>;
+export type AccountDeletionConfirmErrorResponse = z.infer<typeof accountDeletionConfirmErrorResponseSchema>;
+export type AccountDeletionConfirmResponse = z.infer<typeof accountDeletionConfirmResponseSchema>;
+export type AccountDeletionErrorResponse = z.infer<typeof accountDeletionErrorResponseSchema>;
+export type AccountDeletionRequestBody = z.infer<typeof accountDeletionRequestBodySchema>;
+export type AccountDeletionRequestResponse = z.infer<typeof accountDeletionRequestResponseSchema>;
+export type AccountDeletionSummaryResponse = z.infer<typeof accountDeletionSummaryResponseSchema>;
 export type AccountInfoFetchErrorResponse = z.infer<typeof accountInfoFetchErrorResponseSchema>;
 export type AccountInfoNotFoundErrorResponse = z.infer<typeof accountInfoNotFoundErrorResponseSchema>;
 export type AccountInfoResponse = z.infer<typeof accountInfoResponseSchema>;

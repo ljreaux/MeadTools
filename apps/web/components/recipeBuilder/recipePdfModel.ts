@@ -300,7 +300,8 @@ export function createRecipePdfModel({
 
   return {
     title: title?.trim() || t("PDF.pageTitle"),
-    byline: t("byUser", { public_username: publicUsername ?? "Anonymous" }),
+    // Authors without a username, deactivated or deleted (#669) show as Anonymous.
+    byline: t("byUser", { public_username: publicUsername?.trim() || t("anonymousAuthor") }),
     overview: {
       totalVolume: [
         `${formatQuantity(recipe.derived.totalVolume)} ${unitDefaults.volume}`,

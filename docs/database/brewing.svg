@@ -1,5 +1,5 @@
 <svg width="1421pt" height="973pt"
- viewBox="0.00 0.00 1421.00 973.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Brewing &amp; hydrometers"><metadata>{&quot;schema&quot;:&quot;31cbd4a63ad42898978b1b590cd5cfb3236c9615a24f7ee8a323f8a5651f99f3&quot;,&quot;migrations&quot;:&quot;ca08279a4113da2e5c77329db64d422cc467e868ae03d03d296177f8cfadf97e&quot;}</metadata>
+ viewBox="0.00 0.00 1421.00 973.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Brewing &amp; hydrometers"><metadata>{&quot;schema&quot;:&quot;2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586&quot;,&quot;migrations&quot;:&quot;73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198&quot;}</metadata>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 944.35)">
 <polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-944.35 1392.28,-944.35 1392.28,28.8 -28.8,28.8"/>
 <!-- brew_entries&#45;&gt;brews -->

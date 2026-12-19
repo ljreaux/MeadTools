@@ -35,6 +35,19 @@ function outboxStore() {
   return sharedStore;
 }
 
+/**
+ * Drops every unsent entry saved for an account, for an account that no
+ * longer exists (#669). Entries for other accounts are untouched.
+ */
+export async function discardAccountOutbox(userId: number) {
+  if (Platform.OS === "web") return;
+  const store = outboxStore();
+  const account = { userId, apiOrigin: normalizeApiOrigin(apiBaseUrl) };
+  for (const record of await store.list(account)) {
+    await store.remove(account, record.clientEntryId);
+  }
+}
+
 function isBrewResponse(value: unknown): value is BrewResponse {
   return (
     !!value &&

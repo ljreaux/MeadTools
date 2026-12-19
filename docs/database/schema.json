@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "31cbd4a63ad42898978b1b590cd5cfb3236c9615a24f7ee8a323f8a5651f99f3",
-    "migrations": "ca08279a4113da2e5c77329db64d422cc467e868ae03d03d296177f8cfadf97e"
+    "schema": "2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586",
+    "migrations": "73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198"
   },
   "migrations": [
     {
@@ -203,6 +203,10 @@
     {
       "name": "20261219200000_add_apple_accounts",
       "sha256": "765dd18c351cda2c008bd8eff743cb5c1f4a2e49ee241d0282dbff2377d340d8"
+    },
+    {
+      "name": "20261219230000_add_account_deletion",
+      "sha256": "6091469f91332a8122e399aee1129662f7be4871e3bfdad5fd5a7205f8bf8a84"
     }
   ],
   "models": [
@@ -425,6 +429,165 @@
       ],
       "indexes": [
         "@@unique([provider, providerAccountId])"
+      ]
+    },
+    {
+      "name": "account_deletion_requests",
+      "table": "account_deletion_requests",
+      "area": "other",
+      "documentation": "Emailed confirmation links for self-service account deletion (#669).\\nOnly the SHA-256 of the link's token is stored.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "account_deletion_requests_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "token_hash",
+          "column": "token_hash",
+          "type": "String",
+          "nativeType": "VarChar(64)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "token_hash"
+            ]
+          ]
+        },
+        {
+          "name": "keep_public_recipes",
+          "column": "keep_public_recipes",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "password_fingerprint",
+          "column": "password_fingerprint",
+          "type": "String",
+          "nativeType": "VarChar(64)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "SHA-256 of the password hash when the link was sent; a password change\\nsince then invalidates the link.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "used_at",
+          "column": "used_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "token_hash"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id, created_at])"
       ]
     },
     {
@@ -13344,6 +13507,21 @@
           "documentation": "ISO 4217 code for new inventory prices. No conversion between currencies.",
           "foreignKeys": [],
           "uniqueGroups": []
+        },
+        {
+          "name": "deleted_at",
+          "column": "deleted_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Set when the person deleted their account (#669). The row stays as an\\nanonymized stub so kept billing records and kept public recipes still\\nhave an owner; every sign-in and token check rejects it.",
+          "foreignKeys": [],
+          "uniqueGroups": []
         }
       ],
       "primaryKey": [
@@ -13569,6 +13747,22 @@
     }
   ],
   "foreignKeys": [
+    {
+      "id": "account_deletion_requests_user",
+      "child": "account_deletion_requests",
+      "parent": "users",
+      "name": "account_deletion_requestsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Cascade",
+      "onUpdate": "Cascade (Prisma default)"
+    },
     {
       "id": "Account_user",
       "child": "Account",
