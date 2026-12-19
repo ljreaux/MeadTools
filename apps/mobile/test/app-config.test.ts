@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getGoogleIosUrlScheme } from "../app.config";
+import { supportedLocales } from "@meadtools/i18n";
+
+import { getGoogleIosUrlScheme, withSupportedLocales } from "../app.config";
 import appJson from "../app.json";
 
 test("Android back keeps working after the keyboard has been shown", () => {
@@ -59,4 +61,20 @@ test("camera plugins share one camera text and never ask for the microphone", ()
   assert.equal(picker.microphonePermission, false);
   assert.equal(camera.microphonePermission, false);
   assert.equal(camera.recordAudioAndroid, false);
+});
+
+test("native builds declare the shared supported languages", () => {
+  // iOS draws its own controls (date pickers, menus) in English unless the
+  // bundle declares German; Android 13+ offers only declared languages in the
+  // per-app language setting.
+  const plugins = withSupportedLocales(appJson.expo.plugins);
+  const localization = plugins.find(
+    (plugin) => Array.isArray(plugin) && plugin[0] === "expo-localization"
+  );
+  assert.deepEqual(localization, [
+    "expo-localization",
+    { supportedLocales: [...supportedLocales] }
+  ]);
+  assert.ok(supportedLocales.includes("de"));
+  assert.equal(plugins.length, appJson.expo.plugins.length);
 });

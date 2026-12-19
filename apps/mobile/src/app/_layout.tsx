@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
+import { getLocales, useLocales } from "expo-localization";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { I18nextProvider } from "react-i18next";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
-import i18n, { initI18n } from "@/i18n";
+import i18n, { changeToDeviceLanguage, initI18n } from "@/i18n";
 import { BrewEntryOutboxProvider } from "@/outbox/entry-outbox-provider";
 import { AppProviders, useSession } from "@/providers/app-providers";
 
@@ -47,12 +49,24 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
+  const deviceLanguageCode = useLocales()[0]?.languageCode;
 
   useEffect(() => {
     void initI18n().then(() => {
       setI18nReady(true);
     });
   }, []);
+
+  useEffect(() => {
+    if (!i18nReady) return;
+    void changeToDeviceLanguage(deviceLanguageCode);
+    // Android's per-app language setting doesn't send expo-localization's
+    // change event, so read the language again on coming back from Settings.
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void changeToDeviceLanguage(getLocales()[0]?.languageCode);
+    });
+    return () => subscription.remove();
+  }, [i18nReady, deviceLanguageCode]);
 
   if (!i18nReady) {
     return null;

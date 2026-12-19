@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
+import { supportedLocales } from "@meadtools/i18n";
+
 import appJson from "./app.json";
 
 type GoogleIosSchemeOptions = {
@@ -28,11 +30,27 @@ export function getGoogleIosUrlScheme({
   )}`;
 }
 
+type PluginEntry = NonNullable<ExpoConfig["plugins"]>[number];
+
+/**
+ * Declares the app's languages to iOS (CFBundleLocalizations, so system
+ * controls such as date pickers follow German) and Android 13+ (the per-app
+ * language setting). The list comes from @meadtools/i18n, so a new language
+ * is added in one place.
+ */
+export function withSupportedLocales(plugins: PluginEntry[]): PluginEntry[] {
+  return plugins.map((plugin) =>
+    plugin === "expo-localization"
+      ? ["expo-localization", { supportedLocales: [...supportedLocales] }]
+      : plugin
+  );
+}
+
 export default function mobileAppConfig({
   config
 }: ConfigContext): ExpoConfig {
   const staticConfig = appJson.expo as ExpoConfig;
-  const plugins = staticConfig.plugins ?? [];
+  const plugins = withSupportedLocales(staticConfig.plugins ?? []);
 
   return {
     ...config,
