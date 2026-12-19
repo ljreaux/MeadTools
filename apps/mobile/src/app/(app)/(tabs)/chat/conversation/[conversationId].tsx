@@ -12,6 +12,9 @@ import { useTranslation } from "react-i18next";
 import { chatConversationIdPathParamsSchema, updateChatConversationRequestBodySchema } from "@meadtools/api-contract/chat";
 import type { UpdateChatConversationRequestBody } from "@meadtools/api-contract/contracts";
 import { ChatAccessBoundary } from "@/chat/access-boundary";
+import { startNewConversation } from "@/chat/conversation-list";
+import { takeFirstMessage } from "@/chat/first-message";
+import { useSplitLayout } from "@/layout/split-layout";
 import { citationWebUrl, conversationMessages, privateChatUnavailable } from "@/chat/conversation-data";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useIsOnline } from "@/hooks/useIsOnline";
@@ -77,10 +80,24 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
     onSuccess: async () => {
       client.removeQueries({ queryKey: threadKey });
       await client.invalidateQueries({ queryKey: ["chat-conversations", userId] });
-      router.replace("/(app)/(tabs)/chat/conversations");
+      // Back to the list on phones, or to a new conversation beside the list.
+      router.back();
     }
   });
   const turn = useChatTurn(userId, conversationId);
+  const split = useSplitLayout().mode === "split";
+  // A conversation started on the new-conversation screen arrives with its
+  // first message waiting; send it once.
+  const firstMessageTaken = useRef(false);
+  useEffect(() => {
+    if (firstMessageTaken.current) return;
+    firstMessageTaken.current = true;
+    const first = takeFirstMessage(conversationId);
+    if (first) {
+      followLatest.current = true;
+      void turn.send(first);
+    }
+  });
   const credits = useQuery({ queryKey: ["account-credits", userId], queryFn: () => api.getCreditBalance(), retry: false });
   const busy = update.isPending || remove.isPending || turn.busy;
   const unavailable = turn.accessLost || privateChatUnavailable(thread.error) || privateChatUnavailable(update.error) || privateChatUnavailable(remove.error);
@@ -143,6 +160,10 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
         title: headerTitle,
         headerRight: current ? () => (
           <View style={styles.headerActions}>
+            {split ? null : (
+              <ChatIconButton label={t("mobileChat.newConversation")} icon={{ ios: "square.and.pencil", android: "edit_square" }}
+                disabled={turn.busy} onPress={startNewConversation} />
+            )}
             <ChatIconButton label={t("credits.refresh")} icon={{ ios: "arrow.clockwise", android: "refresh" }}
               disabled={thread.isFetching || busy} onPress={refresh} />
             <MenuSheet title={headerTitle} accessibilityLabel={t("mobileChat.conversationActions")}

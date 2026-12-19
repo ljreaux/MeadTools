@@ -81,7 +81,8 @@ export const accountQueryKeys = [
   "account-profile",
   "account-premium",
   "account-credits",
-  "account-release-email"
+  "account-release-email",
+  "chat-credit-activity"
 ] as const;
 
 export type AccountQueryKey = (typeof accountQueryKeys)[number];
