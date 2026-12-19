@@ -65,11 +65,14 @@ export type SplitSection = SplitRoutes & {
 export function SplitLayout({
   sections,
   fullWidthPaths = [],
+  titleAccessory,
   children
 }: {
   sections: readonly SplitSection[];
   /** Routes that use the whole window, such as an editor; the list waits behind them. */
   fullWidthPaths?: readonly string[];
+  /** Shown before the list pane's heading, such as the account button. */
+  titleAccessory?: ReactNode;
   children: ReactNode;
 }) {
   const mode = useSplitLayoutMode();
@@ -118,7 +121,7 @@ export function SplitLayout({
             // Hidden rather than removed behind a full-width screen, so the
             // list keeps its search, filters and scroll position.
             <PaneWidthContext value={listWidth}>
-              <ListPane hidden={!next.listShown} key={next.section} title={section.title} width={listWidth}>
+              <ListPane accessory={titleAccessory} hidden={!next.listShown} key={next.section} title={section.title} width={listWidth}>
                 {section.list}
               </ListPane>
             </PaneWidthContext>
@@ -133,11 +136,13 @@ export function SplitLayout({
 }
 
 function ListPane({
+  accessory,
   hidden,
   title,
   width,
   children
 }: {
+  accessory?: ReactNode;
   hidden: boolean;
   title: string;
   width: number;
@@ -159,12 +164,14 @@ function ListPane({
   ];
   const content = (
     <>
-      <Text
-        accessibilityRole="header"
-        style={[styles.title, { color: colors.text }, windowed && styles.titleBelowWindowControls]}
-      >
-        {title}
-      </Text>
+      {/* The accessory leads, as in the phone header: on iPad the floating
+          tab bar covers the end of the list pane's top row. */}
+      <View style={[styles.titleRow, windowed && styles.titleBelowWindowControls]}>
+        {accessory}
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+          {title}
+        </Text>
+      </View>
       <View style={styles.fill}>{children}</View>
     </>
   );
@@ -204,12 +211,18 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   listPane: { borderRightWidth: StyleSheet.hairlineWidth },
   hidden: { display: "none" },
-  title: {
-    fontSize: typography.size.title,
-    fontWeight: typography.weight.bold,
+  titleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
     paddingBottom: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md
+  },
+  title: {
+    flex: 1,
+    fontSize: typography.size.title,
+    fontWeight: typography.weight.bold
   },
   titleBelowWindowControls: { paddingTop: spacing.md + WINDOW_CONTROLS_HEIGHT },
   placeholder: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },

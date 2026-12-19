@@ -71,7 +71,7 @@ function ChatAccount({ userId }: { userId: number }) {
           </Text>
         ) : null}
         {!access.isError && access.data?.chatEnabled && !access.data.paymentRestricted ? (
-          <StockButton label={t("mobileChat.conversations")} primary onPress={() => router.push("/(app)/(tabs)/account/conversations")} />
+          <StockButton label={t("mobileChat.conversations")} primary onPress={() => router.push("/(app)/(tabs)/chat/conversations")} />
         ) : null}
       </StockCard>
       <StockCard>

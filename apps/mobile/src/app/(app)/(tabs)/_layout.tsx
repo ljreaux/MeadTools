@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useTabKeyCommands } from "@/layout/tab-key-commands";
 
-// Icons follow the web account menu (Beer, NotebookPen, Package, CircleUser);
-// Tools uses a calculator glyph. Android shows at most five native tabs, so
-// later parity areas replace the placeholder screens instead of adding tabs.
+// Icons follow the web account menu (Beer, NotebookPen, Package); Tools uses a
+// calculator glyph and AI chat speech bubbles. Android shows at most five
+// native tabs, so Account opens from a button in each tab's header instead.
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
@@ -42,6 +42,13 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon md="edit_note" sf="square.and.pencil" />
         <NativeTabs.Trigger.Label>{t("mobileNav.recipes")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="chat">
+        <NativeTabs.Trigger.Icon
+          md="forum"
+          sf={{ default: "bubble.left.and.bubble.right", selected: "bubble.left.and.bubble.right.fill" }}
+        />
+        <NativeTabs.Trigger.Label>{t("mobileNav.chat")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="tools">
         <NativeTabs.Trigger.Icon md="calculate" sf="plus.forwardslash.minus" />
         <NativeTabs.Trigger.Label>{t("mobileNav.tools")}</NativeTabs.Trigger.Label>
@@ -52,13 +59,6 @@ export default function TabsLayout() {
           sf={{ default: "shippingbox", selected: "shippingbox.fill" }}
         />
         <NativeTabs.Trigger.Label>{t("mobileNav.inventory")}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="account">
-        <NativeTabs.Trigger.Icon
-          md="account_circle"
-          sf={{ default: "person.crop.circle", selected: "person.crop.circle.fill" }}
-        />
-        <NativeTabs.Trigger.Label>{t("mobileNav.account")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );

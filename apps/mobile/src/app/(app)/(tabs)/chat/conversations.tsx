@@ -45,12 +45,12 @@ function Conversations({ userId }: { userId: number }) {
     mutationFn: () => api.createChatConversation(),
     onSuccess: async ({ conversation }) => {
       await client.invalidateQueries({ queryKey: ["chat-conversations", userId] });
-      router.push({ pathname: "/(app)/(tabs)/account/conversation/[conversationId]", params: { conversationId: conversation.id } });
+      router.push({ pathname: "/(app)/(tabs)/chat/conversation/[conversationId]", params: { conversationId: conversation.id } });
     }
   });
   const conversations = privateChatUnavailable(list.error) || privateChatUnavailable(create.error) ? [] : [...new Map(list.data?.pages.flatMap((page) => page.conversations.map((item) => [item.id, item] as const))).values()];
   function search() { Keyboard.dismiss(); setQuery(input.trim()); }
-  const openConversation = (id: string) => router.push({ pathname: "/(app)/(tabs)/account/conversation/[conversationId]", params: { conversationId: id } });
+  const openConversation = (id: string) => router.push({ pathname: "/(app)/(tabs)/chat/conversation/[conversationId]", params: { conversationId: id } });
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
   return (
     <CalculatorScreen>

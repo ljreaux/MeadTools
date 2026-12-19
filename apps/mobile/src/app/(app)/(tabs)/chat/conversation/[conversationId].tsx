@@ -77,7 +77,7 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
     onSuccess: async () => {
       client.removeQueries({ queryKey: threadKey });
       await client.invalidateQueries({ queryKey: ["chat-conversations", userId] });
-      router.replace("/(app)/(tabs)/account/conversations");
+      router.replace("/(app)/(tabs)/chat/conversations");
     }
   });
   const turn = useChatTurn(userId, conversationId);

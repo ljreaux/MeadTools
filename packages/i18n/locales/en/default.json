@@ -2603,7 +2603,10 @@
     "premiumUnavailable": "Your membership is recorded. Premium benefits are currently unavailable.",
     "retry": "Try again",
     "saveUsername": "Save username",
-    "usernameRequired": "Enter a public username."
+    "usernameRequired": "Enter a public username.",
+    "done": "Done",
+    "profile": "Profile",
+    "premiumAndCredits": "Premium and credits"
   },
   "mobileCommunity": {
     "scope": "Show recipes",
@@ -2721,6 +2724,7 @@
   "mobileNav": {
     "brews": "Brews",
     "recipes": "Recipes",
+    "chat": "Chat",
     "tools": "Tools",
     "inventory": "Inventory",
     "account": "Account",
