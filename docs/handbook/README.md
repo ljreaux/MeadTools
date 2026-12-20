@@ -19,7 +19,7 @@ Open `audit.html` locally. Check each guide against the linked code and tests. U
 
 ## Hosting
 
-The separate Vercel project `meadtools-docs` connects to this GitHub repository. Branch pushes (including `preview`) and pull requests get preview deployments. The build rejects production deployments without a `main` Git ref. Only `main` publishes to [docs.meadtools.com](https://docs.meadtools.com/). Keep the production branch set to `main` and leave the web app’s deployment settings alone.
+The separate Vercel project `meadtools-docs` connects to this GitHub repository. Branch pushes (including `preview`) and pull requests get preview deployments. The build rejects production deployments without a `main` Git ref. After the initial manual upload of the verified static files, only `main` publishes to [docs.meadtools.com](https://docs.meadtools.com/). Keep the production branch set to `main` and leave the web app’s deployment settings alone.
 
 | Vercel setting | Value |
 | --- | --- |
@@ -33,9 +33,9 @@ Vercel builds from Git. The independent **Verify MeadTools Docs** check tests th
 
 The reader has one canonical URL and one sharing card. Fragment links keep search, the API and all chapters portable in a single file. Crawlers see the overview. Individual chapters do not have independent search listings.
 
-### Launch and rollback
+### Verify a deployment or roll back
 
 1. Check the preview home page, search, a recipe chapter, `/#api`, table search in `/erd.html` and a maintainer page. Check the preview response headers on both HTML files.
-2. Point the `docs` CNAME at the target shown under the docs project’s Domains settings. After the first reviewed deployment from `main`, verify HTTPS, the reader and the ERD on the custom domain.
-3. Only then set `NEXT_PUBLIC_DOCS_ENABLED=true` in the **web** project and rebuild it. Verify the Docs menu link. Leaving the variable unset hides the link.
-4. If a deployment breaks, roll the docs project back to the last verified production deployment. If the site is unavailable, unset the web flag and rebuild the web app.
+2. In the docs project’s **Domains** page, look for **Valid Configuration**. To check the recommended CNAME for the `docs` record, run `vercel api /v6/domains/docs.meadtools.com/config` and look for the first entry in `recommendedCNAME`. Compare it with `dig +short docs.meadtools.com CNAME`.
+3. Verify the reader and ERD over HTTPS on the custom domain and follow the web app’s Docs menu link. Keep the domain serving the reader before releasing any web navigation changes.
+4. If a deployment breaks, roll the docs project back to the last verified production deployment.
