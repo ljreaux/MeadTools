@@ -68,6 +68,8 @@ jobs:
     params:
       platform: android
       channel: production
+      # Needs SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT in this environment.
+      upload_sentry_sourcemaps: true
 
   update_ios:
     name: Publish iOS production update
@@ -78,3 +80,5 @@ jobs:
     params:
       platform: ios
       channel: production
+      # Needs SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT in this environment.
+      upload_sentry_sourcemaps: true

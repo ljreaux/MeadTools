@@ -163,6 +163,13 @@ from Metro and ignore it.
   older update. The header is part of the fingerprint, so publish while it is
   in place, then remove it without committing.
 
+## Crash reports
+
+Preview and production builds send crash and error reports to Sentry when
+`EXPO_PUBLIC_SENTRY_DSN` is set; local and development builds stay silent.
+See [Mobile crash reports](../../docs/developer/mobile-crash-reports.md) for
+what is sent, the EAS variables and how to send a test report.
+
 ## Project shape
 
 - `src/app/(auth)` and `src/app/(app)` keep unauthenticated and authenticated

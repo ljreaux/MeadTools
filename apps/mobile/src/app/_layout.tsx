@@ -1,3 +1,6 @@
+// Crash reporting starts before anything else loads.
+import { withCrashReporting } from "@/crash-reporting/sentry";
+
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { getLocales, useLocales } from "expo-localization";
@@ -49,7 +52,7 @@ function RootNavigator() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
   const deviceLanguageCode = useLocales()[0]?.languageCode;
 
@@ -84,3 +87,5 @@ export default function RootLayout() {
     </I18nextProvider>
   );
 }
+
+export default withCrashReporting(RootLayout);

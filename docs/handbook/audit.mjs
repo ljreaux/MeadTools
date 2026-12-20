@@ -59,6 +59,12 @@ check(
   "apps/mobile/src/reminders/nutrient-schedule.ts",
 );
 check(
+  "crash-reports",
+  "apps/mobile/src/crash-reporting/scrub.ts",
+  "apps/mobile/src/crash-reporting/options.ts",
+  "apps/mobile/metro.config.js",
+);
+check(
   "brews brew-domain",
   "packages/brew-domain/src/stage-flow.ts",
   "packages/brew-domain/src/timeline.ts",

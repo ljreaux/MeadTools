@@ -2844,6 +2844,13 @@
       "image": "Image: {{name}}"
     }
   },
+  "mobileCrashReports": {
+    "testTitle": "Test crash reports",
+    "testBody": "Send a test report to check that crash reports reach MeadTools. Crashing closes the app; the report is sent when you open it again.",
+    "sendTestError": "Send test error",
+    "testErrorSent": "Test error sent.",
+    "crashApp": "Crash the app"
+  },
   "mobileNav": {
     "brews": "Brews",
     "recipes": "Recipes",

@@ -46,11 +46,29 @@ export function withSupportedLocales(plugins: PluginEntry[]): PluginEntry[] {
   );
 }
 
+type SentryUploadEnv = Record<string, string | undefined>;
+
+/**
+ * Adds Sentry's build-time upload of source maps and native debug symbols
+ * when the EAS environment names a Sentry organization and project. Without
+ * them the plugin is left out, because its upload step fails the build when
+ * Sentry isn't set up. SENTRY_AUTH_TOKEN must be in the same environments.
+ */
+export function withSentryUploads(plugins: PluginEntry[], env: SentryUploadEnv): PluginEntry[] {
+  const organization = env.SENTRY_ORG?.trim();
+  const project = env.SENTRY_PROJECT?.trim();
+  if (!organization || !project) return plugins;
+  return [
+    ...plugins,
+    ["@sentry/react-native/expo", { url: "https://sentry.io/", organization, project }]
+  ];
+}
+
 export default function mobileAppConfig({
   config
 }: ConfigContext): ExpoConfig {
   const staticConfig = appJson.expo as ExpoConfig;
-  const plugins = withSupportedLocales(staticConfig.plugins ?? []);
+  const plugins = withSentryUploads(withSupportedLocales(staticConfig.plugins ?? []), process.env);
 
   return {
     ...config,
