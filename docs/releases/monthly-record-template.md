@@ -9,6 +9,10 @@ approval under the translation workflow.
 - Last verified production tag and SHA:
 - Reviewed preview head / main base:
 - Candidate PR and linked feature/hotfix PRs:
+- Documentation reviewer, comparison base/head and evidence by topic:
+- Unmapped changes reviewed, guide corrections and deferred features:
+- Final documentation verification link in promotion PR (recheck after any SHA change):
+- Published docs revision, changed guide, search and API smoke checks:
 - Internal product notes: `docs/releases/YYYY-MM.json`
 - Web / Mobile / Chat / API: include, defer, or no change; availability evidence:
 - Mobile production build: skip (default), or separately approved run:
