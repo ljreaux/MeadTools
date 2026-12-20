@@ -12,13 +12,13 @@ MeadTools starts from a simple baseline:
 2 g yeast per gallon
 ```
 
-For stronger meads, it increases that amount.
+For stronger meads, it increases that amount. The automatic estimate rounds to two decimal places. Once you edit the yeast weight, the calculator uses your entered amount for rehydration.
 
 The calculator uses:
 
 ```txt
 SG 1.100 or below:     2 g per gallon
-Above 1.100 to 1.124:  3 g per gallon
+Above 1.100 and below 1.125:  3 g per gallon
 SG 1.125 and above:    4 g per gallon
 ```
 
@@ -73,8 +73,8 @@ MeadTools also supports a few related rehydration options.
 In the calculator:
 
 - `Go-Ferm` and `Go-Ferm Protect` use the same `1.25×` nutrient multiplier
-- `Go-Ferm Sterol Flash` uses `1.2×`
-- `none` uses no Go-Ferm at all
+- `Go-Ferm Sterol Flash` uses `1.2×` and 10 mL of water per gram of Sterol Flash. For 10 g of yeast, the estimate is 12 g of Sterol Flash and 120 mL of water.
+- `none` sets both the rehydration product and its water estimate to zero.
 
 ## Fermaid O effectiveness changes when Go-Ferm is removed
 
