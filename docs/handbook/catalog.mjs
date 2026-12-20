@@ -110,6 +110,7 @@ group("Domain rules", "docs/developer/", [
   ["brew-domain", "brew-domain.md", ["snapshots", "replay"]],
   ["snapshots", "brew-recipe-snapshots.md", ["brews", "brew-domain"]],
   ["replay", "brew-entry-idempotency.md", ["offline", "api"]],
+  ["reminders", "mobile-reminders.md", ["mobile", "sessions"]],
   ["devices", "devices.md", ["hydrometers", "brew-domain", "api"]],
   ["qr", "brew-qr-codes.md", ["sharing", "brew-domain"]],
   ["stock", "inventory-equipment.md", ["inventory", "workbooks"]],
@@ -197,7 +198,7 @@ export const topics = [
     /chat|mcp|wiki|openai-apps|recipe-agent|integrations\//i,
   ],
   ["Style helper", ["bjcp", "helper", "workspaces", "testing"], /bjcp/i],
-  ["Mobile", ["mobile", "testing"], /^apps\/mobile\//],
+  ["Mobile", ["mobile", "reminders", "testing"], /^apps\/mobile\//],
   [
     "API and database",
     ["api", "client", "schemas", "contract", "database"],

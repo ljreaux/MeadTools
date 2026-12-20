@@ -81,6 +81,7 @@ Generated from the [catalog](handbook/catalog.mjs). Run `npm run docs:index` aft
 - [Brew domain package](developer/brew-domain.md)
 - [Recipe snapshots](developer/brew-recipe-snapshots.md)
 - [Brew entry retries](developer/brew-entry-idempotency.md)
+- [Mobile brew reminders](developer/mobile-reminders.md)
 - [Hydrometer readings](developer/devices.md)
 - [Brew QR codes](developer/brew-qr-codes.md)
 - [Inventory and equipment](developer/inventory-equipment.md)

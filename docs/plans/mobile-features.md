@@ -7,7 +7,8 @@
 MeadTools Mobile brings almost everything a brewer does on the web to iOS and
 Android: building and browsing recipes, running brews from start to finish,
 calculators, hydrometers, inventory and AI chat. Brew-day work keeps its
-offline-first behavior. A short list of administrative and integration pages
+offline-first behavior, and brews can set reminders that notify on the phone,
+which the web can't do. A short list of administrative and integration pages
 stays on the web (see below).
 
 ## Release decision (November 15, 2026)
@@ -61,6 +62,10 @@ reached through links to the web.
 - Tablet layouts: lists beside the open item on iPad and Android tablets (#633)
 - Native builds declare English and German, so the system language settings
   offer them (#582)
+- Brew reminders as local notifications: custom reminders on a brew (#700) and
+  nutrient addition reminders from the recipe's schedule, offered when a brew
+  moves to Primary (#701). A 1/3 sugar break reminder needs server push and
+  waits for the hydrometer work after the first release.
 
 ## Parity areas
 
@@ -75,7 +80,8 @@ accounts, tester distribution) in parallel.
 ### 1. Release readiness (#549)
 
 Split on December 19, 2026 into three parents, each one PR with one commit per
-child, so each part lands on its own release:
+child, so each part lands on its own release. A fourth, 1D, adds a feature the
+web can't offer:
 
 - **1A: Accounts and sign-in (#694):** sign-in screen links and a clear Google
   no-account message (#658), account creation in the app (#668), Sign in with
@@ -90,6 +96,8 @@ child, so each part lands on its own release:
   (#667; it applies to the account), real-device checks of every area (#665)
   and the store listings (#666), landing with the March 1 release and the first
   production build (#439).
+- **1D: Brew reminders (#699):** custom reminders on a brew (#700) and nutrient
+  addition reminders from the recipe's schedule (#701).
 
 ### 2. Platform (#550)
 
