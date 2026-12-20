@@ -93,6 +93,15 @@ export const extraLinks = [
     path: "/tutorial",
     label: "additionalLinks.tutorial"
   },
+  ...(process.env.NEXT_PUBLIC_DOCS_ENABLED === "true"
+    ? [
+        {
+          path: "https://docs.meadtools.com",
+          label: "additionalLinks.docs",
+          external: true
+        }
+      ]
+    : []),
   {
     path: "https://wiki.meadtools.com",
     label: "additionalLinks.wiki",
