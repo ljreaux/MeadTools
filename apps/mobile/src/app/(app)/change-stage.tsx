@@ -41,6 +41,7 @@ import {
 } from "@/outbox/stage-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { useNutrientReminderOffer, useNutrientRows } from "@/reminders/use-nutrient-reminders";
 
 export default function ChangeStageScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
@@ -67,6 +68,8 @@ export default function ChangeStageScreen() {
     enabled: Boolean(session && brewId)
   });
   const brew = brewQuery.data;
+  const nutrientRows = useNutrientRows(brew, records);
+  const offerNutrientReminders = useNutrientReminderOffer();
 
   if (!outbox || !brewId) {
     return (
@@ -99,17 +102,26 @@ export default function ChangeStageScreen() {
     setContainerError(null);
     // Completing releases every container, so a draft never goes with it.
     const containers = showContainers && to !== "COMPLETE" ? containerDraft.change() : undefined;
+    const measuredAt = new Date();
     try {
       if (containers) {
         await saveBrewContainers(apiClient, queryClient, session?.id, brewId, {
           stage: to,
           containers,
-          stage_change_datetime: new Date().toISOString()
+          stage_change_datetime: measuredAt.toISOString()
         });
       } else {
-        await outbox!.enqueue(buildStageChangeInput({ brewId, to, from: current, measuredAt: new Date() }));
+        await outbox!.enqueue(buildStageChangeInput({ brewId, to, from: current, measuredAt }));
       }
       router.back();
+      if (to === "PRIMARY") {
+        void offerNutrientReminders({
+          brew: brew!,
+          brewName: brewName || brew!.name?.trim() || brew!.recipe_name || t("mobileBrews.untitled"),
+          rows: nutrientRows,
+          anchor: measuredAt
+        });
+      }
     } catch (error) {
       if (containers) setContainerError(t(containerErrorKey(error)));
       else setSaveFailed(true);

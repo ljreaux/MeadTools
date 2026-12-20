@@ -28,6 +28,14 @@ Reminders are kept on the phone where you set them, so they go off without a con
 
 On Android, a reminder can arrive a minute or two after the time you picked.
 
+### Nutrient reminders
+
+If the batch's recipe has a nutrient plan, MeadTools offers nutrient reminders when you move the batch to **Primary**. **Remind me** sets three additions 24, 48 and 72 hours later; a fourth comes on day 7. Tap **Choose times** to move any addition, turn one off or pick a day from now. Other plans have no preset times, so you pick each day.
+
+Each notification lists that addition's nutrients and grams, and tapping it opens the form to log that addition. Until you log it, the batch shows the addition as due. Logging an addition removes its reminder. To set them up later, open **Reminders** and tap **Set up nutrient reminders**.
+
+A reminder that went off stays on the batch, and under **Recent** on the **Reminders** screen, until you dismiss it or 7 days pass.
+
 ## When to use the web
 
 Open the web app for [spreadsheet transfers](transfers.md), [external assistant setup](https://meadtools.com/integrations/mcp) or [membership purchases](https://meadtools.com/account/premium). If you can’t find a feature on mobile, check the [release notes](https://meadtools.com/release-notes) for your version.

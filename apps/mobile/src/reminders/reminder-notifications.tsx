@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { useSession } from "@/providers/app-providers";
 
@@ -26,7 +26,7 @@ if (supported) {
 
 /**
  * Keeps brew reminders with the signed-in account and opens the brew when a
- * reminder is tapped. Renders nothing; mount it once the session is known.
+ * reminder is tapped (and a nutrient reminder's addition). Renders nothing; mount it once the session is known.
  */
 export function ReminderNotifications() {
   const { status } = useSession();
@@ -51,7 +51,13 @@ export function ReminderNotifications() {
       if (!parseReminderData(data)) return;
       void Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
       const brewId = reminderTapBrewId(data, account);
-      if (brewId) router.push({ pathname: "/brews/[id]", params: { id: brewId } });
+      if (!brewId) return;
+      // A nutrient reminder goes on to that addition's form once the brew loads.
+      const index = parseReminderData(data)?.nutrient?.index;
+      router.push({
+        pathname: "/brews/[id]",
+        params: index ? { id: brewId, nutrient: String(index) } : { id: brewId }
+      });
     };
 
     // A tap that launched the app arrives before this listener exists.
@@ -65,10 +71,15 @@ export function ReminderNotifications() {
         void queryClient.invalidateQueries({ queryKey: ["brew-reminders"] });
       }
     });
+    // Reminders that fired while the app was away move to Recent.
+    const resumed = AppState.addEventListener("change", (state) => {
+      if (state === "active") void queryClient.invalidateQueries({ queryKey: ["brew-reminders"] });
+    });
     return () => {
       active = false;
       tapped.remove();
       received.remove();
+      resumed.remove();
     };
   }, [account, queryClient, router]);
 

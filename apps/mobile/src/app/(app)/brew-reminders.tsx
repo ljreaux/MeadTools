@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
@@ -21,9 +21,11 @@ import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import {
   deleteBrewReminder,
+  dismissRecentReminders,
   notificationAccess,
   requestNotificationAccess,
   saveBrewReminder,
@@ -36,7 +38,13 @@ import {
   type BrewReminder,
   type ReminderProblem
 } from "@/reminders/reminder-logic";
-import { brewRemindersKey, useBrewReminders, useReminderAccount } from "@/reminders/use-brew-reminders";
+import {
+  brewRemindersKey,
+  useBrewReminders,
+  useRecentBrewReminders,
+  useReminderAccount
+} from "@/reminders/use-brew-reminders";
+import { useNutrientRows } from "@/reminders/use-nutrient-reminders";
 
 type Draft = { at: Date; note: string; editing: BrewReminder | null };
 
@@ -68,6 +76,12 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
   const finished = brew ? brew.stage === "COMPLETE" || Boolean(brew.end_date) : false;
 
   const reminders = useBrewReminders(brewId);
+  const recent = useRecentBrewReminders(brewId);
+  const records = useBrewEntryOutboxRecords(brewId);
+  const nutrientRows = useNutrientRows(brew, records);
+  const openNutrientRows = nutrientRows.filter((row) => row.status === "available").length;
+  const nutrientCount = (reminders.data ?? []).filter((reminder) => reminder.nutrient).length;
+  const openNutrientForm = () => router.push({ pathname: "/nutrient-reminders", params: { brewId, name: brewName } });
   const [draft, setDraft] = useState<Draft>(() => ({ at: defaultReminderTime(new Date()), note: "", editing: null }));
   const [problem, setProblem] = useState<ReminderProblem | "denied" | "failed" | null>(null);
   const [access, setAccess] = useState<NotificationAccess | null>(null);
@@ -84,10 +98,12 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
 
   // Reminders that fired while the screen was away drop out of the list.
   const { refetch } = reminders;
+  const { refetch: refetchRecent } = recent;
   useFocusEffect(
     useCallback(() => {
       void refetch();
-    }, [refetch])
+      void refetchRecent();
+    }, [refetch, refetchRecent])
   );
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: brewRemindersKey(account?.userId, brewId) });
@@ -103,7 +119,8 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
     onSettled: invalidate
   });
   const remove = useMutation({ mutationFn: deleteBrewReminder, onSettled: invalidate });
-  const busy = save.isPending || remove.isPending;
+  const dismiss = useMutation({ mutationFn: (id: string) => dismissRecentReminders([id]), onSettled: invalidate });
+  const busy = save.isPending || remove.isPending || dismiss.isPending;
 
   async function submit() {
     if (busy) return;
@@ -174,6 +191,27 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
               style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
             >
               <Text style={styles.secondaryButtonText}>{t("mobileReminders.openSettings")}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {!finished && (openNutrientRows > 0 || nutrientCount > 0) ? (
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileReminders.nutrient.sectionHeading")}</Text>
+            <Text style={styles.body}>
+              {nutrientCount > 0
+                ? t("mobileReminders.nutrient.sectionSet", { count: nutrientCount })
+                : t("mobileReminders.nutrient.sectionOffer", { count: nutrientRows.length })}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={openNutrientForm}
+              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.secondaryButtonText}>
+                {t(nutrientCount > 0 ? "mobileReminders.nutrient.change" : "mobileReminders.nutrient.setUp")}
+              </Text>
             </Pressable>
           </View>
         ) : null}
@@ -267,6 +305,11 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                     accessibilityRole="button"
                     disabled={busy}
                     onPress={() => {
+                      // Nutrient reminders are edited together, on their own form.
+                      if (reminder.nutrient) {
+                        openNutrientForm();
+                        return;
+                      }
                       setDraft({ at: reminder.at, note: reminder.note, editing: reminder });
                       setProblem(null);
                     }}
@@ -288,6 +331,30 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
             </View>
           ))
         )}
+
+        {recent.data?.length ? (
+          <>
+            <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileReminders.recent")}</Text>
+            <Text style={styles.hint}>{t("mobileReminders.recentHint")}</Text>
+            {recent.data.map((reminder) => (
+              <View key={reminder.id} style={styles.card}>
+                <Text style={styles.label}>{formatWhen(reminder.at)}</Text>
+                <Text style={styles.body}>{reminder.note || t("mobileReminders.noNote")}</Text>
+                <View style={styles.rowActions}>
+                  <Pressable
+                    accessibilityLabel={t("mobileReminders.dismissA11y", { reminder: formatWhen(reminder.at) })}
+                    accessibilityRole="button"
+                    disabled={busy}
+                    onPress={() => dismiss.mutate(reminder.id)}
+                    style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.secondaryButtonText}>{t("mobileReminders.dismiss")}</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ))}
+          </>
+        ) : null}
       </ScrollView>
     </KeyboardInsetView>
   );

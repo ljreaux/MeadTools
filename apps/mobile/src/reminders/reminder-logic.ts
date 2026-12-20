@@ -9,6 +9,14 @@ export const REMINDER_NOTE_MAX = 200;
 
 export type ReminderAccount = OutboxAccount;
 
+/** Which of the recipe's nutrient additions a reminder is for. */
+export type NutrientReminderTag = {
+  /** The addition's number, from 1. */
+  index: number;
+  /** How many additions the recipe plans. */
+  total: number;
+};
+
 /** A reminder the brewer set on a brew. It lives only on this device. */
 export type BrewReminder = {
   /** The scheduled notification's identifier. */
@@ -19,6 +27,8 @@ export type BrewReminder = {
   brewName: string;
   note: string;
   at: Date;
+  /** Set for a nutrient addition reminder. */
+  nutrient?: NutrientReminderTag;
 };
 
 /** What a reminder carries in its notification's `data`. */
@@ -33,6 +43,7 @@ export type BrewReminderData = {
   at: string;
   /** The app route a tap opens. */
   url: string;
+  nutrient?: NutrientReminderTag;
 };
 
 /** The scheduled-notification fields this module reads. */
@@ -57,7 +68,8 @@ export function reminderData(reminder: BrewReminder): BrewReminderData {
     brewName: reminder.brewName,
     note: reminder.note,
     at: reminder.at.toISOString(),
-    url: brewReminderUrl(reminder.brewId)
+    url: brewReminderUrl(reminder.brewId),
+    ...(reminder.nutrient ? { nutrient: reminder.nutrient } : {})
   };
 }
 
@@ -77,7 +89,17 @@ export function parseReminderData(data: unknown): BrewReminderData | null {
   ) {
     return null;
   }
+  if (value.nutrient !== undefined && !isNutrientTag(value.nutrient)) return null;
   return value as BrewReminderData;
+}
+
+function isNutrientTag(value: unknown): value is NutrientReminderTag {
+  if (!value || typeof value !== "object") return false;
+  const tag = value as Record<string, unknown>;
+  return (
+    Number.isInteger(tag.index) && (tag.index as number) >= 1 &&
+    Number.isInteger(tag.total) && (tag.total as number) >= 1
+  );
 }
 
 /** A scheduled notification as a brew reminder, or null for anything else. */
@@ -92,7 +114,8 @@ export function parseReminder(request: ScheduledRequest): BrewReminder | null {
     brewId: data.brewId,
     brewName: data.brewName,
     note: data.note,
-    at
+    at,
+    ...(data.nutrient ? { nutrient: data.nutrient } : {})
   };
 }
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -35,6 +35,7 @@ import {
   BrewIconButton,
   BrewQuickAction,
   BrewTabs,
+  BrewPassedReminders,
   BrewWarnings,
   type BrewTab
 } from "@/brews/brew-detail-ui";
@@ -44,7 +45,13 @@ import { BrewContainers, useRefreshBrewContainers } from "@/brews/brew-container
 import { Pressable } from "@/components/pressable";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useBrewReminders, useCancelBrewRemindersWhen } from "@/reminders/use-brew-reminders";
+import {
+  useBrewReminders,
+  useCancelBrewRemindersWhen,
+  useDismissRecentReminder,
+  useRecentBrewReminders
+} from "@/reminders/use-brew-reminders";
+import { useNutrientReminders } from "@/reminders/use-nutrient-reminders";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { effectiveStage, hasPendingStageChange, stageContextFor } from "@/outbox/stage-change";
@@ -60,7 +67,8 @@ import { numberFormat } from "@/number-format";
 
 export default function BrewScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.lg);
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `nutrient`: a tapped nutrient reminder, whose addition opens once the brew loads.
+  const { id, nutrient: nutrientParam } = useLocalSearchParams<{ id: string; nutrient?: string }>();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -241,6 +249,33 @@ export default function BrewScreen() {
   // A finished or deleted brew has nothing left to remind anyone about.
   useCancelBrewRemindersWhen(id ?? "", Boolean(id) && (brewGone || (finished && !hideStaleBrew)));
   const reminderCount = useBrewReminders(id ?? "").data?.length ?? 0;
+  // Custom reminders that went off and haven't been dismissed, oldest first.
+  const recentReminders = useRecentBrewReminders(id ?? "").data;
+  const firedReminders = useMemo(
+    () => (recentReminders ?? []).filter((reminder) => !reminder.nutrient).reverse(),
+    [recentReminders]
+  );
+  const dismissReminder = useDismissRecentReminder(id ?? "");
+  // Drops nutrient reminders once their addition is logged, and lists the ones due.
+  const nutrientReminders = useNutrientReminders(hideStaleBrew ? undefined : brewQuery.data, outboxRecords);
+  const nutrientRows = nutrientReminders.rows;
+  const loadedBrewId = brew?.id;
+  const loadedBrewName = brew?.name ?? "";
+  const loggable = Boolean(outbox) && currentStage !== null && currentStage !== "COMPLETE";
+  useEffect(() => {
+    if (!nutrientParam || !loadedBrewId || !currentStage) return;
+    router.setParams({ nutrient: undefined });
+    const index = Number(nutrientParam);
+    // Already logged (or the plan changed): the brew itself is the answer.
+    if (!loggable || nutrientRows.find((row) => row.index === index)?.status !== "available") return;
+    router.push({
+      pathname: "/add-entry",
+      params: {
+        brewId: loadedBrewId, name: loadedBrewName, stage: currentStage,
+        type: "ADDITION", planned: "1", row: `nutrient:${index}`
+      }
+    });
+  }, [currentStage, loadedBrewId, loadedBrewName, loggable, nutrientParam, nutrientRows]);
 
   if (!brew || !overview) {
     const status = apiError?.status ?? null;
@@ -472,7 +507,60 @@ export default function BrewScreen() {
         ) : null}
       </BrewActionRow>
 
+      <BrewPassedReminders count={firedReminders.length + (canLog ? nutrientReminders.due.length : 0)}>
+        {canLog ? nutrientReminders.due.map((reminder) => {
+          const index = reminder.nutrient!.index;
+          return (
+            <View key={reminder.id} style={styles.dueNotice}>
+              <Text style={styles.dueTitle}>{t("mobileReminders.nutrient.dueTitle", { index })}</Text>
+              <Text style={styles.dueBody}>{reminder.note}</Text>
+              <View style={styles.dueActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({
+                    pathname: "/add-entry",
+                    params: {
+                      brewId: brew.id, name, stage: currentStage, type: "ADDITION", planned: "1",
+                      row: `nutrient:${index}`
+                    }
+                  })}
+                  style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+                >
+                  <Text style={styles.retryText}>{t("mobileReminders.nutrient.logAddition", { index })}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityLabel={t("mobileReminders.dismissA11y", { reminder: reminder.note })}
+                  accessibilityRole="button"
+                  onPress={() => dismissReminder(reminder.id)}
+                  style={({ pressed }) => [styles.dueDismiss, pressed && styles.pressed]}
+                >
+                  <Text style={styles.dueDismissText}>{t("mobileReminders.dismiss")}</Text>
+                </Pressable>
+              </View>
+            </View>
+          );
+        }) : null}
+        {firedReminders.map((reminder) => {
+          const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" })
+            .format(reminder.at);
+          return (
+            <View key={reminder.id} style={styles.dueNotice}>
+              <Text style={styles.dueTitle}>{t("mobileReminders.firedTitle", { when })}</Text>
+              <Text style={styles.dueBody}>{reminder.note || t("mobileReminders.noNote")}</Text>
+              <Pressable
+                accessibilityLabel={t("mobileReminders.dismissA11y", { reminder: when })}
+                accessibilityRole="button"
+                onPress={() => dismissReminder(reminder.id)}
+                style={({ pressed }) => [styles.dueDismiss, pressed && styles.pressed]}
+              >
+                <Text style={styles.dueDismissText}>{t("mobileReminders.dismiss")}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+      </BrewPassedReminders>
       <BrewWarnings warnings={stageWarnings.map((warning) => t(WARNING_KEYS[warning]))} />
+
 
       {brewQuery.data && !hideStaleBrew && currentStage ? (
         <StagePanel brew={brewQuery.data} stage={currentStage} records={outboxRecords} name={name} />
@@ -570,6 +658,24 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingVertical: spacing.md
     },
     retryText: { color: colors.onAccent, fontWeight: typography.weight.bold },
+    dueNotice: {
+      alignItems: "flex-start",
+      borderTopColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      gap: spacing.sm,
+      paddingTop: spacing.md
+    },
+    dueTitle: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    dueBody: { color: colors.text, fontSize: typography.size.body },
+    dueActions: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+    dueDismiss: {
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md
+    },
+    dueDismissText: { color: colors.text, fontWeight: typography.weight.bold },
     pressed: { opacity: 0.7 },
     stageRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     timelineRowLocal: { borderStyle: "dashed" },
