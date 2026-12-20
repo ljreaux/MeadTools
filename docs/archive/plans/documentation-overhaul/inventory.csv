@@ -1,0 +1,148 @@
+Source,Proposal,Destination or collection,Review before migration,Inbound links,Lines
+.agents/skills/meadtools-monthly-release/SKILL.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,2,138
+AGENTS.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,4,203
+README.md,Rewrite,Start here,"Correct setup, apps, contribution target and content map.",0,224
+apps/bjcp-helper/AGENTS.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,1,12
+apps/bjcp-helper/CLAUDE.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,0,1
+apps/bjcp-helper/README.md,Split,Guides / BJCP + Engineering,Retain local setup. Extract edition and entry guidance.,1,106
+apps/mobile/ACCOUNT-VERIFICATION.md,Extract,Evidence / Mobile / account,Keep dated results. Promote repeatable cases to QA.,0,123
+apps/mobile/AGENTS.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,1,12
+apps/mobile/AI-CHAT-VERIFICATION.md,Extract,Evidence / Mobile / ai-chat,Keep dated results. Promote repeatable cases to QA.,0,268
+apps/mobile/BREW-TRACKER-VERIFICATION.md,Extract,Evidence / Mobile / brew-tracker,Keep dated results. Promote repeatable cases to QA.,0,451
+apps/mobile/BREWS-VERIFICATION.md,Extract,Evidence / Mobile / brews,Keep dated results. Promote repeatable cases to QA.,0,231
+apps/mobile/CALCULATOR-VERIFICATION.md,Extract,Evidence / Mobile / calculator,Keep dated results. Promote repeatable cases to QA.,0,195
+apps/mobile/CLAUDE.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,0,1
+apps/mobile/COMMUNITY-VERIFICATION.md,Extract,Evidence / Mobile / community,Keep dated results. Promote repeatable cases to QA.,0,165
+apps/mobile/FEATURES.md,Split,Product / Platform coverage,"Separate implemented features, availability and remaining roadmap.",1,181
+apps/mobile/HYDROMETER-VERIFICATION.md,Extract,Evidence / Mobile / hydrometer,Keep dated results. Promote repeatable cases to QA.,0,311
+apps/mobile/INVENTORY-VERIFICATION.md,Extract,Evidence / Mobile / inventory,Keep dated results. Promote repeatable cases to QA.,0,102
+apps/mobile/OUTBOX-VERIFICATION.md,Extract,Evidence / Mobile / outbox,Keep dated results. Promote repeatable cases to QA.,0,267
+apps/mobile/PLATFORM-VERIFICATION.md,Extract,Evidence / Mobile / platform,Keep dated results. Promote repeatable cases to QA.,0,106
+apps/mobile/POC-VERIFICATION.md,Extract,Evidence / Mobile / poc,Keep dated results. Promote repeatable cases to QA.,1,66
+apps/mobile/README.md,Rewrite,Engineering / Mobile setup,Remove read-only claim. Link feature matrix and QA.,0,142
+apps/mobile/RECIPE-BUILDER-VERIFICATION.md,Extract,Evidence / Mobile / recipe-builder,Keep dated results. Promote repeatable cases to QA.,0,111
+apps/mobile/RECIPE-VERIFICATION.md,Extract,Evidence / Mobile / recipe,Keep dated results. Promote repeatable cases to QA.,0,114
+apps/mobile/TABLET-PLAN.md,Split,Product / Platform coverage,"Separate implemented features, availability and remaining roadmap.",0,470
+apps/mobile/TABLET-VERIFICATION.md,Extract,Evidence / Mobile / tablet,Keep dated results. Promote repeatable cases to QA.,0,133
+apps/web/AGENTS.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,1,38
+apps/web/CLAUDE.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,0,1
+apps/web/content/legacy/release-notes-3.5.mdx,Keep,Web / Release history,Imported by the release slug page. Preserve both URLs.,0,83
+apps/web/content/migration-data-structure.md,Investigate,Web / Unclassified,"Check catch-all URL, external links and intended audience before retirement.",0,129
+apps/web/content/onion-mead-results.md,Investigate,Web / Unclassified,"Check catch-all URL, external links and intended audience before retirement.",0,178
+apps/web/content/recipe-building/additives-and-unit-conversions/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,207
+apps/web/content/recipe-building/calculating-abv/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,279
+apps/web/content/recipe-building/calculating-gravity/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,330
+apps/web/content/recipe-building/calculating-stabilizers/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,272
+apps/web/content/recipe-building/calculating-target-yan/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,196
+apps/web/content/recipe-building/nutrient-schedules-and-amounts/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,267
+apps/web/content/recipe-building/secondary-ingredients/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,212
+apps/web/content/recipe-building/yeast-amount-and-go-ferm/index.mdx,Keep,Web / Recipe math,"Check pager, formulas, locale fallback and links to help.",0,101
+apps/web/content/release-notes.mdx,Keep,Web / Release history,Imported by the release slug page. Preserve both URLs.,0,109
+docs/admin-premium.md,Split,Product + Engineering / admin premium,Separate behavior from implementation. Check access and error cases.,1,147
+docs/agent-tooling.md,Keep,Operations / agent tooling,Review dependencies and audience before indexing. Preserve path.,2,46
+docs/annual-premium.md,Split,Product + Engineering / annual premium,Separate behavior from implementation. Check access and error cases.,1,119
+docs/app-impact.md,Keep,Operations / app impact,Review dependencies and audience before indexing. Preserve path.,0,44
+docs/bjcp-chat-evaluation.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,1,73
+docs/bjcp-classification-proposal.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,0,290
+docs/bjcp-classification.md,Split,Product + Engineering / bjcp classification,Separate behavior from implementation. Check access and error cases.,2,361
+docs/bjcp-helper-migration.md,Keep,Operations / bjcp helper migration,Review dependencies and audience before indexing. Preserve path.,2,165
+docs/bjcp-pr-readiness.md,Archive candidate,Evidence / BJCP,Promote durable findings and regression cases before archiving.,0,67
+docs/bjcp-rollout.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,3,115
+docs/brew-qr-codes.md,Split,Product + Engineering / brew qr codes,Separate behavior from implementation. Check access and error cases.,0,61
+docs/chatbot-activity-clarification-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,44
+docs/chatbot-beginner-evaluation-prompts.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,0,152
+docs/chatbot-broader-evaluation.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,1,166
+docs/chatbot-comparison-pilot.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,275
+docs/chatbot-context-budget-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,46
+docs/chatbot-conversational-agent-plan.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,0,470
+docs/chatbot-deployment-configuration.md,Keep,Operations / chatbot deployment configuration,Review dependencies and audience before indexing. Preserve path.,4,94
+docs/chatbot-higher-budget-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,56
+docs/chatbot-hosted-luna-model-test.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,3,156
+docs/chatbot-luna-hosted-comparison.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,153
+docs/chatbot-luna-recovery-model-test.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,86
+docs/chatbot-minimal-hosted-evaluation.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,0,102
+docs/chatbot-minimal-hosted-results.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,111
+docs/chatbot-minimal-mcp-comparison.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,3,190
+docs/chatbot-multistep-evaluation.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,1,100
+docs/chatbot-pr-readiness.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,123
+docs/chatbot-reading-evidence-fix.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,0,62
+docs/chatbot-reading-evidence-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,58
+docs/chatbot-record-identity-fix.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,61
+docs/chatbot-record-identity-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,3,46
+docs/chatbot-recovery-improvements.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,106
+docs/chatbot-release-checklist.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,1,158
+docs/chatbot-review-prompt.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,0,56
+docs/chatbot-sensor-history-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,71
+docs/chatbot-sensor-summary-fix.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,2,112
+docs/chatbot-sensor-summary-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,35
+docs/chatbot-specific-progress.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,39
+docs/chatbot-validation-prompts.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,0,393
+docs/chatbot-wait-experience.md,Split,Product + Engineering / chatbot wait experience,Separate behavior from implementation. Check access and error cases.,0,83
+docs/chatbot-wait-model-retest.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,79
+docs/ci-check-overrides.md,Keep,Operations / ci check overrides,Review dependencies and audience before indexing. Preserve path.,0,15
+docs/database/README.md,Generated,Reference / Database,Preserve ERD output path. Edit generator only.,3,2444
+docs/design-themes.md,Keep,Operations / design themes,Review dependencies and audience before indexing. Preserve path.,0,83
+docs/developer/api-client.md,Keep,Engineering / api client,"Link code, tests and related task. Check scope against implementation.",0,35
+docs/developer/api-contract.md,Split,Engineering / API,"Keep canonical path. Extract feature rules, link generated reference.",1,520
+docs/developer/brew-domain.md,Keep,Engineering / brew domain,"Link code, tests and related task. Check scope against implementation.",0,50
+docs/developer/brew-entry-idempotency.md,Keep,Engineering / brew entry idempotency,"Link code, tests and related task. Check scope against implementation.",0,23
+docs/developer/brew-recipe-snapshots.md,Keep,Engineering / brew recipe snapshots,"Link code, tests and related task. Check scope against implementation.",1,27
+docs/developer/calculation-boundaries.md,Keep,Engineering / calculation boundaries,"Link code, tests and related task. Check scope against implementation.",0,74
+docs/developer/design-system.md,Keep,Engineering / design system,"Link code, tests and related task. Check scope against implementation.",0,43
+docs/developer/inventory-equipment.md,Keep,Engineering / inventory equipment,"Link code, tests and related task. Check scope against implementation.",0,409
+docs/developer/inventory-transfers.md,Keep,Engineering / inventory transfers,"Link code, tests and related task. Check scope against implementation.",1,55
+docs/developer/recipe-loss-estimate.md,Keep,Engineering / recipe loss estimate,"Link code, tests and related task. Check scope against implementation.",0,99
+docs/developer/server-only-database.md,Keep,Engineering / server only database,"Link code, tests and related task. Check scope against implementation.",0,74
+docs/developer/shared-schemas.md,Keep,Engineering / shared schemas,"Link code, tests and related task. Check scope against implementation.",0,44
+docs/hardening-migration-recovery.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,0,185
+docs/hosted-chatbot-architecture.md,Split,Product + Engineering / hosted chatbot architecture,Separate behavior from implementation. Check access and error cases.,12,450
+docs/hosted-chatbot-orchestration-audit.md,Archive candidate,Evidence / Chat,Promote durable findings and regression cases before archiving.,1,135
+docs/kofi-supporter-import.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,0,50
+docs/mcp-450-closure-review.md,Archive candidate,Evidence / MCP,Promote durable findings and regression cases before archiving.,2,127
+docs/mcp-account-reads.md,Split,Product + Engineering / mcp account reads,Separate behavior from implementation. Check access and error cases.,4,291
+docs/mcp-calculators.md,Split,Product + Engineering / mcp calculators,Separate behavior from implementation. Check access and error cases.,1,199
+docs/mcp-client-testing-plan.md,Keep,Operations / mcp client testing plan,Review dependencies and audience before indexing. Preserve path.,4,281
+docs/mcp-data-deletion-requests.md,Keep,Operations / mcp data deletion requests,Review dependencies and audience before indexing. Preserve path.,2,131
+docs/mcp-marketplace-readiness.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,4,321
+docs/mcp-marketplace-recording-run-sheet.md,Keep,Operations / mcp marketplace recording run sheet,Review dependencies and audience before indexing. Preserve path.,6,203
+docs/mcp-marketplace-submission-materials.md,Keep,Operations / mcp marketplace submission materials,Review dependencies and audience before indexing. Preserve path.,4,344
+docs/mcp-plugin-distribution.md,Keep,Operations / mcp plugin distribution,Review dependencies and audience before indexing. Preserve path.,3,190
+docs/mcp-premium-launch.md,Investigate,Operations / Decisions,Confirm open actions and current controls. Retain historical context.,1,349
+docs/mcp-public-client-retest.md,Archive candidate,Evidence / MCP,Promote durable findings and regression cases before archiving.,2,86
+docs/mcp-public-local-fixtures.md,Extract,Engineering / QA,Separate reusable fixtures and procedures from outcomes. Review before sharing.,3,120
+docs/mcp-public-reads.md,Split,Product + Engineering / mcp public reads,Separate behavior from implementation. Check access and error cases.,1,136
+docs/mcp-recipe-draft-handoff.md,Split,Product + Engineering / mcp recipe draft handoff,Separate behavior from implementation. Check access and error cases.,0,62
+docs/monthly-release-artifacts.md,Keep,Operations / Releases,Index in execution order. Preserve automation and skill references.,0,25
+docs/monthly-release-emails.md,Keep,Operations / Releases,Index in execution order. Preserve automation and skill references.,1,28
+docs/monthly-release-gate.md,Keep,Operations / Releases,Index in execution order. Preserve automation and skill references.,4,226
+docs/monthly-release-notes.md,Keep,Operations / Releases,Index in execution order. Preserve automation and skill references.,3,64
+docs/monthly-release-reminders.md,Keep,Operations / Releases,Index in execution order. Preserve automation and skill references.,1,70
+docs/archive/plans/brew-image-attachments.md,Split,Product / brew image attachments,"Verify shipped behavior, extract guide and design rules. Keep open work visible.",0,284
+docs/archive/plans/finished-mead-inventory.md,Split,Product / finished mead inventory,"Verify shipped behavior, extract guide and design rules. Keep open work visible.",1,320
+docs/archive/plans/inventory-spreadsheet-import-export.md,Split,Product / inventory spreadsheet import export,"Verify shipped behavior, extract guide and design rules. Keep open work visible.",0,187
+docs/archive/plans/recipe-and-brew-covers.md,Split,Product / recipe and brew covers,"Verify shipped behavior, extract guide and design rules. Keep open work visible.",0,72
+docs/releases/2026-10-17-readiness.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",0,59
+docs/releases/2026-11-09.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",0,90
+docs/releases/2026-11.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",0,101
+docs/releases/2026-12.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",0,29
+docs/releases/hotfix-2026-10-17.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",0,36
+docs/releases/initial-promotion-draft.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",0,81
+docs/releases/monthly-record-template.md,Keep,Records / Releases,"Preserve gate paths, template and JSON pairs where present.",3,36
+docs/archive/reviews/hosted-chatbot-agent-followup.md,Archive candidate,Evidence / Reviews,Check unresolved findings and link follow-ups first.,0,336
+docs/archive/reviews/hosted-chatbot-beta-readiness-2026-09-05.md,Archive candidate,Evidence / Reviews,Check unresolved findings and link follow-ups first.,0,204
+docs/archive/reviews/hosted-chatbot-fix-verification-2026-08.md,Archive candidate,Evidence / Reviews,Check unresolved findings and link follow-ups first.,0,188
+docs/archive/reviews/hosted-chatbot-manual-review.md,Archive candidate,Evidence / Reviews,Check unresolved findings and link follow-ups first.,2,206
+docs/archive/reviews/hosted-chatbot-pr-review-2026-08.md,Archive candidate,Evidence / Reviews,Check unresolved findings and link follow-ups first.,0,221
+docs/archive/reviews/inventory-storage-audit.md,Archive candidate,Evidence / Reviews,Check unresolved findings and link follow-ups first.,1,78
+docs/sentry-build-comparison.md,Archive candidate,Evidence / SENTRY,Promote durable findings and regression cases before archiving.,0,65
+docs/translation-workflow.md,Keep,Operations / translation workflow,Review dependencies and audience before indexing. Preserve path.,2,185
+docs/turbopack-build-comparison.md,Archive candidate,Evidence / TURBOPACK,Promote durable findings and regression cases before archiving.,0,103
+integrations/chatgpt/README.md,Keep,Integrations / Distribution,Review with manifests and packaging. Link from setup.,2,126
+integrations/chatgpt/install-README.md,Keep,Integrations / Distribution,Review with manifests and packaging. Link from setup.,0,42
+integrations/chatgpt/meadtools/skills/meadtools-brewing/SKILL.md,Keep,Tool instructions,Path-sensitive. Update references with any move.,0,33
+integrations/claude/listing.md,Keep,Integrations / Distribution,Review with manifests and packaging. Link from setup.,1,72
+integrations/claude/meadtools/README.md,Keep,Integrations / Distribution,Review with manifests and packaging. Link from setup.,0,54
+ops/weblate/README.md,Keep,Operations / Weblate,Link from translation workflow. Review publication scope.,1,150
+packages/design-tokens/README.md,Keep,Engineering / design-tokens,Link package entry from workspace map.,0,28
+packages/i18n/README.md,Keep,Engineering / i18n,Link package entry from workspace map.,0,13
+packages/wiki-knowledge/README.md,Keep,Engineering / wiki-knowledge,Link package entry from workspace map.,0,37

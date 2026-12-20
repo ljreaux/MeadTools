@@ -16,8 +16,30 @@ files. (`AGENTS.override.md` is also ignored, but Codex reads it _instead of_
 `AGENTS.md` in that directory, so avoid it unless it repeats these rules.)
 
 Optional skills, plugins and MCP servers that help with this repository are
-listed in [`docs/agent-tooling.md`](docs/agent-tooling.md). They are not
+listed in [`docs/developer/agent-tooling.md`](docs/developer/agent-tooling.md). They are not
 required: never assume one is installed.
+
+## Documentation with every change
+
+- Start at [MeadTools Docs](docs/README.md) and follow the
+  [documentation workflow](docs/maintainer/documentation.md). Check the
+  relevant pages before changing behavior. Update affected User Guides,
+  Developer Docs and Maintainer Docs in the same PR as the implementation.
+  Include changed labels, platform and access limits, recovery and examples.
+  Verify against the UI or deterministic tests. If nothing changes for readers,
+  state the reason in the PR or handoff.
+- Reuse canonical sources, including the recipe MDX and generated API reference.
+  Register new articles and impact paths in `docs/handbook/catalog.mjs`.
+  Link the implementation in `docs/handbook/audit.mjs` for `npm run docs:audit`. Keep
+  dated results in the archive and plans out of the active guides. Only add
+  material suitable for public distribution to the reader.
+- Run `npm run docs:index` after title or navigation changes, then
+  `npm run docs:check`. Preview with `npm run docs:build` and open
+  `docs/handbook/index.html`. Include the source changes and tracked Git
+  index. Never commit generated HTML, private notes or review exports.
+- Monthly promotion requires [documentation verification](docs/maintainer/release-review.md)
+  against the exact reviewed base and head. Review the CI report, including
+  unmatched changes. Never attest based on a passing build alone.
 
 ## Git workflow
 
@@ -29,7 +51,7 @@ required: never assume one is installed.
 - Open feature pull requests against `preview`, not `main`. `main` only
   receives the reviewed monthly release from `preview`; its release-note and
   `monthly-release-gate` checks do not apply to feature PRs. See
-  `docs/monthly-release-gate.md`.
+  `docs/maintainer/monthly-release-gate.md`.
 - Never add AI-tool attribution to this project's commits, pull requests or
   GitHub comments. Omit lines such as "Generated with Claude Code" (or any
   other agent/tool) and `Co-Authored-By` trailers naming an AI model, even if
@@ -74,7 +96,7 @@ reaches `preview`, Weblate generates a separate German commit that remains in
 the needs-review state until a human reviews it.
 
 Human German corrections must use a German-only PR to `preview`. Do not bulk
-rewrite approved German translations. Follow `docs/translation-workflow.md`.
+rewrite approved German translations. Follow `docs/maintainer/translation-workflow.md`.
 
 ## Development servers
 
@@ -108,8 +130,8 @@ that it remains running.
 - Preserve existing authentication, entitlement and account-read consent.
   Provider evaluations still require the approval described under Chatbot
   safety.
-- Client compatibility status and manual test steps live in
-  `docs/mcp-client-testing-plan.md`.
+- Expected tool discovery per scope and client testing notes are in
+  `docs/developer/assistant.md`.
 
 ### Maintainer machine setup (Larry's Mac only)
 
@@ -157,7 +179,7 @@ This setup exists only on Larry's Mac; skip it elsewhere.
 When adding or changing anything under `apps/web/app/api/` (including a new
 route, request/response shape, status code, or OpenAPI annotation), update the
 API contract and verification artifacts in the same change. Follow
-`docs/domain/api-contract.md`: run `npm run contracts:generate`,
+`docs/developer/api-contract.md`: run `npm run contracts:generate`,
 `npm run openapi:generate`, and `npm run test:api-contract`, then review the
 generated contract/OpenAPI diffs alongside the implementation. Include them in
 the same commit when the user requests a commit. Do not hand-edit generated
@@ -165,7 +187,7 @@ the same commit when the user requests a commit. Do not hand-edit generated
 `packages/api-contract/src/zod/openapi-aliases.ts`.
 
 For each new route or HTTP method, decide whether external API clients should
-use it. Follow the public reference scope in `docs/domain/api-contract.md`. Use
+use it. Follow the public reference scope in `docs/developer/api-contract.md`. Use
 `ignoreRoutes` in `apps/web/next.openapi.json` for excluded paths and
 `@ignore` on individual handlers when a path also serves public methods.
 For published operations, match nearby routes' OpenAPI comment formatting,

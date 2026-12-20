@@ -16,6 +16,39 @@ permissions:
   contents: read
 
 jobs:
+  docs:
+    name: Verify MeadTools Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - run: npm run docs:check
+      - name: List affected documentation
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node docs/handbook/summary.mjs "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meadtools-docs
+          path: |
+            docs/handbook/dist/index.html
+            docs/handbook/dist/erd.html
+            docs/handbook/dist/icon.png
+            docs/handbook/dist/apple-touch-icon.png
+          if-no-files-found: error
+          retention-days: 7
+
   impact:
     name: Determine affected apps
     runs-on: ubuntu-latest

@@ -27,7 +27,7 @@ test("original #466 feature paths outside Mobile's workspaces do not require mob
     "apps/web/components/recipeBuilder/RecipeBuilder.tsx",
     "apps/web/components/recipeBuilder/SaveRecipe.tsx",
     "apps/web/lib/draft-handoff.test.ts", "apps/web/lib/draft-handoff.ts",
-    "apps/web/lib/mcp/server.ts", "docs/mcp-recipe-draft-handoff.md",
+    "apps/web/lib/mcp/server.ts", "docs/developer/mcp-recipe-draft-handoff.md",
     "packages/i18n/locales/en/default.json",
     "packages/recipe-agent/src/mcp-guidance.ts",
   ]), false);

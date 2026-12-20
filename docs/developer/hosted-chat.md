@@ -1,0 +1,84 @@
+# Hosted chat
+
+Hosted chat is the Chat screen on web and mobile. MeadTools calls the model, runs the tools and charges chat credits. [Chat and MCP](assistant.md) covers the tool layer it shares with MCP. This page covers what’s specific to hosted chat: access, limits, storage and billing.
+
+## Who can use it
+
+`apps/web/lib/db/chat-access.ts` decides. A user can chat when:
+
+- chat is configured: `CHATBOT_ENABLED=true` and `OPENAI_API_KEY` set
+- the account is active and has no payment restriction
+- one of these is true: the user has Premium, an admin granted them access, or the admin rollout mode is `all_active_users` instead of the default `beta_allowlist`
+
+Having access doesn’t give anyone credits. Paid Premium includes 1,000 credits a month. Manual Premium grants change access only (see [Premium and billing](premium.md)). Admins can also grant credits, and users can buy packs if purchases are on.
+
+## Limits on a turn
+
+Defaults are in `apps/web/lib/ai/chat-config.ts`. Each can be overridden with an env var (`CHATBOT_MAX_TOOL_CALLS`, `CHATBOT_MAX_PROVIDER_CALLS`, `CHATBOT_MAX_OUTPUT_TOKENS`, `CHATBOT_MAX_TOTAL_OUTPUT_TOKENS`, `CHATBOT_MAX_TOTAL_PROVIDER_TOKENS`, `CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS`), but overrides are clamped to safe ranges.
+
+| Limit | Default |
+| --- | --- |
+| Model | `gpt-5.6-luna` (`CHATBOT_OPENAI_MODEL`), medium reasoning (`CHATBOT_REASONING_EFFORT`) |
+| Tool calls per turn | 12 |
+| Model calls per turn | 14 |
+| Output tokens per call / per turn | 4,000 / 8,000 |
+| Total model tokens per turn | 100,000 |
+| Model input | 160,000 characters |
+
+MeadTools saves the conversation in its own database and sends `store: false` to the OpenAI Responses API. The provider adapter in `apps/web/lib/ai/openai.ts` surfaces failed completions without automatically retrying them.
+
+Changing the model needs a matching pricing row in `credit_pricing_versions` and an evaluation run. Evaluations against a real model cost money, so get approval first.
+
+## Conversations
+
+Limits are in `packages/chat-domain/src/index.ts`:
+
+- A conversation holds up to 500 messages or 1 MiB of text.
+- The server loads up to 32 messages for model history.
+- A conversation expires 90 days after its last turn. The daily cron deletes it.
+- One turn at a time per conversation. A second tab is rejected before any credits are reserved.
+- The client sends only the new message and an ID. The server loads the history itself, so a client can’t rewrite it, and a retried message ID isn’t processed twice.
+
+Tables: `chat_conversations` (the thread), `chat_messages` (visible text only, never prompts, hidden reasoning or raw tool data), `chat_drafts` (recipe drafts), `chat_generations` (usage per answer) and `chat_message_contexts` (which recipe or brew was attached). Deleting a conversation deletes all of these, but not the billing records.
+
+Two things the model can never do alone:
+
+- **Save a recipe.** A draft stays a draft until the user names and saves it in the normal recipe flow.
+- **Add a brew entry.** The model can propose one for a brew it read in the same turn. The user sees the exact entry and confirms it, and the normal ownership-checked route saves it.
+
+## Credits
+
+1,000 credits = US$1. Balances come from `credit_ledger_entries`, an append-only table: a database trigger blocks updates and deletes. Every purchase, grant, hold, charge and refund is its own entry with an idempotency key, and the balance is their sum. The math is in `@meadtools/credit-accounting`.
+
+A turn works like a card hold:
+
+1. **Hold.** Before calling the model, reserve 67 credits (`CHAT_TURN_PREAUTHORIZATION_CREDITS`). If the balance can’t cover it, the turn fails before anything is spent. The UI warns below 100.
+2. **Run.** After each model call, the token usage is checkpointed.
+3. **Settle.** Price the actual tokens with the pricing version and fee policy chosen at the start, charge that and release the rest of the hold. Every model-backed turn costs at least one credit. Answers that don’t need the model, like refusing an off-topic question, cost nothing.
+
+The hold is capped, so an expensive turn can leave a negative balance. The next turn is then blocked until the user tops up.
+
+If a request dies partway, the five-minute `reconcile-chat-reservations` cron settles it from the checkpoints, or releases the hold if the model was never called. If it can’t tell whether a call happened, it keeps the hold for up to 24 hours, then settles what was checkpointed. MeadTools absorbs any cost it couldn’t measure.
+
+## Buying credits
+
+Credit packs (5,000 for $5, 10,000 for $10, 25,000 for $25) use Stripe Checkout. Purchases require hosted chat access, a configured chatbot, `CHAT_CREDIT_PURCHASES_ENABLED=true` and `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are set. Production uses the catalog prices in `STRIPE_CREDIT_PRICE_STARTER`, `_STANDARD` and `_RESERVE`.
+
+The browser sends only a pack ID. Credits are added only by the webhook (`apps/web/app/api/webhooks/stripe/`) after it verifies the signature and the paid session. The success redirect adds nothing. Refunds are reversed automatically when the math is clear. Disputes and anything unclear open a review case that blocks chat spending until an admin resolves it in **Admin → Chat access**.
+
+## Usage records
+
+`chatbot_usage_events` records each turn’s model, status, token counts, provider request IDs and timing. **Admin → Chat** reports usage and cost from these. Logs record IDs and token counts, never prompts, transcripts or keys.
+
+Usage events and billing records aren’t deleted automatically yet. Only conversations expire.
+
+## Tests
+
+```sh
+npm run test:chat-domain
+npm run test:credit-accounting
+npm run test:recipe-agent
+npm test --workspace @meadtools/web
+```
+
+These use no real model. A problem found during a real-model evaluation needs a deterministic regression test before it counts as fixed. The scenario prompts for real-model evaluations are in [docs/archive/qa/](../archive/qa/).

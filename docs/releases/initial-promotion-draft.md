@@ -70,7 +70,7 @@ section from public notes unless the final reviewed diff changes that.
   controls before mentioning them.
 - Confirm `main` note and release gate checks are required and tested, or use
   the explicitly reviewed initial-promotion path documented in
-  `docs/monthly-release-gate.md`. Record exact head/base SHAs and Mobile
+  `docs/maintainer/monthly-release-gate.md`. Record exact head/base SHAs and Mobile
   run/skip in the promotion PR.
 - Draft the dated site entry and matching GitHub Release only after the real
   production date is known. The production cron will compose one combined

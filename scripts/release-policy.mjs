@@ -12,8 +12,8 @@ export const policyPaths = new Set([
   "scripts/release-policy.mjs",
   "scripts/release-policy.test.mjs",
   "scripts/quality-impact.test.mjs",
-  "docs/monthly-release-gate.md",
-  "docs/monthly-release-notes.md",
+  "docs/maintainer/monthly-release-gate.md",
+  "docs/maintainer/monthly-release-notes.md",
   "docs/releases/monthly-record-template.md",
 ]);
 

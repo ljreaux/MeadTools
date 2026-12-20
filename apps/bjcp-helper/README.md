@@ -35,7 +35,7 @@ The classification rules and original helper summaries are based on the **BJCP 2
 
 Run these commands from the monorepo root. Use Node.js 22.12 or newer.
 Run `npm run typecheck --workspace @meadtools/bjcp-helper` for the standalone typecheck.
-See [migration and deployment](../../docs/bjcp-helper-migration.md) for provenance, hosting, and cutover status.
+See [BJCP helper](../../docs/developer/bjcp.md) for how it works and [Running the services](../../docs/maintainer/operations.md) for hosting.
 
 ```bash
 npm ci --legacy-peer-deps
@@ -49,15 +49,12 @@ The classification and entry generation are independent of React in `src/lib/mea
 
 ## Ingredient API rollout
 
-The shared classifier and versioned catalog are implemented in [MeadTools PR #621](https://github.com/ljreaux/MeadTools/pull/621), following [MeadTools #620](https://github.com/ljreaux/MeadTools/issues/620). Release this helper after that backend release. The client expects a `category2026` field and uses the bundled fallback until a compatible API is available.
+The 2026 form uses `category2026` from the shared ingredient catalog. The 2015 wizard consumes `category`. Verify the bundled fallback and retry with an incompatible or unavailable backend.
 
-The deployed helper origin is `https://bjcp-mead-style-helper.netlify.app`.
+The web app links to [style-help.meadtools.com](https://style-help.meadtools.com). Verify the actual deployed origin before changing the chat allowlist.
 The production API defaults to `https://meadtools.com`; use
-`VITE_MEADTOOLS_API_URL` to override it at build time. Before enabling hosted
-chat, the MeadTools operator must configure the exact helper origin, backend
-credentials and quotas, apply the backend migrations, and enable the database
-chat switch. Setting environment variables alone does not enable chat. See the
-[MeadTools rollout checklist](https://github.com/ljreaux/MeadTools/blob/preview/docs/bjcp-rollout.md).
+`VITE_MEADTOOLS_API_URL` to override it at build time. Helper chat is configured on the MeadTools backend, not here. See
+[configuration](../../docs/developer/bjcp.md#configuration).
 
 To use an existing local MeadTools server, start this helper with `VITE_MEADTOOLS_API_URL=http://localhost:3000 npm run dev --workspace @meadtools/bjcp-helper --`. The default is `https://meadtools.com`. Shared catalogs are validated before use, cached for 15 minutes, and do not refresh on window focus. Selection names are matched without case differences so catalog label capitalization cannot add duplicate selections.
 
@@ -100,7 +97,7 @@ public API base URL; no provider key belongs in a `VITE_` variable.
   clickable; raw HTML and embedded images are disabled.
 - The regular 2026 form and 2015 legacy tab remain available during chat failures.
 
-The integration contract belongs to MeadTools:
-[`docs/bjcp-classification.md`](https://github.com/ljreaux/MeadTools/blob/preview/docs/bjcp-classification.md).
+The server API is described in
+[BJCP helper](../../docs/developer/bjcp.md#server-api).
 Paid live checks require separate approval; normal automated tests use fake
 responses and never call a model provider.

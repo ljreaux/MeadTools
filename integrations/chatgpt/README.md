@@ -1,44 +1,15 @@
 # ChatGPT submission candidate
 
-`meadtools/` is draft Agent Plugins 1.0 source for issue #475. It has not been
-uploaded or approved. It references the existing production MCP endpoint and
-does not deploy application code. Larry confirmed December 2026 deployment and
-marketplace submission after that release and production verification; see
-[marketplace readiness](../../docs/mcp-marketplace-readiness.md).
+The `meadtools/` directory holds the ChatGPT plugin source. It points at the production MCP endpoint. Packaging is independent of deploying the service.
 
-Publisher: Larry Reaux, individual (confirmed November 7). Larry completed OpenAI
-verification and the organization's settings visibly show Verified. The publishing
-portal is accessible; final project/residency selection, domain verification and
-draft-specific checks remain pending. Larry selected all store-supported
-countries; `publication.countries: []` explicitly removes package country
-restrictions. This does not override a store's regional availability or policies.
-Optional dark icons/colors are not required; no separate variants are selected.
+The [December 13 submission record](../../docs/archive/mcp/mcp-marketplace-readiness.md#e-openai-submission) documents the 0.1.0 upload, tool scan and review status at submission. Check the publisher portal before describing present availability. The [recording log](../recording-run-sheet.md#8-production-submission-recording--december-13-2026) covers five positive and three negative cases.
 
-The listing deliberately describes the established tool surface, without
-depending on #509's public community discovery. The live tool scan will import
-the actual deployed inventory; freeze and verify the production candidate before
-review. Existing paid-account access is a prerequisite, not an in-plugin sale.
-The MCP tools neither start checkout nor offer purchases. Larry confirmed
-existing-account access only, without subscription sales, upgrade prompts or
-checkout in the chatbot; the draft declares `commerce: false` with this explanation.
+## Before the next submission
 
-## Incomplete items
-
-- A recorded, reviewer-accessible walkthrough URL. The script is in
-  [submission materials](../../docs/mcp-marketplace-submission-materials.md).
-- Deployment of the owner-approved additive MCP wording in
-  [`privacy-policy.html`](../../apps/web/public/privacy-policy.html#mcp).
-  It describes the current absence of an automatic deletion schedule; it does
-  not invent a retention deadline. Larry approved it November 7; set the notice's
-  revision date to its actual publication date during release review.
-- Verified publisher setup and inspection of imported country/commerce settings.
-- Dedicated post-launch reviewer account, sample data, production client case
-  runs, domain verification and portal scans. Credentials belong only in secure
-  portal fields and must never enter this directory or an archive.
-
-All eight manifest cases are **Not run in the submitted client/version**.
-Deterministic calculator and draft execution checks are separate evidence.
-Do not call this source or an archive built from it submission-ready.
+- Verify the reviewer can open the HTTPS recording in `review.demo_recording_url`. Compare it with the current cases and authorized tools.
+- Compare the published [privacy notice](../../apps/web/public/privacy-policy.html#mcp) with the [deletion procedure](../../docs/maintainer/data-deletion.md).
+- Confirm the publisher, countries, domain challenge and commerce settings. The existing-account workflow offers no purchases through the plugin.
+- Recheck OAuth with and without account-read consent. Review [tool discovery](../../docs/archive/mcp/mcp-calculators.md#verify-tool-discovery) and test cases against the exact package under review. Keep reviewer credentials in secure portal fields.
 
 ## Completed assets and downloadable drafts
 
@@ -59,16 +30,17 @@ npm run mcp:package --workspace @meadtools/web
 Output goes to the ignored `release-drafts/mcp-marketplaces/` directory:
 
 - `meadtools-chatgpt-0.1.0-draft.zip`: the upload-shaped package with only
-  `plugin.json`, `mcp.json`, and the two referenced icon files at the proper paths.
+  `plugin.json`, `mcp.json`, the two icons and the brewing skill with its agent metadata.
+- `meadtools-chatgpt-0.1.1-workspace-test.zip`: separate workspace test package.
 - `meadtools-claude-preparation-draft.zip`: listing worksheet, original-brand
   icon, review materials and draft cases. This is a convenient preparation kit,
   not a file Claude requires for its remote-connector submission.
 - `inventory.json`: archive entry lists, sizes, SHA-256 checksums and known gaps.
 
-For official submission preparation, build with `--no-public` and use the
+For official submission preparation, run `npm run mcp:package --workspace @meadtools/web -- --no-public` and use the
 `-draft.zip`, which retains review/publication metadata and complete production
 OAuth configuration. Private app bindings and private account tests are not
-submission validation. See the [submission diagnosis](../../docs/mcp-plugin-distribution.md#official-chatgpt-submission-diagnosis--december-11)
+submission validation. See the [submission diagnosis](../../docs/archive/mcp/mcp-plugin-distribution.md#official-chatgpt-submission-diagnosis--december-11)
 for the confirmed missing-OAuth-fields defect and the limits of the earlier
 private-plugin workaround.
 
@@ -81,8 +53,8 @@ installs, sign-in, tool discovery and invocation work. Exact builds/package
 hashes were not supplied. The Claude copy is a real
 plugin archive, distinct from the earlier reviewer preparation kit. Its extracted
 contents pass Anthropic's local validator. Installation and OAuth/tool invocation
-are separate checks; public-submission portal validation remains pending.
-See [distribution options](../../docs/mcp-plugin-distribution.md).
+are separate checks; the dated submission record covers the reviewed upload.
+See [distribution options](../../docs/archive/mcp/mcp-plugin-distribution.md).
 
 The builder validates image dimensions/type/size and listing/case limits, uses
 explicit file inventories, builds fresh archives, checks ZIP integrity and

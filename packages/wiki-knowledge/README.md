@@ -27,11 +27,7 @@ Refresh when pages are added, renamed, removed, or substantially change subject:
 6. Update catalog expectations and run `npm run test:wiki-knowledge` and
    `npm run test:recipe-agent` from the repository root.
 
-The December 19, 2026 review includes 131 live pages: the existing catalog with
-current paths, the priming guide, the historical introduction, and its 57 linked
-recipe/book pages. The unavailable competition, barrels, and fruit guides were
-removed. Several links in the wiki itself still point to unavailable pages;
-those are not search candidates.
+The catalog’s `generated` date and `crawl_scope` record when it was last reviewed and what that review covered. Pages that have been removed from the wiki are left out, even where other wiki pages still link to them, so they never become search results.
 
 Catalog edits take effect after the consuming application is rebuilt and
 deployed. Article content changes are read on the next page fetch.
