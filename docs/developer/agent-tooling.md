@@ -1,13 +1,14 @@
-# Optional agent tooling
+# AI agent tooling
 
 If you work on MeadTools with an AI coding agent, these skills, plugins and MCP
 servers have proved useful. None is required: the repository rules live in
-[`AGENTS.md`](../AGENTS.md), and work must not depend on any of these being
+[`AGENTS.md`](../../AGENTS.md), and work must not depend on any of these being
 installed.
 
-Install them in your own agent configuration. Their local files (`.agents/`,
-`skills-lock.json`, `.claude/`, `.codex/`, `.mcp.json`) are Git-ignored; never
-commit them or any credentials or project IDs they contain.
+Install optional tools in your own agent configuration. Keep credentials,
+local server settings and workspace identifiers out of Git. The repository
+explicitly tracks the [monthly release skill](../../.agents/skills/meadtools-monthly-release/SKILL.md).
+Check the [ignore rules](../../.gitignore) before adding new configuration.
 
 ## Skills
 
@@ -30,13 +31,11 @@ commit them or any credentials or project IDs they contain.
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | `next-devtools-mcp` (`npx -y next-devtools-mcp`) | Inspecting the running Next.js dev server for `apps/web`                                                                       |
 | Supabase MCP (`https://mcp.supabase.com/mcp`)    | Inspecting a Supabase project you have access to. Scope it to one project and prefer read-only mode, especially for production |
-| MeadTools MCP (this repository)                  | Testing MeadTools' own MCP tools from an AI client; see [`mcp-client-testing-plan.md`](mcp-client-testing-plan.md)             |
+| MeadTools MCP (this repository)                  | Testing MeadTools’ own MCP tools from an AI client. See [Chat and MCP](assistant.md#mcp-permissions-and-limits).             |
 
 ## Maintainer-only tooling
 
-Larry keeps a local `meadtools-monthly-release` skill for release checkpoints.
-Everything it relies on is documented in the `docs/monthly-release-*.md` files,
-so contributors do not need it.
+The tracked release skill follows the [monthly release gate](../maintainer/monthly-release-gate.md) and [docs review](../maintainer/release-review.md). You can follow those pages by hand without the skill.
 
 ## Keeping this list current
 

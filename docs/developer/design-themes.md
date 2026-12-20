@@ -74,7 +74,7 @@ headers wrap in normal document flow on mobile and remain positioned on desktop.
    without `@layer`: Turbopack processes them separately with Tailwind v3.
 3. Register the id in `lib/design-themes.ts` and add its English label under
    `accountPage.designTheme` in `packages/i18n/locales/en/default.json`.
-   Weblate supplies German separately; follow [the translation workflow](translation-workflow.md).
+   Weblate supplies German separately; follow [the translation workflow](../maintainer/translation-workflow.md).
 4. Expose any new fonts through `next/font` variables in `app/layout.tsx` with
    `preload: false` for additional theme fonts.
 5. Run the theme contract tests, and compare both modes with Classic at narrow
