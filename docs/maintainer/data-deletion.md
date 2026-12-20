@@ -1,25 +1,31 @@
-# MCP data deletion requests — operator runbook
+# Delete a user’s data
 
-The MCP section of the privacy policy (approved November 7, 2026; publishes with
-the December 2026 release) promises that verified requests to delete an account
-or its MCP records are completed **within 30 days**, except information kept for
-legal obligations, disputes or abuse prevention. This manual procedure covers
-the MCP portion of a verified request. Larry Reaux performs it with reviewed
-SQL against production.
+The [privacy policy](../../apps/web/public/privacy-policy.html#mcp) promises that a verified request to delete an account, or its MCP connection data, is completed **within 30 days**. The only exceptions are records kept for legal obligations, disputes or abuse prevention.
 
-## 1. Receive and verify
+## Point users to self-service first
 
-1. Requests arrive at contact@meadtools.com or the contact page. Record the date
-   received; the 30-day clock starts when the request is verified.
-2. Verify the requester controls the account: reply to the account's email
-   address and require confirmation from that mailbox. Do not act on a request
-   from a different address.
-3. Clarify the scope: MCP records only, or the whole account. For the latter,
-   see [Whole-account requests](#whole-account-requests).
-4. Ask whether any legal hold or open abuse investigation applies. If so, keep
-   only what that requires and note why.
+Users can delete their own account from **Account → Delete account** on the web or in the app. They confirm with a one-time emailed link that’s good for 30 minutes. In one transaction, deletion:
 
-## 2. What is deleted
+- removes their brews, readings, devices, inventory, equipment, ratings, private recipes and chat conversations
+- removes their MCP connections, tokens and usage records
+- removes their Ko-fi link and Apple sign-in
+- revokes their Premium and cancels any Stripe subscription. If Stripe can’t cancel it, nothing is deleted and the link still works.
+- turns the user row into an anonymized stub (`deleted-<id>@deleted.invalid`, `deleted_at` set). Every authenticated route then answers 401 for that account.
+
+They can choose to keep their public recipes. Those stay up, under the anonymized account. Comments that have replies are kept as well. Admin accounts can’t delete themselves. The code is in `apps/web/lib/account-deletion/`.
+
+Billing and credit ledger records are kept, because they’re financial records.
+
+Use the manual steps below only when someone can’t use self-service, for example they’ve lost access to their email, or when they want only their MCP connection data removed.
+
+## 1. Verify the request
+
+1. Requests come through the [account deletion page](../../apps/web/app/[locale]/account-deletion/page.tsx), the contact form or email. Note the date. The 30 days start once the request is verified.
+2. Reply to the account’s email address and wait for confirmation from that mailbox. Don’t act on a request from any other address.
+3. Confirm the scope: MCP connection data only, or the whole account. For the whole account, see [Whole-account requests](#whole-account-requests-by-hand).
+4. Check for a legal hold or an open abuse case. If there is one, keep only what it needs and note why.
+
+## 2. What gets deleted
 
 Rows keyed to the account in these tables:
 
@@ -89,43 +95,14 @@ If a check fails, run `ROLLBACK;` and investigate.
 
 ## 4. Close out
 
-1. Reply to the requester confirming completion and the date, and mention the
-   connected AI service's own controls.
+1. Confirm to the requester that it’s done and on what date, and point them to the AI service’s own privacy controls.
 2. Keep a minimal log outside the repository: request date, verification date,
    completion date, scope, and any retained category with its reason. Do not
    record tokens or the deleted data.
 3. If the 30-day window cannot be met, tell the requester before it expires.
 
-Local check (November 7, 2026): the six deletes ran against the local
-development database for the synthetic review account
-(`mcp-owned-review-demo@meadtools.test`) inside a transaction. Before: 1
-session, 1 code, 19 usage rows and 1 rate bucket. Inside the transaction every
-table reached 0 with no foreign-key errors; the transaction was then rolled
-back and all rows were restored. No production data was touched.
+## Whole-account requests by hand
 
-Disposable database check (November 26, 2026): the current SQL rejected a
-mismatched account ID and email, removed all seven record types for the verified
-account, and preserved another account's records. A dependent session record
-was also removed through the test fixture's foreign key cascade.
+If someone can’t delete their own account, verify them as in step 1, then run the same purge the self-service flow uses (`purgeAccountData` in `apps/web/lib/account-deletion/purge.ts`) through a reviewed script against production. Don’t write ad-hoc SQL for the whole account, because the purge order matters. Afterward, check that the account’s sign-in returns 401, and confirm completion only for what was actually removed.
 
-## Whole-account requests
-
-The current [admin deletion helper](../apps/web/lib/db/users.ts) deactivates
-the MeadTools account and queues removal of its images. The MCP SQL above
-erases the covered MCP records. A complete account erasure also requires a
-separate, reviewed account-level procedure. Account for:
-
-- Password and Google sign-in records, existing app and browser sessions, and
-  hydrometer credentials. The shared auth verifier still accepts some
-  credentials for inactive accounts, so verify that protected routes deny
-  access as part of closing the request.
-- Saved and public recipes, brews, images, device readings, comments, ratings,
-  inventory and equipment, and hosted chat conversations and drafts.
-- Billing and prompt-credit records, including records linked indirectly to the
-  account. Document any specific legal or other approved retention exceptions.
-- Object storage, monitoring providers, support messages, and backup copies
-  that may retain associated data.
-
-Use the [database ERD](./database/README.md) to review dependencies. Track the
-request as in progress until the account-level work and applicable provider
-checks are complete. Confirm completion only for the scope actually fulfilled.
+Copies held by connected AI services, monitoring providers and backups are outside this purge. Tell the requester about the AI services, and backups age out under the normal schedule.
