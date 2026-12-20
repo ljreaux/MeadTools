@@ -44,6 +44,7 @@ import { BrewContainers, useRefreshBrewContainers } from "@/brews/brew-container
 import { Pressable } from "@/components/pressable";
 import { RecipeSnapshotStatus } from "@/components/recipe-snapshot-status";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useBrewReminders, useCancelBrewRemindersWhen } from "@/reminders/use-brew-reminders";
 import { DevOutboxPanel } from "@/outbox/dev-outbox-panel";
 import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { effectiveStage, hasPendingStageChange, stageContextFor } from "@/outbox/stage-change";
@@ -233,6 +234,13 @@ export default function BrewScreen() {
       </Pressable>
     );
   }
+
+  const brewGone = apiError?.status === 404 && !isMissingUserError(apiError);
+  const finished =
+    currentStage === "COMPLETE" || brewQuery.data?.stage === "COMPLETE" || Boolean(brewQuery.data?.end_date);
+  // A finished or deleted brew has nothing left to remind anyone about.
+  useCancelBrewRemindersWhen(id ?? "", Boolean(id) && (brewGone || (finished && !hideStaleBrew)));
+  const reminderCount = useBrewReminders(id ?? "").data?.length ?? 0;
 
   if (!brew || !overview) {
     const status = apiError?.status ?? null;
@@ -444,6 +452,15 @@ export default function BrewScreen() {
           label={t("mobileBrews.quick.readings")}
           onPress={() => router.push({ pathname: "/hydrometer-readings", params: { brewId: brew.id } })}
         />
+        {!completed || reminderCount > 0 ? (
+          <BrewQuickAction
+            icon={{ ios: "bell", android: "notifications" }}
+            label={reminderCount > 0
+              ? t("mobileReminders.actionCount", { count: reminderCount })
+              : t("mobileReminders.action")}
+            onPress={() => router.push({ pathname: "/brew-reminders", params: { brewId: brew.id, name } })}
+          />
+        ) : null}
         {canLog ? (
           <BrewQuickAction
             icon={{ ios: "checklist", android: "checklist" }}
@@ -578,4 +595,10 @@ const separatorStyles = StyleSheet.create({ timeline: { height: spacing.sm } });
 // A stable component type, so separators are not remounted on every render.
 function TimelineSeparator() {
   return <View style={separatorStyles.timeline} />;
+}
+
+/** The server's 404 for a signed-in account that no longer exists. */
+function isMissingUserError(error: MeadToolsApiError) {
+  const body = error.body;
+  return body !== null && typeof body === "object" && "error" in body && body.error === "User not found";
 }

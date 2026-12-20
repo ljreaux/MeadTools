@@ -2505,6 +2505,41 @@
       "planned": "Planned additions"
     }
   },
+  "mobileReminders": {
+    "title": "Reminders",
+    "action": "Reminders",
+    "actionCount_one": "Reminders ({{count}})",
+    "actionCount_other": "Reminders ({{count}})",
+    "deviceOnly": "Reminders are kept on this device and notify you here, even without a connection. They don't appear on your other devices.",
+    "permissionDenied": "Notifications are off for MeadTools, so reminders can't alert you. Turn them on in Settings.",
+    "openSettings": "Open Settings",
+    "finished": "This brew is finished, so it has no reminders.",
+    "addHeading": "Add a reminder",
+    "editHeading": "Edit reminder",
+    "whenLabel": "When",
+    "noteLabel": "Note",
+    "notePlaceholder": "For example, rack to secondary",
+    "save": "Save reminder",
+    "saveChanges": "Save changes",
+    "cancelEdit": "Cancel editing",
+    "upcoming": "Upcoming",
+    "none": "No reminders yet.",
+    "noNote": "No note",
+    "edit": "Edit",
+    "editA11y": "Edit the reminder for {{when}}",
+    "delete": "Delete",
+    "deleteA11y": "Delete the reminder for {{when}}",
+    "deleteTitle": "Delete this reminder?",
+    "fallbackBody": "Time to check on this brew.",
+    "channelName": "Brew reminders",
+    "errors": {
+      "invalidDate": "Choose a date and time.",
+      "past": "Choose a time in the future.",
+      "noteTooLong": "Keep the note to 200 characters.",
+      "denied": "Turn on notifications for MeadTools to save reminders.",
+      "failed": "The reminder couldn't be saved. Try again."
+    }
+  },
   "mobileInventory": {
     "premium": "Inventory is available with Premium.",
     "archive": "Archive stock",

@@ -12,13 +12,21 @@ When you’re back online, check the timeline for **Synced**. If the entry is mi
 
 | Open | What you can do |
 | --- | --- |
-| Brews | [Log gravity offline](offline.md), review the timeline or [record bottling](packaging.md). Premium members can scan a brew label in the app. |
+| Brews | [Log gravity offline](offline.md), review the timeline, [set a reminder](#set-a-reminder) or [record bottling](packaging.md). Premium members can scan a brew label in the app. |
 | Recipes | Find a public or saved recipe, build a new one or [print your own recipe](scaling.md). |
 | Tools | Use a [calculator](calculators.md) or check [hydrometer readings](hydrometers.md). |
 | Inventory | Check quantities, [costs](costs.md) and available equipment. |
 | Chat | Ask the [recipe assistant](assistant.md) a question or reopen a conversation. |
 
 On a wide tablet you may see the list and the selected item side by side. Tap another row to switch batches. In a narrower window, go back to the list first.
+
+## Set a reminder
+
+Open a batch and tap **Reminders**. Pick a day and time, add a short note such as "Rack to secondary," then tap **Save reminder**. The first time, allow notifications when your phone asks. The reminder starts at 9:00 the next morning; change the date for a later check.
+
+Reminders are kept on the phone where you set them, so they go off without a connection but don't appear on your other devices. Tap the notification to open the batch. Edit or delete a reminder from the same screen. MeadTools removes a batch's reminders when you complete or delete the batch, and removes all of them when you sign out.
+
+On Android, a reminder can arrive a minute or two after the time you picked.
 
 ## When to use the web
 

@@ -32,6 +32,8 @@ import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-ou
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
+import { cancelBrewReminders } from "@/reminders/brew-reminders";
+import { useReminderAccount } from "@/reminders/use-brew-reminders";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
 type SaveFailure = "offline" | "session" | "notFound" | "failed";
@@ -78,6 +80,7 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
   const inFlight = useRef(false);
 
   const outbox = useBrewEntryOutbox();
+  const reminderAccount = useReminderAccount();
   const outboxState = brewDeleteOutboxState(useBrewEntryOutboxRecords(brewId));
   const [deleteFailure, setDeleteFailure] = useState<SaveFailure | null>(null);
   const remove = useMutation({ mutationFn: () => apiClient.deleteBrew(brewId) });
@@ -135,6 +138,7 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
     setDeleteFailure(null);
     try {
       await remove.mutateAsync();
+      if (reminderAccount) await cancelBrewReminders(reminderAccount, brewId).catch(() => undefined);
       // Entries that never reached the server would only fail against a deleted brew.
       for (const id of outboxState.unsentIds) await outbox?.discard(id).catch(() => false);
       await queryClient.invalidateQueries({ queryKey: ["brews", session?.id] });
