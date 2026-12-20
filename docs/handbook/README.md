@@ -19,7 +19,7 @@ Open `audit.html` locally. Check each guide against the linked code and tests. U
 
 ## Hosting
 
-The separate Vercel project `meadtools-docs` connects to this GitHub repository. Branch pushes (including `preview`) and pull requests get preview deployments. Only `main` publishes to [docs.meadtools.com](https://docs.meadtools.com/). Keep the production branch set to `main` and leave the web app’s deployment settings alone.
+The separate Vercel project `meadtools-docs` connects to this GitHub repository. Branch pushes (including `preview`) and pull requests get preview deployments. The build rejects production deployments without a `main` Git ref. Only `main` publishes to [docs.meadtools.com](https://docs.meadtools.com/). Keep the production branch set to `main` and leave the web app’s deployment settings alone.
 
 | Vercel setting | Value |
 | --- | --- |

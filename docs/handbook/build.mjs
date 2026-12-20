@@ -33,6 +33,9 @@ const png = (path) =>
 const [mode, baseRef, headRef] = process.argv.slice(2);
 if (mode === "--review" && (!baseRef || !headRef))
   throw Error("Usage: npm run docs:review -- BASE HEAD");
+// A new Vercel project can treat its first Git push as production.
+if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_GIT_COMMIT_REF !== "main")
+  throw Error("Only main can publish MeadTools Docs to production.");
 validateCatalog();
 for (const page of sources) {
   page.title ??= read(page.source).match(/^# (.+)$/m)?.[1];

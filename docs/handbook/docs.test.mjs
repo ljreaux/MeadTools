@@ -312,3 +312,13 @@ test("the static site ships its sharing assets and excludes previews from indexi
     rule.headers.some(header => header.key === "X-Robots-Tag" && header.value === "noindex")
   ));
 });
+
+test("a feature branch cannot bootstrap production", () => {
+  assert.throws(
+    () => execFileSync(process.execPath, ["docs/handbook/build.mjs", "--check"], {
+      env: { ...process.env, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "docs-overhaul" },
+      stdio: "pipe",
+    }),
+    /Only main can publish/,
+  );
+});
