@@ -20,6 +20,12 @@
     "sharp": "0.35.5"
   },
   "scripts": {
+    "docs:build": "node docs/handbook/build.mjs",
+    "docs:audit": "npm run docs:build && node docs/handbook/audit.mjs --write",
+    "docs:dev": "node docs/handbook/watch.mjs",
+    "docs:index": "node docs/handbook/build.mjs --index",
+    "docs:review": "node docs/handbook/build.mjs --review",
+    "docs:check": "node --check docs/handbook/reader.js && node docs/handbook/build.mjs --check && node --test docs/handbook/*.test.mjs",
     "release-notes:check": "node scripts/check-release-note-entries.mjs",
     "release:drafts": "node scripts/prepare-release-artifacts.mjs",
     "dev": "npm run dev:web",

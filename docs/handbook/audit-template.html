@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Review MeadTools Docs</title>
+  <style>
+    /* tokens */
+    body {
+      margin: auto;
+      max-width: 62rem;
+      padding: 1rem;
+      background: color-mix(in srgb, var(--mt-color-brand-cream) 24%, white);
+      color: var(--mt-color-brand-ink);
+      font: 1rem/1.55 system-ui;
+    }
+    h1,
+    h2 {
+      font-family: Georgia, serif;
+    }
+    h1 {
+      margin-bottom: 0;
+    }
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      background: inherit;
+      position: sticky;
+      top: 0;
+      padding: 0.7rem 0;
+      border-bottom: 3px solid var(--mt-color-brand-honey);
+      align-items: center;
+    }
+    article {
+      padding: 1rem 0;
+      border-bottom: 1px solid #8886;
+      overflow-wrap: anywhere;
+    }
+    select,
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #887652;
+      border-radius: 0.4rem;
+      padding: 0.45rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: var(--mt-color-brand-honey);
+      cursor: pointer;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 0.2em;
+    }
+    strong {
+      display: block;
+      font-size: 1.12rem;
+    }
+    article p {
+      margin: 0.25rem 0 0.85rem;
+      font-size: 0.9rem;
+    }
+    input {
+      width: min(100%, 32rem);
+      margin-top: 0.35rem;
+    }
+  </style>
+  <h1>Review MeadTools Docs</h1>
+  <p>
+    Compare the page, its editable source and the implementation. Record a test
+    or a correction. Check historical records for context and misplaced
+    guidance. Preserve the original findings.
+  </p>
+  <p id="notice">
+    Notes stay in this browser. Export before refreshing the audit or switching
+    browsers. Recheck decisions after edits. This list does not sign off a
+    release.
+  </p>
+  <div>
+    <select id="scope" aria-label="Collection">
+      <option value="">All collections</option>
+    </select>
+    <select id="state" aria-label="Show status">
+      <option value="">All statuses</option>
+    </select>
+    <button id="save">Export Markdown</button><output></output>
+  </div>
+  <main></main>
+  <script>
+    const rows = "REVIEW_ROWS";
+    const $ = (s) => document.querySelector(s);
+    const statuses = ["To review", "Reviewed", "Revise", "Check live"];
+    const sections = [...new Set(rows.map((r) => r.section))];
+    for (const section of sections) $("#scope").add(new Option(section));
+    for (const state of statuses) $("#state").add(new Option(state));
+    const key = "meadtools-docs-audit-v1";
+    let notes = {};
+    function warn() {
+      $("#notice").textContent =
+        "Local storage unavailable. Export before closing this tab.";
+    }
+    try {
+      notes = JSON.parse(localStorage.getItem(key) || "{}");
+    } catch {
+      warn();
+    }
+    function el(tag, parent, text) {
+      const node = document.createElement(tag);
+      parent.append(node);
+      node.textContent = text || "";
+      return node;
+    }
+    function link(parent, label, url) {
+      const a = el("a", parent, label);
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+    function update() {
+      try {
+        localStorage.setItem(key, JSON.stringify(notes));
+      } catch {
+        warn();
+      }
+      $("output").textContent =
+        rows.filter((r) => notes[r.source]?.status === "Reviewed").length +
+        " of " +
+        rows.length +
+        " reviewed";
+    }
+    function render() {
+      const main = $("main");
+      main.replaceChildren();
+      for (const section of sections) {
+        if ($("#scope").value && $("#scope").value !== section) continue;
+        const items = rows.filter(
+          (r) =>
+            r.section === section &&
+            (!$("#state").value ||
+              $("#state").value === (notes[r.source]?.status || statuses[0])),
+        );
+        if (!items.length) continue;
+        el("h2", main, section);
+        for (const r of items) {
+          const article = el("article", main),
+            title = el("strong", article);
+          if (r.id) link(title, r.title, "index.html#" + r.id);
+          else link(title, r.title, "../../" + encodeURI(r.source));
+          const links = el("p", article);
+          if (r.id) link(links, "Source", "../../" + encodeURI(r.source));
+          for (const path of r.paths) {
+            if (links.childNodes.length) links.append(" · ");
+            link(links, path, "../../" + encodeURI(path));
+          }
+          const select = el("select", article);
+          select.setAttribute("aria-label", "Status for " + r.title);
+          for (const state of statuses) select.add(new Option(state));
+          select.value = notes[r.source]?.status || statuses[0];
+          article.append(" ");
+          const note = el("input", article);
+          note.placeholder = "Evidence or change needed";
+          note.setAttribute("aria-label", "Notes for " + r.title);
+          note.value = notes[r.source]?.note || "";
+          select.onchange = note.oninput = () => {
+            notes[r.source] = { status: select.value, note: note.value };
+            update();
+          };
+        }
+      }
+      if (!main.childNodes.length)
+        el("p", main, "No documents match these filters.");
+    }
+    $("#scope").onchange = $("#state").onchange = render;
+    $("#save").onclick = () => {
+      const text = rows
+        .map(
+          (r) =>
+            "- [" +
+            (notes[r.source]?.status === "Reviewed" ? "x" : " ") +
+            "] " +
+            r.source +
+            " — " +
+            (notes[r.source]?.status || statuses[0]) +
+            " " +
+            (notes[r.source]?.note || ""),
+        )
+        .join("\n");
+      const a = document.createElement("a");
+      a.download = "meadtools-docs-review.md";
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    render();
+    update();
+  </script>
+</html>
