@@ -1,10 +1,12 @@
 import Constants from "expo-constants";
+import * as Updates from "expo-updates";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AccountScrollScreen, AccountSummary, createAccountStyles } from "@/account/account-sections";
 import { Pressable } from "@/components/pressable";
+import { runningUpdateLabel } from "@/config/app-update";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockCard, StockLinkRow } from "@/inventory/stock-ui";
 import { useSession } from "@/providers/app-providers";
@@ -19,6 +21,7 @@ export default function AccountScreen() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
   const version = Constants.expoConfig?.version;
+  const update = runningUpdateLabel(Updates);
 
   return (
     <AccountScrollScreen queryKeys={["account-profile"]}>
@@ -49,7 +52,11 @@ export default function AccountScreen() {
         </Pressable>
       ) : null}
       {version ? (
-        <Text style={styles.version}>{t("mobileNav.version", { version })}</Text>
+        <Text style={styles.version}>
+          {update
+            ? t("mobileNav.versionWithUpdate", { version, update })
+            : t("mobileNav.version", { version })}
+        </Text>
       ) : null}
     </AccountScrollScreen>
   );

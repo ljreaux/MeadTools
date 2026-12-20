@@ -3,7 +3,7 @@
 | Service | Hosted on | Deploys from |
 | --- | --- | --- |
 | Web app and API (meadtools.com) | Vercel | `main` for production, `preview` for the preview site. Migrations run in the build (`prisma migrate deploy`). |
-| Mobile | EAS | Preview builds follow `preview`. Production builds are dispatched separately for a release that says `Mobile production build: run`. |
+| Mobile | EAS | `preview` pushes publish an over-the-air update on the `preview` channel, or start new preview builds when native code changed. Production builds or updates are dispatched separately for a release that says `Mobile production build: run`. |
 | BJCP helper (style-help.meadtools.com) | Its own Vercel project, `meadtools-style-helper`, with root `apps/bjcp-helper` (`apps/bjcp-helper/vercel.json`) | `main`. It skips builds when `scripts/app-impact.mjs bjcp-helper` finds no helper changes. Its chat settings live on the web app. See [BJCP helper](../developer/bjcp.md#configuration). |
 | Weblate (translations.meadtools.com) | Own server | See the [Weblate operations guide](../../ops/weblate/README.md) |
 

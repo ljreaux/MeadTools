@@ -41,6 +41,7 @@
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.3",
     "expo-system-ui": "~57.0.4",
+    "expo-updates": "~57.0.29",
     "i18next": "^26.3.4",
     "mdast-util-from-markdown": "~2.0.2",
     "mdast-util-gfm": "^3.1.0",

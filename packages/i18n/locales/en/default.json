@@ -2857,7 +2857,8 @@
       "inventory": "Your stock, finished meads and equipment will appear here."
     },
     "signedInAs": "Signed in as",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "versionWithUpdate": "Version {{version}} · update {{update}}"
   },
   "mobileRecipes": {
     "search": "Search recipes",

@@ -105,19 +105,63 @@ from `apps/mobile`, where `app.json`, `eas.json`, and `.eas/workflows` live.
 The EAS project must be connected to the `ljreaux/MeadTools` repository in its
 GitHub settings before branch pushes can start workflows automatically.
 
-- The [preview workflow](.eas/workflows/create-preview-builds.yml) watches the mobile app, shared packages, root npm manifests and shared TypeScript configuration. The [build gate](../../scripts/eas-preview-build-gate.mjs) checks mobile impact and translation deferral before quality checks and Android internal and iOS Simulator builds. A web-only push can skip Mobile entirely.
-- Merges into `main` do not start production builds. The production workflow is
-  dispatch-only so a web/API release can promote mobile source without releasing
-  the mobile app. For a reviewed Mobile release, run the workflow against the
-  exact merged `main` commit from `apps/mobile`:
+- The [preview workflow](.eas/workflows/create-preview-builds.yml) watches the mobile app, shared packages, root npm manifests and shared TypeScript configuration. The [build gate](../../scripts/eas-preview-build-gate.mjs) checks mobile impact and translation deferral first; a web-only push skips Mobile entirely. After the quality checks, a fingerprint job looks for an Android internal and an iOS Simulator preview build with the same native code. If one exists, the push is published to it as an over-the-air update on the `preview` channel; only a native change starts a new build. Updates don't count toward the monthly EAS build allowance.
+- Merges into `main` do not start production builds or updates. The production
+  workflow is dispatch-only so a web/API release can promote mobile source
+  without releasing the mobile app. For a reviewed Mobile release, run the
+  workflow against the exact merged `main` commit from `apps/mobile`:
 
   ```sh
   eas workflow:run .eas/workflows/create-production-builds.yml --ref <main-commit-sha>
   ```
 
-  Record the EAS run URL and verify both builds before announcing Mobile. The [monthly gate](../../docs/maintainer/monthly-release-gate.md) checks that the PR’s Mobile build decision matches the `build-mobile-production` label. Dispatch is still a separate step.
+  It builds when the native code changed and otherwise publishes an update on
+  the `production` channel, so the same approval covers both. Record the EAS
+  run URL and verify the builds or update before announcing Mobile. The
+  [monthly gate](../../docs/maintainer/monthly-release-gate.md) checks that the
+  PR’s Mobile build decision matches the `build-mobile-production` label.
+  Dispatch is still a separate step.
 - Production iOS builds require Apple Developer Program membership and signing
   credentials; preview Simulator builds do not.
+
+## Over-the-air updates
+
+`expo-updates` lets preview and production builds take JavaScript, styles and
+translations without reinstalling. Development builds always load JavaScript
+from Metro and ignore it.
+
+- **Which builds an update reaches.** `runtimeVersion` uses the `fingerprint`
+  policy: a hash of native dependencies, config plugins and native app config.
+  An update only reaches builds with the same hash, so JavaScript that needs a
+  new native module can't land on a build without it. Each store-bound
+  profile in `eas.json` has its own `channel` and `environment`; the
+  fingerprint and update jobs must use the same environment as the build, or
+  the hashes differ.
+- **What the user sees.** Nothing interrupts them. At launch the app checks
+  its channel and downloads a newer update in the background; it runs on the
+  next launch. The version line at the bottom of **Account** adds
+  `update <id>` (the last 8 characters of the update ID) when the app is
+  running a downloaded update, so testers can say exactly what they ran.
+- **Publishing by hand.** Preview updates can be published freely from
+  `apps/mobile`:
+
+  ```sh
+  EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas update --channel preview --environment preview --message "<what changed>"
+  ```
+
+  Production updates go through the dispatch-only production workflow above,
+  never by hand. `eas update:rollback` and `eas channel:pause` stop a bad
+  update.
+- **Testing an update locally.** EAS builds get their channel from `eas.json`;
+  a local build needs a temporary `updates.requestHeaders` entry of
+  `{"expo-channel-name": "preview"}` in `app.json`. Build a Release
+  configuration with the same environment as the update, for example
+  `EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas env:exec preview 'npx expo run:ios --configuration Release'`.
+  If the generated `ios` or `android` folder predates `expo-updates`, run
+  `npx expo prebuild` with the same environment first. Publish the test
+  update after the build: an app never replaces its embedded code with an
+  older update. The header is part of the fingerprint, so publish while it is
+  in place, then remove it without committing.
 
 ## Project shape
 

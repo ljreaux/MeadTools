@@ -10,6 +10,14 @@
       "com.meadtools.mobile"
     ],
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/93156f42-44cf-494a-a567-acad7184f63e",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "ios": {
       "icon": "./assets/images/icon.png",
       "supportsTablet": true,

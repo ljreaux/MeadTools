@@ -66,6 +66,12 @@ reached through links to the web.
   nutrient addition reminders from the recipe's schedule, offered when a brew
   moves to Primary (#701). A 1/3 sugar break reminder needs server push and
   waits for the hydrometer work after the first release.
+- Accounts and sign-in (#694): sign-in screen links and a clear Google
+  no-account message (#658), account creation in the app (#668), Sign in with
+  Apple on iOS (#659) and account deletion that starts in the app (#669)
+- Over-the-air updates on `preview` and `production` channels, limited to
+  builds with the same native fingerprint; `preview` pushes publish an update
+  instead of a build when native code is unchanged (#664)
 
 ## Parity areas
 

@@ -12,6 +12,9 @@ on:
       - package-lock.json
       - tsconfig.base.json
 
+# A preview build is made only when the native fingerprint changes. Otherwise
+# the push reaches testers as an over-the-air update on the preview channel,
+# which uses no build from the monthly allowance.
 jobs:
   migration_build_pause:
     name: Check preview build gate
@@ -39,10 +42,36 @@ jobs:
       - run: npm run typecheck
       - run: EXPO_NO_DOTENV=1 EAS_BUILD_PROFILE=preview npx expo install --check
 
+  fingerprint:
+    name: Fingerprint native code
+    needs: [quality]
+    type: fingerprint
+    environment: preview
+
+  get_android_build:
+    name: Find a compatible Android preview build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      wait_for_in_progress: true
+
+  get_ios_build:
+    name: Find a compatible iOS preview build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: ios
+      profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+      wait_for_in_progress: true
+
   build_android:
     name: Build Android preview
-    needs: [migration_build_pause, quality]
-    if: ${{ needs.migration_build_pause.outputs.builds_enabled == 'true' }}
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
     type: build
     params:
       platform: android
@@ -50,9 +79,29 @@ jobs:
 
   build_ios:
     name: Build iOS preview
-    needs: [migration_build_pause, quality]
-    if: ${{ needs.migration_build_pause.outputs.builds_enabled == 'true' }}
+    needs: [get_ios_build]
+    if: ${{ !needs.get_ios_build.outputs.build_id }}
     type: build
     params:
       platform: ios
       profile: preview
+
+  update_android:
+    name: Publish Android preview update
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      platform: android
+      channel: preview
+
+  update_ios:
+    name: Publish iOS preview update
+    needs: [get_ios_build]
+    if: ${{ needs.get_ios_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      platform: ios
+      channel: preview
