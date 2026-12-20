@@ -1,15 +1,17 @@
 # MeadTools Mobile
 
-Expo/React Native companion app for MeadTools. The current read-only flow lets
-you sign in, browse active brews, and inspect a brew's overview and timeline.
-Recording entries and offline synchronization remain planned slices.
+The Expo and React Native app includes recipes, brew tracking, tools,
+hydrometers, inventory and chat. New brew entries can queue offline.
+See [Mobile and offline use](../../docs/guides/mobile.md) for workflows
+and [MeadTools Docs](../../docs/README.md) for engineering guidance.
+Build availability and store release status are separate.
 
 ## Local development
 
 Install workspace dependencies from the repository root:
 
 ```sh
-npm install
+npm ci --legacy-peer-deps
 ```
 
 Start the Expo development server:
@@ -102,9 +104,7 @@ from `apps/mobile`, where `app.json`, `eas.json`, and `.eas/workflows` live.
 The EAS project must be connected to the `ljreaux/MeadTools` repository in its
 GitHub settings before branch pushes can start workflows automatically.
 
-- Merges into `preview` create an Android internal build and an unsigned iOS
-  Simulator build. English translation changes defer those builds until the
-  Weblate German follow-up reaches `preview`.
+- The [preview workflow](.eas/workflows/create-preview-builds.yml) watches the mobile app, shared packages, root npm manifests and shared TypeScript configuration. The [build gate](../../scripts/eas-preview-build-gate.mjs) checks mobile impact and translation deferral before quality checks and Android internal and iOS Simulator builds. A web-only push can skip Mobile entirely.
 - Merges into `main` do not start production builds. The production workflow is
   dispatch-only so a web/API release can promote mobile source without releasing
   the mobile app. For a reviewed Mobile release, run the workflow against the
@@ -114,10 +114,7 @@ GitHub settings before branch pushes can start workflows automatically.
   eas workflow:run .eas/workflows/create-production-builds.yml --ref <main-commit-sha>
   ```
 
-  Record the EAS run URL and verify both builds before announcing Mobile. Issue
-  [#413](https://github.com/ljreaux/MeadTools/issues/413) tracks the planned
-  `build-mobile-production` PR label and automated dispatch; until that is
-  implemented, the label alone does not launch a build.
+  Record the EAS run URL and verify both builds before announcing Mobile. The [monthly gate](../../docs/maintainer/monthly-release-gate.md) checks that the PR’s Mobile build decision matches the `build-mobile-production` label. Dispatch is still a separate step.
 - Production iOS builds require Apple Developer Program membership and signing
   credentials; preview Simulator builds do not.
 
@@ -137,6 +134,6 @@ GitHub settings before branch pushes can start workflows automatically.
 - Generated native `ios` and `android` folders remain ignored while the app
   uses Expo Continuous Native Generation.
 
-See [FEATURES.md](./FEATURES.md) for the planned product slices and boundaries.
-See [POC-VERIFICATION.md](./POC-VERIFICATION.md) for the read-only POC smoke test
-and current results.
+See the [feature plan](../../docs/plans/mobile-features.md) for product
+decisions, [current test guidance](../../docs/maintainer/testing.md) for
+new work and [device reports](../../docs/archive/mobile/) for dated evidence.

@@ -9,7 +9,7 @@ Separately, `integrations/claude/meadtools/` now contains the source for an
 installable plugin ZIP. `npm run mcp:package --workspace @meadtools/web` generates that archive with its
 required hidden manifest and MCP configuration. The earlier preparation ZIP is
 still a worksheet/asset kit, not the installable download. Compare the direct ZIP,
-repository marketplace and directory paths in `docs/mcp-plugin-distribution.md`.
+repository marketplace and directory paths in `docs/archive/mcp/mcp-plugin-distribution.md`.
 
 ## Listing fields
 
