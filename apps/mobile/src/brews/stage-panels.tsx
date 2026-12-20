@@ -17,6 +17,7 @@ import { roundAmountText } from "./display-amount";
 import { useBrewEntryOutbox } from "@/outbox/entry-outbox-provider";
 import type { BrewEntryOutboxRecord, EnqueueEntryInput } from "@/outbox/entry-outbox-record";
 import { buildStageChangeInput, stageContextFor } from "@/outbox/stage-change";
+import { useNutrientReminderOffer, useNutrientRows } from "@/reminders/use-nutrient-reminders";
 
 import {
   goFermNotUsedInput,
@@ -88,9 +89,11 @@ function usePanelTools() {
   };
 }
 
-function PlannedPanel({ brew, stage, records }: Props) {
+function PlannedPanel({ brew, stage, records, name }: Props) {
   const { styles, t, number, itemLabel } = usePanelTools();
   const outbox = useBrewEntryOutbox();
+  const nutrientRows = useNutrientRows(brew, records);
+  const offerNutrientReminders = useNutrientReminderOffer();
   const [saving, setSaving] = useState(false);
   const data = useMemo(() => stagePanelData(brew, records), [brew, records]);
   const { planned } = data;
@@ -106,8 +109,10 @@ function PlannedPanel({ brew, stage, records }: Props) {
           text: t("mobileBrews.changeStage.confirm"),
           onPress: () => {
             setSaving(true);
+            const measuredAt = new Date();
             void outbox
-              ?.enqueue(buildStageChangeInput({ brewId: brew.id, to: "PRIMARY", from: stage, measuredAt: new Date() }))
+              ?.enqueue(buildStageChangeInput({ brewId: brew.id, to: "PRIMARY", from: stage, measuredAt }))
+              .then(() => offerNutrientReminders({ brew, brewName: name, rows: nutrientRows, anchor: measuredAt }))
               .finally(() => setSaving(false));
           }
         }

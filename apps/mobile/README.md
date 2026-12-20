@@ -1,7 +1,8 @@
 # MeadTools Mobile
 
 The Expo and React Native app includes recipes, brew tracking, tools,
-hydrometers, inventory and chat. New brew entries can queue offline.
+hydrometers, inventory and chat. New brew entries can queue offline, and
+brews can set reminders that notify on the phone.
 See [Mobile and offline use](../../docs/guides/mobile.md) for workflows
 and [MeadTools Docs](../../docs/README.md) for engineering guidance.
 Build availability and store release status are separate.

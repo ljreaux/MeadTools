@@ -37,7 +37,7 @@ A deactivated or deleted account (`isUsableAccount` in `apps/web/lib/auth/accoun
 
 Mobile keeps the session in Expo SecureStore (`apps/mobile/src/auth/session-storage.ts`). The provider in `apps/mobile/src/providers/app-providers.tsx` hands the current access token to the [API client](api-client.md) and refreshes it when it expires. Requests that arrive during a refresh wait for the same refresh call instead of starting their own.
 
-If the user signs out or switches accounts while a refresh is in progress, the provider checks the session again before saving the new token. Queued offline entries belong to the account that created them and are never sent under a different account.
+If the user signs out or switches accounts while a refresh is in progress, the provider checks the session again before saving the new token. Queued offline entries belong to the account that created them and are never sent under a different account. Brew reminders on the phone belong to an account the same way: a session change cancels every other account's reminders (see [Mobile brew reminders](mobile-reminders.md)).
 
 ## Password reset
 

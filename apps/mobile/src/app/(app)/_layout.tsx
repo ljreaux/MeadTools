@@ -47,6 +47,14 @@ export default function AppLayout() {
         options={{ presentation: "modal", title: t("mobileBrews.settings.title") }}
       />
       <Stack.Screen
+        name="brew-reminders"
+        options={{ presentation: "modal", title: t("mobileReminders.title") }}
+      />
+      <Stack.Screen
+        name="nutrient-reminders"
+        options={{ presentation: "modal", title: t("mobileReminders.nutrient.title") }}
+      />
+      <Stack.Screen
         name="brew-qr"
         options={{ presentation: "modal", title: t("brews.qr.title") }}
       />

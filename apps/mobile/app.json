@@ -70,7 +70,13 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

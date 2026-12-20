@@ -9,6 +9,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import i18n, { changeToDeviceLanguage, initI18n } from "@/i18n";
 import { BrewEntryOutboxProvider } from "@/outbox/entry-outbox-provider";
 import { AppProviders, useSession } from "@/providers/app-providers";
+import { ReminderNotifications } from "@/reminders/reminder-notifications";
 
 function RootNavigator() {
   const { status } = useSession();
@@ -42,6 +43,7 @@ function RootNavigator() {
           <Stack.Screen name="(app)" />
         </Stack.Protected>
       </Stack>
+      <ReminderNotifications />
       <StatusBar style="auto" />
     </ThemeProvider>
   );

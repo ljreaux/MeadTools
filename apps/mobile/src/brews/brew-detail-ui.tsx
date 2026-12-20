@@ -99,6 +99,34 @@ export function BrewWarnings({ warnings }: { warnings: string[] }) {
   );
 }
 
+/**
+ * Reminders that went off and still need attention, as one row that opens
+ * into them; closed by default so it doesn't crowd the brew.
+ */
+export function BrewPassedReminders({ count, children }: { count: number; children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const { colors } = useThemeColors();
+  const styles = createStyles(colors);
+  const [open, setOpen] = useState(false);
+  if (count === 0) return null;
+  return (
+    <View style={[styles.warnings, styles.passed]}>
+      <Pressable
+        accessibilityHint={t("mobileReminders.passedHint")}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(!open)}
+        style={({ pressed }) => [styles.warningsHeader, pressed && styles.pressed]}
+      >
+        <AppSymbol name={{ ios: "bell.badge", android: "notifications_active" }} size={18} tintColor={colors.accent} />
+        <Text style={styles.warningsTitle}>{t("mobileReminders.passed", { count })}</Text>
+        <Text importantForAccessibility="no" style={styles.chevron}>{open ? "▴" : "▾"}</Text>
+      </Pressable>
+      {open ? <View style={styles.passedList}>{children}</View> : null}
+    </View>
+  );
+}
+
 export const BREW_TABS = ["timeline", "charts", "photos", "details"] as const;
 export type BrewTab = (typeof BREW_TABS)[number];
 
@@ -185,6 +213,8 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingHorizontal: spacing.md,
       paddingBottom: spacing.xs
     },
+    passed: { borderColor: colors.accent },
+    passedList: { gap: spacing.md, paddingBottom: spacing.md },
     warningsHeader: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
     warningsTitle: { color: colors.text, flex: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     chevron: { color: colors.textMuted, fontSize: typography.size.body },

@@ -53,6 +53,12 @@ check(
 );
 check("mobile", "apps/mobile/src/app");
 check(
+  "reminders",
+  "apps/mobile/src/reminders/brew-reminders.ts",
+  "apps/mobile/src/reminders/reminder-history.ts",
+  "apps/mobile/src/reminders/nutrient-schedule.ts",
+);
+check(
   "brews brew-domain",
   "packages/brew-domain/src/stage-flow.ts",
   "packages/brew-domain/src/timeline.ts",
