@@ -170,6 +170,28 @@ Preview and production builds send crash and error reports to Sentry when
 See [Mobile crash reports](../../docs/developer/mobile-crash-reports.md) for
 what is sent, the EAS variables and how to send a test report.
 
+## App icon and splash
+
+The app icon, Android adaptive icon layers, notification icon and splash
+images are generated from the website's logo
+(`apps/web/public/icons/icon-512.png`), so both share one mark. After the
+logo changes, regenerate them from the repository root and rebuild:
+
+```sh
+node apps/mobile/scripts/generate-app-icons.mjs
+```
+
+iOS gets light, dark and tinted icons. Android gets a white adaptive-icon
+background, a themed (monochrome) icon and a white notification icon. The
+splash is white in light mode and the app's dark background in dark mode.
+Icon and splash changes are native, so they need a new build, not an update,
+and the splash only shows its settings in release builds.
+
+The Expo slug stays `mobile`. It only appears in expo.dev URLs, never on a
+device or in the stores, and renaming it means renaming the EAS project to
+match `extra.eas.projectId`. The store name is `MeadTools` (`name` in
+`app.json`).
+
 ## Website links
 
 Builds open MeadTools website links (brews, recipes, public brews, recipe

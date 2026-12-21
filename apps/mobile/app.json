@@ -19,7 +19,11 @@
       "fallbackToCacheTimeout": 0
     },
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/ios-icon-dark.png",
+        "tinted": "./assets/images/ios-icon-tinted.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "com.meadtools.mobile",
       "appleTeamId": "2587K5SRC6",
@@ -32,9 +36,8 @@
     "android": {
       "package": "com.meadtools.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true
@@ -48,9 +51,14 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/meadtools-logo.png",
-          "backgroundColor": "#171717",
-          "resizeMode": "contain"
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 240,
+          "backgroundColor": "#FFFFFF",
+          "resizeMode": "contain",
+          "dark": {
+            "image": "./assets/images/splash-icon-dark.png",
+            "backgroundColor": "#242424"
+          }
         }
       ],
       "expo-localization",
@@ -82,7 +90,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png"
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#CC7F0B"
         }
       ]
     ],

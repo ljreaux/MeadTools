@@ -72,6 +72,9 @@ reached through links to the web.
 - Over-the-air updates on `preview` and `production` channels, limited to
   builds with the same native fingerprint; `preview` pushes publish an update
   instead of a build when native code is unchanged (#664)
+- MeadTools app icon (light, dark and tinted on iOS; adaptive and themed on
+  Android), notification icon and light and dark splash from the website's
+  logo (#657)
 - Crash and error reporting with Sentry, without personal data (#660)
 - Universal Links and App Links: MeadTools website links and brew QR codes
   scanned with the camera open the matching screen (#663)
