@@ -97,8 +97,9 @@ web can't offer:
 
 - **1A: Accounts and sign-in (#694):** sign-in screen links and a clear Google
   no-account message (#658), account creation in the app (#668), Sign in with
-  Apple on iOS (#659) and account deletion that starts in the app (#669). The
-  server and web changes ship in the February 1, 2027 release.
+  Apple on iOS (#659) and account deletion that starts in the app (#669). It
+  merged to `preview` on December 19, so the server and web changes ship in
+  the January 4, 2027 release.
 - **1B: Builds, tester distribution and app services (#695):** branding (#657),
   crash and error reporting (#660), over-the-air updates per channel (#664),
   Universal Links and App Links for `https://meadtools.com` (#663), production
