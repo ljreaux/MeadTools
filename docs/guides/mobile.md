@@ -40,6 +40,10 @@ A reminder that went off stays on the batch, and under **Recent** on the **Remin
 
 Open the web app for [spreadsheet transfers](transfers.md), [external assistant setup](https://meadtools.com/integrations/mcp) or [membership purchases](https://meadtools.com/account/premium). If you can’t find a feature on mobile, check the [release notes](https://meadtools.com/release-notes) for your version.
 
+## Links open in the app
+
+With the app installed, MeadTools links to a brew, a recipe, a public brew or a recipe draft open in the app, including brew labels scanned with your phone's camera. Other links open the website. If a brew isn't in your account, choose **Open on the website** to see its public page.
+
 ## App updates
 
 Small fixes reach the app without a store update. The app downloads them in the background and uses them the next time you open it, so close and reopen MeadTools to get one sooner. Your version is at the bottom of **Account**; after an update it also shows the update's code, which helps when you report a problem.

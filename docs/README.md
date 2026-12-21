@@ -58,6 +58,7 @@ Generated from the [catalog](handbook/catalog.mjs). Run `npm run docs:index` aft
 - [Integrate with MeadTools](developer/integrations.md)
 - [AI agent tooling](developer/agent-tooling.md)
 - [Mobile crash reports](developer/mobile-crash-reports.md)
+- [Mobile app links](developer/mobile-app-links.md)
 
 ### API and data
 

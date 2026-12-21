@@ -22,6 +22,8 @@ export default function BrewsLayout() {
         <Stack.Screen name="index" options={{ title: split ? "" : t("brews.label"), headerLeft: split ? undefined : () => <AccountButton /> }} />
         <Stack.Screen
           name="[id]"
+          // A link to another brew opens that brew, not the one already open.
+          getId={({ params }) => params?.id}
           options={{
             // The list beside a brew is the way back, and switching brews swaps
             // the pane in place.

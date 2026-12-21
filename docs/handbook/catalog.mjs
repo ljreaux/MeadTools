@@ -84,6 +84,7 @@ group("Development", "docs/developer/", [
   ["integrations", "integrations.md", ["api", "handoff", "wiki"]],
   ["agent-tooling", "agent-tooling.md", ["setup", "writing"]],
   ["crash-reports", "mobile-crash-reports.md", ["mobile", "reminders"]],
+  ["app-links", "mobile-app-links.md", ["mobile", "qr"]],
 ]);
 group("API and data", "docs/developer/", [
   ["contract", "api-contract.md", ["api", "client", "schemas"]],
@@ -199,7 +200,7 @@ export const topics = [
     /chat|mcp|wiki|openai-apps|recipe-agent|integrations\//i,
   ],
   ["Style helper", ["bjcp", "helper", "workspaces", "testing"], /bjcp/i],
-  ["Mobile", ["mobile", "reminders", "crash-reports", "testing"], /^apps\/mobile\//],
+  ["Mobile", ["mobile", "reminders", "crash-reports", "app-links", "testing"], /^apps\/mobile\/|apple-app-site-association|assetlinks|lib\/app-links/],
   [
     "API and database",
     ["api", "client", "schemas", "contract", "database"],

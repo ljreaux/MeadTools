@@ -56,6 +56,8 @@ export default function RecipesLayout() {
           />
           <Stack.Screen
             name="[id]"
+            // A link to another recipe opens that recipe, not the one already open.
+            getId={({ params }) => params?.id}
             options={{
               // The list beside a recipe is the way back, and switching recipes
               // swaps the pane in place.
@@ -64,7 +66,11 @@ export default function RecipesLayout() {
               title: t("mobileRecipes.detailTitle")
             }}
           />
-          <Stack.Screen name="[id]/brews/[brewId]" options={{ title: t("mobileCommunity.brewTitle") }} />
+          <Stack.Screen
+            name="[id]/brews/[brewId]"
+            getId={({ params }) => params?.brewId}
+            options={{ title: t("mobileCommunity.brewTitle") }}
+          />
           <Stack.Screen name="builder" options={{ title: t("recipeBuilder.homeHeading") }} />
           <Stack.Screen name="draft" options={{ title: t("draftHandoff.title") }} />
           <Stack.Screen name="chat-draft" options={{ title: t("draftHandoff.title") }} />

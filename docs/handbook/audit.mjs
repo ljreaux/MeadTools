@@ -65,6 +65,11 @@ check(
   "apps/mobile/metro.config.js",
 );
 check(
+  "app-links",
+  "apps/web/lib/app-links.ts",
+  "apps/mobile/src/linking/app-links.ts",
+);
+check(
   "brews brew-domain",
   "packages/brew-domain/src/stage-flow.ts",
   "packages/brew-domain/src/timeline.ts",

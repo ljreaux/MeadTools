@@ -5,7 +5,7 @@ Premium members can download a QR code for a brew to print on bottle labels. The
 ## Generating a code
 
 - **Web:** **QR code** beside **Share brew** downloads a black-on-white SVG.
-- **Mobile:** `apps/mobile/src/app/(app)/brew-qr.tsx` shares the same image. `scan-brew.tsx` is the in-app scanner.
+- **Mobile:** `apps/mobile/src/app/(app)/brew-qr.tsx` shares the same image. `scan-brew.tsx` is the in-app scanner. With the app installed, a code scanned with the phone's own camera opens the brew in the app ([Mobile app links](mobile-app-links.md)).
 
 Both use `generateOwnedBrewQr` from `packages/brew-domain/src/qr.ts`, which encodes the code locally with `uqr`. The caller passes in the base URL and two checks, `ownsBrew` and `premiumEnabled`:
 

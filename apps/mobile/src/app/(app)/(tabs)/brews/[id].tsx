@@ -18,6 +18,7 @@ import {
   projectBrewView,
   type BrewTimelineItem
 } from "@meadtools/brew-domain";
+import { brewQrUrl, isBrewLinkId } from "@meadtools/brew-domain/links";
 import { activeStageWarnings } from "@meadtools/brew-domain/stage-flow";
 import { toBrix } from "@meadtools/core/gravity";
 import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
@@ -61,6 +62,8 @@ import {
   type DeliveryTone,
   type TimelineRow
 } from "@/outbox/timeline-delivery";
+import { publicWebOrigin } from "@/config/api";
+import { openWebPageInApp } from "@/linking/web-page";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
@@ -315,6 +318,17 @@ export default function BrewScreen() {
               {t(titleKey)}
             </Text>
             <Text style={styles.statusBody}>{t(bodyKey)}</Text>
+            {isNotFound && isBrewLinkId(id) ? (
+              // Another brewer's public brew, reached by its QR code or link:
+              // the website shows it.
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => void openWebPageInApp(brewQrUrl(id, publicWebOrigin)).catch(() => undefined)}
+                style={styles.retryButton}
+              >
+                <Text style={styles.retryText}>{t("mobileBrews.qr.openWebsite")}</Text>
+              </Pressable>
+            ) : null}
             {!isNotFound ? (
               <Pressable
                 accessibilityRole="button"

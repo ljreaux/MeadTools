@@ -170,6 +170,14 @@ Preview and production builds send crash and error reports to Sentry when
 See [Mobile crash reports](../../docs/developer/mobile-crash-reports.md) for
 what is sent, the EAS variables and how to send a test report.
 
+## Website links
+
+Builds open MeadTools website links (brews, recipes, public brews, recipe
+drafts and brew QR codes) on the site they use: `preview.meadtools.com` for
+preview builds, `meadtools.com` for production. Android also needs
+`ANDROID_APP_LINK_CERT_FINGERPRINTS` in that site's Vercel environment. See
+[Mobile app links](../../docs/developer/mobile-app-links.md).
+
 ## Project shape
 
 - `src/app/(auth)` and `src/app/(app)` keep unauthenticated and authenticated

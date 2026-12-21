@@ -12,6 +12,7 @@ import { Pressable } from "@/components/pressable";
 import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { openWebPageInApp } from "@/linking/web-page";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { openInSplitTabFromModal } from "@/layout/split-layout";
 import { useSplitLayoutMode } from "@/layout/use-window-class";
@@ -27,8 +28,8 @@ type Outcome =
 
 /**
  * Scans a brew QR code (from the web or Mobile) and opens the brew in the
- * app. Premium, like showing codes; a phone's own camera keeps opening
- * printed codes on the website.
+ * app. Premium, like showing codes. A phone's own camera opens printed
+ * codes in the app too, through App Links and Universal Links, for anyone.
  */
 export default function ScanBrewScreen() {
   const widthStyle = useContentWidth();
@@ -143,7 +144,7 @@ export default function ScanBrewScreen() {
           ) : outcome?.kind === "notOwned" ? (
             <>
               <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notOwned")}</Text>
-              <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(outcome.webUrl)} style={styles.button}>
+              <Pressable accessibilityRole="link" onPress={() => void openWebPageInApp(outcome.webUrl).catch(() => undefined)} style={styles.button}>
                 <Text style={styles.buttonText}>{t("mobileBrews.qr.openWebsite")}</Text>
               </Pressable>
             </>

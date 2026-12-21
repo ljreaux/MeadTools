@@ -64,13 +64,63 @@ export function withSentryUploads(plugins: PluginEntry[], env: SentryUploadEnv):
   ];
 }
 
+/**
+ * The website whose links open this build: the host of the MeadTools server
+ * it uses (meadtools.com unless EXPO_PUBLIC_MEADTOOLS_API_URL says otherwise),
+ * or none for local servers, which can't serve verified link files.
+ */
+export function appLinkHost(apiUrl: string | undefined) {
+  let url: URL;
+  try {
+    url = new URL(apiUrl?.trim() || "https://meadtools.com");
+  } catch {
+    return null;
+  }
+  const local = url.hostname === "localhost" || url.hostname.endsWith(".local") || /^[\d.]+$|:/.test(url.hostname);
+  return url.protocol === "https:" && !url.port && !local ? url.hostname : null;
+}
+
+const BREW_ID = "........-....-....-....-............";
+
+/**
+ * Universal Links (iOS) and verified App Links (Android) for the website's
+ * pages the app has screens for. Keep the paths in step with
+ * apps/web/lib/app-links.ts and src/linking/app-links.ts. Android path
+ * patterns treat "." as any character, so the brew ID pattern only matches
+ * IDs and leaves /account/brews/new and its sub-pages to the browser.
+ */
+export function withAppLinks(config: ExpoConfig, host: string | null): ExpoConfig {
+  if (!host) return config;
+  const paths = ["", ...supportedLocales.map((locale) => `/${locale}`)].flatMap((prefix) => [
+    `${prefix}/brews/${BREW_ID}`,
+    `${prefix}/account/brews/${BREW_ID}`,
+    `${prefix}/recipes/.*`,
+    `${prefix}/recipe-draft`
+  ]);
+  return {
+    ...config,
+    ios: { ...config.ios, associatedDomains: [`applinks:${host}`] },
+    android: {
+      ...config.android,
+      intentFilters: [
+        {
+          action: "VIEW",
+          autoVerify: true,
+          data: paths.map((pathPattern) => ({ scheme: "https", host, pathPattern })),
+          category: ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    }
+  };
+}
+
 export default function mobileAppConfig({
   config
 }: ConfigContext): ExpoConfig {
   const staticConfig = appJson.expo as ExpoConfig;
   const plugins = withSentryUploads(withSupportedLocales(staticConfig.plugins ?? []), process.env);
 
-  return {
+  return withAppLinks({
     ...config,
     ...staticConfig,
     plugins: [
@@ -85,5 +135,5 @@ export default function mobileAppConfig({
         }
       ]
     ] as ExpoConfig["plugins"]
-  };
+  }, appLinkHost(process.env.EXPO_PUBLIC_MEADTOOLS_API_URL));
 }
