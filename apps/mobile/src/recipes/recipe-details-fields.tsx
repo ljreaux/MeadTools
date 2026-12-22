@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import { TextField } from "@/components/text-field";
 import { CalculatorField, CalculatorNote, CalculatorSwitch } from "@/components/calculator-ui";
 
-import { BuilderInput, BuilderText } from "./builder-ui";
+import { BuilderText } from "./builder-ui";
 import type { RecipeDetails } from "./recipe-builder-provider";
 import { recipeSaveFailureKey } from "./recipe-save-failure";
 import type { RecipeSaveProblem } from "./use-recipe-save";
@@ -29,7 +30,7 @@ export function RecipeDetailsFields({
   return (
     <>
       <CalculatorField label={nameLabel} warning={problem === "nameRequired" ? t("nameRequired") : null}>
-        <BuilderInput
+        <TextField
           accessibilityLabel={nameLabel}
           editable={!disabled}
           invalid={problem === "nameRequired"}

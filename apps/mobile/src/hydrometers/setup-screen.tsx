@@ -4,12 +4,13 @@ import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { hydrometerSetupAddresses } from "@meadtools/brew-domain/hydrometer-setup";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
+import { Button } from "@/components/button";
 import { CalculatorNote, CalculatorScreen, Segmented } from "@/components/calculator-ui";
 import { apiBaseUrl, webPageUrl } from "@/config/api";
 import { useApiClient } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useIsOnline } from "@/hooks/useIsOnline";
-import { StockButton, StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
 import { createHydrometerTokenSession, type HydrometerTokenState } from "./token-session";
 
 export function HydrometerSetupScreen() {
@@ -79,7 +80,7 @@ export function HydrometerSetupScreen() {
         {state.failed ? <StockText kind="error">{t("mobileHydrometers.setup.failed")}</StockText> : null}
         {!online ? <StockText kind="muted">{t("mobileHydrometers.lifecycle.errors.offline")}</StockText> : null}
         {state.token === undefined ? (
-          <StockButton
+          <Button
             primary
             label={t(state.busy ? "loading" : "mobileHydrometers.setup.reveal")}
             disabled={state.busy || !online}
@@ -87,8 +88,8 @@ export function HydrometerSetupScreen() {
           />
         ) : (
           <View style={styles.actions}>
-            <StockButton grow label={t("mobileHydrometers.setup.hide")} onPress={() => secret.hide()} />
-            <StockButton
+            <Button grow label={t("mobileHydrometers.setup.hide")} onPress={() => secret.hide()} />
+            <Button
               grow
               label={t("iSpindelDashboard.genToken")}
               disabled={state.busy || !online}

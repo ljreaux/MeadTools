@@ -1,11 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { listedRecipeGravities } from "@meadtools/core/recipe";
 import { spacing } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { Pressable } from "@/components/pressable";
 import { RatingMugs, ratingSummaryLabel } from "@/components/rating-mugs";
 import { RecipeCoverThumbnail } from "@/components/recipe-cover-thumbnail";
@@ -89,7 +91,7 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
       ListHeaderComponent={
         <View style={[listStyles.controls, { backgroundColor: colors.background }]}>
           {header}
-          <TextInput
+          <TextField
             accessibilityLabel={searchLabel}
             autoCapitalize="none"
             autoCorrect={false}
@@ -97,9 +99,7 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
             onChangeText={setInput}
             onSubmitEditing={() => setSearch(publicRecipeSearch(input))}
             placeholder={searchLabel}
-            placeholderTextColor={colors.placeholder}
             returnKeyType="search"
-            style={styles.search}
             value={input}
           />
           {/* An empty result explains itself below, without a "0 matches" line. */}
@@ -114,16 +114,13 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
         pages && searching ? (
           <View style={styles.card}>
             <Text style={styles.body}>{t("mobileCommunity.noMatches")}</Text>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={t("mobileRecipes.clearSearch")}
               onPress={() => {
                 setInput("");
                 setSearch("");
               }}
-              style={styles.action}
-            >
-              <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileRecipes.clearSearch")}</Text>
-            </Pressable>
+            />
           </View>
         ) : (
           <RecipeLoadStatus
@@ -140,9 +137,7 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
         ) : recipes.isFetchNextPageError ? (
           <View style={[styles.card, listStyles.footer]}>
             <Text accessibilityRole="alert" style={styles.body}>{t("mobileCommunity.loadMoreError")}</Text>
-            <Pressable accessibilityRole="button" onPress={() => void recipes.fetchNextPage()} style={styles.action}>
-              <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
-            </Pressable>
+            <Button label={t("mobileBrews.retry")} onPress={() => void recipes.fetchNextPage()} />
           </View>
         ) : null
       }

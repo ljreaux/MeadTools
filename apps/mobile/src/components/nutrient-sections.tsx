@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { L_PER_GAL } from "@meadtools/core/extra-calculators";
@@ -8,6 +8,8 @@ import { parseNumber } from "@meadtools/core/numeric";
 import type { GoFermType, NitrogenRequirement } from "@meadtools/core/nutrients";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import {
   CalculatorField,
   CalculatorNote,
@@ -188,7 +190,7 @@ export function BatchFields({ calc, embedded = false }: Props & { embedded?: boo
 
 export function YeastFields({ calc }: Props) {
   const { t } = useFormat();
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { data, dispatch, yeasts, brands, yeastCatalog } = calc;
   const [strainQuery, setStrainQuery] = useState("");
   const strainMatches = useMemo(() => {
@@ -211,7 +213,6 @@ export function YeastFields({ calc }: Props) {
           <CalculatorField label={t("yeastBrand")}>
             <Chips
               label={t("yeastBrand")}
-              wrap
               onChange={(brand) => dispatch({ type: "setYeastBrand", brand, yeasts })}
               optionLabel={(brand) => brand}
               options={brands}
@@ -222,16 +223,14 @@ export function YeastFields({ calc }: Props) {
             hint={t("mobileTools.nutrients.selectedYeast", { strain: data.selected.yeastStrain, brand: data.selected.yeastBrand })}
             label={t("yeastStrain")}
           >
-            <TextInput
+            <TextField
               accessibilityLabel={t("mobileTools.nutrients.strainSearch")}
               autoCapitalize="none"
               autoCorrect={false}
               clearButtonMode="while-editing"
               onChangeText={setStrainQuery}
               placeholder={t("mobileTools.nutrients.strainSearch")}
-              placeholderTextColor={colors.placeholder}
               returnKeyType="search"
-              style={styles.search}
               value={strainQuery}
             />
             {strainMatches.length > 0 ? (
@@ -258,7 +257,6 @@ export function YeastFields({ calc }: Props) {
       <CalculatorField label={t("n2Requirement.label")}>
         <Chips
           label={t("n2Requirement.label")}
-          wrap
           onChange={(value) => dispatch({ type: "setNitrogenRequirement", value })}
           optionLabel={(option) => t(`n2Requirement.${NITROGEN_KEYS[option]}`)}
           options={NITROGEN}
@@ -271,7 +269,7 @@ export function YeastFields({ calc }: Props) {
 
 export function NutrientSelectionFields({ calc }: Props) {
   const { t, locale } = useFormat();
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const { data, dispatch, presetCatalog } = calc;
   return (
     <>
@@ -290,7 +288,6 @@ export function NutrientSelectionFields({ calc }: Props) {
             <CalculatorField hint={t("other.nutrientPresetHelp")} label={t("mobileTools.nutrients.presets")}>
               <Chips
                 label={t("mobileTools.nutrients.presets")}
-                wrap
                 onChange={(name) => {
                   const preset = presetCatalog.data!.data.find((item) => item.name === name);
                   if (preset) dispatch({ type: "selectOtherNutrientPreset", preset });
@@ -302,12 +299,10 @@ export function NutrientSelectionFields({ calc }: Props) {
             </CalculatorField>
           ) : null}
           <CalculatorField label={t("mobileTools.nutrients.otherName")}>
-            <TextInput
+            <TextField
               accessibilityLabel={t("mobileTools.nutrients.otherName")}
               onChangeText={(value) => dispatch({ type: "setOtherNutrientName", value })}
               placeholder={t("other.label")}
-              placeholderTextColor={colors.placeholder}
-              style={styles.search}
               value={data.settings.other.name}
             />
           </CalculatorField>
@@ -391,14 +386,12 @@ export function NutrientSettingsFields({ calc }: Props) {
 
 export function GoFermFields({ calc }: Props) {
   const { t, locale } = useFormat();
-  const { styles } = useStyles();
   const { data, dispatch } = calc;
   return (
     <>
       <CalculatorField label={t("goFermType")}>
         <Chips
           label={t("goFermType")}
-          wrap
           onChange={(value) => dispatch({ type: "setGoFermType", value })}
           optionLabel={(option) => t(GO_FERM_KEYS[option])}
           options={GO_FERM}
@@ -413,13 +406,7 @@ export function GoFermFields({ calc }: Props) {
         />
       </CalculatorField>
       {data.inputs.yeastAmountTouched ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => dispatch({ type: "resetYeastAmountAuto" })}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.panelTitle}>{t("tipText.yeastAmountAuto")}</Text>
-        </Pressable>
+        <Button label={t("tipText.yeastAmountAuto")} onPress={() => dispatch({ type: "resetYeastAmountAuto" })} />
       ) : (
         <CalculatorNote>
           {t("mobileTools.nutrients.yeastAuto", { amount: calculatorInputText(locale, parseNumber(data.inputs.yeastAmountG) || 0, 2) })}
@@ -431,16 +418,6 @@ export function GoFermFields({ calc }: Props) {
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
-    search: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
     matches: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, overflow: "hidden" },
     match: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", minHeight: 48, paddingHorizontal: spacing.lg },
     matchDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
@@ -449,15 +426,6 @@ function createStyles(colors: typeof colorThemes.light) {
     panel: { borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
     panelTitle: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     settingRow: { gap: spacing.sm },
-    button: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 52,
-      paddingHorizontal: spacing.lg
-    },
     pressed: { opacity: 0.7 }
   });
 }

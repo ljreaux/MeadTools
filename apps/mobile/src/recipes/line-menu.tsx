@@ -171,7 +171,7 @@ export function MenuButton({ title, label, actions, accessibilityLabel, disabled
 }
 
 /** One choice from a longer list, such as a list's filter: the button shows the current one. */
-export function ChoiceMenu<T extends string>({ label, options, value, onChange, optionLabel, showLabel = false }: {
+export function ChoiceMenu<T extends string>({ label, options, value, onChange, optionLabel, showLabel = false, disabled }: {
   /** Names the choice for screen readers and titles the list. */
   label: string;
   options: readonly T[];
@@ -180,6 +180,7 @@ export function ChoiceMenu<T extends string>({ label, options, value, onChange, 
   optionLabel: (option: T) => string;
   /** Also shows the name on the button, when the choice alone is unclear. */
   showLabel?: boolean;
+  disabled?: boolean;
 }) {
   const shown = optionLabel(value);
   return (
@@ -190,6 +191,7 @@ export function ChoiceMenu<T extends string>({ label, options, value, onChange, 
         selected: option === value,
         onPress: () => onChange(option)
       }))}
+      disabled={disabled}
       label={showLabel ? `${label}: ${shown}` : shown}
       title={label}
     />
@@ -274,7 +276,7 @@ function createStyles(colors: Colors) {
       minWidth: 64,
       paddingHorizontal: spacing.sm
     },
-    menuButton: { backgroundColor: colors.surface, maxWidth: "100%", paddingHorizontal: spacing.md },
+    menuButton: { alignSelf: "flex-start", backgroundColor: colors.surface, maxWidth: "100%", paddingHorizontal: spacing.md },
     menuText: { flexShrink: 1 },
     unitText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold }
   });

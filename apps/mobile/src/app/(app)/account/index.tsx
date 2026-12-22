@@ -6,8 +6,8 @@ import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
 import { AccountScrollScreen, AccountSummary, createAccountStyles } from "@/account/account-sections";
-import { Pressable } from "@/components/pressable";
 import { appVersionLabel, runningUpdateLabel } from "@/config/app-update";
 import { crashForTest, crashReportTestsAvailable, sendTestError } from "@/crash-reporting/sentry";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -54,21 +54,14 @@ export default function AccountScreen() {
           </StockCard>
         </View>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void signOut()}
-        style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.signOutText}>{t("account.logout")}</Text>
-      </Pressable>
+      <Button label={t("account.logout")} onPress={() => void signOut()} />
       {session ? (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          destructive
+          label={t("mobileAccount.deleteAccount")}
           onPress={() => router.push("/account/delete")}
-          style={({ pressed }) => [styles.destructiveLink, pressed && styles.pressed]}
-        >
-          <Text style={styles.destructiveText}>{t("mobileAccount.deleteAccount")}</Text>
-        </Pressable>
+          plain
+        />
       ) : null}
       {version ? (
         <Text

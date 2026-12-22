@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { CalculatorField } from "@/components/calculator-ui";
 import { catalogLabelKey } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderInput, BuilderText } from "./builder-ui";
+import { BuilderText } from "./builder-ui";
 
 /** How many catalog matches show under the name while typing. */
 const MAX_MATCHES = 6;
@@ -56,7 +58,7 @@ export function CatalogNameField<T extends { id: string | number; name: string }
 
   return (
     <CalculatorField label={label} hint={searching && query ? undefined : hint} warning={warning}>
-      <BuilderInput
+      <TextField
         accessibilityLabel={label}
         autoCorrect={false}
         editable={editable}
@@ -71,7 +73,7 @@ export function CatalogNameField<T extends { id: string | number; name: string }
         value={name}
       />
       {matches.map((item) => (
-        <BuilderButton
+        <Button
           key={item.id}
           label={itemLabel(item)}
           onPress={() => {

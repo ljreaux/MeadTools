@@ -7,13 +7,15 @@ import type { EquipmentItem } from "@meadtools/api-contract";
 import { spacing, typography } from "@meadtools/design-tokens";
 import { groupEquipment } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { CalculatorScreen, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { CollectionGate, StaleNotice } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
 import { brewLabel } from "@/inventory/equipment-assignment";
-import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useEquipment } from "@/inventory/use-equipment";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -95,10 +97,10 @@ export function EquipmentList() {
       ListHeaderComponent={
         <View style={listStyles.header}>
           {loaded === "stale" ? <StaleNotice retry={() => void refetch()} /> : null}
-          <StockButton label={t("equipment.add")} onPress={() => open("new")} primary />
+          <Button label={t("equipment.add")} onPress={() => open("new")} primary />
           {data.equipment.length ? (
             <>
-              <StockInput accessibilityLabel={t("equipment.search")} placeholder={t("equipment.search")}
+              <TextField accessibilityLabel={t("equipment.search")} placeholder={t("equipment.search")}
                 value={search} onChangeText={setSearch} autoCorrect={false} clearButtonMode="while-editing" />
               <Segmented label={t("equipment.filter")} options={equipmentFilters} value={filter}
                 onChange={setFilter} optionLabel={(value) => t(`equipment.filters.${value}`)} />

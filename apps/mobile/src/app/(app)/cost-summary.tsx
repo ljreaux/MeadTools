@@ -7,10 +7,11 @@ import { useTranslation } from "react-i18next";
 
 import type { UpdateBrewCostRequestBody, UpdateInventoryCostExclusionsRequestBody } from "@meadtools/api-contract";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen, Segmented } from "@/components/calculator-ui";
 import { CollectionGate, CollectionSave } from "@/inventory/collection-ui";
 import { CostSummaryView } from "@/inventory/cost-summary-view";
-import { StockButton, StockCard, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockText } from "@/inventory/stock-ui";
 import { useCostExclusions } from "@/inventory/use-cost-exclusions";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -72,7 +73,7 @@ export default function CostSummaryScreen() {
       {query.isError || (!brewId && !validRecipe) ? (
         <StockCard>
           <StockText kind="error">{t("inventoryCosts.loadError")}</StockText>
-          {brewId || validRecipe ? <StockButton label={t("equipment.retry")} onPress={() => void query.refetch()} /> : null}
+          {brewId || validRecipe ? <Button label={t("equipment.retry")} onPress={() => void query.refetch()} /> : null}
         </StockCard>
       ) : (
         <CollectionGate error={false} pending={query.isPending} allowed={allowed} retry={() => void query.refetch()}>
@@ -87,11 +88,11 @@ export default function CostSummaryScreen() {
             <CollectionSave {...change} label="save" onSave={() => void change.save(null, unchanged, unchanged)} />
           ) : change.error ? <StockText kind="error">{change.error}</StockText> : null}
           {brewId && selected === "recorded" && Boolean(brew?.recorded.lines.length) ? (
-            <StockButton label={t("inventoryCosts.recalculate")} onPress={recalculate} disabled={busy} />
+            <Button label={t("inventoryCosts.recalculate")} onPress={recalculate} disabled={busy} />
           ) : null}
-          {!brewId ? <StockButton label={t("inventoryCosts.refresh")} onPress={() => void recipeQuery.refetch()} disabled={busy} /> : null}
+          {!brewId ? <Button label={t("inventoryCosts.refresh")} onPress={() => void recipeQuery.refetch()} disabled={busy} /> : null}
           {exclusions.isPending ? <ActivityIndicator /> : exclusions.isError ? (
-            <StockButton label={t("mobileInventory.retryExclusions")} onPress={() => void exclusions.refetch()} disabled={busy} />
+            <Button label={t("mobileInventory.retryExclusions")} onPress={() => void exclusions.refetch()} disabled={busy} />
           ) : null}
           {summary ? (
             <CostSummaryView summary={summary} exclusions={exclusions.data?.exclusions ?? []} busy={busy}
@@ -99,7 +100,7 @@ export default function CostSummaryScreen() {
               onExclusion={exclude}
               onUse={brewId && selected === "recorded" ? (key, excluded) => updateBrew({ action: "exclude_use", key, excluded }) : undefined} />
           ) : null}
-          <StockButton label={t("inventoryCosts.openInventory")} onPress={() => router.push("/inventory")} />
+          <Button label={t("inventoryCosts.openInventory")} onPress={() => router.push("/inventory")} />
         </CollectionGate>
       )}
     </CalculatorScreen>

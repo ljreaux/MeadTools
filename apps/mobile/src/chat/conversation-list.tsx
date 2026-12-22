@@ -4,11 +4,13 @@ import { useState } from "react";
 import { ActivityIndicator, Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { AppSymbol } from "@/components/app-symbol";
 import { CalculatorScreen, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockInput } from "@/inventory/stock-ui";
+import { StockCard } from "@/inventory/stock-ui";
 import { useSplitLayout } from "@/layout/split-layout";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
@@ -48,7 +50,7 @@ export function ConversationList({ userId }: { userId: number }) {
 
   return (
     <>
-      <StockInput accessibilityLabel={t("mobileChat.search")} placeholder={t("mobileChat.search")} value={input} onChangeText={setInput}
+      <TextField accessibilityLabel={t("mobileChat.search")} placeholder={t("mobileChat.search")} value={input} onChangeText={setInput}
         maxLength={160} returnKeyType="search" onSubmitEditing={search} clearButtonMode="while-editing"
         onEndEditing={() => { if (!input.trim() && query) setQuery(""); }} />
       <Segmented label={t("mobileChat.conversationState")} options={["active", "archived"] as const} value={state} onChange={setState}
@@ -62,7 +64,7 @@ export function ConversationList({ userId }: { userId: number }) {
       ) : null}
       {list.data && !conversations.length ? (
         <ChatEmptyState title={t(query || state === "archived" ? "mobileChat.noConversations" : "chatbotTest.emptyStateTitle")}>
-          {state === "active" && !query ? <StockButton label={t("mobileChat.newConversation")} primary onPress={startNewConversation} /> : null}
+          {state === "active" && !query ? <Button label={t("mobileChat.newConversation")} primary onPress={startNewConversation} /> : null}
         </ChatEmptyState>
       ) : null}
       {conversations.length ? <StockCard>{conversations.map((item, index) => {
@@ -95,7 +97,7 @@ export function ConversationListPane() {
   const { t } = useTranslation();
   return session ? (
     <CalculatorScreen key={session.id}>
-      <StockButton label={t("mobileChat.newConversation")} primary onPress={startNewConversation} />
+      <Button label={t("mobileChat.newConversation")} primary onPress={startNewConversation} />
       <ConversationList userId={session.id} />
     </CalculatorScreen>
   ) : null;

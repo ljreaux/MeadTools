@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -20,6 +19,8 @@ import {
 } from "@meadtools/brew-domain/new-brew";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
 import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
@@ -144,16 +145,14 @@ export default function NewBrewScreen() {
             <Text style={styles.label}>
               {t("mobileBrews.newBrew.nameLabel")}
             </Text>
-            <TextInput
+            <TextField
               accessibilityLabel={t("mobileBrews.newBrew.nameLabel")}
               autoCorrect={false}
               clearButtonMode="while-editing"
               editable={!busy}
               onChangeText={setNameDraft}
               placeholder={t("brews.newBrew.namePlaceholder")}
-              placeholderTextColor={colors.placeholder}
               returnKeyType="done"
-              style={styles.input}
               value={nameDraft}
             />
             <Text style={styles.hint}>{t("mobileBrews.newBrew.nameHint")}</Text>
@@ -168,28 +167,16 @@ export default function NewBrewScreen() {
               {t(`mobileBrews.newBrew.errors.${failure}`)}
             </Text>
           ) : null}
-          <Pressable
-            // An explicit label: on Android a Pressable without one keeps
-            // "busy" as its description after `busy` turns false.
-            accessibilityLabel={busy ? t("creating") : t("start")}
-            accessibilityRole="button"
-            accessibilityState={{ disabled, busy }}
+          <Button
+            busy={busy}
             disabled={disabled}
+            label={busy ? t("creating") : t("start")}
             onPress={() => void start()}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              disabled && styles.buttonDisabled,
-              pressed && styles.pressed
-            ]}
-          >
-            {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
-            <Text style={styles.primaryButtonText}>
-              {busy ? t("creating") : t("start")}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
+            primary
+          />
+          <Button
             disabled={busy}
+            label={preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")}
             onPress={() => {
               if (preset) {
                 router.back();
@@ -198,12 +185,8 @@ export default function NewBrewScreen() {
               setSelected(null);
               setFailure(null);
             }}
-            style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.textButtonLabel}>
-              {preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")}
-            </Text>
-          </Pressable>
+            plain
+          />
         </ScrollView>
       </KeyboardInsetView>
     );
@@ -229,13 +212,7 @@ export default function NewBrewScreen() {
                 : "mobileBrews.errorBody"
             )}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void recipesQuery.refetch()}
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.primaryButtonText}>{t("mobileBrews.retry")}</Text>
-          </Pressable>
+          <Button label={t("mobileBrews.retry")} onPress={() => void recipesQuery.refetch()} primary />
         </View>
       );
     }
@@ -273,16 +250,14 @@ export default function NewBrewScreen() {
             </Text>
           ) : null}
           {(recipesQuery.data ?? []).length > 0 ? (
-            <TextInput
+            <TextField
               accessibilityLabel={t("mobileBrews.newBrew.search")}
               autoCapitalize="none"
               autoCorrect={false}
               clearButtonMode="while-editing"
               onChangeText={setSearch}
               placeholder={t("mobileBrews.newBrew.search")}
-              placeholderTextColor={colors.placeholder}
               returnKeyType="search"
-              style={styles.input}
               value={search}
             />
           ) : null}
@@ -326,16 +301,6 @@ function createStyles(colors: typeof colorThemes.light) {
       fontWeight: typography.weight.bold
     },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    input: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
     notice: {
       color: colors.text,
       backgroundColor: colors.surface,
@@ -365,30 +330,6 @@ function createStyles(colors: typeof colorThemes.light) {
       fontWeight: typography.weight.bold
     },
     chevron: { color: colors.textMuted, fontSize: typography.size.title },
-    primaryButton: {
-      alignItems: "center",
-      alignSelf: "stretch",
-      backgroundColor: colors.accent,
-      borderRadius: radii.md,
-      flexDirection: "row",
-      gap: spacing.sm,
-      justifyContent: "center",
-      marginTop: spacing.md,
-      minHeight: 48,
-      paddingHorizontal: spacing.xl
-    },
-    primaryButtonText: {
-      color: colors.onAccent,
-      fontSize: typography.size.body,
-      fontWeight: typography.weight.bold
-    },
-    buttonDisabled: { opacity: 0.5 },
-    textButton: { alignSelf: "center", justifyContent: "center", minHeight: 44 },
-    textButtonLabel: {
-      color: colors.accent,
-      fontSize: typography.size.body,
-      fontWeight: typography.weight.bold
-    },
     pressed: { opacity: 0.7 },
     status: {
       alignItems: "center",

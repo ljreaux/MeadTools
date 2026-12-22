@@ -7,8 +7,8 @@ import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { readScan, scanFailure, scanOrigins } from "@/brews/brew-qr-logic";
-import { Pressable } from "@/components/pressable";
 import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -113,13 +113,11 @@ export default function ScanBrewScreen() {
     return (
       <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]}>
         <Text style={styles.body}>{t(blocked ? "mobileBrews.qr.cameraDenied" : "mobileBrews.qr.cameraNeeded")}</Text>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={t(blocked ? "mobileBrews.qr.openSettings" : "mobileBrews.qr.allowCamera")}
           onPress={() => void (blocked ? Linking.openSettings() : requestPermission())}
-          style={styles.primary}
-        >
-          <Text style={styles.primaryText}>{t(blocked ? "mobileBrews.qr.openSettings" : "mobileBrews.qr.allowCamera")}</Text>
-        </Pressable>
+          primary
+        />
       </ScrollView>
     );
   }
@@ -144,9 +142,11 @@ export default function ScanBrewScreen() {
           ) : outcome?.kind === "notOwned" ? (
             <>
               <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notOwned")}</Text>
-              <Pressable accessibilityRole="link" onPress={() => void openWebPageInApp(outcome.webUrl).catch(() => undefined)} style={styles.button}>
-                <Text style={styles.buttonText}>{t("mobileBrews.qr.openWebsite")}</Text>
-              </Pressable>
+              <Button
+                accessibilityRole="link"
+                label={t("mobileBrews.qr.openWebsite")}
+                onPress={() => void openWebPageInApp(outcome.webUrl).catch(() => undefined)}
+              />
             </>
           ) : outcome?.kind === "failed" ? (
             <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.scanFailed")}</Text>
@@ -154,9 +154,7 @@ export default function ScanBrewScreen() {
             <Text style={styles.body}>{t("mobileBrews.qr.scanHint")}</Text>
           )}
           {outcome && outcome.kind !== "opening" ? (
-            <Pressable accessibilityRole="button" onPress={scanAgain} style={styles.button}>
-              <Text style={styles.buttonText}>{t("mobileBrews.qr.scanAgain")}</Text>
-            </Pressable>
+            <Button label={t("mobileBrews.qr.scanAgain")} onPress={scanAgain} />
           ) : null}
         </View>
       </View>
@@ -174,10 +172,6 @@ function createStyles(colors: typeof colorThemes.light) {
     content: { gap: spacing.md, padding: spacing.lg },
     body: { color: colors.text, fontSize: typography.size.body },
     notice: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, color: colors.text, padding: spacing.md },
-    row: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
-    primary: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radii.md, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    primaryText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    button: { alignItems: "center", borderColor: colors.accent, borderRadius: radii.md, borderWidth: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    buttonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold }
+    row: { alignItems: "center", flexDirection: "row", gap: spacing.sm }
   });
 }

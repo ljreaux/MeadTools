@@ -12,7 +12,7 @@ import { MeadToolsApiError } from "@meadtools/api-client";
 import { generateOwnedBrewQr, type BrewQrResult } from "@meadtools/brew-domain/qr";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
-import { Pressable } from "@/components/pressable";
+import { Button } from "@/components/button";
 import { publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -129,24 +129,8 @@ export default function BrewQrScreen() {
           </View>
           <Text selectable style={styles.url}>{result.url}</Text>
           <Text style={styles.muted}>{t("mobileBrews.qr.printHint")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: sharing }}
-            disabled={sharing}
-            onPress={() => void share("png")}
-            style={[styles.primary, sharing && styles.disabled]}
-          >
-            <Text style={styles.primaryText}>{t("mobileBrews.qr.shareImage")}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: sharing }}
-            disabled={sharing}
-            onPress={() => void share("svg")}
-            style={[styles.button, sharing && styles.disabled]}
-          >
-            <Text style={styles.buttonText}>{t("mobileBrews.qr.shareSvg")}</Text>
-          </Pressable>
+          <Button disabled={sharing} label={t("mobileBrews.qr.shareImage")} onPress={() => void share("png")} primary />
+          <Button disabled={sharing} label={t("mobileBrews.qr.shareSvg")} onPress={() => void share("svg")} />
           {shareError ? <Text accessibilityRole="alert" style={styles.notice}>{t("mobileBrews.qr.shareFailed")}</Text> : null}
         </>
       ) : (
@@ -154,9 +138,7 @@ export default function BrewQrScreen() {
           {/* Premium is not purchasable on Mobile: the web's message, without its upgrade link. */}
           <Text style={styles.notice}>{t(`brews.qr.${result.error}`)}</Text>
           {result.error === "failed" ? (
-            <Pressable accessibilityRole="button" onPress={() => void qr.refetch()} style={styles.button}>
-              <Text style={styles.buttonText}>{t("mobileBrews.retry")}</Text>
-            </Pressable>
+            <Button label={t("mobileBrews.retry")} onPress={() => void qr.refetch()} />
           ) : null}
         </View>
       )}
@@ -175,11 +157,6 @@ function createStyles(colors: typeof colorThemes.light) {
     // White behind the code keeps the quiet zone in dark mode too.
     codeBox: { alignSelf: "center", aspectRatio: 1, backgroundColor: "#ffffff", borderRadius: radii.md, maxHeight: 320, maxWidth: 320, width: "80%" },
     pngSource: { height: PNG_POINTS, left: -10_000, position: "absolute", top: 0, width: PNG_POINTS },
-    url: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" },
-    primary: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radii.md, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    primaryText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    button: { alignItems: "center", borderColor: colors.accent, borderRadius: radii.md, borderWidth: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    buttonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.45 }
+    url: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" }
   });
 }

@@ -24,6 +24,7 @@ import { toBrix } from "@meadtools/core/gravity";
 import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { WARNING_KEYS } from "@/brews/stage-guidance";
 import { roundAmountText } from "@/brews/display-amount";
@@ -31,7 +32,6 @@ import { brewVolumeUnit } from "@/brews/stage-panel-data";
 import { StagePanel } from "@/brews/stage-panels";
 import { BrewCharts } from "@/brews/brew-charts";
 import {
-  BrewAction,
   BrewActionRow,
   BrewIconButton,
   BrewQuickAction,
@@ -190,22 +190,14 @@ export default function BrewScreen() {
         {delivery.canRetry || delivery.canDiscard ? (
           <View style={styles.deliveryActions}>
             {delivery.canRetry ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label={t("mobileBrews.delivery.retry")}
                 onPress={() => void outbox?.retry(record.clientEntryId)}
-                style={({ pressed }) => [styles.deliveryButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.deliveryButtonText}>{t("mobileBrews.delivery.retry")}</Text>
-              </Pressable>
+                small
+              />
             ) : null}
             {delivery.canDiscard ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => confirmDiscard(record)}
-                style={({ pressed }) => [styles.deliveryButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.deliveryButtonText}>{t("mobileBrews.delivery.discard")}</Text>
-              </Pressable>
+              <Button label={t("mobileBrews.delivery.discard")} onPress={() => confirmDiscard(record)} small />
             ) : null}
           </View>
         ) : null}
@@ -324,24 +316,19 @@ export default function BrewScreen() {
             {isNotFound && isBrewLinkId(id) ? (
               // Another brewer's public brew, reached by its QR code or link:
               // the website shows it.
-              <Pressable
+              <Button
                 accessibilityRole="link"
+                label={t("mobileBrews.qr.openWebsite")}
                 onPress={() => void openWebPageInApp(brewQrUrl(id, publicWebOrigin)).catch(() => undefined)}
-                style={styles.retryButton}
-              >
-                <Text style={styles.retryText}>{t("mobileBrews.qr.openWebsite")}</Text>
-              </Pressable>
+                primary
+              />
             ) : null}
             {!isNotFound ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label={t(isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
                 onPress={() => void (isSessionError ? signOut({ expired: true }) : brewQuery.refetch())}
-                style={styles.retryButton}
-              >
-                <Text style={styles.retryText}>
-                  {t(isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
-                </Text>
-              </Pressable>
+                primary
+              />
             ) : null}
           </>
         )}
@@ -444,13 +431,7 @@ export default function BrewScreen() {
           <Text style={styles.statusBody}>
             {t(isConnectionError ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void brewQuery.refetch()}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryText}>{t("mobileBrews.retry")}</Text>
-          </Pressable>
+          <Button label={t("mobileBrews.retry")} onPress={() => void brewQuery.refetch()} primary />
         </View>
       ) : null}
 
@@ -483,7 +464,8 @@ export default function BrewScreen() {
       {outbox ? (
         <BrewActionRow>
           {canLog ? (
-            <BrewAction
+            <Button
+              grow
               primary
               label={t("mobileBrews.addEntry.action")}
               onPress={() => router.push({
@@ -492,7 +474,8 @@ export default function BrewScreen() {
               })}
             />
           ) : null}
-          <BrewAction
+          <Button
+            grow
             label={t("mobileBrews.changeStage.action")}
             onPress={() => router.push({ pathname: "/change-stage", params: { brewId: brew.id, name } })}
           />
@@ -532,8 +515,8 @@ export default function BrewScreen() {
               <Text style={styles.dueTitle}>{t("mobileReminders.nutrient.dueTitle", { index })}</Text>
               <Text style={styles.dueBody}>{reminder.note}</Text>
               <View style={styles.dueActions}>
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  label={t("mobileReminders.nutrient.logAddition", { index })}
                   onPress={() => router.push({
                     pathname: "/add-entry",
                     params: {
@@ -541,10 +524,8 @@ export default function BrewScreen() {
                       row: `nutrient:${index}`
                     }
                   })}
-                  style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
-                >
-                  <Text style={styles.retryText}>{t("mobileReminders.nutrient.logAddition", { index })}</Text>
-                </Pressable>
+                  primary
+                />
                 <Pressable
                   accessibilityLabel={t("mobileReminders.dismissA11y", { reminder: reminder.note })}
                   accessibilityRole="button"

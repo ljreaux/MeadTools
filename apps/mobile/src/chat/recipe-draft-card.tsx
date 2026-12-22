@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { Button } from "@/components/button";
 import { AppSymbol } from "@/components/app-symbol";
 import { useChatStyles } from "./chat-ui";
 import { useMemo } from "react";
@@ -7,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import type { ChatDraftResponse } from "@meadtools/api-contract/contracts";
 import { inspectChatDraft } from "@meadtools/recipe-workflows/chat-draft";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockText } from "@/inventory/stock-ui";
+import { StockText } from "@/inventory/stock-ui";
 import { summarizeRecipe } from "@/recipes/recipe-summary";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
@@ -37,7 +38,7 @@ export function ChatRecipeDraftCard({ conversationId, snapshot, disabled }: {
           <Text style={styles.caption}>{facts}</Text>
           {handoff.recipeData.ingredients.length ? <Text numberOfLines={3} style={styles.caption}>{handoff.recipeData.ingredients.map((ingredient) => ingredient.name).join(", ")}</Text> : null}
           <Text style={styles.caption}>{t("mobileChat.reviewDraft")}</Text>
-          <StockButton primary label={t("mobileChat.openDraftBuilder")} disabled={disabled} onPress={() => router.push({
+          <Button primary label={t("mobileChat.openDraftBuilder")} disabled={disabled} onPress={() => router.push({
             pathname: "/(app)/(tabs)/recipes/chat-draft",
             params: { conversationId, draftId: snapshot.id, revision: String(snapshot.revision) }
           })} />
@@ -46,7 +47,7 @@ export function ChatRecipeDraftCard({ conversationId, snapshot, disabled }: {
       {saved ? (
         <>
           <Text style={styles.caption}>{t("mobileChat.draftSaved")}</Text>
-          <StockButton label={t("mobileChat.viewSavedRecipe")} disabled={disabled} onPress={() => router.push({ pathname: "/(app)/(tabs)/recipes/[id]", params: { id: String(snapshot.savedRecipeId) } })} />
+          <Button label={t("mobileChat.viewSavedRecipe")} disabled={disabled} onPress={() => router.push({ pathname: "/(app)/(tabs)/recipes/[id]", params: { id: String(snapshot.savedRecipeId) } })} />
         </>
       ) : null}
     </View>

@@ -11,6 +11,7 @@ import { spacing } from "@meadtools/design-tokens";
 import type { RecipeBuilderData } from "@meadtools/recipe-builder";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 
+import { Button } from "@/components/button";
 import { SignInCard } from "@/account/account-required";
 import { RatingMugs } from "@/components/rating-mugs";
 import { PublicRecipeCosts, RecipeCosts } from "@/components/recipe-costs";
@@ -25,7 +26,6 @@ import {
   useRecipeStyles
 } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { BuilderButton } from "@/recipes/builder-ui";
 import { PublicRecipeBrews } from "@/recipes/public-recipe-brews";
 import { publicRecipeAuthor } from "@/recipes/public-recipes";
 import { RateRecipe } from "@/recipes/rate-recipe";
@@ -227,14 +227,14 @@ function RecipeContents({
     <>
       {view.kind === "owned" ? (
         <>
-          <BuilderButton disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void openInBuilder()} primary />
-          <BuilderButton label={t("brews.create.action")} onPress={() => createBrew(view.details.name)} />
+          <Button disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void openInBuilder()} primary />
+          <Button label={t("brews.create.action")} onPress={() => createBrew(view.details.name)} />
           <RecipePdfActions recipeId={recipeId} />
         </>
       ) : (
         <>
-          <BuilderButton disabled={opening} label={t("saveCopy")} onPress={() => void openInBuilder()} primary />
-          <BuilderButton
+          <Button disabled={opening} label={t("saveCopy")} onPress={() => void openInBuilder()} primary />
+          <Button
             label={t("brews.create.action")}
             onPress={() => createBrew(view.name)}
           />

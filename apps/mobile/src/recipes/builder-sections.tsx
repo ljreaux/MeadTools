@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { isValidNumber, parseNumber } from "@meadtools/core/numeric";
 import { isValidLossPercentage } from "@meadtools/core/loss";
 
+import { Button } from "@/components/button";
 import { CalculatorField, CalculatorSwitch, DecimalInput, Segmented } from "@/components/calculator-ui";
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
@@ -21,7 +22,6 @@ import {
 } from "./builder-targets";
 import {
   BuilderAmountRow,
-  BuilderButton,
   BuilderCard,
   BuilderHeading,
   BuilderInfo,
@@ -177,7 +177,7 @@ export function InitialDetailsSection() {
             />
             <BuilderText kind="muted">{label(state.unitDefaults.volume)}</BuilderText>
           </CalculatorField>
-          <BuilderButton disabled={!canSubmit} label={t("SUBMIT")} onPress={submit} primary />
+          <Button disabled={!canSubmit} label={t("SUBMIT")} onPress={submit} primary />
         </>
       ) : null}
     </BuilderCard>
@@ -241,7 +241,7 @@ export function LossSection() {
             percentage={loss.percentage}
           />
           {loss.mode === "manual" && estimatedLossPercentage !== null ? (
-            <BuilderButton
+            <Button
               label={t("recipeBuilder.loss.useEstimate", { percentage: estimatedLossPercentage })}
               onPress={() => dispatch({ type: "loss/setMode", mode: "estimated" })}
             />
@@ -274,7 +274,7 @@ export function LossSection() {
             percentage={loss.secondary.percentage}
           />
           {secondaryEstimatedPercentage !== null ? (
-            <BuilderButton
+            <Button
               label={t("recipeBuilder.loss.useSecondaryEstimate", { percentage: secondaryEstimatedPercentage })}
               onPress={() =>
                 dispatch({ type: "loss/setSecondaryPercentage", percentage: secondaryEstimatedPercentage })
@@ -352,7 +352,7 @@ export function ResultsSection() {
           {warning}
         </BuilderText>
       ))}
-      <BuilderButton
+      <Button
         disabled={!hasPrimaryLines}
         label={t("primaryTargets.open")}
         onPress={() => router.push("/recipes/primary-targets")}
@@ -372,7 +372,7 @@ export function ResultsSection() {
               label={t("recipeBuilder.resultsLabels.backFG")}
               value={formatCalculatorResult(locale, backsweetenedFg, 3, true)}
             />
-            <BuilderButton
+            <Button
               label={t("mobileRecipes.builder.adjustBacksweetening")}
               onPress={() => setBacksweetenDraft(calculatorInputText(locale, Math.round(backsweetenedFg * 1000) / 1000, 3))}
             />
@@ -386,8 +386,8 @@ export function ResultsSection() {
               value={backsweetenDraft}
             />
             <BuilderRow>
-              <BuilderButton grow label={t("cancel")} onPress={() => setBacksweetenDraft(null)} />
-              <BuilderButton
+              <Button grow label={t("cancel")} onPress={() => setBacksweetenDraft(null)} />
+              <Button
                 disabled={targetSg === null}
                 grow
                 label={t("SUBMIT")}
@@ -437,7 +437,7 @@ export function ScaleSection() {
         onValueChange={setPrimaryOnly}
         value={primaryOnly}
       />
-      <BuilderButton
+      <Button
         disabled={totalVolume === 0 || primaryVolume === 0 || targetVolume === null}
         label={t("scale.title")}
         onPress={() => {

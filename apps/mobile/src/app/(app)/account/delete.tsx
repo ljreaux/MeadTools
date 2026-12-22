@@ -7,8 +7,8 @@ import type { TFunction } from "i18next";
 import type { AccountDeletionSummaryResponse } from "@meadtools/api-contract";
 import { MeadToolsApiError } from "@meadtools/api-client";
 
+import { Button } from "@/components/button";
 import { AccountScrollScreen, createAccountStyles } from "@/account/account-sections";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { discardAccountOutbox } from "@/outbox/entry-outbox-provider";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -116,19 +116,13 @@ export default function DeleteAccountScreen() {
         ) : null}
         {send.isError ? <Text accessibilityRole="alert" style={styles.error}>{sendError}</Text> : null}
         {data && !send.isSuccess ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !data.canDelete || send.isPending }}
+          <Button
+            busy={send.isPending}
+            destructive
             disabled={!data.canDelete || send.isPending}
+            label={t("accountDeletion.self.send")}
             onPress={() => send.mutate()}
-            style={({ pressed }) => [styles.signOutButton, (pressed || send.isPending || !data.canDelete) && styles.pressed]}
-          >
-            {send.isPending ? (
-              <ActivityIndicator color={colors.error} />
-            ) : (
-              <Text style={styles.destructiveText}>{t("accountDeletion.self.send")}</Text>
-            )}
-          </Pressable>
+          />
         ) : null}
       </View>
     </AccountScrollScreen>

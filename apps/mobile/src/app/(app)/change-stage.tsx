@@ -22,6 +22,7 @@ import {
 } from "@meadtools/brew-domain/stage-flow";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import {
   ContainerEditor,
   containerErrorKey,
@@ -181,15 +182,7 @@ export default function ChangeStageScreen() {
                 </View>
                 {!met ? <Text style={styles.hint}>{t(keys.hint)}</Text> : null}
                 {route && keys.action ? (
-                  <Pressable
-                    accessibilityLabel={t(keys.action)}
-                    accessibilityRole="button"
-                    disabled={saving !== null}
-                    onPress={() => router.push(route)}
-                    style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.actionText}>{t(keys.action)}</Text>
-                  </Pressable>
+                  <Button disabled={saving !== null} label={t(keys.action)} onPress={() => router.push(route)} />
                 ) : null}
               </View>
             );
@@ -295,16 +288,6 @@ function createStyles(colors: typeof colorThemes.light) {
     checkUnmet: { color: colors.textMuted },
     checkLabel: { color: colors.text, flex: 1, fontSize: typography.size.body },
     checkLabelMet: { color: colors.textMuted },
-    actionButton: {
-      alignSelf: "flex-start",
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    actionText: { color: colors.accent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     pressed: { opacity: 0.6 },
     rowTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
     chevron: { color: colors.textMuted, fontSize: typography.size.title },

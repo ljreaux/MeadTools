@@ -2,9 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockText } from "@/inventory/stock-ui";
 import { useApiClient } from "@/providers/app-providers";
 
 /** Direct routes have the same access gate as the chat entry point. */
@@ -26,7 +27,7 @@ export function ChatAccessBoundary({ userId, children }: { userId: number; child
               {access.isError ? t("mobileChat.accessError") : access.data?.paymentRestricted
                 ? t("chatbotTest.paymentReviewDescription") : t("mobileChat.accessUnavailable")}
             </StockText>
-            <StockButton label={t("credits.refresh")} disabled={access.isFetching} onPress={() => { void access.refetch(); }} />
+            <Button label={t("credits.refresh")} disabled={access.isFetching} onPress={() => { void access.refetch(); }} />
           </>
         )}
       </StockCard>

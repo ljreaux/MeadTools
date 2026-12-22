@@ -7,6 +7,7 @@ import type {
 } from "@meadtools/api-contract";
 import { convertReadingTemperature } from "@meadtools/brew-domain/hydrometer";
 import { typography } from "@meadtools/design-tokens";
+import { FormActions } from "@/components/form";
 import {
   CalculatorField,
   CalculatorScreen,
@@ -14,7 +15,6 @@ import {
   Segmented
 } from "@/components/calculator-ui";
 import { DateTimeField } from "@/components/date-time-field";
-import { StockFormActions } from "@/inventory/stock-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { logDraft, logNumberFields, parseLogDraft } from "./log-draft";
 
@@ -81,7 +81,7 @@ export function HydrometerLogEditor({
             {t("mobileHydrometers.saveError")}
           </Text>
         ) : null}
-        <StockFormActions
+        <FormActions
           label={t(busy ? "saving" : "save")}
           busy={busy}
           disabled={!parsed}

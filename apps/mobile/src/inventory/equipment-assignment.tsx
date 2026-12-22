@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next";
 
 import type { EquipmentBrewSummary, EquipmentItem, UpdateEquipmentRequestBody } from "@meadtools/api-contract";
 
+import { Form } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import { CollectionSave } from "./collection-ui";
 import { buildEquipmentAssignment } from "./equipment-draft";
 import { useFormGuard } from "@/hooks/use-form-guard";
-import { StockChoiceRow, StockForm, StockInput, StockLinkGroup, StockText } from "./stock-ui";
+import { StockChoiceRow, StockLinkGroup, StockText } from "./stock-ui";
 
 export function brewLabel(brew: EquipmentBrewSummary, fallback: string) {
   return brew.name || brew.recipe_name || fallback;
@@ -49,11 +51,11 @@ export function EquipmentAssignment({ item, name, brews, busy, retryOnly, error,
   ];
 
   return (
-    <StockForm>
+    <Form>
       <StockText kind="heading">{t("equipment.assignmentTitle", { name })}</StockText>
       {review.brew ? <StockText>{t("mobileInventory.equipmentCurrentBrew", { name: brewLabel(review.brew, untitled) })}</StockText> : null}
       {brews.length ? (
-        <StockInput accessibilityLabel={t("mobileInventory.searchBrews")} placeholder={t("mobileInventory.searchBrews")}
+        <TextField accessibilityLabel={t("mobileInventory.searchBrews")} placeholder={t("mobileInventory.searchBrews")}
           value={search} onChangeText={setSearch} editable={!disabled} autoCorrect={false} />
       ) : <StockText kind="muted">{t("mobileInventory.noOngoingBrews")}</StockText>}
       {options.length ? (
@@ -70,7 +72,7 @@ export function EquipmentAssignment({ item, name, brews, busy, retryOnly, error,
         error={invalid ? t("mobileInventory.chooseDifferentBrew") : error}
         label={reassigning ? "equipment.reassign" : releasing ? "mobileInventory.releaseVessel" : "equipment.saveAssignment"}
         onSave={submit} onCancel={cancel} />
-    </StockForm>
+    </Form>
   );
 }
 
@@ -86,13 +88,13 @@ export function EquipmentLabelEditor({ item, busy, retryOnly, error, onSave, onC
   const [label, setLabel] = useState(item.label ?? "");
   const cancel = useFormGuard({ values: label, busy, onClose: onCancel });
   return (
-    <StockForm>
+    <Form>
       <StockText kind="heading">{t("mobileInventory.editUnitLabel")}</StockText>
-      <StockInput accessibilityLabel={t("mobileInventory.editUnitLabel")} placeholder={t("equipment.labelPlaceholder")}
+      <TextField accessibilityLabel={t("mobileInventory.editUnitLabel")} placeholder={t("equipment.labelPlaceholder")}
         value={label} onChangeText={setLabel} maxLength={100} editable={!busy && !retryOnly} />
       <CollectionSave busy={busy} retryOnly={retryOnly} error={error} label="save"
         onSave={() => onSave(retryOnly ? null : { action: "label", operation_id: randomUUID(), label: label.trim() || null })}
         onCancel={cancel} />
-    </StockForm>
+    </Form>
   );
 }

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { BrewImageResponse, CreateBrewImageRequestBody } from "@meadtools/api-contract/contracts";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -293,9 +294,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
       ) : images.isPending ? (
         <ActivityIndicator accessibilityLabel={t("brewImages.loading")} color={colors.accent} />
       ) : images.isError ? (
-        <Pressable accessibilityRole="button" onPress={() => void images.refetch()} style={styles.button}>
-          <Text style={styles.buttonText}>{t("brewImages.retry")}</Text>
-        </Pressable>
+        <Button label={t("brewImages.retry")} onPress={() => void images.refetch()} />
       ) : (
         <>
           {access.premiumRequired ? <Text style={styles.muted}>{t("brewImages.errors.PREMIUM_REQUIRED")}</Text> : null}
@@ -305,24 +304,17 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
           {access.canUpload ? (
             <View style={styles.uploadBox}>
               <View style={styles.actions}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: stage !== "idle" }}
+                <Button
                   disabled={stage !== "idle"}
+                  label={t("mobileBrews.photos.takePhoto")}
                   onPress={() => void pick("camera")}
-                  style={[styles.primary, stage !== "idle" && styles.disabled]}
-                >
-                  <Text style={styles.primaryText}>{t("mobileBrews.photos.takePhoto")}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: stage !== "idle" }}
+                  primary
+                />
+                <Button
                   disabled={stage !== "idle"}
+                  label={t("mobileBrews.photos.choosePhoto")}
                   onPress={() => void pick("library")}
-                  style={[styles.button, stage !== "idle" && styles.disabled]}
-                >
-                  <Text style={styles.buttonText}>{t("mobileBrews.photos.choosePhoto")}</Text>
-                </Pressable>
+                />
               </View>
               {access.canSetCover ? (
                 <Pressable
@@ -356,9 +348,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
             <View accessibilityLiveRegion="polite" style={styles.errorBox}>
               <Text accessibilityRole="alert" style={styles.body}>{error}</Text>
               {pending && stage === "idle" && access.canUpload ? (
-                <Pressable accessibilityRole="button" onPress={() => void upload(pending)} style={styles.button}>
-                  <Text style={styles.buttonText}>{t("brewImages.retryUpload")}</Text>
-                </Pressable>
+                <Button label={t("brewImages.retryUpload")} onPress={() => void upload(pending)} />
               ) : null}
             </View>
           ) : null}
@@ -404,37 +394,28 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
             />
             {selected.caption ? <Text style={styles.body}>{selected.caption}</Text> : null}
             {publicView ? null : selected.id === coverId ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
                 disabled={busy}
+                label={t("coverImages.remove")}
                 onPress={() => void act(() => api.setBrewCover(brewId, null))}
-                style={[styles.button, busy && styles.disabled]}
-              >
-                <Text style={styles.buttonText}>{t("coverImages.remove")}</Text>
-              </Pressable>
+              />
             ) : access.canSetCover ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
                 disabled={busy}
+                label={t("coverImages.usePhoto")}
                 onPress={() => void act(() => api.setBrewCover(brewId, selected.id))}
-                style={[styles.primary, busy && styles.disabled]}
-              >
-                <Text style={styles.primaryText}>{t("coverImages.usePhoto")}</Text>
-              </Pressable>
+                primary
+              />
             ) : null}
             {publicView ? null : (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                destructive
                 disabled={busy}
+                label={t("brewImages.remove")}
                 onPress={() => confirmRemove(selected)}
-                style={[styles.button, styles.danger, busy && styles.disabled]}
-              >
-                <Text style={[styles.buttonText, { color: colors.error }]}>{t("brewImages.remove")}</Text>
-              </Pressable>
+              />
             )}
-            <Pressable accessibilityRole="button" onPress={() => setSelected(null)} style={styles.button}>
-              <Text style={styles.buttonText}>{t("mobileBrews.photos.close")}</Text>
-            </Pressable>
+            <Button label={t("mobileBrews.photos.close")} onPress={() => setSelected(null)} />
           </ScrollView>
         ) : null}
       </Modal>
@@ -458,12 +439,6 @@ function createStyles(colors: typeof colorThemes.light) {
     notice: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, color: colors.text, padding: spacing.md },
     uploadBox: { gap: spacing.sm },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    primary: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radii.md, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    primaryText: { color: colors.background, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    button: { alignItems: "center", borderColor: colors.accent, borderRadius: radii.md, borderWidth: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    buttonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    danger: { borderColor: colors.error },
-    disabled: { opacity: 0.45 },
     switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
     grow: { flex: 1 },
     progress: { alignItems: "center", flexDirection: "row", gap: spacing.sm },

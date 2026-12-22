@@ -6,12 +6,13 @@ import { useTranslation } from "react-i18next";
 import type { HydrometerDeviceResponse } from "@meadtools/api-contract";
 import { parseHydrometerCoefficients } from "@meadtools/brew-domain/hydrometer-setup";
 import { typography } from "@meadtools/design-tokens";
+import { Button } from "@/components/button";
+import { FormActions } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import { CalculatorScreen, CalculatorField } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import {
-  StockButton, StockCard, StockFormActions, StockInput, StockLinkGroup, StockLinkRow, StockText
-} from "@/inventory/stock-ui";
+import { StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
 import { numberFormat } from "@/number-format";
 import { HydrometerNotice } from "./lifecycle-ui";
 import { useHydrometerAction } from "./use-lifecycle";
@@ -61,7 +62,7 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
             {t("mobileHydrometers.setup.calibrationSaved")}
           </Text>
         ) : null}
-        <StockButton
+        <Button
           label={t("iSpindelDashboard.updateCoefficients")}
           disabled={disabled}
           onPress={() => {
@@ -106,7 +107,7 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
                   key={index}
                   label={t(`mobileHydrometers.setup.coefficient${index}`)}
                 >
-                  <StockInput
+                  <TextField
                     accessibilityLabel={t(`mobileHydrometers.setup.coefficient${index}`)}
                     value={value}
                     editable={!action.busy}
@@ -128,7 +129,7 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
                 </Text>
               ) : null}
               <HydrometerNotice failure={action.failure} offline={!action.online} />
-              <StockFormActions
+              <FormActions
                 label={t(action.busy ? "saving" : "save")}
                 busy={action.busy}
                 disabled={!action.online || !parsed}

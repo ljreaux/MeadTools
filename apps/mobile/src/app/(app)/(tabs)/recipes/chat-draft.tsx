@@ -5,10 +5,11 @@ import { CommonActions } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { chatDraftIdentitySchema, chatDraftBuilderKey, resolveChatDraftHandoff, ChatDraftUnavailableError, type ChatDraftIdentity } from "@meadtools/recipe-workflows/chat-draft";
+import { Button } from "@/components/button";
 import { createMobileApiClient } from "@/api/client";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useSession } from "@/providers/app-providers";
-import { BuilderButton, BuilderText } from "@/recipes/builder-ui";
+import { BuilderText } from "@/recipes/builder-ui";
 import { openedRecipeDraft, recipeDraftFailure, type RecipeDraftFailure } from "@/recipes/open-recipe-draft";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 
@@ -54,8 +55,8 @@ function OpenChatDraft({ userId, identity }: { userId: number; identity: ChatDra
       {failure ? (
         <>
           <BuilderText kind="error">{t(failure === "unavailable" ? "mobileChat.draftChanged" : `mobileRecipes.draft.errors.${failure}`)}</BuilderText>
-          <BuilderButton label={t("mobileRecipes.draft.tryAgain")} onPress={() => { setFailure(null); setAttempt((value) => value + 1); }} />
-          <BuilderButton label={t("mobileChat.backToConversation")} onPress={() => router.navigate({ pathname: "/(app)/(tabs)/chat/conversation/[conversationId]", params: { conversationId } })} />
+          <Button label={t("mobileRecipes.draft.tryAgain")} onPress={() => { setFailure(null); setAttempt((value) => value + 1); }} />
+          <Button label={t("mobileChat.backToConversation")} onPress={() => router.navigate({ pathname: "/(app)/(tabs)/chat/conversation/[conversationId]", params: { conversationId } })} />
         </>
       ) : <><ActivityIndicator accessibilityLabel={t("mobileRecipes.draft.opening")} /><BuilderText kind="muted">{t("mobileRecipes.draft.opening")}</BuilderText></>}
     </CalculatorScreen>

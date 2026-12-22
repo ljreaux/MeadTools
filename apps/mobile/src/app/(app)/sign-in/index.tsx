@@ -3,13 +3,11 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Platform,
   Linking,
   ScrollView,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -17,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { CalculatorField } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
@@ -98,26 +98,24 @@ export default function SignInScreen() {
             {t("mobileGuest.signIn")}
           </Text>
           <CalculatorField label={t("accountPage.email")}>
-            <TextInput
+            <TextField
               accessibilityLabel={t("accountPage.email")}
               autoCapitalize="none"
               autoComplete="email"
               inputMode="email"
               onChangeText={setEmail}
-              style={styles.input}
               textContentType="emailAddress"
               value={email}
             />
           </CalculatorField>
           <CalculatorField label={t("accountPage.password")}>
-            <TextInput
+            <TextField
               accessibilityLabel={t("accountPage.password")}
               autoCapitalize="none"
               autoComplete="current-password"
               onChangeText={setPassword}
               onSubmitEditing={handleSignIn}
               secureTextEntry
-              style={styles.input}
               textContentType="password"
               value={password}
             />
@@ -127,22 +125,13 @@ export default function SignInScreen() {
               {errorMessage}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            busy={signInMutation.isPending}
             disabled={!canSubmit}
+            label={t("mobileGuest.signIn")}
             onPress={handleSignIn}
-            style={({ pressed }) => [
-              styles.button,
-              !canSubmit && styles.buttonDisabled,
-              pressed && canSubmit && styles.buttonPressed
-            ]}
-          >
-            {signInMutation.isPending ? (
-              <ActivityIndicator color={colors.onAccent} />
-            ) : (
-              <Text style={styles.buttonText}>{t("mobileGuest.signIn")}</Text>
-            )}
-          </Pressable>
+            primary
+          />
           {/* Sign in with Apple is iOS only; Google needs its client ids. */}
           {googleAuthConfigured || Platform.OS === "ios" ? (
             <>
@@ -153,13 +142,10 @@ export default function SignInScreen() {
               {googleAuthConfigured ? <GoogleSignInButton /> : null}
             </>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={t("mobileAuth.createAccount")}
             onPress={() => router.push({ pathname: "/sign-in/sign-up", params: email.trim() ? { email: email.trim() } : {} })}
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
-          >
-            <Text style={styles.secondaryButtonText}>{t("mobileAuth.createAccount")}</Text>
-          </Pressable>
+          />
           <View style={styles.links}>
             <Pressable
               accessibilityRole="link"

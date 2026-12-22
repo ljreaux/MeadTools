@@ -7,10 +7,11 @@ import { MeadToolsApiError } from "@meadtools/api-client";
 import type { HydrometerDeviceResponse } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
 import { HydrometerDeviceManagement } from "./device-management";
 import { HydrometerDeviceActions } from "./device-actions";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -55,12 +56,12 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
         <Text accessibilityLiveRegion="polite" style={styles.body}>
           {t(sessionExpired ? "mobileHydrometers.sessionExpiredBody" : isConnectionError(query.error) ? "mobileHydrometers.offlineBody" : failed ? "mobileHydrometers.errorBody" : missing ? "mobileHydrometers.missingBody" : "mobileHydrometers.emptyBody")}
         </Text>
-        <StockButton
+        <Button
           label={t(sessionExpired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
           onPress={() => void (sessionExpired ? signOut({ expired: true }) : query.refetch())}
         />
         {missing && !sessionExpired ? (
-          <StockButton label={t("mobileHydrometers.backToDevices")} onPress={() => router.dismissTo("/tools/hydrometers")} />
+          <Button label={t("mobileHydrometers.backToDevices")} onPress={() => router.dismissTo("/tools/hydrometers")} />
         ) : null}
       </View>
     );
@@ -75,10 +76,10 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
           <StockText kind="heading">{brewName(item)}</StockText>
           <Text selectable style={styles.caption}>{t("mobileHydrometers.deviceId")}: {item.id}</Text>
         </StockCard>
-        <StockButton primary label={t("mobileHydrometers.readings")}
+        <Button primary label={t("mobileHydrometers.readings")}
           onPress={() => router.push({ pathname: "/tools/hydrometers/readings", params: { deviceId: item.id } })} />
         {item.brew_id ? (
-          <StockButton label={t("mobileHydrometers.openBrew")}
+          <Button label={t("mobileHydrometers.openBrew")}
             onPress={() => router.push({ pathname: "/brews/[id]", params: { id: item.brew_id! } })} />
         ) : null}
         <HydrometerDeviceActions key={item.id} device={item} />

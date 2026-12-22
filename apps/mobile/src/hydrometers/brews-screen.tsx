@@ -17,11 +17,12 @@ import {
   searchHydrometerChoices
 } from "@meadtools/brew-domain/hydrometer-lifecycle";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
+import { TextField } from "@/components/text-field";
 import { isConnectionError } from "@/api/errors";
 import { CalculatorSwitch, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { StockCard, StockInput, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import {
@@ -156,7 +157,7 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
               onChange={setStatus}
               optionLabel={(value) => t(`mobileBrews.list.status.${value}`)}
             />
-            <StockInput
+            <TextField
               accessibilityLabel={t("mobileBrews.list.search")}
               value={search}
               onChangeText={setSearch}

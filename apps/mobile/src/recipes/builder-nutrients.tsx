@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { syncNutrientAutoFields, type NutrientAction } from "@meadtools/core/nutrients";
 
+import { Button } from "@/components/button";
 import { CalculatorNote, CalculatorSection } from "@/components/calculator-ui";
 import {
   BatchFields,
@@ -17,7 +18,6 @@ import {
 import { nextNutrientData } from "@/tools/nutrient-edit";
 import { useNutrientCalculatorFor } from "@/tools/use-nutrient-calculator";
 
-import { BuilderButton } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 
 /**
@@ -66,7 +66,7 @@ export function NutrientsSection({ showResults = true }: { showResults?: boolean
       <CalculatorSection title={t("selectNutes")} />
       <NutrientSelectionFields calc={calc} />
       {/* Rarely needed and discouraged, so it sits behind a button, like the calculator's link. */}
-      <BuilderButton
+      <Button
         expanded={showSettings}
         label={t("other.settingsTitle")}
         onPress={() => setShowSettings((value) => !value)}

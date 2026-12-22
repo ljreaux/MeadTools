@@ -29,21 +29,6 @@ export function BrewIconButton({ icon, label, onPress }: { icon: SymbolName; lab
   );
 }
 
-/** One of the brew's main actions, in a row of equal-width buttons. */
-export function BrewAction({ label, onPress, primary }: { label: string; onPress: () => void; primary?: boolean }) {
-  const { colors } = useThemeColors();
-  const styles = createStyles(colors);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.action, primary && styles.actionPrimary, pressed && styles.pressed]}
-    >
-      <Text style={[styles.actionText, primary && styles.actionPrimaryText]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 /** A smaller, secondary action with an icon, such as hydrometer readings. */
 export function BrewQuickAction({ icon, label, onPress }: { icon: SymbolName; label: string; onPress: () => void }) {
   const { colors } = useThemeColors();
@@ -180,22 +165,6 @@ function createStyles(colors: typeof colorThemes.light) {
       width: 44
     },
     row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    action: {
-      alignItems: "center",
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      flexGrow: 1,
-      justifyContent: "center",
-      minHeight: 48,
-      paddingHorizontal: spacing.md,
-      // A percentage width, not flexBasis: Yoga keeps a flexBasis it has
-      // computed once, so it would not follow the window when it resizes.
-      width: "40%"
-    },
-    actionPrimary: { backgroundColor: colors.accent },
-    actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
-    actionPrimaryText: { color: colors.onAccent },
     quick: {
       alignItems: "center",
       borderColor: colors.border,

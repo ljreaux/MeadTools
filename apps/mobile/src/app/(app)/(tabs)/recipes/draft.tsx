@@ -7,10 +7,11 @@ import { useTranslation } from "react-i18next";
 
 import { decodeDraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 
+import { Button } from "@/components/button";
 import { AccountRequired } from "@/account/account-required";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
-import { BuilderButton, BuilderText } from "@/recipes/builder-ui";
+import { BuilderText } from "@/recipes/builder-ui";
 import { openedRecipeDraft, recipeDraftFailure, type RecipeDraftFailure } from "@/recipes/open-recipe-draft";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { checkedDraftLink, recipeDraftKey } from "@/recipes/recipe-draft-link";
@@ -89,9 +90,9 @@ function OpenRecipeDraft() {
     <CalculatorScreen>
       <BuilderText kind="error">{t(`mobileRecipes.draft.errors.${failure}`)}</BuilderText>
       {retryable ? (
-        <BuilderButton label={t("mobileRecipes.draft.tryAgain")} onPress={() => setAttempt((count) => count + 1)} primary />
+        <Button label={t("mobileRecipes.draft.tryAgain")} onPress={() => setAttempt((count) => count + 1)} primary />
       ) : null}
-      <BuilderButton label={t("mobileRecipes.draft.backToRecipes")} onPress={() => router.dismissTo("/recipes")} />
+      <Button label={t("mobileRecipes.draft.backToRecipes")} onPress={() => router.dismissTo("/recipes")} />
     </CalculatorScreen>
   );
 }

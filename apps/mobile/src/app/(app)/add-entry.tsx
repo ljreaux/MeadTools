@@ -4,12 +4,10 @@ import * as Localization from "expo-localization";
 import { router, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -31,13 +29,16 @@ import { toBrix } from "@meadtools/core/gravity";
 import type { VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { FormFields } from "@/components/form-fields";
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import {
   inventoryErrorCode,
   UNTRACKED,
   type StockChoice
 } from "@/entries/inventory-deduction";
 import { matchInventoryStock, planEntryInventory, tryInventoryEntryLines, InventoryError } from "@meadtools/inventory-domain";
-import { Chips } from "@/components/calculator-ui";
+import { Chips, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { brewOriginalGravitySuggestion, buildOriginalGravityEnqueueInputs } from "@/entries/original-gravity";
 import { buildPlannedAddition, buildYeastPitch, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
@@ -45,6 +46,7 @@ import { applyScaledSuggestion, scaledSuggestions } from "@/brews/stage-panel-da
 import { trackerStage } from "@meadtools/brew-domain/stage-flow";
 import { NITROGEN_KEYS } from "@/components/nutrient-sections";
 import { useCatalog } from "@/catalogs/use-catalog";
+import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockLinkGroup, StockLinkRow } from "@/inventory/stock-ui";
@@ -233,6 +235,26 @@ export default function AddEntryScreen() {
   // Text entries
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  // Only typing counts as input to keep: amounts from the recipe are filled in already.
+  const [typed, setTyped] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const leave = useFormGuard({
+    values: typed && [
+      note, gravityText, fgText, temperatureText, phText, volumeText, additionName, amountText, packetWeight,
+      yeastStrain, title, body, ...Object.values(componentAmounts)
+    ].some((text) => text.trim()),
+    ownScreen: true,
+    busy: saving,
+    onClose: () => router.back()
+  });
+
+  /** Sets a field from its keyboard, as opposed to filling it in. */
+  function typing(set: (text: string) => void) {
+    return (text: string) => {
+      setTyped(true);
+      set(text);
+    };
+  }
 
   const number = (digits: number) =>
     numberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -474,6 +496,7 @@ export default function AddEntryScreen() {
 
   async function save() {
     setSubmitted(true);
+    if (!validation.input && !deduction.current) setAttempt((count) => count + 1);
     setSaveFailed(false);
     setServerError(null);
     if (!outbox || submitting.current || (!validation.input && !deduction.current)) return;
@@ -569,34 +592,7 @@ export default function AddEntryScreen() {
     onChange: (next: T) => void,
     optionLabel: (option: T) => string
   ) {
-    return (
-      <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.segments}>
-        {options.map((option) => {
-          const selected = option === value;
-          return (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              key={option}
-              onPress={() => onChange(option)}
-              style={[styles.segment, selected && styles.segmentSelected]}
-            >
-              {/* Longer translations (German "Anfangsdichte") shrink before they truncate.
-                  Neither platform enforces minimumFontScale here (iOS falls back to
-                  4 pt), so segment labels still need short translations. */}
-              <Text
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                numberOfLines={1}
-                style={[styles.segmentText, selected && styles.segmentTextSelected]}
-              >
-                {optionLabel(option)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    );
+    return <Segmented label={label} options={options} value={value} onChange={onChange} optionLabel={optionLabel} />;
   }
 
   function chips<T extends string>(
@@ -606,7 +602,7 @@ export default function AddEntryScreen() {
     onChange: (next: T) => void,
     optionLabel: (option: T) => string
   ) {
-    return <Chips wrap label={label} options={options} value={value} onChange={onChange} optionLabel={optionLabel} />;
+    return <Chips label={label} options={options} value={value} onChange={onChange} optionLabel={optionLabel} />;
   }
 
   /** An amount with a list of units beside it, as in the inventory forms. */
@@ -642,17 +638,17 @@ export default function AddEntryScreen() {
     large = true
   ) {
     return (
-      <TextInput
+      <TextField
         accessibilityLabel={label}
         inputMode="decimal"
         keyboardType="decimal-pad"
         onChangeText={(text) => {
-          onChange(text);
+          typing(onChange)(text);
           setSaveFailed(false);
         }}
         placeholder={placeholder}
-        placeholderTextColor={colors.placeholder}
-        style={[styles.input, large && styles.largeInput, invalid && styles.inputInvalid]}
+        invalid={invalid}
+        style={large && styles.largeInput}
         value={value}
       />
     );
@@ -832,13 +828,12 @@ export default function AddEntryScreen() {
             )}
             {field(
               t("mobileBrews.addEntry.addition.nameLabel"),
-              <TextInput
+              <TextField
                 accessibilityLabel={t("mobileBrews.addEntry.addition.nameLabel")}
                 autoCapitalize="sentences"
-                onChangeText={setAdditionName}
+                onChangeText={typing(setAdditionName)}
                 placeholder={t("mobileBrews.addEntry.addition.namePlaceholder")}
-                placeholderTextColor={colors.placeholder}
-                style={[styles.input, errors.name && styles.inputInvalid]}
+                invalid={Boolean(errors.name)}
                 value={additionName}
               />,
               errors.name
@@ -864,23 +859,19 @@ export default function AddEntryScreen() {
           <>
             {type === "NOTE" ? field(
               t("mobileBrews.addEntry.text.titleLabel"),
-              <TextInput
+              <TextField
                 accessibilityLabel={t("mobileBrews.addEntry.text.titleLabel")}
-                onChangeText={setTitle}
-                placeholderTextColor={colors.placeholder}
-                style={styles.input}
+                onChangeText={typing(setTitle)}
                 value={title}
               />
             ) : null}
             {field(
               bodyLabel,
-              <TextInput
+              <TextField
                 accessibilityLabel={bodyLabel}
                 multiline
-                onChangeText={setBody}
-                placeholderTextColor={colors.placeholder}
-                style={[styles.input, styles.noteInput, errors.body && styles.inputInvalid]}
-                textAlignVertical="top"
+                onChangeText={typing(setBody)}
+                invalid={Boolean(errors.body)}
                 value={body}
               />,
               errors.body
@@ -906,9 +897,7 @@ export default function AddEntryScreen() {
     return (
       <>
         {plan?.plannedYeast && !yeastManual ? (
-          <Pressable accessibilityRole="button" onPress={() => startYeastPitch(true)} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>{t("brews.primary.logDifferentYeast")}</Text>
-          </Pressable>
+          <Button label={t("brews.primary.logDifferentYeast")} onPress={() => startYeastPitch(true)} plain />
         ) : null}
         {field(t("yeastBrand"), chips(t("yeastBrand"), brands, yeastBrand, (next) => {
           setYeastBrand(next);
@@ -916,20 +905,19 @@ export default function AddEntryScreen() {
         }, (brand) => t(`${brand.toLowerCase()}.label`, { defaultValue: brand })))}
         {field(t("yeastStrain"), (
           <View style={styles.stockList}>
-            <TextInput
+            <TextField
               accessibilityLabel={t("yeastStrain")}
               autoCapitalize="none"
               autoCorrect={false}
               onBlur={() => setStrainFocused(false)}
               onFocus={() => setStrainFocused(true)}
               onChangeText={(text) => {
-                setYeastStrain(text);
+                typing(setYeastStrain)(text);
                 setYeastId(null);
                 setSaveFailed(false);
               }}
               placeholder={t("mobileTools.nutrients.strainSearch")}
-              placeholderTextColor={colors.placeholder}
-              style={[styles.input, errors.name && styles.inputInvalid]}
+              invalid={Boolean(errors.name)}
               value={yeastStrain}
             />
             {matches.map((yeast) => (
@@ -1038,6 +1026,7 @@ export default function AddEntryScreen() {
   }
 
   function selectPlan(row: PlannedRow) {
+    setTyped(false);
     setSelectedPlan(row);
     setAdditionName("");
     setNote("");
@@ -1096,9 +1085,7 @@ export default function AddEntryScreen() {
             </StockLinkGroup>
           </View> : null;
         })}
-        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.secondaryButton}>
-          <Text style={styles.secondaryButtonText}>{t("mobileBrews.addEntry.cancel")}</Text>
-        </Pressable>
+        <Button label={t("mobileBrews.addEntry.cancel")} onPress={leave} plain />
       </ScrollView>
     );
   }
@@ -1121,17 +1108,14 @@ export default function AddEntryScreen() {
           setSaveFailed(false);
         }, (option) => t(`mobileBrews.timeline.types.${option}`))}
 
-        {deductionPending ? null : renderFields()}
+        {deductionPending ? null : <FormFields attempt={attempt}>{renderFields()}</FormFields>}
 
         {isTextType || deductionPending ? null : field(
           t("mobileBrews.addEntry.noteLabel"),
-          <TextInput
+          <TextField
             accessibilityLabel={t("mobileBrews.addEntry.noteLabel")}
             multiline
-            onChangeText={setNote}
-            placeholderTextColor={colors.placeholder}
-            style={[styles.input, styles.noteInput]}
-            textAlignVertical="top"
+            onChangeText={typing(setNote)}
             value={note}
           />
         )}
@@ -1146,29 +1130,25 @@ export default function AddEntryScreen() {
           {t(tracked ? "mobileBrews.addEntry.addition.stock.saveOnline" : "mobileBrews.addEntry.measuredNow")}
         </Text>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: saving, disabled: saving || (tracked && !online) }}
-          disabled={saving || (tracked && !online)}
+        <Button
+          busy={saving}
+          disabled={tracked && !online}
+          label={t("mobileBrews.addEntry.save")}
           onPress={() => void save()}
-          style={({ pressed }) => [styles.button, saving && styles.buttonDisabled, pressed && !saving && styles.pressed]}
-        >
-          {saving ? (
-            <ActivityIndicator accessibilityLabel={t("mobileBrews.addEntry.saving")} color={colors.onAccent} />
-          ) : (
-            <Text style={styles.buttonText}>{t("mobileBrews.addEntry.save")}</Text>
-          )}
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+          primary
+        />
+        <Button
+          label={t("mobileBrews.addEntry.cancel")}
           onPress={() => {
-            if (plannedMode && !deduction.current) setSelectedPlan(null);
-            else router.back();
+            if (plannedMode && !deduction.current) {
+              setSelectedPlan(null);
+              setTyped(false);
+            } else {
+              leave();
+            }
           }}
-          style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.secondaryButtonText}>{t("mobileBrews.addEntry.cancel")}</Text>
-        </Pressable>
+          plain
+        />
       </ScrollView>
     </KeyboardAwareScreen>
   );
@@ -1200,42 +1180,11 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.lg
     },
     switchRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
-    input: {
-      minHeight: 52,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      backgroundColor: colors.surface,
-      color: colors.text,
-      fontSize: typography.size.body,
-      paddingHorizontal: spacing.lg
-    },
     largeInput: {
       fontSize: typography.size.title,
       fontVariant: ["tabular-nums"],
       fontWeight: typography.weight.bold
     },
-    inputInvalid: { borderColor: colors.error, borderWidth: 2 },
-    noteInput: { minHeight: 96, paddingTop: spacing.md },
-    segments: {
-      flexDirection: "row",
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      overflow: "hidden",
-      minHeight: 52
-    },
-    segment: {
-      flex: 1,
-      minWidth: 56,
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: spacing.md,
-      backgroundColor: colors.surface
-    },
-    segmentSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    segmentText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    segmentTextSelected: { color: colors.onAccent },
     error: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
     stockList: { gap: spacing.sm },
     stockRow: {
@@ -1253,19 +1202,6 @@ function createStyles(colors: typeof colorThemes.light) {
     stockName: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     radio: { borderColor: colors.textMuted, borderRadius: radii.round, borderWidth: 2, height: 20, width: 20 },
     radioSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    button: {
-      minHeight: 52,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: radii.lg,
-      backgroundColor: colors.accent,
-      paddingHorizontal: spacing.xl
-    },
-    buttonDisabled: { opacity: 0.45 },
-    pressed: { opacity: 0.8 },
-    buttonText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    secondaryButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-    secondaryButtonText: { color: colors.text, fontSize: typography.size.body }
+    hint: { color: colors.textMuted, fontSize: typography.size.caption }
   });
 }

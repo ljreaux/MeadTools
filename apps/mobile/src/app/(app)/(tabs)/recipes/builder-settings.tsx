@@ -2,9 +2,9 @@ import { router } from "expo-router";
 import { Alert } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { LossSection, ScaleSection, UnitsSection } from "@/recipes/builder-sections";
-import { BuilderButton } from "@/recipes/builder-ui";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 
 /** The builder's units, losses and scaling, kept off the main steps. */
@@ -31,7 +31,7 @@ export default function RecipeBuilderSettingsScreen() {
       <LossSection />
       <ScaleSection />
       {target.kind === "new" ? (
-        <BuilderButton destructive label={t("recipeBuilder.reset")} onPress={confirmReset} />
+        <Button destructive label={t("recipeBuilder.reset")} onPress={confirmReset} />
       ) : null}
     </CalculatorScreen>
   );

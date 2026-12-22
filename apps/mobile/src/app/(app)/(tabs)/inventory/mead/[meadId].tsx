@@ -7,12 +7,19 @@ import { useTranslation } from "react-i18next";
 
 import { finishedMeadTotals } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { CollectionGate, CollectionSave, StaleNotice, useBottleLabel } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
 import { MeadEditor, type MeadAction, type MeadChange } from "@/inventory/mead-editor";
 import {
-  StockButton, StockCard, StockFigure, StockHistoryRow, StockLinkGroup, StockLinkRow, StockText, useStockStyles
+  StockCard,
+  StockFigure,
+  StockHistoryRow,
+  StockLinkGroup,
+  StockLinkRow,
+  StockText,
+  useStockStyles
 } from "@/inventory/stock-ui";
 import { useFinishedMeads } from "@/inventory/use-collections";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
@@ -103,9 +110,9 @@ function MeadScreen({ meadId }: { meadId: string }) {
               <>
                 {change.error ? <StockText kind="error">{change.error}</StockText> : null}
                 <View style={styles.row}>
-                  <StockButton grow label={t("inventory.meads.actions.manual_use")} onPress={() => open("manual_use")}
+                  <Button grow label={t("inventory.meads.actions.manual_use")} onPress={() => open("manual_use")}
                     disabled={waiting || !mead.bottles.length} primary />
-                  <StockButton grow label={t("inventory.meads.actions.receipt")} onPress={() => open("receipt")} disabled={waiting} />
+                  <Button grow label={t("inventory.meads.actions.receipt")} onPress={() => open("receipt")} disabled={waiting} />
                 </View>
                 <StockLinkGroup>
                   <StockLinkRow first label={t("inventory.meads.actions.correction")} onPress={() => open("correction")}

@@ -266,15 +266,17 @@ export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } 
   );
 }
 
-/** A horizontal row of choice chips, for options too long or many for a segmented control. */
+/**
+ * Choice chips, for options too long or many for a segmented control. They
+ * continue on the next line; for more than about eight, use `ChoiceMenu`.
+ */
 export function Chips<T extends string>({
   label,
   options,
   value,
   onChange,
   optionLabel,
-  compact = false,
-  wrap = false
+  compact = false
 }: {
   label: string;
   options: readonly T[];
@@ -283,44 +285,27 @@ export function Chips<T extends string>({
   optionLabel: (option: T) => string;
   /** Shorter chips, matching a compact segmented control. */
   compact?: boolean;
-  /** Chips continue on the next line, so a short list never hides a choice off screen. */
-  wrap?: boolean;
 }) {
   const { styles } = useStyles();
-  const chips = options.map((option) => {
-    const selected = option === value;
-    return (
-      <Pressable
-        accessibilityRole="radio"
-        accessibilityState={{ checked: selected }}
-        key={option}
-        onPress={() => onChange(option)}
-        style={[styles.chip, compact && styles.chipCompact, selected && styles.segmentSelected]}
-      >
-        <Text style={[styles.segmentText, compact && styles.segmentTextCompact, selected && styles.segmentTextSelected]}>
-          {optionLabel(option)}
-        </Text>
-      </Pressable>
-    );
-  });
-  if (wrap) {
-    return (
-      <View accessibilityLabel={label} accessibilityRole="radiogroup" style={[styles.chips, styles.chipsWrap]}>
-        {chips}
-      </View>
-    );
-  }
   return (
-    <ScrollView
-      accessibilityLabel={label}
-      accessibilityRole="radiogroup"
-      contentContainerStyle={styles.chips}
-      horizontal
-      keyboardShouldPersistTaps="handled"
-      showsHorizontalScrollIndicator={false}
-    >
-      {chips}
-    </ScrollView>
+    <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.chips}>
+      {options.map((option) => {
+        const selected = option === value;
+        return (
+          <Pressable
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            key={option}
+            onPress={() => onChange(option)}
+            style={[styles.chip, compact && styles.chipCompact, selected && styles.segmentSelected]}
+          >
+            <Text style={[styles.segmentText, compact && styles.segmentTextCompact, selected && styles.segmentTextSelected]}>
+              {optionLabel(option)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -399,8 +384,7 @@ function createStyles(colors: Colors) {
     row: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
     switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
     switchRowStacked: { alignItems: "flex-start", flexDirection: "column", gap: spacing.sm },
-    chips: { gap: spacing.sm, paddingVertical: spacing.xs },
-    chipsWrap: { flexDirection: "row", flexWrap: "wrap" },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingVertical: spacing.xs },
     chip: {
       backgroundColor: colors.surface,
       borderColor: colors.border,

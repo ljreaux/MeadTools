@@ -12,10 +12,11 @@ import {
   type PrimaryRatioDraft
 } from "@meadtools/recipe-builder";
 
+import { Button } from "@/components/button";
 import { CalculatorField, CalculatorScreen, CalculatorSwitch, DecimalInput } from "@/components/calculator-ui";
 import { TargetGravityField } from "@/recipes/builder-sections";
 import { estimatedFg, targetOg, type TargetUnit } from "@/recipes/builder-targets";
-import { BuilderButton, BuilderCard, BuilderRow, BuilderText } from "@/recipes/builder-ui";
+import { BuilderCard, BuilderRow, BuilderText } from "@/recipes/builder-ui";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { formatCalculatorResult, readCalculatorNumber } from "@/tools/calculator-input";
 
@@ -109,12 +110,12 @@ export default function PrimaryTargetsScreen() {
         })}
         {edited !== null ? (
           <BuilderRow>
-            <BuilderButton grow label={t("reset")} onPress={() => setEdited(current)} />
-            <BuilderButton grow label={t("primaryTargets.normalize")} onPress={() => setEdited(normalizeRatios(ratios))} />
+            <Button grow label={t("reset")} onPress={() => setEdited(current)} />
+            <Button grow label={t("primaryTargets.normalize")} onPress={() => setEdited(normalizeRatios(ratios))} />
           </BuilderRow>
         ) : null}
       </BuilderCard>
-      <BuilderButton
+      <Button
         disabled={!canSubmit}
         label={t("SUBMIT")}
         onPress={() => {

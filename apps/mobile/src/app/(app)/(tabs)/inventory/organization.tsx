@@ -7,16 +7,19 @@ import { useTranslation } from "react-i18next";
 import type { InventoryLabel, InventoryLocation, UpdateInventoryOrganizationRequestBody } from "@meadtools/api-contract";
 import { updateInventoryOrganizationRequestBodySchema } from "@meadtools/api-contract/inventory";
 
-import { CalculatorField, CalculatorScreen, Chips } from "@/components/calculator-ui";
+import { Button } from "@/components/button";
+import { Form } from "@/components/form";
+import { TextField } from "@/components/text-field";
+import { CalculatorField, CalculatorScreen } from "@/components/calculator-ui";
 import { possibleStorageParents } from "@/inventory/collection-draft";
 import { CollectionGate, CollectionSave, StaleNotice } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
-import { StockButton, StockCard, StockForm, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { useInventoryOrganization } from "@/inventory/use-collections";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useApiClient } from "@/providers/app-providers";
-import { LineMenuButton } from "@/recipes/line-menu";
+import { ChoiceMenu, LineMenuButton } from "@/recipes/line-menu";
 
 type Editor =
   | { kind: "label"; item?: InventoryLabel }
@@ -89,7 +92,7 @@ export default function InventoryOrganizationScreen() {
                   ]} />
                 </View>
               ))}
-              <StockButton label={t("inventory.organization.add_label")} onPress={() => open({ kind: "label" })} disabled={change.busy || change.retryOnly} />
+              <Button label={t("inventory.organization.add_label")} onPress={() => open({ kind: "label" })} disabled={change.busy || change.retryOnly} />
             </StockCard>
             <StockCard>
               <StockText kind="heading">{t("inventory.organization.locations")}</StockText>
@@ -103,7 +106,7 @@ export default function InventoryOrganizationScreen() {
                   ]} />
                 </View>
               ))}
-              <StockButton label={t("inventory.organization.add_location")} onPress={() => open({ kind: "location" })} disabled={change.busy || change.retryOnly} />
+              <Button label={t("inventory.organization.add_location")} onPress={() => open({ kind: "location" })} disabled={change.busy || change.retryOnly} />
             </StockCard>
           </>
         )}
@@ -148,23 +151,23 @@ function OrganizationEditor({ editor, locations, busy, retryOnly, error, onSave,
   }
 
   return (
-    <StockForm attempt={attempt}>
+    <Form attempt={attempt}>
       <StockText kind="heading">{editor.item
         ? t("inventory.organization.editNamed", { name: editor.item.name })
         : t(`inventory.organization.add_${editor.kind}`)}</StockText>
       <CalculatorField label={t("inventory.name")} warning={nameError}>
-        <StockInput invalid={nameError !== null} accessibilityLabel={t("inventory.name")} value={name} onChangeText={setName} maxLength={100} editable={!disabled} />
+        <TextField invalid={nameError !== null} accessibilityLabel={t("inventory.name")} value={name} onChangeText={setName} maxLength={100} editable={!disabled} />
       </CalculatorField>
       {editor.kind === "location" ? (
         <CalculatorField label={t("inventory.organization.parent")}>
-          <Chips wrap label={t("inventory.organization.parent")} options={["", ...parents.map(({ id }) => id)]} value={parent}
-            onChange={(id) => { if (!disabled) setParent(id); }}
+          <ChoiceMenu disabled={disabled} label={t("inventory.organization.parent")} options={["", ...parents.map(({ id }) => id)]} value={parent}
+            onChange={setParent}
             optionLabel={(id) => id ? parents.find((row) => row.id === id)!.path : t("inventory.organization.noParent")} />
         </CalculatorField>
       ) : null}
       <CollectionSave busy={busy} retryOnly={retryOnly}
         error={invalid ? t("inventory.organization.errors.INVALID_INVENTORY_REQUEST") : error}
         label="save" onSave={submit} onCancel={cancel} />
-    </StockForm>
+    </Form>
   );
 }

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { CalculatorNote, CalculatorScreen, CalculatorSection } from "@/components/calculator-ui";
 import {
   BatchFields,
@@ -107,25 +108,19 @@ export default function NutrientCalculatorScreen() {
       )}
 
       <View style={styles.nav}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: step === 0 }}
+        <Button
           disabled={step === 0}
+          grow
+          label={t("buttonLabels.back")}
           onPress={() => setStep((value) => value - 1)}
-          style={({ pressed }) => [styles.navButton, step === 0 && styles.disabled, pressed && styles.pressed]}
-        >
-          <Text style={styles.navText}>{t("buttonLabels.back")}</Text>
-        </Pressable>
+        />
         {step < last ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            grow
+            label={step === last - 1 ? t("mobileTools.nutrients.showResults") : t("buttonLabels.next")}
             onPress={() => setStep((value) => value + 1)}
-            style={({ pressed }) => [styles.navButton, styles.navPrimary, pressed && styles.pressed]}
-          >
-            <Text style={[styles.navText, styles.navPrimaryText]}>
-              {step === last - 1 ? t("mobileTools.nutrients.showResults") : t("buttonLabels.next")}
-            </Text>
-          </Pressable>
+            primary
+          />
         ) : null}
       </View>
     </CalculatorScreen>
@@ -165,20 +160,6 @@ function createStyles(colors: typeof colorThemes.light) {
       textDecorationLine: "underline"
     },
     settings: { borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
-    nav: { flexDirection: "row", gap: spacing.md, paddingTop: spacing.md },
-    navButton: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      flex: 1,
-      justifyContent: "center",
-      minHeight: 52
-    },
-    navPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
-    navText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    navPrimaryText: { color: colors.onAccent },
-    disabled: { opacity: 0.4 },
-    pressed: { opacity: 0.7 }
+    nav: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, paddingTop: spacing.md }
   });
 }

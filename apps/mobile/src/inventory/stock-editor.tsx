@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import type { InventoryStockHistoryResponse, InventoryStockItem } from "@meadtools/api-contract";
 import { stockInputSchema } from "@meadtools/inventory-domain";
 
+import { Form, FormActions } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import { CalculatorField, Chips } from "@/components/calculator-ui";
 import { parseDecimalInput } from "@/outbox/gravity-entry-form";
 
@@ -18,7 +20,7 @@ import { CatalogLink, StockCatalogField, useStockChoices } from "./stock-catalog
 import { buildStockCommand, type StockAction, type StockCategory, type StockCommand, type StockDraft } from "./stock-draft";
 import { linkFitsCategory, stockFieldErrors, stockUnits, suggestedStockUnit } from "./stock-fields";
 import { useFormGuard } from "@/hooks/use-form-guard";
-import { StockCard, StockForm, StockFormActions, StockInput, StockText } from "./stock-ui";
+import { StockCard, StockText } from "./stock-ui";
 import { numberFormat } from "@/number-format";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
 import { CatalogNameField } from "@/recipes/catalog-name-field";
@@ -142,7 +144,7 @@ export function StockEditor({
   }
 
   return (
-    <StockForm attempt={attempt}>
+    <Form attempt={attempt}>
       {action !== "add" && (
         <View>
           <StockText kind="heading">
@@ -175,7 +177,6 @@ export function StockEditor({
           <CalculatorField label={t("inventory.category")}>
             <Chips
               compact
-              wrap
               label={t("inventory.category")}
               options={categories}
               optionLabel={(value) => t(`inventory.categories.${value}`)}
@@ -188,7 +189,7 @@ export function StockEditor({
       {action === "details" ? (
         <>
           <CalculatorField label={nameLabel} warning={nameError}>
-            <StockInput
+            <TextField
               accessibilityLabel={nameLabel}
               editable={!disabled}
               invalid={nameError !== null}
@@ -212,7 +213,7 @@ export function StockEditor({
         }>
           <BuilderAmountRow
             field={
-              <StockInput
+              <TextField
                 accessibilityLabel={amountLabel}
                 editable={!disabled}
                 invalid={quantityError !== null}
@@ -275,7 +276,7 @@ export function StockEditor({
         <StockText>{t("inventoryCosts.unpricedReceiptWarning")}</StockText>
       ) : null}
       <CalculatorField label={notesLabel}>
-        <StockInput
+        <TextField
           accessibilityLabel={notesLabel}
           editable={!disabled}
           maxLength={5000}
@@ -288,7 +289,7 @@ export function StockEditor({
       {invalid === "stock" || error ? (
         <StockText kind="error">{invalid === "stock" ? t("inventory.invalid") : error}</StockText>
       ) : null}
-      <StockFormActions
+      <FormActions
         label={busy ? t("equipment.saving") : retryOnly ? t("equipment.retry")
           : t(saveLabels[action])}
         onSave={submit}
@@ -296,7 +297,7 @@ export function StockEditor({
         busy={busy}
         disabled={valuation && !currency && !retryOnly}
       />
-    </StockForm>
+    </Form>
   );
 }
 

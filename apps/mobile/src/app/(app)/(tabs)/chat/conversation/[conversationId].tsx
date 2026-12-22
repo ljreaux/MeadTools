@@ -1,3 +1,5 @@
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { AppSymbol } from "@/components/app-symbol";
 import { MenuSheet } from "@/recipes/line-menu";
 import { ChatAction, ChatCitation, ChatComposer, ChatEmptyState, ChatIconButton, ChatMessage, ChatNotice, ChatPill, ChatThreadLayout, ChatTyping, useChatStyles } from "@/chat/chat-ui";
@@ -19,7 +21,7 @@ import { citationWebUrl, conversationMessages, privateChatUnavailable } from "@/
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockInput, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockText } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
 export default function ConversationScreen() {
@@ -188,11 +190,11 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
         {current ? (
           <>
             {title !== null ? <StockCard>
-              <StockInput accessibilityLabel={t("mobileChat.titleLabel")} value={title} maxLength={160} onChangeText={(value) => { setTitle(value); setTitleInvalid(false); }} returnKeyType="done" onSubmitEditing={saveTitle} editable={!busy} ref={titleInput} />
+              <TextField accessibilityLabel={t("mobileChat.titleLabel")} value={title} maxLength={160} onChangeText={(value) => { setTitle(value); setTitleInvalid(false); }} returnKeyType="done" onSubmitEditing={saveTitle} editable={!busy} ref={titleInput} />
               {titleInvalid ? <StockText kind="error">{t("mobileChat.titleRequired")}</StockText> : null}
               <View style={styles.composerActions}>
                 <ChatAction label={t("cancel")} disabled={busy} onPress={() => { setTitle(null); setTitleInvalid(false); Keyboard.dismiss(); }} />
-                <StockButton label={t("mobileChat.saveTitle")} primary disabled={disabled} onPress={saveTitle} />
+                <Button label={t("mobileChat.saveTitle")} primary disabled={disabled} onPress={saveTitle} />
               </View>
             </StockCard> : null}
             {update.isError ? <ChatNotice kind="error" text={t("mobileChat.updateError")} /> : null}

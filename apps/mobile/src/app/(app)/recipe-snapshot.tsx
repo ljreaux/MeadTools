@@ -12,8 +12,8 @@ import {
 } from "@meadtools/brew-domain/recipe-snapshot-diff";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
-import { Pressable } from "@/components/pressable";
 import { useSourceRecipe } from "@/components/recipe-snapshot-status";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -147,29 +147,14 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
         </Text>
       ) : null}
 
-      <Pressable
-        // An explicit label: on Android a Pressable without one keeps
-        // "busy" as its description after `busy` turns false.
-        accessibilityLabel={busy ? t("mobileBrews.settings.saving") : t("brews.snapshot.confirm")}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canUpdate, busy }}
+      <Button
+        busy={busy}
         disabled={!canUpdate}
+        label={busy ? t("mobileBrews.settings.saving") : t("brews.snapshot.confirm")}
         onPress={() => void confirm()}
-        style={({ pressed }) => [styles.primaryButton, !canUpdate && styles.disabled, pressed && styles.pressed]}
-      >
-        {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
-        <Text style={styles.primaryButtonText}>
-          {busy ? t("mobileBrews.settings.saving") : t("brews.snapshot.confirm")}
-        </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={() => router.back()}
-        style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.textButtonLabel}>{t("cancel")}</Text>
-      </Pressable>
+        primary
+      />
+      <Button disabled={busy} label={t("cancel")} onPress={() => router.back()} plain />
     </ScrollView>
   );
 }
@@ -205,21 +190,6 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       padding: spacing.md
     },
-    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    primaryButton: {
-      alignItems: "center",
-      backgroundColor: colors.accent,
-      borderRadius: radii.md,
-      flexDirection: "row",
-      gap: spacing.sm,
-      justifyContent: "center",
-      minHeight: 48,
-      paddingHorizontal: spacing.xl
-    },
-    primaryButtonText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.5 },
-    textButton: { alignSelf: "center", justifyContent: "center", minHeight: 44 },
-    textButtonLabel: { color: colors.accent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    pressed: { opacity: 0.7 }
+    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold }
   });
 }

@@ -21,12 +21,13 @@ import {
 import { toBrix } from "@meadtools/core/gravity";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
 import { CalculatorField, Chips, Segmented } from "@/components/calculator-ui";
 import { DateTimeField } from "@/components/date-time-field";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard } from "@/inventory/stock-ui";
+import { StockCard } from "@/inventory/stock-ui";
 import { LineMenuButton } from "@/recipes/line-menu";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
@@ -199,7 +200,6 @@ export function HydrometerReadingsScreen({
         <>
           <Chips
             compact
-            wrap
             label={t("mobileHydrometers.ranges.label")}
             options={presets}
             value={preset}
@@ -222,7 +222,7 @@ export function HydrometerReadingsScreen({
                   onChange={(end) => setRange((prior) => ({ ...prior, end }))}
                 />
               </CalculatorField>
-              <StockButton
+              <Button
                 label={t("mobileHydrometers.applyRange")}
                 disabled={!validRange}
                 onPress={() => {
@@ -247,7 +247,7 @@ export function HydrometerReadingsScreen({
                   : "mobileHydrometers.errorBody"
             )}
           </Text>
-          <StockButton
+          <Button
             label={t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
             onPress={() => void (expired ? signOut({ expired: true }) : query.refetch())}
           />
@@ -286,7 +286,7 @@ export function HydrometerReadingsScreen({
             {t("mobileHydrometers.logsCount", { count: logs.length })}
           </Text>
           {deviceId && !liveRange && logs.length ? (
-            <StockButton destructive label={t("mobileHydrometers.deleteRange")} disabled={mutation.isPending} onPress={() => confirmDelete()} />
+            <Button destructive label={t("mobileHydrometers.deleteRange")} disabled={mutation.isPending} onPress={() => confirmDelete()} />
           ) : null}
         </>
       )}

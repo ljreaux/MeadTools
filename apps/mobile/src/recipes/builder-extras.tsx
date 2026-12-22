@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import type { AdditiveCatalogItem, AdditiveLine, NoteLine, Notes } from "@meadtools/recipe-builder";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { useCatalog } from "@/catalogs/use-catalog";
 import {
   CalculatorField,
@@ -18,10 +20,8 @@ import { formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-
 
 import {
   BuilderAmountRow,
-  BuilderButton,
   BuilderGroupLabel,
   BuilderInfo,
-  BuilderInput,
   BuilderLine,
   BuilderText,
   useBuilderStyles
@@ -157,7 +157,7 @@ export function AdditivesSection() {
           onToggle={() => setOpenLine((current) => (current === line.lineId ? null : line.lineId))}
         />
       ))}
-      <BuilderButton
+      <Button
         disabled={state.additives.length >= MAX_LINES}
         label={t("additives.addNew")}
         onPress={() => dispatch({ type: "additive/add" })}
@@ -277,7 +277,7 @@ export function NotesSection() {
             {notes.map((note, index) => (
               <NoteCard count={notes.length} group={group} groupTitle={t(title)} index={index} key={note.lineId} note={note} />
             ))}
-            <BuilderButton
+            <Button
               accessibilityLabel={`${t("newNote")}, ${t(title)}`}
               disabled={notes.length >= MAX_LINES}
               label={t("newNote")}
@@ -323,7 +323,7 @@ function NoteCard({
         />
       </View>
       <CalculatorField label={t("notes.note")}>
-        <BuilderInput
+        <TextField
           accessibilityLabel={`${name}, ${t("notes.note")}`}
           multiline
           onChangeText={(text) => dispatch({ type: "note/setText", group, lineId, text })}
@@ -332,7 +332,7 @@ function NoteCard({
         />
       </CalculatorField>
       <CalculatorField label={t("notes.details")}>
-        <BuilderInput
+        <TextField
           accessibilityLabel={`${name}, ${t("notes.details")}`}
           multiline
           onChangeText={(details) => dispatch({ type: "note/setDetails", group, lineId, details })}

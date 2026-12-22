@@ -2,12 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Linking,
   ScrollView,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -15,6 +13,8 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { createAuthStyles } from "@/auth/auth-styles";
 import { CalculatorField } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
@@ -79,39 +79,36 @@ export default function SignUpScreen() {
             {t("mobileAuth.signUpTitle")}
           </Text>
           <CalculatorField label={t("accountPage.email")}>
-            <TextInput
+            <TextField
               accessibilityLabel={t("accountPage.email")}
               autoCapitalize="none"
               autoComplete="email"
               inputMode="email"
               onChangeText={(value) => { setEmail(value); if (signUp.isError) signUp.reset(); }}
-              style={styles.input}
               textContentType="emailAddress"
               value={email}
             />
           </CalculatorField>
           <CalculatorField label={t("mobileAuth.usernameOptional")} hint={t("mobileAuth.usernameHint")}>
-            <TextInput
+            <TextField
               accessibilityHint={t("mobileAuth.usernameHint")}
               accessibilityLabel={t("mobileAuth.usernameOptional")}
               autoCapitalize="none"
               autoComplete="username-new"
               maxLength={50}
               onChangeText={setUsername}
-              style={styles.input}
               textContentType="username"
               value={username}
             />
           </CalculatorField>
           <CalculatorField label={t("accountPage.password")}>
-            <TextInput
+            <TextField
               accessibilityLabel={t("accountPage.password")}
               autoCapitalize="none"
               autoComplete="new-password"
               onChangeText={setPassword}
               onSubmitEditing={handleSignUp}
               secureTextEntry
-              style={styles.input}
               textContentType="newPassword"
               value={password}
             />
@@ -121,13 +118,10 @@ export default function SignUpScreen() {
               <Text accessibilityRole="alert" selectable style={styles.error}>
                 {t("mobileAuth.emailTaken")}
               </Text>
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label={t("mobileAuth.signInInstead")}
                 onPress={() => router.dismissTo({ pathname: "/sign-in", params: { email: email.trim() } })}
-                style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
-              >
-                <Text style={styles.secondaryButtonText}>{t("mobileAuth.signInInstead")}</Text>
-              </Pressable>
+              />
               <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openWebPage("/reset")}
                 style={({ pressed }) => pressed && styles.buttonPressed}>
                 <Text style={styles.link}>{t("accountPage.buttonMessage.forgotPassword")}</Text>
@@ -138,22 +132,13 @@ export default function SignUpScreen() {
               {t("auth.registration.error")}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            busy={signUp.isPending}
             disabled={!canSubmit}
+            label={t("mobileAuth.signUp")}
             onPress={handleSignUp}
-            style={({ pressed }) => [
-              styles.button,
-              !canSubmit && styles.buttonDisabled,
-              pressed && canSubmit && styles.buttonPressed
-            ]}
-          >
-            {signUp.isPending ? (
-              <ActivityIndicator color={colors.onAccent} />
-            ) : (
-              <Text style={styles.buttonText}>{t("mobileAuth.signUp")}</Text>
-            )}
-          </Pressable>
+            primary
+          />
           <Text style={styles.dividerLabel}>{t("mobileAuth.agreement")}</Text>
           <View style={styles.links}>
             <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openWebPage("/terms-of-service")}

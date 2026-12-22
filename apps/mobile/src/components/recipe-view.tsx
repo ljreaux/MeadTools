@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
@@ -43,16 +43,10 @@ export function RecipeLoadStatus({
       <Text accessibilityRole={error ? "alert" : undefined} style={styles.body}>
         {description}
       </Text>
-      {expired || (error && retry && !unavailable) ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={expired ? () => void signOut({ expired: true }) : retry}
-          style={styles.action}
-        >
-          <Text style={[styles.heading, { color: colors.accent }]}>
-            {t(expired ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
-          </Text>
-        </Pressable>
+      {expired ? (
+        <Button label={t("mobileBrews.signInAgain")} onPress={() => void signOut({ expired: true })} />
+      ) : error && retry && !unavailable ? (
+        <Button label={t("mobileBrews.retry")} onPress={retry} />
       ) : null}
     </View>
   );

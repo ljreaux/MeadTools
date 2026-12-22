@@ -1,13 +1,12 @@
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
-import { useState, type ReactNode, type Ref } from "react";
-import { StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps } from "react-native";
+import { useState, type ReactNode } from "react";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { DisclosureIcon } from "@/components/disclosure-icon";
-import { useFormField } from "@/components/form-fields";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
@@ -85,63 +84,6 @@ export function BuilderAmountRow({ field, unit }: { field: ReactNode; unit: Reac
       <View style={!stacked && styles.amountField}>{field}</View>
       <View style={stacked ? styles.amountUnitStacked : styles.amountUnit}>{unit}</View>
     </View>
-  );
-}
-
-export function BuilderButton({
-  label,
-  accessibilityLabel,
-  onPress,
-  disabled = false,
-  primary = false,
-  destructive = false,
-  grow = false,
-  expanded
-}: {
-  label: string;
-  accessibilityLabel?: string;
-  onPress: () => void;
-  disabled?: boolean;
-  primary?: boolean;
-  destructive?: boolean;
-  grow?: boolean;
-  /** For a button that shows or hides a section. */
-  expanded?: boolean;
-}) {
-  const { styles } = useBuilderStyles();
-  const { fontScale } = useWindowDimensions();
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="button"
-      accessibilityState={{ disabled, expanded }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        grow && styles.grow,
-        // Paired buttons each take a row with large text, so labels wrap between words.
-        grow && fontScale >= STACK_TEXT_SCALE && styles.growStacked,
-        primary && styles.primary,
-        (pressed || disabled) && styles.dim
-      ]}
-    >
-      <Text style={[styles.buttonText, primary && styles.primaryText, destructive && styles.error]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-/** A plain text field, such as an ingredient name or a note. */
-export function BuilderInput({ invalid = false, ref, ...props }: TextInputProps & { invalid?: boolean; ref?: Ref<TextInput> }) {
-  const { colors, styles } = useBuilderStyles();
-  const input = useFormField(invalid, ref);
-  return (
-    <TextInput
-      ref={input}
-      placeholderTextColor={colors.placeholder}
-      style={[styles.input, props.multiline && styles.inputMultiline, invalid && styles.cardError]}
-      {...props}
-    />
   );
 }
 
@@ -344,8 +286,6 @@ function createStyles(colors: Colors) {
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
     error: { color: colors.error },
     row: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    grow: { flexGrow: 1, width: "28%" },
-    growStacked: { width: "100%" },
     columns: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
     column: { flexBasis: 140, flexGrow: 1, flexShrink: 1, justifyContent: "flex-end", minWidth: 0 },
     columnStacked: { flexBasis: "100%" },
@@ -355,37 +295,7 @@ function createStyles(colors: Colors) {
     // A row, so the unit button is as tall as the field.
     amountUnit: { flexDirection: "row" },
     amountUnitStacked: { alignSelf: "flex-start" },
-    button: {
-      alignItems: "center",
-      backgroundColor: colors.background,
-      borderColor: colors.border,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm
-    },
-    buttonText: {
-      color: colors.text,
-      fontSize: typography.size.body,
-      fontWeight: typography.weight.bold,
-      textAlign: "center"
-    },
-    primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-    primaryText: { color: colors.onAccent },
     dim: { opacity: 0.5 },
-    input: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 52,
-      paddingHorizontal: spacing.lg
-    },
-    inputMultiline: { minHeight: 88, paddingVertical: spacing.md, textAlignVertical: "top" },
     value: { flexGrow: 1, gap: 2, width: "45%" },
     valueLabel: { color: colors.textMuted, fontSize: typography.size.caption },
     valueText: {

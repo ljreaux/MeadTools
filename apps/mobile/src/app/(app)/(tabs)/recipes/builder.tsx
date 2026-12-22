@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
@@ -13,7 +14,6 @@ import { AdditivesSection, NotesSection, StabilizersSection } from "@/recipes/bu
 import { NutrientResultsSection, NutrientsSection, useNutrientAutoSync } from "@/recipes/builder-nutrients";
 import { ResultsBar, StepFooter, StepTabs, type BuilderStep } from "@/recipes/builder-steps";
 import {
-  BuilderButton,
   BuilderGroupLabel,
   BuilderIconButton,
   BuilderInfo,
@@ -172,7 +172,7 @@ export default function RecipeBuilderScreen() {
               </View>
             );
           })}
-          <BuilderButton
+          <Button
             disabled={state.ingredients.length >= MAX_INGREDIENTS}
             label={t("recipeBuilder.addNew")}
             onPress={() => dispatch({ type: "ingredient/add" })}

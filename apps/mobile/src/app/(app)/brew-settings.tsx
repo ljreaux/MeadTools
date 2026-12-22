@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -23,6 +22,8 @@ import {
 } from "@meadtools/brew-domain/brew-settings";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
 import { brewDeleteOutboxState } from "@/brews/brew-delete";
 import { DateTimeField } from "@/components/date-time-field";
@@ -189,16 +190,14 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
       >
         <View style={styles.field}>
           <Text style={styles.label}>{t("mobileBrews.newBrew.nameLabel")}</Text>
-          <TextInput
+          <TextField
             accessibilityLabel={t("mobileBrews.newBrew.nameLabel")}
             autoCorrect={false}
             clearButtonMode="while-editing"
             editable={!busy}
             onChangeText={(name) => update({ name })}
             placeholder={brew.recipe_name ?? t("mobileBrews.untitled")}
-            placeholderTextColor={colors.placeholder}
             returnKeyType="done"
-            style={styles.input}
             value={draft.name}
           />
           <Text style={styles.hint}>{t("mobileBrews.settings.nameHint")}</Text>
@@ -206,16 +205,14 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
 
         <View style={styles.field}>
           <Text style={styles.label}>{t("mobileBrews.settings.batchLabel")}</Text>
-          <TextInput
+          <TextField
             accessibilityLabel={t("mobileBrews.settings.batchLabel")}
             editable={!busy}
             inputMode="numeric"
             keyboardType="number-pad"
             onChangeText={(batch) => update({ batch })}
             placeholder="1"
-            placeholderTextColor={colors.placeholder}
             returnKeyType="done"
-            style={styles.input}
             value={draft.batch}
           />
           {result.ok || result.error !== "batch" ? (
@@ -274,25 +271,13 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
           </Text>
         ) : null}
 
-        <Pressable
-          // An explicit label: on Android a Pressable without one keeps
-          // "busy" as its description after `busy` turns false.
-          accessibilityLabel={save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSave, busy }}
+        <Button
+          busy={busy}
           disabled={!canSave}
+          label={save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
           onPress={() => void submit()}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            !canSave && styles.buttonDisabled,
-            pressed && styles.pressed
-          ]}
-        >
-          {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
-          <Text style={styles.primaryButtonText}>
-            {save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
-          </Text>
-        </Pressable>
+          primary
+        />
 
         <View style={styles.dangerZone}>
           {outboxState.sending ? (
@@ -311,19 +296,13 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
               )}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityLabel={remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canDelete, busy: remove.isPending }}
+          <Button
+            busy={remove.isPending}
+            destructive
             disabled={!canDelete}
+            label={remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
             onPress={confirmDelete}
-            style={({ pressed }) => [styles.deleteButton, !canDelete && styles.buttonDisabled, pressed && styles.pressed]}
-          >
-            {remove.isPending ? <ActivityIndicator color={colors.error} /> : null}
-            <Text style={styles.deleteButtonText}>
-              {remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
-            </Text>
-          </Pressable>
+          />
         </View>
       </ScrollView>
     </KeyboardInsetView>
@@ -391,16 +370,6 @@ function createStyles(colors: typeof colorThemes.light) {
     body: { color: colors.textMuted, fontSize: typography.size.body, textAlign: "center" },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
     disabledText: { color: colors.textMuted },
-    input: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
     card: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
@@ -427,45 +396,12 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.md
     },
     error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    primaryButton: {
-      alignItems: "center",
-      backgroundColor: colors.accent,
-      borderRadius: radii.md,
-      flexDirection: "row",
-      gap: spacing.sm,
-      justifyContent: "center",
-      minHeight: 48,
-      paddingHorizontal: spacing.xl
-    },
-    primaryButtonText: {
-      color: colors.onAccent,
-      fontSize: typography.size.body,
-      fontWeight: typography.weight.bold
-    },
-    buttonDisabled: { opacity: 0.5 },
     dangerZone: {
       borderTopColor: colors.border,
       borderTopWidth: StyleSheet.hairlineWidth,
       gap: spacing.sm,
       marginTop: spacing.lg,
       paddingTop: spacing.lg
-    },
-    deleteButton: {
-      alignItems: "center",
-      borderColor: colors.error,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      flexDirection: "row",
-      gap: spacing.sm,
-      justifyContent: "center",
-      minHeight: 48,
-      paddingHorizontal: spacing.xl
-    },
-    deleteButtonText: {
-      color: colors.error,
-      fontSize: typography.size.body,
-      fontWeight: typography.weight.bold
-    },
-    pressed: { opacity: 0.7 }
+    }
   });
 }

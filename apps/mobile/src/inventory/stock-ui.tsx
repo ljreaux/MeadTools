@@ -1,11 +1,9 @@
-import type { ReactNode, Ref } from "react";
-import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from "react-native";
+import type { ReactNode } from "react";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { AppSymbol } from "@/components/app-symbol";
-import { FormFields, useFormField } from "@/components/form-fields";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
@@ -34,97 +32,6 @@ export function StockText({
     >
       {children}
     </Text>
-  );
-}
-
-/** The fields of a form, spaced like the brew entry form. */
-export function StockForm({ children, attempt }: { children: ReactNode; attempt?: number }) {
-  return (
-    <FormFields attempt={attempt}>
-      <View style={formStyles.form}>{children}</View>
-    </FormFields>
-  );
-}
-
-export function StockInput({ invalid = false, ref, ...props }: TextInputProps & {
-  ref?: Ref<TextInput>;
-  /** Marks the field the save stopped at. */
-  invalid?: boolean;
-}) {
-  const { colors } = useThemeColors();
-  const styles = useStockStyles();
-  const input = useFormField(invalid, ref);
-  return (
-    <TextInput
-      ref={input}
-      placeholderTextColor={colors.placeholder}
-      style={[styles.input, props.multiline && styles.inputMultiline, invalid && styles.inputInvalid]}
-      {...props}
-    />
-  );
-}
-
-/**
- * A form's Save and Cancel, one above the other at full width, like the brew
- * entry form.
- */
-export function StockFormActions({ label, onSave, onCancel, cancelLabel, busy = false, disabled = false }: {
-  label: string;
-  onSave: () => void;
-  onCancel?: () => void;
-  /** For a step whose Cancel goes back rather than discarding, such as a review. */
-  cancelLabel?: string;
-  busy?: boolean;
-  disabled?: boolean;
-}) {
-  const { t } = useTranslation();
-  const styles = useStockStyles();
-  return (
-    <View style={formStyles.actions}>
-      <StockButton label={label} onPress={onSave} disabled={busy || disabled} primary />
-      {onCancel ? (
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={onCancel}
-          style={({ pressed }) => [formStyles.cancel, (pressed || busy) && styles.dim]}>
-          <Text style={styles.body}>{cancelLabel ?? t("cancel")}</Text>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
-
-export function StockButton({
-  label,
-  accessibilityLabel,
-  onPress,
-  disabled,
-  primary,
-  destructive,
-  grow
-}: {
-  label: string;
-  /** A fuller label for screen readers, such as "Edit Fermenter" for "Edit". */
-  accessibilityLabel?: string;
-  onPress: () => void;
-  disabled?: boolean;
-  primary?: boolean;
-  destructive?: boolean;
-  /** Fill half a row, so a group of actions lines up as a two-column grid. */
-  grow?: boolean;
-}) {
-  const styles = useStockStyles();
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.button, grow && styles.grow, primary && styles.primary, (pressed || disabled) && styles.dim]}
-    >
-      <Text style={[styles.buttonText, primary && styles.primaryText, destructive && styles.error]}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -232,12 +139,6 @@ export function StockFigure({ value, label }: { value: string; label: string }) 
   );
 }
 
-const formStyles = StyleSheet.create({
-  form: { gap: spacing.lg },
-  actions: { gap: spacing.xs },
-  cancel: { alignItems: "center", justifyContent: "center", minHeight: 44 }
-});
-
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     card: {
@@ -253,33 +154,6 @@ function createStyles(colors: typeof colorThemes.light) {
     heading: { fontWeight: typography.weight.bold, fontSize: typography.size.action },
     muted: { color: colors.textMuted },
     error: { color: colors.error },
-    input: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 52,
-      paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.sm
-    },
-    inputMultiline: { minHeight: 88, paddingVertical: spacing.md, textAlignVertical: "top" },
-    inputInvalid: { borderColor: colors.error, borderWidth: 2 },
-    button: {
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      minHeight: 44,
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm
-    },
-    buttonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
-    primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-    primaryText: { color: colors.onAccent },
     dim: { opacity: 0.55 },
     caption: { fontSize: typography.size.caption },
     listRow: { gap: 2, minHeight: 48, justifyContent: "center", paddingVertical: spacing.sm },
@@ -290,7 +164,6 @@ function createStyles(colors: typeof colorThemes.light) {
     rowName: { flex: 1 },
     arrow: { color: colors.textMuted, fontSize: typography.size.title - 4 },
     linkGroup: { gap: 0, paddingVertical: spacing.xs },
-    figure: { color: colors.text, fontSize: typography.size.title, fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },
-    grow: { flexGrow: 1, width: "45%" }
+    figure: { color: colors.text, fontSize: typography.size.title, fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold }
   });
 }

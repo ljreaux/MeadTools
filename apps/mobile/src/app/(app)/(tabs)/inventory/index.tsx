@@ -7,13 +7,15 @@ import type { InventoryStockItem } from "@meadtools/api-contract";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { stockInputSchema } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StaleNotice } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
 import { useShortStockCost } from "@/inventory/stock-costs";
 import { queryStockList, stockFilterOptions, type StockFilter } from "@/inventory/stock-list";
-import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { MenuButton } from "@/recipes/line-menu";
@@ -90,7 +92,7 @@ export function StockList() {
   );
   const renderItem = useCallback(({ item }: { item: Row }) => item === CONTROLS ? (
     <View style={[listStyles.controls, { backgroundColor: colors.background }]}>
-      <StockInput
+      <TextField
         accessibilityLabel={t("inventory.search")}
         autoCorrect={false}
         clearButtonMode="while-editing"
@@ -129,7 +131,7 @@ export function StockList() {
         {isPending ? <ActivityIndicator accessibilityLabel={t("inventory.loading")} /> : loaded === "failed" ? (
           <StockCard>
             <StockText kind="error">{t("inventory.loadError")}</StockText>
-            <StockButton label={t("equipment.retry")} onPress={() => void refetch()} />
+            <Button label={t("equipment.retry")} onPress={() => void refetch()} />
           </StockCard>
         ) : (
           <StockCard>
@@ -165,7 +167,7 @@ export function StockList() {
           {loaded === "stale" ? <StaleNotice retry={() => void refetch()} /> : null}
           <View style={listStyles.actions}>
             <View style={listStyles.add}>
-              <StockButton label={t("inventory.add")} onPress={() => openStock("new")} primary />
+              <Button label={t("inventory.add")} onPress={() => openStock("new")} primary />
             </View>
             <MenuButton
               actions={([
@@ -189,7 +191,7 @@ export function StockList() {
       ListFooterComponent={total > 0 && matches.length === 0 ? (
         <StockCard>
           <StockText>{t("inventory.noMatches")}</StockText>
-          <StockButton label={t("mobileInventory.clearFilters")}
+          <Button label={t("mobileInventory.clearFilters")}
             onPress={() => changeQuery(() => { setSearch(""); setFilter("all"); })} />
         </StockCard>
       ) : null}

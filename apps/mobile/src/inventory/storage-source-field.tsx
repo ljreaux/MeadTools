@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import type { InventoryStorageSource } from "@meadtools/api-contract";
 
-import { CalculatorField, Chips } from "@/components/calculator-ui";
+import { CalculatorField } from "@/components/calculator-ui";
+import { ChoiceMenu } from "@/recipes/line-menu";
 
 import { useInventoryOrganization } from "./use-collections";
 
@@ -28,10 +29,10 @@ export function StorageSourceField({ stockId, value, onChange, disabled }: {
   const label = t("inventory.organization.useFrom");
   return (
     <CalculatorField label={label}>
-      <Chips wrap label={label} options={choices.map(({ id }) => id)}
+      <ChoiceMenu disabled={disabled} label={label} options={choices.map(({ id }) => id)}
         value={value === undefined ? "automatic" : value === "unlocated" ? value : JSON.stringify(value)}
-        optionLabel={(id) => choices.find((choice) => choice.id === id)!.label}
-        onChange={(id) => { if (!disabled) onChange(choices.find((choice) => choice.id === id)?.source); }} />
+        optionLabel={(id) => choices.find((choice) => choice.id === id)?.label ?? t("inventory.organization.unavailableLocation")}
+        onChange={(id) => onChange(choices.find((choice) => choice.id === id)?.source)} />
     </CalculatorField>
   );
 }

@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import type { RecipeCommentListItemResponse } from "@meadtools/api-contract/contracts";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { openSignIn } from "@/account/account-required";
 import { isConnectionError } from "@/api/errors";
 import { Segmented } from "@/components/calculator-ui";
@@ -14,7 +16,6 @@ import { Pressable } from "@/components/pressable";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { BuilderButton } from "@/recipes/builder-ui";
 
 import { formatComment, type CommentFormat, type Selection } from "./comment-format";
 import { CommentFormatToolbar, useFormatPlaceholders } from "./comment-format-toolbar";
@@ -62,7 +63,7 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.heading}>{t("mobileCommunity.comments.title")}</Text>
-      <BuilderButton
+      <Button
         expanded={open}
         label={
           open
@@ -95,16 +96,14 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
               submitLabel={t("mobileCommunity.comments.post")}
             />
           ) : (
-            <BuilderButton label={t("mobileGuest.signInToComment")} onPress={openSignIn} />
+            <Button label={t("mobileGuest.signInToComment")} onPress={openSignIn} />
           )}
           {roots.isPending ? (
             <ActivityIndicator accessibilityLabel={t("mobileCommunity.comments.loading")} color={colors.accent} />
           ) : roots.isError ? (
             <>
               <Text style={styles.body}>{t("mobileCommunity.comments.loadError")}</Text>
-              <Pressable accessibilityRole="button" onPress={() => void roots.refetch()} style={styles.action}>
-                <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
-              </Pressable>
+              <Button label={t("mobileBrews.retry")} onPress={() => void roots.refetch()} />
             </>
           ) : comments.length === 0 ? (
             <Text style={styles.muted}>{t("mobileCommunity.comments.empty")}</Text>
@@ -116,7 +115,7 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
             ))
           )}
           {roots.hasNextPage ? (
-            <BuilderButton
+            <Button
               disabled={roots.isFetchingNextPage}
               label={t(roots.isFetchingNextPage ? "mobileCommunity.comments.loadingMore" : "mobileCommunity.comments.loadMore")}
               onPress={() => void roots.fetchNextPage()}
@@ -358,7 +357,7 @@ function CommentComposer({
         <CommentFormatToolbar disabled={save.isPending} onFormat={applyFormat} />
       ) : null}
       {mode === "write" ? (
-        <TextInput
+        <TextField
           accessibilityHint={t("mobileCommunity.comments.markdownHint")}
           accessibilityLabel={label}
           autoFocus={autoFocus}
@@ -373,14 +372,10 @@ function CommentComposer({
             if (placedSelection) setPlacedSelection(undefined);
           }}
           placeholder={t("mobileCommunity.comments.placeholder")}
-          placeholderTextColor={colors.placeholder}
           ref={input}
           selection={placedSelection}
-          style={[
-            threadStyles.input,
-            { backgroundColor: colors.background, borderColor: over ? colors.error : colors.border, color: colors.text }
-          ]}
-          textAlignVertical="top"
+          invalid={over}
+          style={threadStyles.input}
           value={text}
         />
       ) : (
@@ -401,9 +396,9 @@ function CommentComposer({
       ) : null}
       <View style={threadStyles.actions}>
         {onCancel ? (
-          <BuilderButton disabled={save.isPending} grow label={t("mobileCommunity.comments.cancel")} onPress={onCancel} />
+          <Button disabled={save.isPending} grow label={t("mobileCommunity.comments.cancel")} onPress={onCancel} />
         ) : null}
-        <BuilderButton
+        <Button
           disabled={problem !== null || save.isPending || (initial !== "" && text.trim() === initial.trim())}
           grow
           label={save.isPending ? t("mobileCommunity.comments.saving") : submitLabel}
@@ -483,14 +478,9 @@ const threadStyles = StyleSheet.create({
   replies: { borderLeftWidth: 2, gap: spacing.md, marginLeft: spacing.xs, paddingLeft: spacing.md },
   composer: { gap: spacing.sm },
   input: {
-    borderRadius: radii.md,
-    borderWidth: 1,
-    fontSize: typography.size.body,
     // Long drafts scroll inside the box so the counter and buttons stay close.
     maxHeight: 240,
-    minHeight: 96,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    minHeight: 96
   },
   preview: { borderRadius: radii.md, borderWidth: 1, minHeight: 96, padding: spacing.md },
   avatar: {

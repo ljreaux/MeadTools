@@ -6,13 +6,13 @@ import { useTranslation } from "react-i18next";
 import type { RecipeSource } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { openSignIn } from "@/account/account-required";
 import { isConnectionError } from "@/api/errors";
 import { Pressable } from "@/components/pressable";
 import { Mug } from "@/components/rating-mugs";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { BuilderButton } from "@/recipes/builder-ui";
 
 import { userRecipeRating, withRecipeRating } from "./recipe-ratings";
 
@@ -58,7 +58,7 @@ export function RateRecipe({ recipe }: { recipe: RecipeSource }) {
     return (
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.heading}>{t("ratings.leave")}</Text>
-        <BuilderButton label={t("mobileGuest.signInToRate")} onPress={openSignIn} />
+        <Button label={t("mobileGuest.signInToRate")} onPress={openSignIn} />
       </View>
     );
   }
@@ -90,7 +90,7 @@ export function RateRecipe({ recipe }: { recipe: RecipeSource }) {
           </Pressable>
         ))}
       </View>
-      <BuilderButton
+      <Button
         disabled={!changed || rate.isPending}
         label={t(rate.isPending ? "mobileCommunity.savingRating" : "mobileCommunity.saveRating")}
         onPress={() => draft !== null && rate.mutate(draft)}

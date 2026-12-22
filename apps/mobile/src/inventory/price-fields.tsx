@@ -3,13 +3,15 @@ import { useTranslation } from "react-i18next";
 
 import { inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { CalculatorField, Chips } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
 import { UnitPicker } from "@/recipes/line-menu";
 
 import { priceUnits, type PriceDraft } from "./price-draft";
-import { StockButton, StockInput, StockText } from "./stock-ui";
+import { StockText } from "./stock-ui";
 import { useInventoryChange } from "./use-inventory-change";
 
 const commonCurrencies = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD"];
@@ -32,7 +34,7 @@ export function CurrencyPicker({ value, onChange, disabled }: {
     : [...new Set([...(value ? [value] : []), ...commonCurrencies])];
   return (
     <CalculatorField label={t("inventoryCosts.currency")}>
-      <StockInput accessibilityLabel={t("inventoryCosts.currencySearch")} placeholder={t("inventoryCosts.currencySearch")}
+      <TextField accessibilityLabel={t("inventoryCosts.currencySearch")} placeholder={t("inventoryCosts.currencySearch")}
         autoCorrect={false} value={search} onChangeText={setSearch} editable={!disabled} />
       {options.length ? (
         <Chips label={t("inventoryCosts.currency")} options={options} value={value}
@@ -64,7 +66,7 @@ export function StockPriceFields({ currency, stockUnit, draft, required, disable
   return (
     <>
       <CalculatorField label={paidLabel} hint={t("inventoryCosts.priceHelp")} warning={warning}>
-        <StockInput accessibilityLabel={`${t("inventoryCosts.pricePaid")} (${currency})`} inputMode="decimal" value={draft.amount}
+        <TextField accessibilityLabel={`${t("inventoryCosts.pricePaid")} (${currency})`} inputMode="decimal" value={draft.amount}
           invalid={Boolean(warning)} placeholder={t("inventoryCosts.pricePaid")}
           editable={!disabled} onChangeText={(amount) => onChange({ ...draft, amount })} />
       </CalculatorField>
@@ -72,7 +74,7 @@ export function StockPriceFields({ currency, stockUnit, draft, required, disable
         <CalculatorField label={t("inventoryCosts.priceFor")} hint={t(required ? "inventoryCosts.valuationHelp" : "inventoryCosts.perDefaultHelp")}>
           <BuilderAmountRow
             field={
-              <StockInput accessibilityLabel={t("inventoryCosts.priceFor")} inputMode="decimal" value={draft.perAmount}
+              <TextField accessibilityLabel={t("inventoryCosts.priceFor")} inputMode="decimal" value={draft.perAmount}
                 editable={!disabled} onChangeText={(perAmount) => onChange({ ...draft, perAmount })} />
             }
             unit={
@@ -106,11 +108,11 @@ function CurrencySetup({ disabled, required }: { disabled: boolean; required: bo
       warning={change.error}
     >
       {change.retryOnly ? (
-        <StockButton label={t("equipment.retry")} onPress={() => save(null)} disabled={disabled || change.busy} />
+        <Button label={t("equipment.retry")} onPress={() => save(null)} disabled={disabled || change.busy} />
       ) : open ? (
         <CurrencyPicker value={change.error ? null : chosen} onChange={save} disabled={disabled || change.busy} />
       ) : (
-        <StockButton label={t("inventoryCosts.currencyChoose")} onPress={() => setOpen(true)} disabled={disabled} />
+        <Button label={t("inventoryCosts.currencyChoose")} onPress={() => setOpen(true)} disabled={disabled} />
       )}
     </CalculatorField>
   );

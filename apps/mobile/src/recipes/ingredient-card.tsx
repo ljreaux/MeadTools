@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { parseNumber } from "@meadtools/core/numeric";
 import type { IngredientCatalogItem, IngredientLine, RecipeUnitDefaults } from "@meadtools/recipe-builder";
 
+import { Button } from "@/components/button";
 import { CalculatorField, DecimalInput } from "@/components/calculator-ui";
 import { catalogLabelKey, formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
 
-import { BuilderAmountRow, BuilderButton, BuilderColumns, BuilderLine } from "./builder-ui";
+import { BuilderAmountRow, BuilderColumns, BuilderLine } from "./builder-ui";
 import { CatalogNameField } from "./catalog-name-field";
 import { LineMenuButton, UnitPicker } from "./line-menu";
 import { neighbourInGroup, swapItems } from "./move-item";
@@ -159,7 +160,7 @@ export function IngredientCard({
           }
         />
       </CalculatorField>
-      <BuilderButton
+      <Button
         label={t(line.secondary ? "toNextTotalVolume" : "toNextBatchVolume", {
           volumeUnit: label(unitDefaults.volume)
         })}

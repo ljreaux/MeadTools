@@ -25,6 +25,7 @@ import {
   vesselGroups
 } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
@@ -206,9 +207,7 @@ export function ContainerEditor({
       ) : data.equipmentError ? (
         <View style={styles.gap}>
           <Text accessibilityRole="alert" style={styles.body}>{t("equipment.loadError")}</Text>
-          <Pressable accessibilityRole="button" onPress={data.retry} style={styles.button}>
-            <Text style={styles.buttonText}>{t("mobileBrews.retry")}</Text>
-          </Pressable>
+          <Button label={t("mobileBrews.retry")} onPress={data.retry} />
         </View>
       ) : !editing ? (
         <Text style={styles.muted}>{summary || t("brewInventory.noContainers")}</Text>
@@ -374,9 +373,7 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
       {!data.online ? (
         <Text style={styles.muted}>{t("mobileBrews.containers.offline")}</Text>
       ) : data.inventoryError ? (
-        <Pressable accessibilityRole="button" onPress={data.retry} style={styles.button}>
-          <Text style={styles.buttonText}>{t("mobileBrews.retry")}</Text>
-        </Pressable>
+        <Button label={t("mobileBrews.retry")} onPress={data.retry} />
       ) : !data.canManage ? (
         // Premium is not purchasable on Mobile: no prices or upgrade links.
         <Text style={styles.muted}>{t("mobileBrews.containers.premium")}</Text>
@@ -384,15 +381,13 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
         <>
           {!completed ? <ContainerEditor brewId={brewId} data={data} draft={draft} disabled={saving} /> : null}
           {draft.changePending && !completed ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: saving, busy: saving }}
+            <Button
+              busy={saving}
               disabled={saving}
+              label={t("brewInventory.saveContainers")}
               onPress={() => void save()}
-              style={[styles.primary, saving && styles.dim]}
-            >
-              {saving ? <ActivityIndicator color={colors.onAccent} /> : <Text style={styles.primaryText}>{t("brewInventory.saveContainers")}</Text>}
-            </Pressable>
+              primary
+            />
           ) : null}
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <Pressable
@@ -441,7 +436,6 @@ function createStyles(colors: typeof colorThemes.light) {
     body: { color: colors.text, fontSize: typography.size.body },
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
     error: { color: colors.error, fontSize: typography.size.body },
-    notice: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, color: colors.text, padding: spacing.md },
     link: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
     linkText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textDecorationLine: "underline" },
     toggle: { minHeight: 44 },
@@ -455,10 +449,6 @@ function createStyles(colors: typeof colorThemes.light) {
     checkMark: { color: colors.onAccent, fontWeight: typography.weight.bold },
     event: { gap: spacing.xs, paddingVertical: spacing.sm },
     divider: { borderTopColor: colors.border, borderTopWidth: 1 },
-    button: { alignItems: "center", borderColor: colors.accent, borderRadius: radii.md, borderWidth: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    buttonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    primary: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radii.md, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    primaryText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     dim: { opacity: 0.45 }
   });
 }

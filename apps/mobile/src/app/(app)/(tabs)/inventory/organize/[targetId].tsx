@@ -7,11 +7,13 @@ import { useTranslation } from "react-i18next";
 import type { InventoryOrganizationResponse, UpdateInventoryStorageRequestBody } from "@meadtools/api-contract";
 import { validateAllocationTotal } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { Form } from "@/components/form";
 import { CalculatorField, CalculatorScreen, Chips, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { CollectionGate, CollectionSave, StaleNotice, useBottleLabel } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
-import { StockButton, StockCard, StockForm, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { StorageEditor, StorageHistory } from "@/inventory/storage-editor";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { useInventoryOrganization } from "@/inventory/use-collections";
@@ -85,7 +87,7 @@ export default function OrganizeStockScreen() {
         {!editing && change.error ? <StockText kind="error">{change.error}</StockText> : null}
         {mode !== "categories" && rows.length > 1 && !editing ? (
           <CalculatorField label={t("inventory.meads.bottleSize")}>
-            <Chips wrap label={t("inventory.meads.bottleSize")} options={rows.map(({ id }) => id)} value={row?.id ?? null}
+            <Chips label={t("inventory.meads.bottleSize")} options={rows.map(({ id }) => id)} value={row?.id ?? null}
               onChange={setSelection} optionLabel={(id) => {
                 const size = rows.find((stock) => stock.id === id)!;
                 return label({ size_liters: size.bottle_size_liters ?? 0, display_size: size.display_size });
@@ -102,9 +104,9 @@ export default function OrganizeStockScreen() {
             {data.labels.filter(({ id }) => assigned.includes(id)).map(({ id, name: title }) => <StockText key={id}>{title}</StockText>)}
             {!assigned.length ? <StockText kind="muted">{t("mobileInventory.noCategories")}</StockText> : null}
             {data.labels.length ? (
-              <StockButton label={t("mobileInventory.editCategories")} onPress={openEditor} disabled={overview.isFetching} />
+              <Button label={t("mobileInventory.editCategories")} onPress={openEditor} disabled={overview.isFetching} />
             ) : (
-              <StockButton label={t("mobileInventory.createCategories")} onPress={() => router.push("/inventory/organization")} />
+              <Button label={t("mobileInventory.createCategories")} onPress={() => router.push("/inventory/organization")} />
             )}
           </StockCard>
         ) : null}
@@ -120,10 +122,10 @@ export default function OrganizeStockScreen() {
             ))}
             {unlocated !== null ? <StockText kind="muted">{t("inventory.organization.unlocatedAmount", { amount: count.format(unlocated), unit })}</StockText> : null}
             {data?.locations.length || row.allocations.length ? (
-              <StockButton label={t("mobileInventory.editStorage")} onPress={openEditor}
+              <Button label={t("mobileInventory.editStorage")} onPress={openEditor}
                 disabled={overview.isFetching || (targetKind === "stock" && stockOverview.isPending)} />
             ) : (
-              <StockButton label={t("mobileInventory.createLocations")} onPress={() => router.push("/inventory/organization")} />
+              <Button label={t("mobileInventory.createLocations")} onPress={() => router.push("/inventory/organization")} />
             )}
           </StockCard>
         ) : null}
@@ -152,7 +154,7 @@ function CategoryAssignment({ labels, expected, busy, retryOnly, error, onSave, 
   const [selected, setSelected] = useState(reviewed);
   const cancel = useFormGuard({ values: [...selected].sort(), busy, onClose: onCancel });
   return (
-    <StockForm>
+    <Form>
       <StockText kind="muted">{t("inventory.organization.categoryHelp")}</StockText>
       {labels.map(({ id, name }) => {
         const checked = selected.includes(id);
@@ -170,6 +172,6 @@ function CategoryAssignment({ labels, expected, busy, retryOnly, error, onSave, 
       })}
       <CollectionSave busy={busy} retryOnly={retryOnly} error={error} label="inventory.organization.saveCategories"
         onSave={() => onSave(retryOnly ? null : reviewed, selected)} onCancel={cancel} />
-    </StockForm>
+    </Form>
   );
 }

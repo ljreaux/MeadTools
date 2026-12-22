@@ -17,6 +17,9 @@ import { BOTTLE_SIZES_L } from "@meadtools/core/extra-calculators";
 import { colorThemes, spacing, typography } from "@meadtools/design-tokens";
 import { InventoryError, type BottlingSelection } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { Form, FormActions } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import {
   BottlingReviewError, buildBottlingSelection, buildPackaging, emptyBottle, initialPackagingDraft,
   packagingIssues, packagingStockReview, wholeCount, type BottleDraft, type PackagingDraft, type PackagingPayload
@@ -26,7 +29,7 @@ import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockForm, StockFormActions, StockInput, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockText } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -248,7 +251,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
     } = {}
   ) {
     return <CalculatorField label={label} hint={hint} warning={issue}>
-      <StockInput accessibilityLabel={label} inputMode={inputMode} invalid={issue !== null} multiline={multiline} value={value} onChangeText={onChangeText} />
+      <TextField accessibilityLabel={label} inputMode={inputMode} invalid={issue !== null} multiline={multiline} value={value} onChangeText={onChangeText} />
     </CalculatorField>;
   }
 
@@ -260,7 +263,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
   ) {
     return <CalculatorField label={label} hint={hint} warning={issue}>
       <BuilderAmountRow
-        field={<StockInput accessibilityLabel={label} inputMode="decimal" invalid={issue !== null} value={value} onChangeText={onChangeText} />}
+        field={<TextField accessibilityLabel={label} inputMode="decimal" invalid={issue !== null} value={value} onChangeText={onChangeText} />}
         unit={<UnitPicker label={t("mobileBrews.addEntry.unitLabel")} options={unit.options.map(({ id }) => id)} value={unit.value}
           onChange={unit.onChange} optionLabel={(id) => unit.options.find((option) => option.id === id)!.name} />}
       />
@@ -280,7 +283,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       optionLabel: (option: string) => values.find(({ id }) => key(id) === option)?.name ?? "—"
     };
     return <CalculatorField label={label}>
-      {menu ? <View style={styles.menu}><ChoiceMenu {...choice} /></View> : <Chips wrap {...choice} />}
+      {menu ? <ChoiceMenu {...choice} /> : <Chips {...choice} />}
     </CalculatorField>;
   }
 
@@ -289,7 +292,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       setDraft((current) => ({ ...current, bottles: change(current.bottles) }));
     const setClosures = (change: (rows: PackagingDraft["closures"]) => PackagingDraft["closures"]) =>
       setDraft((current) => ({ ...current, closures: change(current.closures) }));
-    return <StockForm attempt={reviewAttempt}>
+    return <Form attempt={reviewAttempt}>
       {draft.bottles.map((row, index) => {
         const fields = <>
           {options(t("mobileBrews.bottling.size"), row.size,
@@ -307,10 +310,10 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
         return draft.bottles.length === 1 ? <Fragment key={row.id}>{fields}</Fragment> : <StockCard key={row.id}>
           <StockText kind="heading">{t("mobileInventory.bottleSizeNumber", { number: index + 1 })}</StockText>
           {fields}
-          <StockButton destructive label={t("mobileBrews.bottling.removeSize")} onPress={() => setBottles((rows) => rows.filter((item) => item.id !== row.id))} />
+          <Button destructive label={t("mobileBrews.bottling.removeSize")} onPress={() => setBottles((rows) => rows.filter((item) => item.id !== row.id))} />
         </StockCard>;
       })}
-      <StockButton label={t("inventory.meads.addSize")} disabled={draft.bottles.length >= 50}
+      <Button label={t("inventory.meads.addSize")} disabled={draft.bottles.length >= 50}
         onPress={() => { setReviewAttempt(0); setBottles((rows) => [...rows, emptyBottle(Crypto.randomUUID())]); }} />
       {draft.closures.map((row, index) => <StockCard key={row.id}>
         <StockText kind="heading">{t("mobileBrews.bottling.closureNumber", { index: index + 1 })}</StockText>
@@ -320,9 +323,9 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
         {field(t("mobileBrews.bottling.closuresUsed"), row.quantity,
           (quantity) => setClosures((rows) => rows.map((item) => item.id === row.id ? { ...item, quantity } : item)),
           { inputMode: "numeric", issue: issueText(`${row.id}:quantity`) })}
-        <StockButton destructive label={t("mobileBrews.bottling.removeClosure")} onPress={() => setClosures((rows) => rows.filter((item) => item.id !== row.id))} />
+        <Button destructive label={t("mobileBrews.bottling.removeClosure")} onPress={() => setClosures((rows) => rows.filter((item) => item.id !== row.id))} />
       </StockCard>)}
-      <StockButton label={t("mobileBrews.bottling.addClosure")} disabled={draft.closures.length >= 50}
+      <Button label={t("mobileBrews.bottling.addClosure")} disabled={draft.closures.length >= 50}
         onPress={() => { setReviewAttempt(0); setClosures((rows) => [...rows, { id: Crypto.randomUUID(), name: "", quantity: "" }]); }} />
       {amount(t("mobileBrews.bottling.volumeOptional"), draft.volume, (volume) => setDraft((current) => ({ ...current, volume })), {
         value: draft.unit, options: [{ id: "L", name: "L" }, { id: "gal", name: unitLabel("gal") }],
@@ -330,10 +333,10 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       }, { issue: issueText("volume"), hint: t("mobileBrews.bottling.volumeHint") })}
       {field(t("mobileBrews.addEntry.noteLabel"), draft.note, (note) => setDraft((current) => ({ ...current, note })), { multiline: true })}
       {message ? <StockText kind="error">{message}</StockText> : null}
-      <StockFormActions label={t(busy ? "equipment.saving" : "bottlingInventory.title")} onSave={() => void startReview(false)}
+      <FormActions label={t(busy ? "equipment.saving" : "bottlingInventory.title")} onSave={() => void startReview(false)}
         busy={busy} disabled={!online} onCancel={cancel} />
-      {entry ? <StockButton destructive label={t("bottlingInventory.removeTitle")} onPress={() => void startReview(true)} disabled={busy || !online} /> : null}
-    </StockForm>;
+      {entry ? <Button destructive label={t("bottlingInventory.removeTitle")} onPress={() => void startReview(true)} disabled={busy || !online} /> : null}
+    </Form>;
   }
 
   function renderReview(current: Review): ReactNode {
@@ -407,10 +410,10 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
                     {options(t("bottlingInventory.addedLocation"), split.location, locations, (location) => patchSplit(split.id, { location }), true)}
                     {split.location ? field(t("mobileBrews.bottling.position"), split.position, (position) => patchSplit(split.id, { position })) : null}
                   </> : null}
-                  <StockButton label={t("bottlingInventory.removeSplit")} onPress={() => setSplits((current) => current.filter((item) => item.id !== split.id))} />
+                  <Button label={t("bottlingInventory.removeSplit")} onPress={() => setSplits((current) => current.filter((item) => item.id !== split.id))} />
                 </View>)}
                 <Text style={remaining < 0 ? styles.error : styles.hint}>{t(remaining < 0 ? "bottlingInventory.overAssigned" : "bottlingInventory.untrackedCount", { count: Math.abs(remaining) })}</Text>
-                <StockButton label={t("bottlingInventory.split")} onPress={() => setSplits((current) => [...current, newSplit(row.id!, remaining > 0 ? String(remaining) : "")])} disabled={splits.length >= 100} />
+                <Button label={t("bottlingInventory.split")} onPress={() => setSplits((current) => [...current, newSplit(row.id!, remaining > 0 ? String(remaining) : "")])} disabled={splits.length >= 100} />
               </StockCard>;
             })}
           </> : null}
@@ -436,7 +439,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
         </> : null}
       </>}
       {message ? <StockText kind="error">{message}</StockText> : null}
-      <StockFormActions label={t(busy ? "equipment.saving" : attemptPending ? "equipment.retry" : removal ? "mobileBrews.bottling.confirmRemoval" : "bottlingInventory.save")}
+      <FormActions label={t(busy ? "equipment.saving" : attemptPending ? "equipment.retry" : removal ? "mobileBrews.bottling.confirmRemoval" : "bottlingInventory.save")}
         onSave={() => void saveReview()} busy={busy} disabled={attemptPending ? !online : blocked}
         onCancel={attemptPending ? undefined : cancel} cancelLabel={t("mobileBrews.bottling.backToForm")} />
     </>;
@@ -447,14 +450,13 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       <Text style={styles.heading}>{name}</Text>
       {!online ? <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.bottling.offline")}</Text> : null}
       {online || review ? review ? renderReview(review) : renderDraft() : null}
-      {!online && !review ? <StockButton label={t("mobileBrews.addEntry.cancel")} onPress={cancel} /> : null}
+      {!online && !review ? <Button label={t("mobileBrews.addEntry.cancel")} onPress={cancel} /> : null}
     </ScrollView>
   </KeyboardAwareScreen>;
 }
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
-    menu: { alignItems: "flex-start" },
     screen: { flex: 1, backgroundColor: colors.background },
     center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.lg },

@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import type { CreateEquipmentRequestBody, EquipmentItem } from "@meadtools/api-contract";
 import { capacityUnitSchema } from "@meadtools/inventory-domain";
 
+import { Form } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import { CalculatorField, Segmented } from "@/components/calculator-ui";
 import { parseDecimalInput } from "@/outbox/gravity-entry-form";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
@@ -15,7 +17,7 @@ import { CollectionSave } from "./collection-ui";
 import { buildEquipmentDetails, type EquipmentDraft } from "./equipment-draft";
 import { amountError } from "./stock-fields";
 import { useFormGuard } from "@/hooks/use-form-guard";
-import { StockForm, StockInput, StockText } from "./stock-ui";
+import { StockText } from "./stock-ui";
 
 const equipmentTypes = ["vessel", "other"] as const;
 
@@ -68,14 +70,14 @@ export function EquipmentEditor({ item, total, occupied, busy, retryOnly, error,
   }
 
   return (
-    <StockForm attempt={attempt}>
+    <Form attempt={attempt}>
       {item ? <StockText kind="heading">{t("equipment.editTitle")}</StockText> : null}
       <CalculatorField label={t("equipment.name")} warning={nameError}>
-        <StockInput invalid={nameError !== null} accessibilityLabel={t("equipment.name")} value={draft.name} maxLength={200}
+        <TextField invalid={nameError !== null} accessibilityLabel={t("equipment.name")} value={draft.name} maxLength={200}
           editable={!disabled} onChangeText={(name) => setDraft({ ...draft, name })} />
       </CalculatorField>
       <CalculatorField label={t("equipment.quantityOwned")} hint={occupied ? t("mobileInventory.minimumEquipment", { count: occupied }) : undefined} warning={quantityError}>
-        <StockInput invalid={quantityError !== null} accessibilityLabel={t("equipment.quantityOwned")} value={draft.quantity}
+        <TextField invalid={quantityError !== null} accessibilityLabel={t("equipment.quantityOwned")} value={draft.quantity}
           editable={!disabled} inputMode="numeric" onChangeText={(quantity) => setDraft({ ...draft, quantity })} />
       </CalculatorField>
       {occupied ? <StockText>{t("equipment.vessel")}</StockText> : (
@@ -89,7 +91,7 @@ export function EquipmentEditor({ item, total, occupied, busy, retryOnly, error,
         <CalculatorField label={t("equipment.capacityOptional")} warning={capacityError}>
           <BuilderAmountRow
             field={
-              <StockInput accessibilityLabel={t("equipment.capacityOptional")} value={draft.capacity} inputMode="decimal"
+              <TextField accessibilityLabel={t("equipment.capacityOptional")} value={draft.capacity} inputMode="decimal"
                 invalid={capacityError !== null} editable={!disabled} onChangeText={(capacity) => setDraft({ ...draft, capacity })} />
             }
             unit={
@@ -101,11 +103,11 @@ export function EquipmentEditor({ item, total, occupied, busy, retryOnly, error,
         </CalculatorField>
       ) : null}
       <CalculatorField label={t("equipment.notes")}>
-        <StockInput accessibilityLabel={t("equipment.notes")} value={draft.notes} maxLength={5000} multiline
+        <TextField accessibilityLabel={t("equipment.notes")} value={draft.notes} maxLength={5000} multiline
           editable={!disabled} onChangeText={(notes) => setDraft({ ...draft, notes })} />
       </CalculatorField>
       <CollectionSave busy={busy} retryOnly={retryOnly} label="equipment.save"
         error={invalid ? t("mobileInventory.invalidEquipment") : error} onSave={submit} onCancel={cancel} />
-    </StockForm>
+    </Form>
   );
 }

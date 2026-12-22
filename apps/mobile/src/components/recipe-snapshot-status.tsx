@@ -7,10 +7,10 @@ import {
   canUpdateRecipeSnapshot,
   recipeSnapshotDiffers
 } from "@meadtools/brew-domain/recipe-snapshot-diff";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import { colorThemes, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
@@ -73,13 +73,10 @@ export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
       <Text style={styles.muted}>{t("brews.snapshot.current", { date })}</Text>
       {status ? <Text style={styles.muted}>{status}</Text> : null}
       {canCheck && differs ? (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={t("brews.snapshot.action")}
           onPress={() => router.push({ pathname: "/recipe-snapshot", params: { brewId: brew.id } })}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonText}>{t("brews.snapshot.action")}</Text>
-        </Pressable>
+        />
       ) : null}
     </View>
   );
@@ -99,17 +96,6 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       fontWeight: typography.weight.bold
     },
-    muted: { color: colors.textMuted, fontSize: typography.size.caption },
-    button: {
-      alignItems: "center",
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    buttonText: { color: colors.text, fontWeight: typography.weight.bold },
-    pressed: { opacity: 0.7 }
+    muted: { color: colors.textMuted, fontSize: typography.size.caption }
   });
 }

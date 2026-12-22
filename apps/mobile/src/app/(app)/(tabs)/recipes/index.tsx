@@ -1,12 +1,14 @@
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { AccountRecipeResponse } from "@meadtools/api-contract/contracts";
-import { radii, spacing, typography } from "@meadtools/design-tokens";
+import { spacing } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { SignInCard } from "@/account/account-required";
 import { Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
@@ -37,7 +39,6 @@ export default function RecipesScreen() {
 export function RecipeList() {
   const { t } = useTranslation();
   const { mode } = useSplitLayout();
-  const { colors } = useRecipeStyles();
   const { session } = useSession();
   // Without an account there are only public recipes to start with.
   const [scope, setScope] = useState<RecipeScope>(session ? "mine" : "public");
@@ -55,13 +56,7 @@ export function RecipeList() {
   // button moves from it into the list.
   const header = mode === "split" ? (
     <>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push("/recipes/builder")}
-        style={({ pressed }) => [listStyles.builderButton, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
-      >
-        <Text style={[listStyles.builderButtonText, { color: colors.text }]}>{t("recipeBuilder.homeHeading")}</Text>
-      </Pressable>
+      <Button label={t("recipeBuilder.homeHeading")} onPress={() => router.push("/recipes/builder")} />
       {scopeSwitch}
     </>
   ) : scopeSwitch;
@@ -131,16 +126,14 @@ function MyRecipeList({ header }: { header: ReactNode }) {
           {header}
           {total ? (
             <>
-              <TextInput
+              <TextField
                 accessibilityLabel={searchLabel}
                 autoCapitalize="none"
                 autoCorrect={false}
                 clearButtonMode="while-editing"
                 onChangeText={(value) => changeQuery(() => setSearch(value))}
                 placeholder={searchLabel}
-                placeholderTextColor={colors.placeholder}
                 returnKeyType="search"
-                style={styles.search}
                 value={search}
               />
               <View style={listStyles.toolbar}>
@@ -168,9 +161,7 @@ function MyRecipeList({ header }: { header: ReactNode }) {
         total && narrowed ? (
           <View style={styles.card}>
             <Text style={styles.body}>{t("mobileRecipes.noMatches")}</Text>
-            <Pressable accessibilityRole="button" onPress={() => changeQuery(() => setSearch(""))} style={styles.action}>
-              <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileRecipes.clearSearch")}</Text>
-            </Pressable>
+            <Button label={t("mobileRecipes.clearSearch")} onPress={() => changeQuery(() => setSearch(""))} />
           </View>
         ) : !session ? (
           <SignInCard area="recipes" />
@@ -244,15 +235,6 @@ const listStyles = StyleSheet.create({
   toolbar: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   count: { flexGrow: 1 },
   sort: { flexBasis: 160, flexGrow: 0 },
-  builderButton: {
-    alignItems: "center",
-    borderRadius: radii.md,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: spacing.lg
-  },
-  builderButtonText: { fontWeight: typography.weight.bold, textAlign: "center" },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
   // A thicker border, with the padding taking up the difference.
   selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },

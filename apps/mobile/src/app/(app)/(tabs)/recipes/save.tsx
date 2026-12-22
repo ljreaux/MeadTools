@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { FormFields } from "@/components/form-fields";
 import { DraftChoice } from "@/recipes/draft-choice";
-import { BuilderButton } from "@/recipes/builder-ui";
 import { useRecipeBuilder, type RecipeDetails } from "@/recipes/recipe-builder-provider";
 import { RecipeDetailsFields, RecipeSaveProblemText } from "@/recipes/recipe-details-fields";
 import { useRecipeSave } from "@/recipes/use-recipe-save";
@@ -56,7 +56,7 @@ export default function SaveRecipeScreen() {
         />
       </FormFields>
       <RecipeSaveProblemText problem={problem} />
-      <BuilderButton
+      <Button
         disabled={!ready || saving}
         label={saving ? t("saving") : t(isCopy ? "changesForm.saveAs" : "recipeForm.submit")}
         onPress={() => void submit()}

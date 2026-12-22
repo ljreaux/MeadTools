@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { YeastResponse } from "@meadtools/api-contract";
 import { filterAndSortYeasts, yeastTemperature, type YeastSortKey } from "@meadtools/core/yeasts";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { Segmented } from "@/components/calculator-ui";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { ChoiceMenu, MenuButton } from "@/recipes/line-menu";
 import { formatCalculatorResult } from "@/tools/calculator-input";
@@ -64,16 +65,14 @@ export default function YeastTableScreen() {
 
   const header = (
     <View style={styles.header}>
-      <TextInput
+      <TextField
         accessibilityLabel={t("YeastTable:searchAll")}
         autoCapitalize="none"
         autoCorrect={false}
         clearButtonMode="while-editing"
         onChangeText={setQuery}
         placeholder={t("YeastTable:searchAll")}
-        placeholderTextColor={colors.placeholder}
         returnKeyType="search"
-        style={styles.search}
         value={query}
       />
       <View style={styles.menus}>
@@ -121,13 +120,10 @@ export default function YeastTableScreen() {
       ListEmptyComponent={<Text style={styles.empty}>{empty}</Text>}
       ListFooterComponent={
         remaining > 0 ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={t("mobileTools.yeasts.showMore", { count: Math.min(PAGE_SIZE, remaining) })}
             onPress={() => setPage({ key: listKey, count: shownCount + PAGE_SIZE })}
-            style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-          >
-            <Text style={styles.moreText}>{t("mobileTools.yeasts.showMore", { count: Math.min(PAGE_SIZE, remaining) })}</Text>
-          </Pressable>
+          />
         ) : null
       }
       ListHeaderComponent={header}
@@ -166,16 +162,6 @@ function createStyles(colors: typeof colorThemes.light) {
     screen: { flex: 1, backgroundColor: colors.background },
     content: { gap: spacing.sm, padding: spacing.xl },
     header: { gap: spacing.md, paddingBottom: spacing.sm },
-    search: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
     menus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     count: { color: colors.textMuted, fontSize: typography.size.caption },
     empty: { color: colors.textMuted, fontSize: typography.size.body, paddingVertical: spacing.xl, textAlign: "center" },
@@ -187,17 +173,6 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.xs,
       padding: spacing.md
     },
-    more: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      justifyContent: "center",
-      marginTop: spacing.sm,
-      minHeight: 48
-    },
-    moreText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    pressed: { opacity: 0.7 },
     rowTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
     name: { color: colors.text, flexShrink: 1, fontSize: typography.size.action, fontWeight: typography.weight.bold },
     brand: { color: colors.textMuted, fontSize: typography.size.caption },

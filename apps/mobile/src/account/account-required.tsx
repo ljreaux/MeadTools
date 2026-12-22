@@ -2,8 +2,9 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
-import { StockButton, StockCard, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockText } from "@/inventory/stock-ui";
 import { useSession } from "@/providers/app-providers";
 
 /** What an account is needed for, which picks the explanation shown. */
@@ -41,8 +42,8 @@ export function SignInCard({ area }: { area: AccountArea }) {
     <StockCard>
       <StockText kind="heading">{t(`mobileGuest.areas.${area}.title`)}</StockText>
       <StockText>{t(`mobileGuest.areas.${area}.body`)}</StockText>
-      <StockButton label={t("mobileGuest.signIn")} onPress={openSignIn} primary />
-      <StockButton
+      <Button label={t("mobileGuest.signIn")} onPress={openSignIn} primary />
+      <Button
         label={t("mobileAuth.createAccount")}
         onPress={() => router.push("/sign-in/sign-up", { withAnchor: true })}
       />

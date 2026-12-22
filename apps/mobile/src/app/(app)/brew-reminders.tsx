@@ -9,15 +9,15 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { DateTimeField } from "@/components/date-time-field";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -185,13 +185,7 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
         {access === "denied" ? (
           <View accessibilityRole="alert" style={styles.notice}>
             <Text style={styles.body}>{t("mobileReminders.permissionDenied")}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void Linking.openSettings()}
-              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.secondaryButtonText}>{t("mobileReminders.openSettings")}</Text>
-            </Pressable>
+            <Button label={t("mobileReminders.openSettings")} onPress={() => void Linking.openSettings()} />
           </View>
         ) : null}
 
@@ -203,16 +197,11 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                 ? t("mobileReminders.nutrient.sectionSet", { count: nutrientCount })
                 : t("mobileReminders.nutrient.sectionOffer", { count: nutrientRows.length })}
             </Text>
-            <Pressable
-              accessibilityRole="button"
+            <Button
               disabled={busy}
+              label={t(nutrientCount > 0 ? "mobileReminders.nutrient.change" : "mobileReminders.nutrient.setUp")}
               onPress={openNutrientForm}
-              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.secondaryButtonText}>
-                {t(nutrientCount > 0 ? "mobileReminders.nutrient.change" : "mobileReminders.nutrient.setUp")}
-              </Text>
-            </Pressable>
+            />
           </View>
         ) : null}
 
@@ -239,7 +228,7 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
             </View>
             <View style={styles.field}>
               <Text style={styles.label}>{t("mobileReminders.noteLabel")}</Text>
-              <TextInput
+              <TextField
                 accessibilityLabel={t("mobileReminders.noteLabel")}
                 editable={!busy}
                 maxLength={REMINDER_NOTE_MAX}
@@ -249,8 +238,6 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                   setProblem(null);
                 }}
                 placeholder={t("mobileReminders.notePlaceholder")}
-                placeholderTextColor={colors.placeholder}
-                style={[styles.input, styles.noteInput]}
                 value={draft.note}
               />
             </View>
@@ -259,31 +246,22 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                 {t(`mobileReminders.errors.${problem}`)}
               </Text>
             ) : null}
-            <Pressable
-              accessibilityLabel={t(editing ? "mobileReminders.saveChanges" : "mobileReminders.save")}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: busy, busy: save.isPending }}
+            <Button
+              busy={save.isPending}
               disabled={busy}
+              label={t(editing ? "mobileReminders.saveChanges" : "mobileReminders.save")}
               onPress={() => void submit()}
-              style={({ pressed }) => [styles.primaryButton, busy && styles.buttonDisabled, pressed && styles.pressed]}
-            >
-              {save.isPending ? <ActivityIndicator color={colors.onAccent} /> : null}
-              <Text style={styles.primaryButtonText}>
-                {t(editing ? "mobileReminders.saveChanges" : "mobileReminders.save")}
-              </Text>
-            </Pressable>
+              primary
+            />
             {editing ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
                 disabled={busy}
+                label={t("mobileReminders.cancelEdit")}
                 onPress={() => {
                   setDraft({ at: defaultReminderTime(new Date()), note: "", editing: null });
                   setProblem(null);
                 }}
-                style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.secondaryButtonText}>{t("mobileReminders.cancelEdit")}</Text>
-              </Pressable>
+              />
             ) : null}
           </View>
         )}
@@ -300,10 +278,10 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
               <Text style={styles.body}>{reminder.note || t("mobileReminders.noNote")}</Text>
               <View style={styles.rowActions}>
                 {!finished ? (
-                  <Pressable
+                  <Button
                     accessibilityLabel={t("mobileReminders.editA11y", { when: formatWhen(reminder.at) })}
-                    accessibilityRole="button"
                     disabled={busy}
+                    label={t("mobileReminders.edit")}
                     onPress={() => {
                       // Nutrient reminders are edited together, on their own form.
                       if (reminder.nutrient) {
@@ -313,20 +291,15 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                       setDraft({ at: reminder.at, note: reminder.note, editing: reminder });
                       setProblem(null);
                     }}
-                    style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.secondaryButtonText}>{t("mobileReminders.edit")}</Text>
-                  </Pressable>
+                  />
                 ) : null}
-                <Pressable
+                <Button
                   accessibilityLabel={t("mobileReminders.deleteA11y", { when: formatWhen(reminder.at) })}
-                  accessibilityRole="button"
+                  destructive
                   disabled={busy}
+                  label={t("mobileReminders.delete")}
                   onPress={() => confirmDelete(reminder)}
-                  style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}
-                >
-                  <Text style={styles.deleteButtonText}>{t("mobileReminders.delete")}</Text>
-                </Pressable>
+                />
               </View>
             </View>
           ))
@@ -341,15 +314,12 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                 <Text style={styles.label}>{formatWhen(reminder.at)}</Text>
                 <Text style={styles.body}>{reminder.note || t("mobileReminders.noNote")}</Text>
                 <View style={styles.rowActions}>
-                  <Pressable
+                  <Button
                     accessibilityLabel={t("mobileReminders.dismissA11y", { reminder: formatWhen(reminder.at) })}
-                    accessibilityRole="button"
                     disabled={busy}
+                    label={t("mobileReminders.dismiss")}
                     onPress={() => dismiss.mutate(reminder.id)}
-                    style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.secondaryButtonText}>{t("mobileReminders.dismiss")}</Text>
-                  </Pressable>
+                  />
                 </View>
               </View>
             ))}
@@ -361,15 +331,6 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
 }
 
 function createStyles(colors: typeof colorThemes.light) {
-  const button = {
-    alignItems: "center" as const,
-    borderRadius: radii.md,
-    flexDirection: "row" as const,
-    gap: spacing.sm,
-    justifyContent: "center" as const,
-    minHeight: 48,
-    paddingHorizontal: spacing.xl
-  };
   return StyleSheet.create({
     keyboardInset: { flex: 1 },
     content: { gap: spacing.lg, padding: spacing.xl },
@@ -379,17 +340,6 @@ function createStyles(colors: typeof colorThemes.light) {
     label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     body: { color: colors.text, fontSize: typography.size.body },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    input: {
-      backgroundColor: colors.background,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
-    noteInput: { minHeight: 88, paddingVertical: spacing.md, textAlignVertical: "top" },
     card: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
@@ -408,14 +358,6 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.md
     },
     error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    rowActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    primaryButton: { ...button, backgroundColor: colors.accent },
-    primaryButtonText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    secondaryButton: { ...button, borderColor: colors.border, borderWidth: 1 },
-    secondaryButtonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    deleteButton: { ...button, borderColor: colors.error, borderWidth: 1 },
-    deleteButtonText: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    buttonDisabled: { opacity: 0.5 },
-    pressed: { opacity: 0.7 }
+    rowActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }
   });
 }

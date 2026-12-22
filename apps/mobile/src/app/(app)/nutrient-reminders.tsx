@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { BrewResponse } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { DateTimeField } from "@/components/date-time-field";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -220,16 +221,14 @@ function NutrientForm({
                 </Text>
                 <View style={styles.chips}>
                   {QUICK_DAYS.map((days) => (
-                    <Pressable
-                      accessibilityLabel={`${heading}: ${t("mobileReminders.nutrient.inDays", { count: days })}`}
-                      accessibilityRole="button"
-                      disabled={busy}
+                    <Button
                       key={days}
+                      accessibilityLabel={`${heading}: ${t("mobileReminders.nutrient.inDays", { count: days })}`}
+                      disabled={busy}
+                      label={t("mobileReminders.nutrient.days", { count: days })}
                       onPress={() => update(draft.tag.index, { at: daysFromNow(new Date(), days) })}
-                      style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
-                    >
-                      <Text style={styles.chipText}>{t("mobileReminders.nutrient.days", { count: days })}</Text>
-                    </Pressable>
+                      small
+                    />
                   ))}
                 </View>
               </>
@@ -242,51 +241,31 @@ function NutrientForm({
         <View accessibilityRole="alert" style={styles.problem}>
           <Text style={styles.error}>{t(`mobileReminders.nutrient.errors.${problem}`)}</Text>
           {problem === "denied" ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void Linking.openSettings()}
-              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.secondaryButtonText}>{t("mobileReminders.openSettings")}</Text>
-            </Pressable>
+            <Button label={t("mobileReminders.openSettings")} onPress={() => void Linking.openSettings()} />
           ) : null}
         </View>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy, busy }}
+      <Button
+        busy={busy}
         disabled={busy}
+        label={t("mobileReminders.nutrient.save")}
         onPress={() => void save()}
-        style={({ pressed }) => [styles.primaryButton, busy && styles.buttonDisabled, pressed && styles.pressed]}
-      >
-        {busy ? <ActivityIndicator color={colors.onAccent} /> : null}
-        <Text style={styles.primaryButtonText}>{t("mobileReminders.nutrient.save")}</Text>
-      </Pressable>
+        primary
+      />
       {existing.length ? (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          destructive
           disabled={busy}
+          label={t("mobileReminders.nutrient.removeAll")}
           onPress={() => void removeAll()}
-          style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.deleteButtonText}>{t("mobileReminders.nutrient.removeAll")}</Text>
-        </Pressable>
+        />
       ) : null}
     </ScrollView>
   );
 }
 
 function createStyles(colors: typeof colorThemes.light) {
-  const button = {
-    alignItems: "center" as const,
-    borderRadius: radii.md,
-    flexDirection: "row" as const,
-    gap: spacing.sm,
-    justifyContent: "center" as const,
-    minHeight: 48,
-    paddingHorizontal: spacing.xl
-  };
   return StyleSheet.create({
     content: { gap: spacing.lg, padding: spacing.xl },
     title: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
@@ -305,25 +284,8 @@ function createStyles(colors: typeof colorThemes.light) {
     checkRow: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
     check: { color: colors.text, fontSize: typography.size.action },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    chip: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.md
-    },
-    chipText: { color: colors.text, fontSize: typography.size.body },
     problem: { gap: spacing.md },
     error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    primaryButton: { ...button, backgroundColor: colors.accent },
-    primaryButtonText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    secondaryButton: { ...button, borderColor: colors.border, borderWidth: 1 },
-    secondaryButtonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    deleteButton: { ...button, borderColor: colors.error, borderWidth: 1 },
-    deleteButtonText: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    buttonDisabled: { opacity: 0.5 },
     pressed: { opacity: 0.7 }
   });
 }

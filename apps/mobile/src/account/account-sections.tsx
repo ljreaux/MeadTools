@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -21,7 +20,8 @@ import {
 } from "@meadtools/api-contract";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
-import { Pressable } from "@/components/pressable";
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -125,14 +125,11 @@ export function EmailPreferences({ userId }: { userId: number }) {
       {preference.isLoadingError ? (
         <View style={styles.field}>
           <Text accessibilityRole="alert" style={styles.error}>{t("releaseEmails.loadError")}</Text>
-          <Pressable
-            accessibilityRole="button"
+          <Button
             disabled={preference.isFetching}
+            label={t("mobileAccount.retry")}
             onPress={() => void preference.refetch()}
-            style={styles.signOutButton}
-          >
-            <Text style={styles.signOutText}>{t("mobileAccount.retry")}</Text>
-          </Pressable>
+          />
         </View>
       ) : null}
       {preference.data ? (
@@ -310,21 +307,18 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
       {profile.isLoadingError ? (
         <View style={styles.field}>
           <Text accessibilityRole="alert" style={styles.error}>{t("accountPage.error")}</Text>
-          <Pressable
-            accessibilityRole="button"
+          <Button
             disabled={profile.isFetching}
+            label={t("mobileAccount.retry")}
             onPress={() => void profile.refetch()}
-            style={styles.signOutButton}
-          >
-            <Text style={styles.signOutText}>{t("mobileAccount.retry")}</Text>
-          </Pressable>
+          />
         </View>
       ) : null}
       {profile.data ? (
         <>
           <View style={styles.field}>
             <Text style={styles.label}>{t("publicUsername.label")}</Text>
-            <TextInput
+            <TextField
               accessibilityLabel={t("publicUsername.label")}
               autoCapitalize="none"
               autoCorrect={false}
@@ -336,9 +330,7 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
               }}
               onSubmitEditing={saveUsername}
               placeholder={t("publicUsername.placeholder")}
-              placeholderTextColor={colors.textMuted}
               returnKeyType="done"
-              style={styles.input}
               value={username}
             />
             {invalidUsername ? (
@@ -346,23 +338,13 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
                 {t("mobileAccount.usernameRequired")}
               </Text>
             ) : null}
-            <Pressable
-              // Without a label, Android keeps "busy" as the description after saving.
-              accessibilityLabel={t("mobileAccount.saveUsername")}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: saveDisabled, busy: update.isPending && update.variables?.public_username !== undefined }}
+            <Button
+              busy={update.isPending && update.variables?.public_username !== undefined}
               disabled={saveDisabled}
+              label={t("mobileAccount.saveUsername")}
               onPress={saveUsername}
-              style={({ pressed }) => [
-                styles.saveButton,
-                saveDisabled && styles.saveButtonDisabled,
-                pressed && styles.pressed
-              ]}
-            >
-              <Text style={[styles.saveText, saveDisabled && styles.saveTextDisabled]}>
-                {t("mobileAccount.saveUsername")}
-              </Text>
-            </Pressable>
+              primary
+            />
             {update.variables?.public_username !== undefined ? (
               <ProfileUpdateFeedback success={update.isSuccess} error={update.isError} setting="username" />
             ) : null}

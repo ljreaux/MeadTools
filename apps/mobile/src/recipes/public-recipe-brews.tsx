@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { PublicBrewListItemResponse } from "@meadtools/api-contract/contracts";
 import { radii, spacing } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { Pressable } from "@/components/pressable";
 import { BrewCoverThumbnail } from "@/components/recipe-cover-thumbnail";
 import { useRecipeStyles } from "@/components/recipe-view";
@@ -38,9 +39,7 @@ export function PublicRecipeBrews({ recipeId }: { recipeId: number }) {
       ) : brews.isError ? (
         <>
           <Text style={styles.body}>{t("mobileCommunity.brewsError")}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void brews.refetch()} style={styles.action}>
-            <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
-          </Pressable>
+          <Button label={t("mobileBrews.retry")} onPress={() => void brews.refetch()} />
         </>
       ) : brews.data.length ? (
         brews.data.map((brew) => <PublicBrewRow key={brew.id} brew={brew} recipeId={recipeId} cover={covers} />)

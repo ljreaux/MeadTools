@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 
-import { BuilderButton, BuilderCard, BuilderHeading, BuilderText } from "./builder-ui";
+import { BuilderCard, BuilderHeading, BuilderText } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 
 /**
@@ -18,8 +19,8 @@ export function DraftChoice() {
       <BuilderCard>
         <BuilderHeading>{t("mobileGuest.draftChoice.title")}</BuilderHeading>
         <BuilderText>{t("mobileGuest.draftChoice.body")}</BuilderText>
-        <BuilderButton label={t("mobileGuest.draftChoice.guest")} onPress={() => draftChoice.keep("guest")} primary />
-        <BuilderButton label={t("mobileGuest.draftChoice.account")} onPress={() => draftChoice.keep("account")} />
+        <Button label={t("mobileGuest.draftChoice.guest")} onPress={() => draftChoice.keep("guest")} primary />
+        <Button label={t("mobileGuest.draftChoice.account")} onPress={() => draftChoice.keep("account")} />
       </BuilderCard>
     </CalculatorScreen>
   );

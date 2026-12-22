@@ -11,6 +11,7 @@ import { buildWirelessHydrometerChartData, hydrometerMetricSamples } from "@mead
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
 import { BrewCharts } from "@/brews/brew-charts";
 import { BrewTabs, PUBLIC_BREW_TABS, type PublicBrewTab } from "@/brews/brew-detail-ui";
@@ -81,9 +82,7 @@ export default function PublicBrewScreen() {
                   {t(missing ? "publicBrews.unavailableDescription" : offline ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
                 </Text>
                 {missing ? null : (
-                  <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={styles.action}>
-                    <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileBrews.retry")}</Text>
-                  </Pressable>
+                  <Button label={t("mobileBrews.retry")} onPress={() => void query.refetch()} />
                 )}
               </>
             )}

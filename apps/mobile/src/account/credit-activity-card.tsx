@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 
 import { spacing } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { creditActivityLabelKey } from "@/chat/credit-activity";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockButton, StockCard, StockHistoryRow, StockText } from "@/inventory/stock-ui";
+import { StockCard, StockHistoryRow, StockText } from "@/inventory/stock-ui";
 import { numberFormat } from "@/number-format";
 import { useApiClient } from "@/providers/app-providers";
 
@@ -51,7 +52,7 @@ export function CreditActivityCard({ userId }: { userId: number }) {
           />
         ))}
         {wallet.hasNextPage ? (
-          <StockButton
+          <Button
             label={wallet.isFetchNextPageError ? t("mobileAccount.retry") : t("credits.loadMore")}
             disabled={wallet.isFetching}
             onPress={() => { void wallet.fetchNextPage(); }}

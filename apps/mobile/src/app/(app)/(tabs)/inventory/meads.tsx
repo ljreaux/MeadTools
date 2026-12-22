@@ -7,12 +7,14 @@ import type { FinishedMeadOverviewResponse } from "@meadtools/api-contract";
 import { spacing, typography } from "@meadtools/design-tokens";
 import { finishedMeadTotals } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { CollectionGate, StaleNotice, useBottleLabel } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
-import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockCard, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useFinishedMeads } from "@/inventory/use-collections";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -100,9 +102,9 @@ export function MeadList() {
         ListHeaderComponent={
           <View style={listStyles.header}>
             {loaded === "stale" ? <StaleNotice retry={() => void refetch()} /> : null}
-            <StockButton label={t("inventory.meads.add")} onPress={() => open("new")} primary />
+            <Button label={t("inventory.meads.add")} onPress={() => open("new")} primary />
             {meads?.length ? (
-              <StockInput accessibilityLabel={t("inventory.meads.search")} placeholder={t("inventory.meads.search")}
+              <TextField accessibilityLabel={t("inventory.meads.search")} placeholder={t("inventory.meads.search")}
                 value={search} onChangeText={setSearch} autoCorrect={false} clearButtonMode="while-editing" />
             ) : (
               <StockCard>

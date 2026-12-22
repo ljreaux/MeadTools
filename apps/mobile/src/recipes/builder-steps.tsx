@@ -1,3 +1,4 @@
+import { Button } from "@/components/button";
 import { AppSymbol } from "@/components/app-symbol";
 import { useEffect, useRef } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -10,7 +11,7 @@ import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderRow, PINNED_TEXT_MAX_SCALE } from "./builder-ui";
+import { BuilderRow, PINNED_TEXT_MAX_SCALE } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 import { summarizeDerivedRecipe } from "./recipe-summary";
 
@@ -147,14 +148,14 @@ export function StepFooter({ value, onChange }: { value: BuilderStep; onChange: 
   return (
     <BuilderRow>
       {previous ? (
-        <BuilderButton
+        <Button
           grow
           label={t("mobileRecipes.builder.previousStep", { step: stepName(previous) })}
           onPress={() => onChange(previous)}
         />
       ) : null}
       {next ? (
-        <BuilderButton
+        <Button
           grow
           label={t("mobileRecipes.builder.nextStep", { step: stepName(next) })}
           onPress={() => onChange(next)}

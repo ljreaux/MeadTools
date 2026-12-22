@@ -4,8 +4,9 @@ import type { InventoryCostExclusion, InventoryCostSummary, InventoryBottleCost,
 import { VOLUME_TO_L } from "@meadtools/core/recipe";
 import { matchesCostExclusion } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
 import { useCostFormat } from "./cost-format";
-import { StockButton, StockCard, StockText } from "./stock-ui";
+import { StockCard, StockText } from "./stock-ui";
 
 export function CostSummaryView({ summary, empty, exclusions, busy, onExclusion, onUse }: {
   summary: InventoryCostSummary & { per_bottle?: InventoryBottleCost[] | null };
@@ -78,14 +79,14 @@ export function CostSummaryView({ summary, empty, exclusions, busy, onExclusion,
               amount: number(line.shortage.value), unit: t(`inventory.units.${line.shortage.unit}`)
             })}</StockText> : null}
             {!excluded && line.kind !== "PACKAGING" ? (
-              <StockButton label={t("inventoryCosts.exclude")} disabled={busy}
+              <Button label={t("inventoryCosts.exclude")} disabled={busy}
                 onPress={() => onExclusion({ action: "exclude", name: line.name, catalog_reference: line.catalog_reference })} />
             ) : choice ? (
-              <StockButton label={t("inventoryCosts.include")} disabled={busy}
+              <Button label={t("inventoryCosts.include")} disabled={busy}
                 onPress={() => onExclusion({ action: "include", id: choice.id })} />
             ) : null}
             {onUse && (!excluded || line.exclusion === "use") ? (
-              <StockButton label={t(line.exclusion === "use" ? "inventoryCosts.includeUse" : "inventoryCosts.excludeUse")}
+              <Button label={t(line.exclusion === "use" ? "inventoryCosts.includeUse" : "inventoryCosts.excludeUse")}
                 disabled={busy} onPress={() => onUse(line.key, line.exclusion !== "use")} />
             ) : null}
           </StockCard>

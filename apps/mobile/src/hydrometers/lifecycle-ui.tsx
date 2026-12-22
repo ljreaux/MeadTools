@@ -15,14 +15,16 @@ import {
   type HydrometerChoice
 } from "@meadtools/brew-domain/hydrometer-lifecycle";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
+import { Button } from "@/components/button";
+import { FormActions } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import { CalculatorField, CalculatorScreen } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
-import { StockButton, StockFormActions, StockInput } from "@/inventory/stock-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
 /** The same button as inventory's, so every hydrometer page matches. */
-export { StockButton as HydrometerActionButton };
+export { Button as HydrometerActionButton };
 
 export function HydrometerNotice({
   failure,
@@ -82,9 +84,9 @@ export function HydrometerChoiceSheet({
                 <Text accessibilityRole="header" style={[styles.title, styles.sheetTitle, { color: colors.text }]}>
                   {title}
                 </Text>
-                <StockButton label={t("cancel")} onPress={onClose} />
+                <Button label={t("cancel")} onPress={onClose} />
               </View>
-              <StockInput
+              <TextField
                 accessibilityLabel={t("searchLabel")}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -104,7 +106,7 @@ export function HydrometerChoiceSheet({
                   )}
                 </Text>
                 {error ? (
-                  <StockButton
+                  <Button
                     label={t("mobileHydrometers.refresh")}
                     onPress={onRetry}
                   />
@@ -174,7 +176,7 @@ export function HydrometerNameSheet({
             label={t("mobileHydrometers.lifecycle.brewName")}
             hint={validName ? undefined : t("mobileHydrometers.lifecycle.nameRequired")}
           >
-            <StockInput
+            <TextField
               accessibilityLabel={t("mobileHydrometers.lifecycle.brewName")}
               editable={!busy}
               autoCorrect={false}
@@ -187,7 +189,7 @@ export function HydrometerNameSheet({
             />
           </CalculatorField>
           <HydrometerNotice failure={failure} offline={!online} />
-          <StockFormActions
+          <FormActions
             label={t(busy ? "saving" : "save")}
             busy={busy}
             disabled={!online || !validName}

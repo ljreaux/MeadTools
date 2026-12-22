@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { InventoryCostSummary, PublicCostSummary } from "@meadtools/api-contract/contracts";
 import { VOLUME_TO_L } from "@meadtools/core/recipe";
 
-import { Pressable } from "@/components/pressable";
+import { Button } from "@/components/button";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useCostFormat } from "@/inventory/cost-format";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -37,24 +37,12 @@ export function RecipeCosts({ recipeId }: { recipeId: number }) {
       ) : costs.isError ? (
         <>
           <Text accessibilityRole="alert" style={styles.body}>{t("inventoryCosts.loadError")}</Text>
-          <Pressable accessibilityRole="button" onPress={refresh} style={styles.action}>
-            <Text style={[styles.heading, { color: colors.accent }]}>{t("PDF.retry")}</Text>
-          </Pressable>
+          <Button label={t("PDF.retry")} onPress={refresh} />
         </>
       ) : costs.data ? (
         <>
           <RecipeCostSummary summary={costs.data} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: costs.isFetching }}
-            disabled={costs.isFetching}
-            onPress={refresh}
-            style={styles.action}
-          >
-            <Text style={[styles.heading, { color: costs.isFetching ? colors.textMuted : colors.accent }]}>
-              {t("inventoryCosts.refresh")}
-            </Text>
-          </Pressable>
+          <Button disabled={costs.isFetching} label={t("inventoryCosts.refresh")} onPress={refresh} />
         </>
       ) : (
         <Text style={styles.muted}>{t("inventoryCosts.premiumHelp")}</Text>

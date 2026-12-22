@@ -6,7 +6,6 @@ import {
   FlatList,
   StyleSheet,
   Text,
-  TextInput,
   useWindowDimensions,
   View
 } from "react-native";
@@ -28,6 +27,8 @@ import {
 } from "@meadtools/brew-domain/brew-list";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
 import { DisclosureIcon } from "@/components/disclosure-icon";
@@ -183,15 +184,11 @@ export function BrewList() {
                   : "mobileBrews.errorBody"
             )}
           </Text>
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={t(isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
             onPress={() => void (isSessionError ? signOut({ expired: true }) : brewsQuery.refetch())}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryText}>
-              {t(isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
-            </Text>
-          </Pressable>
+            primary
+          />
         </View>
       );
     }
@@ -201,13 +198,7 @@ export function BrewList() {
         <View style={styles.status}>
           <Text style={styles.statusTitle}>{t("mobileBrews.list.noMatchesTitle")}</Text>
           <Text style={styles.statusBody}>{t("mobileBrews.list.noMatchesBody")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={clearFilters}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryText}>{t("brews.filters.clear")}</Text>
-          </Pressable>
+          <Button label={t("brews.filters.clear")} onPress={clearFilters} primary />
         </View>
       );
     }
@@ -230,13 +221,7 @@ export function BrewList() {
               : "mobileBrews.emptyBody"
           )}
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void brewsQuery.refetch()}
-          style={styles.retryButton}
-        >
-          <Text style={styles.retryText}>{t("mobileBrews.refresh")}</Text>
-        </Pressable>
+        <Button label={t("mobileBrews.refresh")} onPress={() => void brewsQuery.refetch()} primary />
       </View>
     );
   }
@@ -309,16 +294,14 @@ export function BrewList() {
           options={STATUSES}
           value={status}
         />
-        <TextInput
+        <TextField
           accessibilityLabel={t("mobileBrews.list.search")}
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
           onChangeText={setSearch}
           placeholder={t("mobileBrews.list.search")}
-          placeholderTextColor={colors.placeholder}
           returnKeyType="search"
-          style={styles.search}
           value={search}
         />
         <Pressable
@@ -434,20 +417,8 @@ export function BrewList() {
             </View>
             {!isSessionError ? (
               <View style={styles.headerActions}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/scan-brew")}
-                  style={({ pressed }) => [styles.scanButton, pressed && styles.cardPressed]}
-                >
-                  <Text style={styles.scanButtonText}>{t("mobileBrews.qr.scan")}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/new-brew")}
-                  style={({ pressed }) => [styles.newButton, pressed && styles.cardPressed]}
-                >
-                  <Text style={styles.newButtonText}>{t("brews.new")}</Text>
-                </Pressable>
+                <Button grow label={t("mobileBrews.qr.scan")} onPress={() => router.push("/scan-brew")} />
+                <Button grow label={t("brews.new")} onPress={() => router.push("/new-brew")} primary />
               </View>
             ) : null}
           </View>
@@ -477,30 +448,7 @@ function createStyles(colors: typeof colorThemes.light) {
     countBox: { justifyContent: "center" },
     // The count on its own line, then the two actions side by side.
     header: { gap: spacing.sm, marginBottom: spacing.md },
-    newButton: {
-      alignItems: "center",
-      backgroundColor: colors.accent,
-      borderRadius: radii.md,
-      flexGrow: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg,
-      width: "40%"
-    },
-    newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold, textAlign: "center" },
     headerActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    scanButton: {
-      alignItems: "center",
-      flexGrow: 1,
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg,
-      width: "40%"
-    },
-    scanButtonText: { color: colors.text, fontWeight: typography.weight.bold, textAlign: "center" },
     count: {
       color: colors.textMuted,
       fontSize: typography.size.body
@@ -545,16 +493,6 @@ function createStyles(colors: typeof colorThemes.light) {
     metadata: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
     // The list's own gap already separates the controls from the first brew.
     controls: { gap: spacing.md },
-    search: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
     filters: { gap: spacing.sm },
     filterMenus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     filterToggle: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
@@ -595,13 +533,6 @@ function createStyles(colors: typeof colorThemes.light) {
       color: colors.textMuted,
       fontSize: typography.size.body,
       textAlign: "center"
-    },
-    retryButton: {
-      borderRadius: radii.md,
-      backgroundColor: colors.accent,
-      paddingHorizontal: spacing.xl,
-      paddingVertical: spacing.md
-    },
-    retryText: { color: colors.onAccent, fontWeight: typography.weight.bold }
+    }
   });
 }

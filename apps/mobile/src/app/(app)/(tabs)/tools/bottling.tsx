@@ -15,9 +15,9 @@ import {
 } from "@meadtools/core/extra-calculators";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { BatchVolumeField, type BatchVolumeUnit } from "@/components/batch-volume-field";
 import { CalculatorScreen, ResultCard, Segmented } from "@/components/calculator-ui";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
   calculatorInputText,
@@ -167,43 +167,34 @@ export default function BottlingScreen() {
               </Text>
               <View style={styles.actions}>
                 {row.size === null ? (
-                  <Pressable
-                    accessibilityRole="button"
+                  <Button
+                    label={t("bottlingCalculator.custom.remove")}
                     onPress={() => setRows((current) => current.filter((item) => item.id !== row.id))}
-                    style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.actionText}>{t("bottlingCalculator.custom.remove")}</Text>
-                  </Pressable>
+                    small
+                  />
                 ) : null}
                 {toFinish > 0 ? (
-                  <Pressable
+                  <Button
                     accessibilityHint={t("bottlingCalculator.table.remainingBottles")}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !canFill }}
                     disabled={!canFill}
+                    label={t("mobileTools.bottling.fill", { count: toFinish })}
                     onPress={() => fill(row, index)}
-                    style={({ pressed }) => [styles.action, !canFill && styles.disabled, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.actionText}>{t("mobileTools.bottling.fill", { count: toFinish })}</Text>
-                  </Pressable>
+                    small
+                  />
                 ) : null}
               </View>
             </View>
           </View>
         );
       })}
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        label={t("bottlingCalculator.custom.add")}
         onPress={() =>
           setRows((current) => [
             ...current,
             { id: Crypto.randomUUID(), size: null, quantity: "", customSize: "", customUnit: "liter" }
-          ])
-        }
-        style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.actionText}>{t("bottlingCalculator.custom.add")}</Text>
-      </Pressable>
+          ])}
+      />
     </CalculatorScreen>
   );
 }
@@ -235,27 +226,6 @@ function createStyles(colors: typeof colorThemes.light) {
     customInput: { flex: 1 },
     quantity: { textAlign: "right", width: 88 },
     detail: { color: colors.textMuted, flexShrink: 1, fontSize: typography.size.caption },
-    actions: { flexDirection: "row", gap: spacing.sm },
-    action: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.md
-    },
-    actionText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.4 },
-    addButton: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderStyle: "dashed",
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 52
-    },
-    pressed: { opacity: 0.7 }
+    actions: { flexDirection: "row", gap: spacing.sm }
   });
 }

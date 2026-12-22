@@ -7,14 +7,13 @@ import { useTranslation } from "react-i18next";
 import type { CreateEquipmentRequestBody, EquipmentItem, UpdateEquipmentRequestBody } from "@meadtools/api-contract";
 import { groupEquipment } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { CollectionGate, CollectionSave, StaleNotice } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
 import { brewLabel, EquipmentAssignment, EquipmentLabelEditor } from "@/inventory/equipment-assignment";
 import { EquipmentEditor } from "@/inventory/equipment-editor";
-import {
-  StockButton, StockCard, StockFigure, StockLinkGroup, StockLinkRow, StockText, useStockStyles
-} from "@/inventory/stock-ui";
+import { StockCard, StockFigure, StockLinkGroup, StockLinkRow, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useEquipment } from "@/inventory/use-equipment";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useApiClient } from "@/providers/app-providers";
@@ -141,7 +140,7 @@ function EquipmentGroupScreen({ groupId }: { groupId: string }) {
         ) : change.error ? <StockText kind="error">{change.error}</StockText> : null}
         {vessel && total === 1 ? (
           <>
-            <StockButton primary label={t(single.brew ? "mobileInventory.changeAssignment" : "equipment.assignment")}
+            <Button primary label={t(single.brew ? "mobileInventory.changeAssignment" : "equipment.assignment")}
               disabled={disabled || !canAssign(single)}
               onPress={() => open({ mode: "assignment", item: single, name: singleName })} />
             {canAssign(single) ? null : <StockText kind="muted">{t("mobileInventory.noOngoingBrews")}</StockText>}
@@ -162,7 +161,7 @@ function EquipmentGroupScreen({ groupId }: { groupId: string }) {
                       ) : null}
                     </View>
                     {vessel ? (
-                      <StockButton
+                      <Button
                         label={t(unit.brew ? "mobileInventory.changeBrew" : "mobileInventory.assign")}
                         accessibilityLabel={t("equipment.assignmentTitle", { name })}
                         disabled={disabled || !canAssign(unit)}

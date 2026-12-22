@@ -6,13 +6,15 @@ import { useTranslation } from "react-i18next";
 
 import type { UpdateInventoryCostExclusionsRequestBody } from "@meadtools/api-contract";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { CalculatorField, CalculatorScreen } from "@/components/calculator-ui";
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { CollectionGate, CollectionSave, StaleNotice } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
 import { CurrencyPicker } from "@/inventory/price-fields";
-import { StockButton, StockCard, StockInput, StockLinkRow, StockText, useStockStyles } from "@/inventory/stock-ui";
+import { StockCard, StockLinkRow, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useCostExclusions } from "@/inventory/use-cost-exclusions";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useStockOverview } from "@/inventory/use-stock";
@@ -72,7 +74,7 @@ export default function InventoryCostsScreen() {
                 onCancel={() => { change.clear(); setEditingCurrency(false); }} />
             </>
           ) : (
-            <StockButton label={t(current ? "inventoryCosts.currencyChange" : "inventoryCosts.currencyChoose")}
+            <Button label={t(current ? "inventoryCosts.currencyChange" : "inventoryCosts.currencyChoose")}
               disabled={disabled} onPress={() => { change.clear(); setCurrency(current); setEditingCurrency(true); }} />
           )}
         </StockCard>
@@ -80,23 +82,23 @@ export default function InventoryCostsScreen() {
           <StockText kind="heading">{t("inventoryCosts.excludedListLabel")}</StockText>
           <StockText kind="muted">{t("inventoryCosts.excludedListHelp")}</StockText>
           {exclusions.isPending ? <ActivityIndicator /> : exclusions.isError ? (
-            <StockButton label={t("equipment.retry")} onPress={() => void exclusions.refetch()} />
+            <Button label={t("equipment.retry")} onPress={() => void exclusions.refetch()} />
           ) : exclusions.data?.exclusions.map(({ id, name }) => (
             <View style={styles.row} key={id}>
               <View style={styles.rowName}><StockText>{name}</StockText></View>
-              <StockButton label={t("inventoryCosts.include")} accessibilityLabel={t("inventoryCosts.includeNamed", { name })}
+              <Button label={t("inventoryCosts.include")} accessibilityLabel={t("inventoryCosts.includeNamed", { name })}
                 disabled={disabled || editingCurrency}
                 onPress={() => changeExclusion({ action: "include", id })} />
             </View>
           ))}
           <CalculatorField label={t("mobileInventory.exclusionName")}>
-            <StockInput accessibilityLabel={t("mobileInventory.exclusionName")} value={exclusionName} onChangeText={setExclusionName}
+            <TextField accessibilityLabel={t("mobileInventory.exclusionName")} value={exclusionName} onChangeText={setExclusionName}
               maxLength={200} editable={!disabled && !editingCurrency} />
           </CalculatorField>
           {change.retryOnly && !editingCurrency ? (
             <CollectionSave {...change} label="inventoryCosts.exclude" onSave={() => changeExclusion(null)} />
           ) : (
-            <StockButton label={t("inventoryCosts.exclude")} disabled={disabled || editingCurrency || !exclusionName.trim()}
+            <Button label={t("inventoryCosts.exclude")} disabled={disabled || editingCurrency || !exclusionName.trim()}
               onPress={() => changeExclusion({ action: "exclude", name: exclusionName.trim(), catalog_reference: null })} />
           )}
           {!editingCurrency && !change.retryOnly && change.error ? <StockText kind="error">{change.error}</StockText> : null}
@@ -109,9 +111,9 @@ export default function InventoryCostsScreen() {
           </Pressable>
           {showRecipes ? (
             <>
-              {recipes.isPending ? <ActivityIndicator /> : recipes.isError ? <StockButton label={t("equipment.retry")} onPress={() => void recipes.refetch()} /> : (
+              {recipes.isPending ? <ActivityIndicator /> : recipes.isError ? <Button label={t("equipment.retry")} onPress={() => void recipes.refetch()} /> : (
                 <>
-                  <StockInput accessibilityLabel={t("mobileInventory.findRecipe")} placeholder={t("mobileInventory.findRecipe")}
+                  <TextField accessibilityLabel={t("mobileInventory.findRecipe")} placeholder={t("mobileInventory.findRecipe")}
                     value={search} onChangeText={setSearch} autoCorrect={false} />
                   {matches?.length ? (
                     <View>

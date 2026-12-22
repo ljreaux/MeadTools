@@ -7,6 +7,9 @@ import type { CreateFinishedMeadRequestBody, FinishedMeadItem, InventoryStorageS
 import { updateFinishedMeadRequestBodySchema } from "@meadtools/api-contract/inventory";
 import { bottleDisplaySizeSchema } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { Form } from "@/components/form";
+import { TextField } from "@/components/text-field";
 import { CalculatorField, Chips } from "@/components/calculator-ui";
 import { parseDecimalInput } from "@/outbox/gravity-entry-form";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
@@ -17,7 +20,7 @@ import { CollectionSave, useBottleLabel } from "./collection-ui";
 import { StorageSourceField } from "./storage-source-field";
 import { amountError } from "./stock-fields";
 import { useFormGuard } from "@/hooks/use-form-guard";
-import { StockButton, StockCard, StockForm, StockInput, StockText, useStockStyles } from "./stock-ui";
+import { StockCard, StockText, useStockStyles } from "./stock-ui";
 
 export type MeadAction = "add" | "details" | "receipt" | "manual_use" | "correction";
 const saveLabels = {
@@ -109,11 +112,11 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
   }
 
   return (
-    <StockForm attempt={attempt}>
+    <Form attempt={attempt}>
       {action !== "add" ? <StockText kind="heading">{t(`inventory.meads.actions.${action}`)}</StockText> : null}
       {action === "add" || action === "details" ? (
         <CalculatorField label={t("inventory.name")} warning={nameError}>
-          <StockInput invalid={nameError !== null} accessibilityLabel={t("inventory.name")} value={name} onChangeText={setName} maxLength={200} editable={!disabled} />
+          <TextField invalid={nameError !== null} accessibilityLabel={t("inventory.name")} value={name} onChangeText={setName} maxLength={200} editable={!disabled} />
         </CalculatorField>
       ) : null}
       {action === "receipt" && Boolean(snapshot?.bottles.length) ? (
@@ -124,7 +127,7 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
       ) : null}
       {changeCount && !showSizeDraft && snapshot?.bottles.length ? (
         <CalculatorField label={t("inventory.meads.bottleSize")}>
-          <Chips wrap label={t("inventory.meads.bottleSize")} options={snapshot.bottles.map(({ id }) => id)} value={bottleId}
+          <Chips label={t("inventory.meads.bottleSize")} options={snapshot.bottles.map(({ id }) => id)} value={bottleId}
             onChange={(id) => {
               if (disabled) return;
               setBottleId(id);
@@ -147,7 +150,7 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
             <CalculatorField label={t("inventory.meads.capacity")} warning={sizeError}>
               <BuilderAmountRow
                 field={
-                  <StockInput accessibilityLabel={t("inventory.meads.capacity")} value={row.size} invalid={sizeError !== null}
+                  <TextField accessibilityLabel={t("inventory.meads.capacity")} value={row.size} invalid={sizeError !== null}
                     onChangeText={(size) => patchBottle(row.key, { size })} inputMode="decimal" editable={!disabled} />
                 }
                 unit={
@@ -159,7 +162,7 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
             </CalculatorField>
             {action === "add" ? (
               <CalculatorField label={t("inventory.meads.onHand")} warning={countError}>
-                <StockInput accessibilityLabel={t("inventory.meads.onHand")} value={row.count} invalid={countError !== null}
+                <TextField accessibilityLabel={t("inventory.meads.onHand")} value={row.count} invalid={countError !== null}
                   onChangeText={(count) => patchBottle(row.key, { count })} inputMode="numeric" editable={!disabled} />
               </CalculatorField>
             ) : null}
@@ -169,12 +172,12 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
           <StockCard key={row.key}>
             <StockText kind="heading">{t("mobileInventory.bottleSizeNumber", { number: index + 1 })}</StockText>
             {fields}
-            <StockButton label={t("inventory.meads.removeSizeNamed", { index: index + 1 })} disabled={disabled} destructive
+            <Button label={t("inventory.meads.removeSizeNamed", { index: index + 1 })} disabled={disabled} destructive
               onPress={() => setBottles((current) => current.filter(({ key }) => key !== row.key))} />
           </StockCard>
         );
       }) : null}
-      {action === "add" ? <StockButton label={t("inventory.meads.addSize")} onPress={() => {
+      {action === "add" ? <Button label={t("inventory.meads.addSize")} onPress={() => {
         // The new size starts unmarked.
         setChecked(false);
         setBottles((current) => [...current, newBottle()]);
@@ -182,16 +185,16 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
         disabled={disabled || bottles.length >= 50} /> : null}
       {changeCount ? (
         <CalculatorField label={countLabel} warning={amountProblem} hint={t(action === "correction" ? "inventory.correctionHelp" : "inventory.meads.countHelp")}>
-          <StockInput invalid={amountProblem !== null} accessibilityLabel={countLabel} value={amount} onChangeText={setAmount} inputMode="numeric" editable={!disabled} />
+          <TextField invalid={amountProblem !== null} accessibilityLabel={countLabel} value={amount} onChangeText={setAmount} inputMode="numeric" editable={!disabled} />
         </CalculatorField>
       ) : null}
       {action === "manual_use" && selected ? <StorageSourceField stockId={selected.id} value={source} onChange={setSource} disabled={disabled} /> : null}
       <CalculatorField label={t("inventory.notes")}>
-        <StockInput accessibilityLabel={t("inventory.notes")} value={notes} onChangeText={setNotes} maxLength={5000} editable={!disabled} multiline />
+        <TextField accessibilityLabel={t("inventory.notes")} value={notes} onChangeText={setNotes} maxLength={5000} editable={!disabled} multiline />
       </CalculatorField>
       <CollectionSave busy={busy} retryOnly={retryOnly}
         error={invalid ? t(action === "add" ? "inventory.meads.invalidCreate" : action === "details" ? "inventory.meads.invalidName" : "inventory.meads.invalid") : error}
         label={saveLabels[action]} onSave={submit} onCancel={cancel} />
-    </StockForm>
+    </Form>
   );
 }

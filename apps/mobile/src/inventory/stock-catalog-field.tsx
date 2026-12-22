@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 
 import { nutrientCatalog, stabilizerCatalog, type CatalogReference } from "@meadtools/inventory-domain";
 
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { CalculatorField } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
@@ -12,7 +14,7 @@ import { catalogLabelKey } from "@/tools/calculator-input";
 
 import type { StockCategory } from "./stock-draft";
 import { ingredientStockCategory, type StockChoice } from "./stock-fields";
-import { StockButton, StockInput, StockText, useStockStyles } from "./stock-ui";
+import { StockText, useStockStyles } from "./stock-ui";
 
 type Choice = CatalogReference & { name: string };
 type SelectionProps = {
@@ -68,7 +70,7 @@ function CatalogPicker({ value, onChange, disabled, choices, failed }: Selection
   }
   return (
     <CalculatorField label={label} hint={t(failed ? "inventory.catalogLoadError" : "inventory.catalogHelp")}>
-      <StockInput
+      <TextField
         accessibilityLabel={label}
         autoCorrect={false}
         editable={!disabled}
@@ -78,7 +80,7 @@ function CatalogPicker({ value, onChange, disabled, choices, failed }: Selection
       />
       {query && choices.filter(({ name }) => name.toLocaleLowerCase(i18n.language).includes(query))
         .slice(0, 6).map(({ catalog, id, name }) => (
-          <StockButton
+          <Button
             key={`${catalog}:${id}`}
             label={name}
             disabled={disabled}
@@ -103,7 +105,7 @@ export function CatalogLink({ name, disabled, onRemove }: { name: string | undef
           {name ? t("mobileInventory.linkedTo", { name }) : t("mobileInventory.catalogLinked")}
         </StockText>
       </View>
-      <StockButton label={t("mobileInventory.removeLink")} disabled={disabled} onPress={onRemove} />
+      <Button label={t("mobileInventory.removeLink")} disabled={disabled} onPress={onRemove} />
     </View>
   );
 }

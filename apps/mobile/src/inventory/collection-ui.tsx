@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { StockButton, StockCard, StockFormActions, StockText } from "./stock-ui";
+import { Button } from "@/components/button";
+import { FormActions } from "@/components/form";
+import { StockCard, StockText } from "./stock-ui";
 import { numberFormat } from "@/number-format";
 
 export function CollectionGate({ pending, error, allowed, retry, children }: {
@@ -16,7 +18,7 @@ export function CollectionGate({ pending, error, allowed, retry, children }: {
   if (error) return (
     <StockCard>
       <StockText kind="error">{t("inventory.loadError")}</StockText>
-      <StockButton label={t("equipment.retry")} onPress={retry} />
+      <Button label={t("equipment.retry")} onPress={retry} />
     </StockCard>
   );
   if (pending) return <ActivityIndicator accessibilityLabel={t("inventory.loading")} />;
@@ -35,7 +37,7 @@ export function StaleNotice({ retry }: { retry: () => void }) {
   return (
     <StockCard>
       <StockText kind="muted">{t("mobileInventory.staleNotice")}</StockText>
-      <StockButton label={t("equipment.retry")} onPress={retry} />
+      <Button label={t("equipment.retry")} onPress={retry} />
     </StockCard>
   );
 }
@@ -53,7 +55,7 @@ export function CollectionSave({ busy, retryOnly, error, label, onSave, onCancel
   return (
     <>
       {error ? <StockText kind="error">{error}</StockText> : null}
-      <StockFormActions
+      <FormActions
         label={t(busy ? "equipment.saving" : retryOnly ? "equipment.retry" : label)}
         onSave={onSave}
         onCancel={onCancel}

@@ -10,6 +10,7 @@ import { stageMoveDecision, trackerStage } from "@meadtools/brew-domain/stage-fl
 import { L_TO_VOLUME, type VolumeUnit } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -144,7 +145,7 @@ function PlannedPanel({ brew, stage, records, name }: Props) {
         </View>
       ) : null}
       {outbox && canStart ? (
-        <ActionButton label={t("brews.actions.startPrimary")} onPress={startPrimary} disabled={saving} primary />
+        <Button label={t("brews.actions.startPrimary")} onPress={startPrimary} disabled={saving} primary />
       ) : null}
 
       <Text accessibilityRole="header" style={styles.heading}>{t("brews.planned.grabList")}</Text>
@@ -330,11 +331,11 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
         <Text style={styles.muted}>{t("brews.primary.workflowHint")}</Text>
         {outbox ? (
           <View style={styles.actions}>
-            {next ? <ActionButton primary label={next.label} onPress={next.onPress} /> : null}
-            <ActionButton primary={!next} label={t("brews.moveToSecondary")}
+            {next ? <Button grow="full" primary label={next.label} onPress={next.onPress} /> : null}
+            <Button grow={next ? true : "full"} primary={!next} label={t("brews.moveToSecondary")}
               onPress={() => router.push({ pathname: "/change-stage", params: { brewId: brew.id, name } })} />
             {state.hasLoggedOg ? (
-              <ActionButton label={t("brews.actions.logReading")} onPress={() => openEntry({ type: "GRAVITY", unit: brew.gravity_unit_preference })} />
+              <Button grow label={t("brews.actions.logReading")} onPress={() => openEntry({ type: "GRAVITY", unit: brew.gravity_unit_preference })} />
             ) : null}
           </View>
         ) : null}
@@ -387,11 +388,11 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
             />
           ) : null}
           {state.goFerm && !state.hasLoggedGoFerm && outbox ? (
-            <ActionButton label={t("mobileBrews.stagePanel.markGoFermNotUsed")} disabled={disabled}
+            <Button label={t("mobileBrews.stagePanel.markGoFermNotUsed")} disabled={disabled}
               onPress={() => void enqueue([goFermNotUsedInput(brew, records, translate, new Date())])} />
           ) : null}
           {!state.hasLoggedYeast && outbox ? (
-            <ActionButton
+            <Button
               label={t(state.yeast.planned ? "brews.primary.logDifferentYeast" : "brews.actions.logYeast")}
               onPress={() => openPlanned("yeast", state.yeast.planned ? { manualYeast: "1" } : {})}
             />
@@ -404,7 +405,7 @@ function PrimaryPanel({ brew, stage, records, name }: Props) {
         `${t("brews.primary.ingredients")} · ${state.ingredientsDone}/${state.ingredients.length}`,
         <>
           {outbox && state.missingIngredients.length > 0 ? (
-            <ActionButton label={t("mobileBrews.stagePanel.logAllMissing", { count: state.missingIngredients.length })} disabled={disabled}
+            <Button label={t("mobileBrews.stagePanel.logAllMissing", { count: state.missingIngredients.length })} disabled={disabled}
               onPress={() => confirmLogAll(missingIngredientInputs(brew, records, translate, new Date()), (inputs) => void enqueue(inputs))} />
           ) : null}
           {state.ingredients.length ? state.ingredients.map((item) => (
@@ -636,15 +637,15 @@ function SecondaryPanel(props: Props) {
         {p.outbox ? (
           <View style={styles.actions}>
             {next === "stabilizers" ? (
-              <ActionButton primary label={t("brews.secondary.logStabilizers")}
+              <Button grow="full" primary label={t("brews.secondary.logStabilizers")}
                 onPress={() => p.openEntry({ type: "ADDITION", planned: "1" })} />
             ) : null}
             {/* The notice below offers this when a volume is due after stabilizers. */}
             {state.needsVolumeReading && state.stabilizerPlan ? null : (
-              <ActionButton primary={next === "volume"} label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
+              <Button grow={next === "volume" ? "full" : true} primary={next === "volume"} label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
             )}
-            <ActionButton primary={next === "bulkAge"} label={t("brews.secondary.moveToBulkAge")} onPress={p.openStageChange} />
-            <ActionButton label={t("brews.secondary.bottlePackage")} onPress={p.openBottling} />
+            <Button grow={next === "bulkAge" ? "full" : true} primary={next === "bulkAge"} label={t("brews.secondary.moveToBulkAge")} onPress={p.openStageChange} />
+            <Button grow label={t("brews.secondary.bottlePackage")} onPress={p.openBottling} />
           </View>
         ) : null}
       </Notice>
@@ -655,7 +656,7 @@ function SecondaryPanel(props: Props) {
             <Text style={[styles.muted, styles.grow]}>{t("brews.secondary.estimatedVolumeAfterStabilizers")}</Text>
             <Text style={styles.infoValue}>{p.volume(state.stabilizerPlan.adjustedTotalVolumeL, state.stabilizerPlan.volumeUnit)}</Text>
           </View>
-          {p.outbox ? <ActionButton label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} /> : null}
+          {p.outbox ? <Button label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} /> : null}
         </Notice>
       ) : null}
 
@@ -674,7 +675,7 @@ function SecondaryPanel(props: Props) {
             </Text>
           </View>
           {p.outbox ? (
-            <ActionButton label={t("brews.secondary.logSupplementalStabilizers")} disabled={p.disabled}
+            <Button label={t("brews.secondary.logSupplementalStabilizers")} disabled={p.disabled}
               onPress={() => logAll(supplementalStabilizerInputs(brew, records, p.translate, new Date()))} />
           ) : null}
         </Notice>
@@ -684,11 +685,11 @@ function SecondaryPanel(props: Props) {
       {state.ingredients.length > 0 ? (
       <Section title={`${t("brews.secondary.ingredients")} · ${state.ingredientsDone}/${state.ingredients.length}`}>
         {p.outbox && state.missingIngredients.length > 0 ? (
-          <ActionButton label={t("mobileBrews.stagePanel.logAllMissing", { count: state.missingIngredients.length })} disabled={p.disabled} onPress={logMissingSecondary} />
+          <Button label={t("mobileBrews.stagePanel.logAllMissing", { count: state.missingIngredients.length })} disabled={p.disabled} onPress={logMissingSecondary} />
         ) : null}
         {/* Scaling needs a recipe volume and a current volume; without them the button is hidden, not greyed out. */}
         {p.outbox && state.canScale && !scaleIngredients ? (
-          <ActionButton label={t("brews.secondary.scaleSecondaryIngredients")} onPress={() => setScaleIngredients(true)} />
+          <Button label={t("brews.secondary.scaleSecondaryIngredients")} onPress={() => setScaleIngredients(true)} />
         ) : null}
         {state.ingredients.length ? state.ingredients.map((item) => {
           const suggestion = ingredientSuggestion(item.id);
@@ -717,11 +718,11 @@ function SecondaryPanel(props: Props) {
       {state.additives.length > 0 ? (
       <Section title={`${t("brews.secondary.recipeAdditives")} · ${state.additivesDone}/${state.additives.length}`}>
         {p.outbox && state.missingAdditives.length > 0 ? (
-          <ActionButton label={t("mobileBrews.stagePanel.logAllMissing", { count: state.missingAdditives.length })} disabled={p.disabled}
+          <Button label={t("mobileBrews.stagePanel.logAllMissing", { count: state.missingAdditives.length })} disabled={p.disabled}
             onPress={() => logAll(missingAdditiveInputs(brew, records, p.translate, new Date(), scaledFor))} />
         ) : null}
         {p.outbox && state.canScale && !scaleAdditives ? (
-          <ActionButton label={t("brews.secondary.scaleAdditives")} onPress={() => setScaleAdditives(true)} />
+          <Button label={t("brews.secondary.scaleAdditives")} onPress={() => setScaleAdditives(true)} />
         ) : null}
         {state.additives.length ? state.additives.map((item) => {
           const suggestion = additiveSuggestion(item.id);
@@ -778,12 +779,12 @@ function BulkAgePanel(props: Props) {
       <Notice title={t("brews.bulkAge.focus")} body={t("brews.bulkAge.workflowHint")}>
         {p.outbox ? (
           <View style={styles.actions}>
-            <ActionButton primary label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
-            <ActionButton label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
-            <ActionButton label={t("brews.actions.logGravity")} onPress={() => p.openEntry({ type: "GRAVITY", unit: props.brew.gravity_unit_preference })} />
-            <ActionButton label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
+            <Button grow="full" primary label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
+            <Button grow label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
+            <Button grow label={t("brews.actions.logGravity")} onPress={() => p.openEntry({ type: "GRAVITY", unit: props.brew.gravity_unit_preference })} />
+            <Button grow label={t("brews.actions.logVolume")} onPress={() => p.openEntry({ type: "VOLUME" })} />
             {/* Opens the stage list, where the brew can also be completed. */}
-            <ActionButton label={t("brews.bulkAge.moveToPackaged")} onPress={p.openStageChange} />
+            <Button grow label={t("brews.bulkAge.moveToPackaged")} onPress={p.openStageChange} />
           </View>
         ) : null}
       </Notice>
@@ -857,10 +858,10 @@ function PackagedPanel(props: Props) {
       <Notice title={t("brews.packaged.focus")} body={t("brews.packaged.workflowHint")}>
         {p.outbox ? (
           <View style={styles.actions}>
-            {state.readyToComplete ? <ActionButton primary label={t("brews.bulkAge.markComplete")} onPress={p.openStageChange} /> : null}
-            <ActionButton primary={!state.readyToComplete} label={t("mobileBrews.bottling.action")} onPress={p.openBottling} />
-            <ActionButton label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
-            <ActionButton label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
+            {state.readyToComplete ? <Button grow="full" primary label={t("brews.bulkAge.markComplete")} onPress={p.openStageChange} /> : null}
+            <Button grow={state.readyToComplete ? true : "full"} primary={!state.readyToComplete} label={t("mobileBrews.bottling.action")} onPress={p.openBottling} />
+            <Button grow label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
+            <Button grow label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
           </View>
         ) : null}
       </Notice>
@@ -918,7 +919,7 @@ function CompletePanel(props: Props) {
         )) : <Text style={styles.muted}>{t("brews.complete.noFinalNotes")}</Text>}
       </Section>
       {p.outbox ? (
-        <ActionButton label={t("brews.actions.addEntry")} onPress={() => p.openEntry({ type: "TASTING" })} />
+        <Button label={t("brews.actions.addEntry")} onPress={() => p.openEntry({ type: "TASTING" })} />
       ) : null}
     </View>
   );
@@ -996,34 +997,10 @@ function WorkRow({
         {status ? (
           <Text style={styles.muted}>{statusLabel(status)}</Text>
         ) : (
-          <Pressable
-            accessibilityLabel={`${actionLabel}, ${title}`}
-            accessibilityRole="button"
-            accessibilityState={{ disabled }}
-            disabled={disabled}
-            onPress={onLog}
-            style={({ pressed }) => [styles.smallButton, disabled && styles.disabled, pressed && styles.pressed]}
-          >
-            <Text style={styles.smallButtonText}>{actionLabel}</Text>
-          </Pressable>
+          <Button accessibilityLabel={`${actionLabel}, ${title}`} disabled={disabled} label={actionLabel} onPress={onLog} small />
         )}
       </View>
     </View>
-  );
-}
-
-function ActionButton({ label, onPress, disabled, primary }: { label: string; onPress: () => void; disabled?: boolean; primary?: boolean }) {
-  const { styles } = usePanelTools();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.actionButton, primary && styles.actionPrimary, disabled && styles.disabled, pressed && styles.pressed]}
-    >
-      <Text style={[styles.actionText, primary && styles.actionPrimaryText]}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -1052,23 +1029,6 @@ function createStyles(colors: typeof colorThemes.light) {
     tileLabel: { color: colors.textMuted, fontSize: typography.size.caption, textTransform: "uppercase" },
     tileValue: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
-    // In an action row, the primary action fills a row and the rest share
-    // rows two at a time; on their own, buttons fill the width.
-    actionButton: {
-      alignItems: "center",
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      flexGrow: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      minWidth: "45%",
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm
-    },
-    actionPrimary: { backgroundColor: colors.accent, minWidth: "100%" },
-    actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
-    actionPrimaryText: { color: colors.onAccent },
     section: { borderColor: colors.border, borderTopWidth: 1, gap: spacing.sm, paddingTop: spacing.sm },
     sectionHeader: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
     sectionBody: { gap: spacing.sm },
@@ -1089,18 +1049,6 @@ function createStyles(colors: typeof colorThemes.light) {
     grow: { flex: 1 },
     infoRow: { flexDirection: "row", gap: spacing.md },
     infoValue: { color: colors.text, flexShrink: 1, fontSize: typography.size.caption, fontWeight: typography.weight.bold, textAlign: "right" },
-    smallButton: {
-      alignItems: "center",
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      minWidth: 64,
-      paddingHorizontal: spacing.md
-    },
-    smallButtonText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.4 },
     pressed: { opacity: 0.6 }
   });
 }

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { StaleNotice } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
@@ -14,7 +15,13 @@ import { StockPriceHistory, useStockCostLabel } from "@/inventory/stock-costs";
 import type { StockAction, StockCommand } from "@/inventory/stock-draft";
 import { StockEditor } from "@/inventory/stock-editor";
 import {
-  StockButton, StockCard, StockFigure, StockHistoryRow, StockLinkGroup, StockLinkRow, StockText, useStockStyles
+  StockCard,
+  StockFigure,
+  StockHistoryRow,
+  StockLinkGroup,
+  StockLinkRow,
+  StockText,
+  useStockStyles
 } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -150,7 +157,7 @@ function StockScreen({ stockId }: { stockId: string }) {
       {loadFailed ? (
         <StockCard>
           <StockText kind="error">{t("inventory.loadError")}</StockText>
-          <StockButton
+          <Button
             label={t("equipment.retry")}
             onPress={retryLoad}
           />
@@ -186,17 +193,17 @@ function StockScreen({ stockId }: { stockId: string }) {
           </StockCard>
           {error ? <StockText kind="error">{error}</StockText> : null}
           {retryOnly ? (
-            <StockButton label={t("equipment.retry")} onPress={() => void save(null)} disabled={busy} primary />
+            <Button label={t("equipment.retry")} onPress={() => void save(null)} disabled={busy} primary />
           ) : (
             <>
               {item.reconciliation_required ? (
-                <StockButton label={t("inventory.reconcile.title")} onPress={() => openEditor("reconcile")}
+                <Button label={t("inventory.reconcile.title")} onPress={() => openEditor("reconcile")}
                   disabled={waitingForItem || !history.data.reconciliation} primary />
               ) : (
                 <View style={styles.row}>
-                  <StockButton grow label={t("inventory.actions.manual_use")} onPress={() => openEditor("manual_use")}
+                  <Button grow label={t("inventory.actions.manual_use")} onPress={() => openEditor("manual_use")}
                     disabled={waitingForItem} primary />
-                  <StockButton grow label={t("inventory.actions.receipt")} onPress={() => openEditor("receipt")}
+                  <Button grow label={t("inventory.actions.receipt")} onPress={() => openEditor("receipt")}
                     disabled={waitingForItem} />
                 </View>
               )}
