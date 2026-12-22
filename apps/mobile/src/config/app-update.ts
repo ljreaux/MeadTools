@@ -1,6 +1,6 @@
 /**
- * The over-the-air update the app is running, for the version line on the
- * Account screen. Testers quote it when they report a problem, so it names
+ * The over-the-air update the app is running. Tapping the version line on the
+ * Account screen shows it. Testers quote it when they report a problem, so it names
  * the exact JavaScript they ran. It is null for the code embedded in the
  * build and for development builds, which load JavaScript from Metro.
  */

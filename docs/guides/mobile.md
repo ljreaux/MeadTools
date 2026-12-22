@@ -52,4 +52,4 @@ With the app installed, MeadTools links to a brew, a recipe, a public brew or a 
 
 ## App updates
 
-Small fixes reach the app without a store update. The app downloads them in the background and uses them the next time you open it, so close and reopen MeadTools to get one sooner. Your version is at the bottom of **Account**; after an update it also shows the update's code, which helps when you report a problem.
+Small fixes reach the app without a store update. The app downloads them in the background and uses them the next time you open it, so close and reopen MeadTools to get one sooner. Your version is at the bottom of **Account**; if you're reporting a problem, tap it first. After one of these updates, that also shows the update's code.

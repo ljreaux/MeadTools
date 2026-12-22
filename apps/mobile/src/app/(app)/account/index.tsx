@@ -2,6 +2,7 @@ import * as Application from "expo-application";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -25,6 +26,7 @@ export default function AccountScreen() {
   const appVersion = Application.nativeApplicationVersion ?? Constants.expoConfig?.version;
   const version = appVersion ? appVersionLabel(appVersion, Application.nativeBuildVersion) : null;
   const update = runningUpdateLabel(Updates);
+  const [showUpdate, setShowUpdate] = useState(false);
 
   function confirmCrashReportTest() {
     Alert.alert(t("mobileCrashReports.testTitle"), t("mobileCrashReports.testBody"), [
@@ -70,11 +72,14 @@ export default function AccountScreen() {
       ) : null}
       {version ? (
         <Text
+          accessibilityRole={update ? "button" : undefined}
           style={styles.version}
+          // The update code only matters when checking which update a phone has.
+          onPress={update ? () => setShowUpdate((shown) => !shown) : undefined}
           // Preview builds only: a long press sends a test crash report.
           onLongPress={crashReportTestsAvailable ? confirmCrashReportTest : undefined}
         >
-          {update
+          {update && showUpdate
             ? t("mobileNav.versionWithUpdate", { version, update })
             : t("mobileNav.version", { version })}
         </Text>

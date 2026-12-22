@@ -204,7 +204,9 @@ What to tell testers:
   your own MeadTools account, or use the calculators, public recipes and recipe
   builder without one.
 - To report a problem, say what you did, your phone and its system version, and
-  the version line at the bottom of **Account**.
+  the version line at the bottom of **Account**. Tap that line first: if
+  the app has taken an over-the-air update, it adds the update's code. Nothing
+  changes on a fresh install.
 
 ## Over-the-air updates
 
@@ -221,9 +223,10 @@ from Metro and ignore it.
   the hashes differ.
 - **What the user sees.** Nothing interrupts them. At launch the app checks
   its channel and downloads a newer update in the background; it runs on the
-  next launch. The version line at the bottom of **Account** adds
-  `update <id>` (the last 8 characters of the update ID) when the app is
-  running a downloaded update, so testers can say exactly what they ran.
+  next launch. The version line at the bottom of **Account** shows the version
+  and build number. When the app is running a downloaded update, tapping the
+  line shows or hides `update <id>` (the last 8 characters of the update ID),
+  so testers can say exactly what they ran.
 - **Publishing by hand.** Preview updates can be published freely from
   `apps/mobile`:
 
@@ -241,6 +244,13 @@ from Metro and ignore it.
   ```sh
   EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas env:exec production \
     'EAS_BUILD_PROFILE=production eas update --channel production --environment production --message "<what changed>"'
+  ```
+
+  Then upload the source maps, which the workflow otherwise does, so crash
+  reports from the update stay readable:
+
+  ```sh
+  EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas env:exec production 'npx sentry-expo-upload-sourcemaps dist'
   ```
 
   The update only reaches builds whose fingerprint matches this checkout. Once
