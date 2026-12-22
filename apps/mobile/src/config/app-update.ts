@@ -13,3 +13,12 @@ export function runningUpdateLabel(update: {
   // updates published within a minute or so. The end is random.
   return update.updateId.replaceAll("-", "").slice(-8);
 }
+
+/**
+ * The app version with its store build number, such as "0.1.0 (6)". EAS
+ * numbers builds remotely, so only the installed app knows its own; two
+ * tester builds of one version differ only here.
+ */
+export function appVersionLabel(version: string, build: string | null) {
+  return build ? `${version} (${build})` : version;
+}

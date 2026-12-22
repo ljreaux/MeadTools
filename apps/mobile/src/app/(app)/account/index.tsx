@@ -1,3 +1,4 @@
+import * as Application from "expo-application";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { router } from "expo-router";
@@ -6,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { AccountScrollScreen, AccountSummary, createAccountStyles } from "@/account/account-sections";
 import { Pressable } from "@/components/pressable";
-import { runningUpdateLabel } from "@/config/app-update";
+import { appVersionLabel, runningUpdateLabel } from "@/config/app-update";
 import { crashForTest, crashReportTestsAvailable, sendTestError } from "@/crash-reporting/sentry";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockCard, StockLinkRow } from "@/inventory/stock-ui";
@@ -21,7 +22,8 @@ export default function AccountScreen() {
   const styles = createAccountStyles(colors);
   const { t } = useTranslation();
   const { session, signOut } = useSession();
-  const version = Constants.expoConfig?.version;
+  const appVersion = Application.nativeApplicationVersion ?? Constants.expoConfig?.version;
+  const version = appVersion ? appVersionLabel(appVersion, Application.nativeBuildVersion) : null;
   const update = runningUpdateLabel(Updates);
 
   function confirmCrashReportTest() {

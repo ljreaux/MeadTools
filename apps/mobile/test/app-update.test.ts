@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { runningUpdateLabel } from "../src/config/app-update";
+import { appVersionLabel, runningUpdateLabel } from "../src/config/app-update";
 import appJson from "../app.json";
 import easJson from "../eas.json";
 
@@ -29,6 +29,15 @@ test("the code embedded in the build and development builds show no update", () 
     null
   );
   assert.equal(runningUpdateLabel({ updateId: null, isEmbeddedLaunch: false }), null);
+});
+
+test("the version names the store build when there is one", () => {
+  assert.equal(appVersionLabel("0.1.0", "6"), "0.1.0 (6)");
+  assert.equal(appVersionLabel("0.1.0", null), "0.1.0");
+});
+
+test("Android production builds go to internal testing, never straight to the store", () => {
+  assert.equal(easJson.submit.production.android.track, "internal");
 });
 
 test("updates only reach builds with the same native code", () => {

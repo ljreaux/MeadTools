@@ -124,6 +124,63 @@ GitHub settings before branch pushes can start workflows automatically.
 - Production iOS builds require Apple Developer Program membership and signing
   credentials; preview Simulator builds do not.
 
+### Profiles and environments
+
+| Profile | For | MeadTools server | iOS result |
+| --- | --- | --- | --- |
+| `development-simulator` | Local work through Metro | `preview` environment | Simulator |
+| `preview` | Checking merged work | preview.meadtools.com | Simulator |
+| `production` | Testers and the stores | meadtools.com | Real devices, through TestFlight |
+
+Each EAS environment (`development`, `preview`, `production`) holds its own values:
+
+| Variable | Needed for |
+| --- | --- |
+| `EXPO_PUBLIC_MEADTOOLS_API_URL` | A server other than meadtools.com |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google sign-in; production iOS builds fail without the iOS one |
+| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | [Crash reports](../../docs/developer/mobile-crash-reports.md) and readable stack traces |
+
+EAS keeps the signing credentials: the Android upload key and Play service
+account, and the iOS distribution certificate, provisioning profile and App
+Store Connect API key. Manage them with `eas credentials`; none belong in this
+repository. EAS also numbers the builds. The number is in brackets after the
+version at the bottom of **Account**.
+
+A local EAS build (`eas build --local`) doesn't use the monthly build
+allowance. Add `EXPO_NO_DOTENV=1` when `.env.local` points at a local server,
+or the build fails because its runtime fingerprint doesn't match:
+
+```sh
+EXPO_NO_DOTENV=1 eas build --local --platform android --profile production
+```
+
+## Tester builds
+
+A new production build is sent to testers by the production workflow: Android
+to Play **internal testing**, iOS to **TestFlight**. Neither reaches the public
+stores from there. To send a build made another way:
+
+```sh
+eas submit --platform android --profile production --path <file.aab>
+eas submit --platform ios --profile production --path <file.ipa>
+```
+
+iOS submission needs the App Store Connect app's Apple ID number in `eas.json`
+as `submit.production.ios.ascAppId`.
+
+What to tell testers:
+
+- **iPhone or iPad:** install Apple's TestFlight app, then accept the email
+  invitation or open the TestFlight link.
+- **Android:** open the internal-testing link with the Google account that is
+  on the tester list, accept, then install from Google Play. Remove an older
+  MeadTools preview build first, because it is signed differently.
+- Tester builds use meadtools.com, so recipes and brews are real. Sign in with
+  your own MeadTools account, or use the calculators, public recipes and recipe
+  builder without one.
+- To report a problem, say what you did, your phone and its system version, and
+  the version line at the bottom of **Account**.
+
 ## Over-the-air updates
 
 `expo-updates` lets preview and production builds take JavaScript, styles and
