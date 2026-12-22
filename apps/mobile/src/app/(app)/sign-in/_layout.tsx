@@ -33,7 +33,7 @@ export default function SignInLayout() {
       <Stack.Screen
         name="index"
         options={{
-          title: t("account.login"),
+          title: t("mobileGuest.signIn"),
           headerLeft: () => (
             <Pressable
               accessibilityRole="button"

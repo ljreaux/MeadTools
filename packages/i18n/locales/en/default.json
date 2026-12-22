@@ -2221,24 +2221,24 @@
     "bottling": {
       "action": "Record bottling",
       "offline": "Connect to the internet to record, correct, or remove bottling.",
-      "bottles": "Bottle rows",
-      "bottleCount": "Bottle count for row {{index}}",
       "size": "Bottle size",
       "custom": "Custom",
       "customSize": "Custom bottle size",
-      "addBottle": "Add bottle row",
-      "removeRow": "Remove row",
-      "closures": "Closures",
-      "closureName": "Closure name for row {{index}}",
-      "closureCount": "Closure count for row {{index}}",
       "addClosure": "Add closure",
-      "volume": "Packaged volume",
       "volumeHint": "Leave blank to use the total volume from the bottle rows.",
       "position": "Storage position (optional)",
       "invalid": "Enter whole positive counts, valid sizes and a packaged volume.",
       "untracked": "Packaging will be saved without inventory tracking. Inventory tracking requires Premium.",
       "confirmRemoval": "Confirm bottling removal",
-      "retrySame": "The save could not be confirmed. Retry to check the same bottling."
+      "retrySame": "The save could not be confirmed. Retry to check the same bottling.",
+      "count": "Bottles filled",
+      "removeSize": "Remove this size",
+      "closureNumber": "Closure {{index}}",
+      "closure": "Closure name",
+      "closuresUsed": "Closures used",
+      "removeClosure": "Remove this closure",
+      "volumeOptional": "Packaged volume (optional)",
+      "backToForm": "Back to the form"
     },
     "plannedAdditions": {
       "title": "Planned additions",
@@ -2452,13 +2452,21 @@
         "TASTING": "Tasting",
         "TEMPERATURE": "Temperature",
         "VOLUME": "Volume"
-      }
+      },
+      "emptyPublic": "No timeline activity yet."
     },
     "untitled": "Untitled brew",
     "volume": "{{value}} L",
     "stagePanel": {
       "linkOnWeb": "Link a recipe on the MeadTools website.",
-      "nutrientTotal": "{{total}} g total / {{each}} g each"
+      "nutrientTotal": "{{total}} g total / {{each}} g each",
+      "markGoFermNotUsed": "Mark Go-Ferm not used",
+      "logAllMissing_one": "Log {{count}} missing item",
+      "logAllMissing_other": "Log all {{count}} missing items",
+      "logAllTitle_one": "Log {{count}} item?",
+      "logAllTitle_other": "Log {{count}} items?",
+      "logAllBody": "Each is added to the timeline now, with its recipe amount.",
+      "logAllConfirm": "Log"
     },
     "photos": {
       "takePhoto": "Take photo",
@@ -2498,12 +2506,16 @@
       "charts": "Charts",
       "photos": "Photos",
       "details": "Details",
-      "label": "Brew sections"
+      "label": "Brew sections",
+      "stage": "Stage"
     },
     "quick": {
       "readings": "Readings",
       "planned": "Planned additions"
-    }
+    },
+    "unsent_one": "{{count}} entry not synced yet",
+    "unsent_other": "{{count}} entries not synced yet",
+    "viewUnsent": "View timeline"
   },
   "mobileReminders": {
     "title": "Reminders",
@@ -2615,8 +2627,6 @@
     "equipmentCount_one": "{{count}} item",
     "equipmentCount_other": "{{count}} items",
     "equipmentCurrentBrew": "Current brew: {{name}}",
-    "showEquipmentUnits": "Show individual items",
-    "hideEquipmentUnits": "Hide individual items",
     "editUnitLabel": "Edit item label",
     "changeAssignment": "Change assignment",
     "releaseVessel": "Release container",
@@ -2626,7 +2636,6 @@
     "chooseDifferentBrew": "Choose a different brew or select Unassigned.",
     "retrySame": "The save could not be confirmed. Retry to check or finish the same change.",
     "filter": "Filter stock",
-    "filterAll": "All",
     "stockCount_one": "{{count}} item",
     "stockCount_other": "{{count}} items",
     "stockShown": "{{shown}} of {{total}} items",
@@ -2636,7 +2645,45 @@
     "recipeLimit": "Showing {{shown}} of {{total}} recipes. Search to find others.",
     "afterChange": "After: {{value}} {{unit}}",
     "bottlesLeft_one": "{{count}} left",
-    "bottlesLeft_other": "{{count}} left"
+    "bottlesLeft_other": "{{count}} left",
+    "manage": "Manage",
+    "allCategories": "All categories",
+    "nameSearch": "Search or type a name",
+    "nameHint": "Pick a match to link it to the catalog, or keep your own name.",
+    "customName": "No matches. This name is kept as your own item.",
+    "linkedTo": "Linked to {{name}}",
+    "removeLink": "Remove link",
+    "bottleSizeNumber": "Bottle size {{number}}",
+    "availableOf": "{{available}} of {{total}} free",
+    "fieldErrors": {
+      "name": "Enter a name.",
+      "amount": "Enter an amount.",
+      "positive": "Enter an amount greater than zero.",
+      "precision": "Use a number with up to six decimal places.",
+      "whole": "Use a whole number.",
+      "count": "Enter how many you own, from 1 to 100.",
+      "countInUse": "Enter at least {{count}}, because that many are in use.",
+      "capacity": "Enter a capacity greater than zero, or leave it blank."
+    },
+    "assign": "Assign",
+    "changeBrew": "Change",
+    "individualItems": "Individual items",
+    "equipmentSplitPlaceholder": "Choose equipment to see its details.",
+    "inBrew": "In {{name}}",
+    "leaveTitle": "Discard your changes?",
+    "leaveBody": "What you entered on this form hasn't been saved.",
+    "staleNotice": "Couldn't refresh. You're seeing what was last loaded.",
+    "createCategories": "Create a category",
+    "createLocations": "Create a location",
+    "save": {
+      "receipt": "Add to stock",
+      "use": "Record use",
+      "correction": "Save correction",
+      "details": "Save details",
+      "unitCost": "Save unit cost",
+      "mead": "Save mead",
+      "bottles": "Add bottles"
+    }
   },
   "mobileChat": {
     "title": "AI chat",
@@ -2962,7 +3009,11 @@
         "session": "Your session expired. Sign in again to save. Your recipe is still on this device.",
         "missing": "This recipe is no longer in your account. Save it as a new recipe instead.",
         "failed": "The recipe could not be saved. Review it and try again."
-      }
+      },
+      "name": "Recipe name",
+      "private": "Private recipe",
+      "activityEmails": "Email me about activity",
+      "activityEmailsHint": "You’ll get one email a day when there are new comments or ratings."
     },
     "draft": {
       "opening": "Opening the recipe draft…",
@@ -2976,7 +3027,8 @@
         "session": "Your session expired. Sign in again to open this draft.",
         "failed": "The draft could not be opened. Try again later."
       }
-    }
+    },
+    "pdfMenu": "Recipe PDF"
   },
   "mobileChartMessage": "Please use landscape or a larger device to view this chart.",
   "molasses": "Molasses",
@@ -4619,7 +4671,8 @@
       "count_other": "{{count}} yeasts",
       "noMatches": "No yeasts match your search.",
       "showMore_one": "Show {{count}} more yeast",
-      "showMore_other": "Show {{count}} more yeasts"
+      "showMore_other": "Show {{count}} more yeasts",
+      "reverseOrder": "Reverse order"
     },
     "nutrients": {
       "strainSearch": "Search yeast strains",
@@ -4641,7 +4694,6 @@
   "mobileHydrometers": {
     "title": "Hydrometers",
     "deviceTitle": "Device details",
-    "intro": "View your linked digital hydrometers and their current brews.",
     "loading": "Loading hydrometers…",
     "emptyTitle": "No linked hydrometers",
     "emptyBody": "Devices appear here after they send readings to your MeadTools account.",
@@ -4667,13 +4719,11 @@
     "chartSummary_other": "{{label}}: {{count}} readings. Minimum {{min}}, maximum {{max}}, latest {{latest}}.",
     "previousReading": "Previous reading",
     "nextReading": "Next reading",
-    "dateRange": "Date range",
     "from": "From",
     "to": "To",
     "invalidRange": "Choose an end time after the start time.",
     "applyRange": "Apply range",
-    "allReadings": "All readings",
-    "liveRefresh": "New readings refresh every 30 seconds while the app is active. Apply a fixed range to review or delete older logs.",
+    "liveRefresh": "New readings appear every 30 seconds while the app is open.",
     "chartMetric": "Chart reading",
     "gravityUnit": "Gravity unit",
     "metrics": {
@@ -4701,9 +4751,7 @@
     },
     "invalidLog": "Enter complete numbers. The interval must be a non-negative whole number.",
     "saveError": "Could not save this change. Check your connection and try again.",
-    "fixedRange": "Reviewing a fixed range. Choose All readings for live updates.",
-    "allHistory": "Showing all available history.",
-    "chooseRange": "Choose date range",
+    "fixedRange": "These dates don’t update with new readings.",
     "done": "Done",
     "chooseSeries": "Choose a reading to display.",
     "axisRange": "Axis range: {{from}} to {{to}}.",
@@ -4778,7 +4826,17 @@
       "invalidCoefficients": "Enter four complete numbers. Negative values and scientific notation are supported.",
       "calibrationSaved": "Calibration coefficients saved.",
       "removeConfirm": "Remove {{device}}? This permanently deletes its unassigned readings and removes the device link from readings associated with brews. The brews and their readings are kept. This cannot be undone."
-    }
+    },
+    "yourDevices": "Your hydrometers",
+    "ranges": {
+      "label": "Readings to show",
+      "day": "24 hours",
+      "week": "7 days",
+      "month": "30 days",
+      "all": "All",
+      "custom": "Custom"
+    },
+    "customHint": "Choose Custom to review or delete older readings."
   },
   "mobileGuest": {
     "signIn": "Sign in",

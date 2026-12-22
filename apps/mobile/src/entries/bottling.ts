@@ -66,6 +66,35 @@ function positiveDecimal(text: string) {
   return result.value;
 }
 
+/** A field's problem, as the end of its `mobileInventory.fieldErrors` message. */
+export type PackagingIssue = "name" | "amount" | "whole" | "positive";
+
+function countIssue(text: string): PackagingIssue | null {
+  if (!text.trim()) return "amount";
+  try { wholeCount(text); return null; } catch { return Number(text) === 0 ? "positive" : "whole"; }
+}
+
+function decimalIssue(text: string): PackagingIssue | null {
+  if (!text.trim()) return "amount";
+  try { positiveDecimal(text); return null; } catch { return "positive"; }
+}
+
+/** What stops this form from being reviewed, by `<row id>:<field>`, or `volume`. */
+export function packagingIssues(draft: PackagingDraft): Map<string, PackagingIssue> {
+  const found: [string, PackagingIssue | null][] = [
+    ...draft.bottles.flatMap((row): [string, PackagingIssue | null][] => [
+      [`${row.id}:quantity`, countIssue(row.quantity)],
+      [`${row.id}:custom`, row.size === "custom" ? decimalIssue(row.custom) : null]
+    ]),
+    ...draft.closures.flatMap((row): [string, PackagingIssue | null][] => [
+      [`${row.id}:name`, row.name.trim() ? null : "name"],
+      [`${row.id}:quantity`, countIssue(row.quantity)]
+    ]),
+    ["volume", draft.volume.trim() ? decimalIssue(draft.volume) : null]
+  ];
+  return new Map(found.filter((entry): entry is [string, PackagingIssue] => entry[1] !== null));
+}
+
 export function buildPackaging(draft: PackagingDraft, datetime: string): PackagingPayload {
   const bottleRows = draft.bottles.map((row) => {
     const quantity = wholeCount(row.quantity);

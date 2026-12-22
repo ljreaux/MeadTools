@@ -37,6 +37,7 @@ import {
   type StockChoice
 } from "@/entries/inventory-deduction";
 import { matchInventoryStock, planEntryInventory, tryInventoryEntryLines, InventoryError } from "@meadtools/inventory-domain";
+import { Chips } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { brewOriginalGravitySuggestion, buildOriginalGravityEnqueueInputs } from "@/entries/original-gravity";
 import { buildPlannedAddition, buildYeastPitch, plannedAdditionRows, type PlannedRow } from "@/entries/planned-additions";
@@ -46,6 +47,9 @@ import { NITROGEN_KEYS } from "@/components/nutrient-sections";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { StockLinkGroup, StockLinkRow } from "@/inventory/stock-ui";
+import { BuilderAmountRow } from "@/recipes/builder-ui";
+import { UnitPicker } from "@/recipes/line-menu";
 import {
   ADDITION_UNITS,
   buildAdditionInput,
@@ -602,30 +606,16 @@ export default function AddEntryScreen() {
     onChange: (next: T) => void,
     optionLabel: (option: T) => string
   ) {
+    return <Chips wrap label={label} options={options} value={value} onChange={onChange} optionLabel={optionLabel} />;
+  }
+
+  /** An amount with a list of units beside it, as in the inventory forms. */
+  function amountRow<T extends string>(input: ReactNode, options: readonly T[], value: T, onChange: (next: T) => void) {
     return (
-      <ScrollView
-        accessibilityLabel={label}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={styles.chips}
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        {options.map((option) => {
-          const selected = option === value;
-          return (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              key={option}
-              onPress={() => onChange(option)}
-              style={[styles.chip, selected && styles.segmentSelected]}
-            >
-              <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{optionLabel(option)}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <BuilderAmountRow
+        field={input}
+        unit={<UnitPicker label={t("mobileBrews.addEntry.unitLabel")} options={options} value={value} onChange={onChange} optionLabel={unitLabel} />}
+      />
     );
   }
 
@@ -798,13 +788,11 @@ export default function AddEntryScreen() {
           <>
             {field(
               t("mobileBrews.addEntry.volume.label"),
-              numberInput(`${t("mobileBrews.addEntry.volume.label")}, ${unitLabel(volumeUnit)}`, volumeText, setVolumeText,
-                plain.format(volumeUnit === "L" ? 19 : 5), Boolean(errors.value)),
+              amountRow(numberInput(`${t("mobileBrews.addEntry.volume.label")}, ${unitLabel(volumeUnit)}`, volumeText, setVolumeText,
+                plain.format(volumeUnit === "L" ? 19 : 5), Boolean(errors.value)), VOLUME_UNITS, volumeUnit, setVolumeUnit),
               errors.value,
               t("mobileBrews.addEntry.volume.hint")
             )}
-            {field(t("mobileBrews.addEntry.unitLabel"),
-              chips(t("mobileBrews.addEntry.unitLabel"), VOLUME_UNITS, volumeUnit, setVolumeUnit, unitLabel))}
           </>
         );
       case "ADDITION":
@@ -857,11 +845,10 @@ export default function AddEntryScreen() {
             )}
             {field(
               t("mobileBrews.addEntry.addition.amountLabel"),
-              numberInput(t("mobileBrews.addEntry.addition.amountLabel"), amountText, setAmountText, "", Boolean(errors.amount), false),
+              amountRow(numberInput(t("mobileBrews.addEntry.addition.amountLabel"), amountText, setAmountText, "", Boolean(errors.amount), false),
+                ADDITION_UNITS, additionUnit, setAdditionUnit),
               errors.amount
             )}
-            {field(t("mobileBrews.addEntry.unitLabel"),
-              chips(t("mobileBrews.addEntry.unitLabel"), ADDITION_UNITS, additionUnit, setAdditionUnit, unitLabel))}
             {renderStockSection()}
           </>
         );
@@ -1098,18 +1085,15 @@ export default function AddEntryScreen() {
           const rows = plan?.rows.filter((item) => item.group === group) ?? [];
           return rows.length ? <View key={group} style={styles.stockList}>
             <Text style={styles.label}>{t(`brewStage.${group}`)}</Text>
-            {rows.map((row) => (
-              <Pressable key={row.id} accessibilityRole="button" disabled={row.status !== "available"}
-                accessibilityState={{ disabled: row.status !== "available" }} style={styles.stockRow}
-                onPress={() => selectPlan(row)}>
-                <View style={styles.grow}>
-                  <Text style={styles.stockName}>{plannedLabel(row)}</Text>
-                  <Text style={styles.hint}>{row.status === "available"
+            <StockLinkGroup>
+              {rows.map((row, index) => (
+                <StockLinkRow key={row.id} first={index === 0} label={plannedLabel(row)} disabled={row.status !== "available"}
+                  detail={row.status === "available"
                     ? row.amount != null && Number.isFinite(row.amount) ? `${plain.format(row.amount)} ${unitLabel(row.unit ?? "")}` : t("brews.primary.log")
-                    : t(`mobileBrews.plannedAdditions.${row.status}`)}</Text>
-                </View>
-              </Pressable>
-            ))}
+                    : t(`mobileBrews.plannedAdditions.${row.status}`)}
+                  onPress={() => selectPlan(row)} />
+              ))}
+            </StockLinkGroup>
           </View> : null;
         })}
         <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.secondaryButton}>
@@ -1252,16 +1236,6 @@ function createStyles(colors: typeof colorThemes.light) {
     segmentSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
     segmentText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     segmentTextSelected: { color: colors.onAccent },
-    chips: { gap: spacing.sm, paddingVertical: spacing.xs },
-    chip: {
-      borderColor: colors.border,
-      borderRadius: radii.round,
-      borderWidth: 1,
-      backgroundColor: colors.surface,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
     error: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
     stockList: { gap: spacing.sm },
     stockRow: {

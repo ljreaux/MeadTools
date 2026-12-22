@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -115,6 +115,9 @@ export type RecipeStat = { key: string; label: string; value: string | null };
 /** Headline estimates as a grid of tiles, readable at a glance. */
 export function RecipeStatGrid({ stats, unavailable }: { stats: readonly RecipeStat[]; unavailable: string }) {
   const { styles } = useRecipeStyles();
+  // Three tiles in a row leave no room for larger words, which would break in the middle.
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.15;
   return (
     <View style={styles.statGrid}>
       {stats.map(({ key, label, value }) => (
@@ -122,7 +125,7 @@ export function RecipeStatGrid({ stats, unavailable }: { stats: readonly RecipeS
           accessible
           accessibilityLabel={`${label}: ${value ?? unavailable}`}
           key={key}
-          style={styles.stat}
+          style={[styles.stat, largeText && { width: fontScale >= 1.75 ? "100%" : "45%" }]}
         >
           <Text adjustsFontSizeToFit numberOfLines={1} style={styles.statValue}>{value ?? "—"}</Text>
           <Text style={styles.caption}>{label}</Text>

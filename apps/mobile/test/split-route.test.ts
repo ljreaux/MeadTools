@@ -13,10 +13,11 @@ import {
 const brews: SplitRoutes[] = [{ rootPath: "/brews", detailPath: /^\/brews\/([^/]+)$/ }];
 const inventory: SplitRoutes[] = [
   { rootPath: "/inventory", detailPath: /^\/inventory\/(?!(?:meads|equipment|organization|costs)$)([^/]+)$/ },
-  { rootPath: "/inventory/meads", detailPath: /^\/inventory\/mead\/([^/]+)$/ }
+  { rootPath: "/inventory/meads", detailPath: /^\/inventory\/mead\/([^/]+)$/ },
+  { rootPath: "/inventory/equipment", detailPath: /^\/inventory\/equipment\/([^/]+)$/ }
 ];
 const tools: SplitRoutes[] = [{ rootPath: "/tools", detailPath: /^\/tools\/([^/]+)$/ }];
-const inventoryFullWidth = ["/inventory/equipment", "/inventory/organization", "/inventory/costs"];
+const inventoryFullWidth = ["/inventory/organization", "/inventory/costs"];
 
 const initial: SplitState = { section: 0, selectedId: undefined, listShown: true };
 

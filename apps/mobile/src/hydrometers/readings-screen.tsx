@@ -14,21 +14,29 @@ import type { HydrometerLogResponse } from "@meadtools/api-contract";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import {
   buildWirelessHydrometerChartData,
+  convertReadingTemperature,
   hydrometerMetricSamples,
   readingGravity
 } from "@meadtools/brew-domain/hydrometer";
+import { toBrix } from "@meadtools/core/gravity";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
-import { Segmented } from "@/components/calculator-ui";
+import { CalculatorField, Chips, Segmented } from "@/components/calculator-ui";
 import { DateTimeField } from "@/components/date-time-field";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { StockButton, StockCard } from "@/inventory/stock-ui";
+import { LineMenuButton } from "@/recipes/line-menu";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import { HydrometerLogEditor } from "./log-editor";
 import { numberFormat } from "@/number-format";
+
+const presets = ["day", "week", "month", "all", "custom"] as const;
+type RangePreset = (typeof presets)[number];
+const DAY = 86400000;
+const presetDays = { day: 1, week: 7, month: 30 } as const;
 
 const metrics = ["gravity", "temperature", "battery", "abv"] as const;
 
@@ -59,7 +67,7 @@ export function HydrometerReadingsScreen({
   }));
   const [appliedRange, setAppliedRange] = useState(range);
   const [liveRange, setLiveRange] = useState(true);
-  const [allHistory, setAllHistory] = useState(false);
+  const [preset, setPreset] = useState<RangePreset>("day");
   const [gravityUnit, setGravityUnit] = useState<"SG" | "Brix">("SG");
   const [tempUnit, setTempUnit] = useState<"C" | "F">("C");
   const [editing, setEditing] = useState<HydrometerLogResponse | null>(null);
@@ -113,14 +121,22 @@ export function HydrometerReadingsScreen({
                 ? "%"
                 : "",
         color: [colors.success, colors.error, colors.accent, colors.warning][index],
-        digits: metric === "gravity" ? 4 : 2,
+        digits: metric === "gravity" ? (gravityUnit === "Brix" ? 1 : 4) : 2,
+        minDigits: metric === "gravity" && gravityUnit === "SG" ? 3 : 0,
         initiallyVisible: metric === "gravity" || metric === "temperature",
         note: metric === "abv" ? t("mobileHydrometers.abvHint") : undefined
       })),
     [points, gravityUnit, tempUnit, colors, t]
   );
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
-  const number = numberFormat(i18n.language, { maximumFractionDigits: 4 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 2 });
+  const gravityNumber = numberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  /** The list follows the units chosen for the chart. */
+  const gravityText = (log: HydrometerLogResponse) =>
+    gravityUnit === "Brix" ? `${oneDecimal.format(toBrix(readingGravity(log)))} °Bx` : `${gravityNumber.format(readingGravity(log))} SG`;
+  const temperatureText = (log: HydrometerLogResponse) =>
+    `${oneDecimal.format(convertReadingTemperature(log.temperature, log.temp_units ?? "F", tempUnit))} °${tempUnit}`;
+  const oneDecimal = numberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const expired = query.error instanceof MeadToolsApiError && query.error.status === 401;
   const mutation = useMutation({
     mutationFn: (action: () => Promise<unknown>) => action(),
@@ -131,17 +147,18 @@ export function HydrometerReadingsScreen({
     },
     onError: () => setMutationError(true)
   });
-  const action = (label: string, onPress: () => void, disabled = false) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.button, { borderColor: colors.border, opacity: disabled ? 0.45 : 1 }]}
-    >
-      <Text style={{ color: colors.text }}>{label}</Text>
-    </Pressable>
-  );
+  /** Live presets load at once; custom dates wait for Apply, and can then be deleted. */
+  function choosePreset(next: RangePreset) {
+    setPreset(next);
+    const end = new Date();
+    if (next === "custom") {
+      const start = appliedRange.start.getTime() > 0 ? appliedRange.start : new Date(end.getTime() - presetDays.month * DAY);
+      setRange({ start, end });
+      return;
+    }
+    setAppliedRange({ start: next === "all" ? new Date(0) : new Date(end.getTime() - presetDays[next] * DAY), end });
+    setLiveRange(true);
+  }
   function confirmDelete(log?: HydrometerLogResponse) {
     Alert.alert(
       t("mobileHydrometers.deleteLogs"),
@@ -180,53 +197,43 @@ export function HydrometerReadingsScreen({
     <View style={styles.header}>
       {!brewId ? (
         <>
-          <Text style={[styles.title, { color: colors.text }]}>
-            {t("mobileHydrometers.dateRange")}
-          </Text>
-          {allHistory ? (
-            <Text style={{ color: colors.textMuted }}>{t("mobileHydrometers.allHistory")}</Text>
-          ) : (
-            <>
-              <Text style={{ color: colors.text }}>{t("mobileHydrometers.from")}</Text>
-              <DateTimeField
-                label={t("mobileHydrometers.from")}
-                value={range.start}
-                onChange={(start) => setRange((prior) => ({ ...prior, start }))}
+          <Chips
+            compact
+            wrap
+            label={t("mobileHydrometers.ranges.label")}
+            options={presets}
+            value={preset}
+            onChange={choosePreset}
+            optionLabel={(value) => t(`mobileHydrometers.ranges.${value}`)}
+          />
+          {preset === "custom" ? (
+            <StockCard>
+              <CalculatorField label={t("mobileHydrometers.from")}>
+                <DateTimeField
+                  label={t("mobileHydrometers.from")}
+                  value={range.start}
+                  onChange={(start) => setRange((prior) => ({ ...prior, start }))}
+                />
+              </CalculatorField>
+              <CalculatorField label={t("mobileHydrometers.to")} warning={validRange ? null : t("mobileHydrometers.invalidRange")}>
+                <DateTimeField
+                  label={t("mobileHydrometers.to")}
+                  value={range.end}
+                  onChange={(end) => setRange((prior) => ({ ...prior, end }))}
+                />
+              </CalculatorField>
+              <StockButton
+                label={t("mobileHydrometers.applyRange")}
+                disabled={!validRange}
+                onPress={() => {
+                  setAppliedRange({ ...range });
+                  setLiveRange(false);
+                }}
               />
-              <Text style={{ color: colors.text }}>{t("mobileHydrometers.to")}</Text>
-              <DateTimeField
-                label={t("mobileHydrometers.to")}
-                value={range.end}
-                onChange={(end) => setRange((prior) => ({ ...prior, end }))}
-              />
-              {!validRange ? (
-                <Text style={{ color: colors.error }}>{t("mobileHydrometers.invalidRange")}</Text>
-              ) : null}
-            </>
-          )}
-          <View style={styles.actions}>
-            {allHistory
-              ? action(t("mobileHydrometers.chooseRange"), () => setAllHistory(false))
-              : action(
-                  t("mobileHydrometers.applyRange"),
-                  () => {
-                    setAppliedRange({ ...range });
-                    setLiveRange(false);
-                  },
-                  !validRange
-                )}
-            {action(t("mobileHydrometers.allReadings"), () => {
-              const next = { start: new Date(0), end: new Date() };
-              setAllHistory(true);
-              setAppliedRange(next);
-              setLiveRange(true);
-            })}
-          </View>
+            </StockCard>
+          ) : null}
         </>
       ) : null}
-      <Text style={{ color: colors.textMuted }}>
-        {t(brewId || liveRange ? "mobileHydrometers.liveRefresh" : "mobileHydrometers.fixedRange")}
-      </Text>
       {query.isPending ? (
         <ActivityIndicator color={colors.accent} />
       ) : query.isError ? (
@@ -240,17 +247,18 @@ export function HydrometerReadingsScreen({
                   : "mobileHydrometers.errorBody"
             )}
           </Text>
-          {action(
-            t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh"),
-            () => void (expired ? signOut({ expired: true }) : query.refetch())
-          )}
+          <StockButton
+            label={t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
+            onPress={() => void (expired ? signOut({ expired: true }) : query.refetch())}
+          />
         </>
       ) : (
         <>
+          <TimeSeriesChart series={chartSeries} />
           <View style={styles.actions}>
-            <View style={{ flex: 1, minWidth: 140, gap: spacing.sm }}>
-              <Text style={{ color: colors.text }}>{t("mobileHydrometers.gravityUnit")}</Text>
+            <View style={styles.unit}>
               <Segmented
+                compact
                 label={t("mobileHydrometers.gravityUnit")}
                 options={["SG", "Brix"]}
                 value={gravityUnit}
@@ -258,9 +266,9 @@ export function HydrometerReadingsScreen({
                 optionLabel={(value) => value}
               />
             </View>
-            <View style={{ flex: 1, minWidth: 140, gap: spacing.sm }}>
-              <Text style={{ color: colors.text }}>{t("temperature")}</Text>
+            <View style={styles.unit}>
               <Segmented
+                compact
                 label={t("temperature")}
                 options={["C", "F"]}
                 value={tempUnit}
@@ -269,13 +277,17 @@ export function HydrometerReadingsScreen({
               />
             </View>
           </View>
-          <TimeSeriesChart series={chartSeries} />
+          <Text style={[styles.caption, { color: colors.textMuted }]}>
+            {brewId || liveRange
+              ? [t("mobileHydrometers.liveRefresh"), brewId ? null : t("mobileHydrometers.customHint")].filter(Boolean).join(" ")
+              : t("mobileHydrometers.fixedRange")}
+          </Text>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
             {t("mobileHydrometers.logsCount", { count: logs.length })}
           </Text>
-          {deviceId && !liveRange && logs.length
-            ? action(t("mobileHydrometers.deleteRange"), () => confirmDelete(), mutation.isPending)
-            : null}
+          {deviceId && !liveRange && logs.length ? (
+            <StockButton destructive label={t("mobileHydrometers.deleteRange")} disabled={mutation.isPending} onPress={() => confirmDelete()} />
+          ) : null}
         </>
       )}
       {mutationError && !editing ? (
@@ -296,33 +308,40 @@ export function HydrometerReadingsScreen({
         onRefresh={() => void query.refetch()}
         refreshing={query.isRefetching}
         ListHeaderComponent={header}
-        renderItem={({ item: log }) => (
+        renderItem={({ item: log, index }) => (
           <View
-            style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}
+            style={[
+              styles.row,
+              { borderColor: colors.border, backgroundColor: colors.surface },
+              index === 0 && styles.rowFirst,
+              index === logs.length - 1 && styles.rowLast
+            ]}
           >
-            <Text style={[styles.title, { color: colors.text }]}>
-              {date.format(new Date(log.datetime))}
-            </Text>
-            <Text style={{ color: colors.text }}>
-              {number.format(readingGravity(log))} SG · {number.format(log.temperature)} °
-              {log.temp_units}
-            </Text>
-            <Text style={{ color: colors.textMuted }}>
-              {t("mobileHydrometers.fields.battery")}: {number.format(log.battery)} ·{" "}
-              {t("mobileHydrometers.fields.angle")}: {number.format(log.angle)}°
-            </Text>
+            <View style={styles.cardText}>
+              <Text style={[styles.reading, { color: colors.text }]}>
+                {gravityText(log)} · {temperatureText(log)}
+              </Text>
+              <Text style={[styles.caption, { color: colors.textMuted }]}>{date.format(new Date(log.datetime))}</Text>
+              <Text style={[styles.caption, { color: colors.textMuted }]}>
+                {t("mobileHydrometers.fields.battery")}: {number.format(log.battery)} ·{" "}
+                {t("mobileHydrometers.fields.angle")}: {number.format(log.angle)}°
+              </Text>
+            </View>
             {log.device_id ? (
-              <View style={styles.actions}>
-                {action(
-                  t("edit"),
-                  () => {
-                    setMutationError(false);
-                    setEditing(log);
+              <LineMenuButton
+                name={date.format(new Date(log.datetime))}
+                disabled={mutation.isPending}
+                actions={[
+                  {
+                    label: t("edit"),
+                    onPress: () => {
+                      setMutationError(false);
+                      setEditing(log);
+                    }
                   },
-                  mutation.isPending
-                )}
-                {action(t("desktop.delete"), () => confirmDelete(log), mutation.isPending)}
-              </View>
+                  { label: t("desktop.delete"), destructive: true, onPress: () => confirmDelete(log) }
+                ]}
+              />
             ) : null}
           </View>
         )}
@@ -343,16 +362,26 @@ export function HydrometerReadingsScreen({
   );
 }
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.md },
-  header: { gap: spacing.md },
+  content: { padding: spacing.xl },
+  header: { gap: spacing.md, paddingBottom: spacing.md },
   title: { fontSize: typography.size.action, fontWeight: typography.weight.bold },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  button: {
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    minHeight: 44,
-    justifyContent: "center"
+  unit: { flex: 1, minWidth: 120 },
+  caption: { fontSize: typography.size.caption },
+  reading: { fontSize: typography.size.body, fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },
+  cardText: { flex: 1, gap: 2 },
+  // Rows share one card: each draws its sides and the line under it.
+  row: {
+    alignItems: "center",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    flexDirection: "row",
+    gap: spacing.sm,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.sm,
+    paddingVertical: spacing.sm
   },
-  card: { borderWidth: 1, borderRadius: radii.lg, padding: spacing.lg, gap: spacing.sm }
+  rowFirst: { borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, borderTopWidth: 1 },
+  rowLast: { borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg, borderBottomWidth: 1 }
 });

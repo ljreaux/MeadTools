@@ -14,7 +14,8 @@ import {
 import {
   mergeTimelineWithOutbox,
   presentDelivery,
-  recordsDiscardedWith
+  recordsDiscardedWith,
+  unsentCount
 } from "../src/outbox/timeline-delivery";
 
 const ACCOUNT = { userId: 1, apiOrigin: "https://meadtools.example" };
@@ -158,6 +159,15 @@ test("failed rows keep their recovery actions", () => {
   assert.equal(rows[0].delivery.canRetry, true);
   assert.equal(rows[0].delivery.canDiscard, true);
   assert.equal(rows[0].delivery.tone, "error");
+});
+
+test("only entries that could not be sent are counted as unsent", () => {
+  const rows = mergeTimelineWithOutbox([], [
+    record(1, "2026-11-08T09:00:00.000Z", { status: "retryable_failure", error: { kind: "server", status: 503 } }),
+    record(2, "2026-11-08T09:05:00.000Z", { status: "terminal_failure", error: { kind: "stage_conflict", status: 409 } }),
+    record(3, "2026-11-08T09:10:00.000Z")
+  ], null);
+  assert.equal(unsentCount(rows), 2);
 });
 
 test("entries waiting behind an offline failure say they are offline", () => {

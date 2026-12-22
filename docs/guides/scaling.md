@@ -18,6 +18,6 @@ Keep the current ratios or choose **Edit ratios**. Use **Normalize** to bring th
 
 ## Take a copy to brew day
 
-On the web, open **Recipe PDF** and check the preview before choosing **Download PDF**. On mobile, open your own saved recipe while online and choose **Print recipe** or **Share PDF**. Save any changes first so the mobile copy reflects them.
+On the web, open **Recipe PDF** and check the preview before choosing **Download PDF**. On mobile, open your own saved recipe while online, choose **Recipe PDF**, then **Print recipe** or **Share PDF**. Save any changes first so the mobile copy reflects them.
 
 A PDF stays as it was when you made it. Export a fresh copy after changing the batch size.

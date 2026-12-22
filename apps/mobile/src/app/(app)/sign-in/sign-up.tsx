@@ -16,6 +16,7 @@ import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
 import { createAuthStyles } from "@/auth/auth-styles";
+import { CalculatorField } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { localizedWebPageUrl } from "@/config/api";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -77,19 +78,19 @@ export default function SignUpScreen() {
           <Text accessibilityRole="header" selectable style={styles.heading}>
             {t("mobileAuth.signUpTitle")}
           </Text>
-          <TextInput
-            accessibilityLabel={t("accountPage.email")}
-            autoCapitalize="none"
-            autoComplete="email"
-            inputMode="email"
-            onChangeText={(value) => { setEmail(value); if (signUp.isError) signUp.reset(); }}
-            placeholder={t("accountPage.email")}
-            placeholderTextColor={colors.placeholder}
-            style={styles.input}
-            textContentType="emailAddress"
-            value={email}
-          />
-          <View style={styles.notice}>
+          <CalculatorField label={t("accountPage.email")}>
+            <TextInput
+              accessibilityLabel={t("accountPage.email")}
+              autoCapitalize="none"
+              autoComplete="email"
+              inputMode="email"
+              onChangeText={(value) => { setEmail(value); if (signUp.isError) signUp.reset(); }}
+              style={styles.input}
+              textContentType="emailAddress"
+              value={email}
+            />
+          </CalculatorField>
+          <CalculatorField label={t("mobileAuth.usernameOptional")} hint={t("mobileAuth.usernameHint")}>
             <TextInput
               accessibilityHint={t("mobileAuth.usernameHint")}
               accessibilityLabel={t("mobileAuth.usernameOptional")}
@@ -97,27 +98,24 @@ export default function SignUpScreen() {
               autoComplete="username-new"
               maxLength={50}
               onChangeText={setUsername}
-              placeholder={t("mobileAuth.usernameOptional")}
-              placeholderTextColor={colors.placeholder}
               style={styles.input}
               textContentType="username"
               value={username}
             />
-            <Text style={styles.hint}>{t("mobileAuth.usernameHint")}</Text>
-          </View>
-          <TextInput
-            accessibilityLabel={t("accountPage.password")}
-            autoCapitalize="none"
-            autoComplete="new-password"
-            onChangeText={setPassword}
-            onSubmitEditing={handleSignUp}
-            placeholder={t("accountPage.password")}
-            placeholderTextColor={colors.placeholder}
-            secureTextEntry
-            style={styles.input}
-            textContentType="newPassword"
-            value={password}
-          />
+          </CalculatorField>
+          <CalculatorField label={t("accountPage.password")}>
+            <TextInput
+              accessibilityLabel={t("accountPage.password")}
+              autoCapitalize="none"
+              autoComplete="new-password"
+              onChangeText={setPassword}
+              onSubmitEditing={handleSignUp}
+              secureTextEntry
+              style={styles.input}
+              textContentType="newPassword"
+              value={password}
+            />
+          </CalculatorField>
           {emailTaken ? (
             <View style={styles.notice}>
               <Text accessibilityRole="alert" selectable style={styles.error}>

@@ -7,6 +7,7 @@ import { VOLUME_TO_L } from "@meadtools/core/recipe";
 
 import { Pressable } from "@/components/pressable";
 import { useRecipeStyles } from "@/components/recipe-view";
+import { useCostFormat } from "@/inventory/cost-format";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
 
@@ -134,8 +135,7 @@ function CostTotals({
   const { t, i18n } = useTranslation();
   const { styles } = useRecipeStyles();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const money = (amount: number, currency: string) =>
-    numberFormat(locale, { style: "currency", currency }).format(amount);
+  const { money } = useCostFormat();
   const currency = summary.totals.length === 1 ? summary.totals[0].currency : null;
   const status = summary.complete
     ? summary.totals.length ? "complete" : "allExcluded"

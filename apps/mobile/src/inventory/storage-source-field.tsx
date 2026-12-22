@@ -28,7 +28,7 @@ export function StorageSourceField({ stockId, value, onChange, disabled }: {
   const label = t("inventory.organization.useFrom");
   return (
     <CalculatorField label={label}>
-      <Chips label={label} options={choices.map(({ id }) => id)}
+      <Chips wrap label={label} options={choices.map(({ id }) => id)}
         value={value === undefined ? "automatic" : value === "unlocated" ? value : JSON.stringify(value)}
         optionLabel={(id) => choices.find((choice) => choice.id === id)!.label}
         onChange={(id) => { if (!disabled) onChange(choices.find((choice) => choice.id === id)?.source); }} />

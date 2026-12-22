@@ -35,6 +35,7 @@ import {
   BrewActionRow,
   BrewIconButton,
   BrewQuickAction,
+  BREW_TABS,
   BrewTabs,
   BrewPassedReminders,
   BrewWarnings,
@@ -59,6 +60,7 @@ import { effectiveStage, hasPendingStageChange, stageContextFor } from "@/outbox
 import {
   mergeTimelineWithOutbox,
   recordsDiscardedWith,
+  unsentCount,
   type DeliveryTone,
   type TimelineRow
 } from "@/outbox/timeline-delivery";
@@ -96,7 +98,7 @@ export default function BrewScreen() {
   );
   const overview = useMemo(() => brew ? projectBrewOverview(brew) : null, [brew]);
   const timeline = useMemo(() => brew ? projectBrewTimeline(brew) : [], [brew]);
-  const [tab, setTab] = useState<BrewTab>("timeline");
+  const [tab, setTab] = useState<BrewTab>("stage");
   const outbox = useBrewEntryOutbox();
   const outboxRecords = useBrewEntryOutboxRecords(id);
   const currentStage = brew ? effectiveStage(brew.stage, outboxRecords) : null;
@@ -112,6 +114,7 @@ export default function BrewScreen() {
     () => mergeTimelineWithOutbox(timeline, outboxRecords, brew?.stage ?? null),
     [brew?.stage, outboxRecords, timeline]
   );
+  const unsent = unsentCount(rows);
   const number = numberFormat(i18n.language, { maximumFractionDigits: 1 });
   // Volumes in the stage card's unit, so both show the same number.
   const volumeUnit = useMemo(
@@ -575,12 +578,27 @@ export default function BrewScreen() {
       </BrewPassedReminders>
       <BrewWarnings warnings={stageWarnings.map((warning) => t(WARNING_KEYS[warning]))} />
 
-
-      {brewQuery.data && !hideStaleBrew && currentStage ? (
-        <StagePanel brew={brewQuery.data} stage={currentStage} records={outboxRecords} name={name} />
+      {unsent > 0 && tab !== "timeline" ? (
+        // Unsent entries are retried from the timeline, which may be behind another tab.
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setTab("timeline")}
+          style={({ pressed }) => [styles.unsent, pressed && styles.pressed]}
+        >
+          <Text style={styles.unsentText}>{t("mobileBrews.unsent", { count: unsent })}</Text>
+          <Text style={styles.unsentAction}>{t("mobileBrews.viewUnsent")}</Text>
+        </Pressable>
       ) : null}
 
-      <BrewTabs value={tab} onChange={setTab} />
+      <BrewTabs tabs={BREW_TABS} value={tab} onChange={setTab} />
+
+      {brewQuery.data && currentStage ? (
+        // Hidden rather than removed behind another tab, so its open sections
+        // and typed amounts are kept.
+        <View style={tab !== "stage" && styles.hidden}>
+          <StagePanel brew={brewQuery.data} stage={currentStage} records={outboxRecords} name={name} />
+        </View>
+      ) : null}
       </View>}
       ListEmptyComponent={tab === "timeline" ? (
         <View style={styles.card}>
@@ -603,6 +621,7 @@ function createStyles(colors: typeof colorThemes.light) {
     titleRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
     title: { color: colors.text, flex: 1, fontSize: typography.size.title, fontWeight: typography.weight.bold },
     headerIcons: { flexDirection: "row", gap: spacing.sm },
+    hidden: { display: "none" },
     tabContent: { gap: spacing.lg },
     linkRow: {
       alignItems: "center",
@@ -672,6 +691,21 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingVertical: spacing.md
     },
     retryText: { color: colors.onAccent, fontWeight: typography.weight.bold },
+    unsent: {
+      alignItems: "center",
+      borderColor: colors.warning,
+      borderRadius: 8,
+      borderWidth: 1,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.sm,
+      justifyContent: "space-between",
+      minHeight: 44,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm
+    },
+    unsentText: { color: colors.text, flexShrink: 1, fontSize: typography.size.body },
+    unsentAction: { color: colors.accent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     dueNotice: {
       alignItems: "flex-start",
       borderTopColor: colors.border,

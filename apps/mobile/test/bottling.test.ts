@@ -6,7 +6,7 @@ import { entryPayload } from "@meadtools/brew-domain/entry-payload";
 import { bottlingSelectionSchema, inventoryEntryLines } from "@meadtools/inventory-domain";
 
 import {
-  buildBottlingSelection, buildPackaging, initialPackagingDraft, packagingStockReview, type PackagingDraft
+  buildBottlingSelection, buildPackaging, initialPackagingDraft, packagingIssues, packagingStockReview, type PackagingDraft
 } from "../src/entries/bottling";
 import { createOutboxRecord } from "../src/outbox/entry-outbox-record";
 import { ACCOUNT_A, uuidSequence } from "./support/outbox-fakes";
@@ -82,4 +82,19 @@ test("tracked output accepts reviewed splits, rejects over-allocation and requir
   });
   assert.equal(removal.expected_revision, source.revision);
   assert.deepEqual(removal.outputs, []);
+});
+
+test("each field that stops a bottling is named, and a blank volume does not", () => {
+  assert.equal(packagingIssues({ ...draft, volume: "" }).size, 0);
+  const issues = packagingIssues({
+    ...draft,
+    bottles: [{ id: rowId, size: "custom", custom: "0", customUnit: "ml", quantity: "1.5" }],
+    closures: [{ id: closureId, name: " ", quantity: "" }],
+    volume: "x"
+  });
+  assert.deepEqual([...issues], [
+    [`${rowId}:quantity`, "whole"], [`${rowId}:custom`, "positive"],
+    [`${closureId}:name`, "name"], [`${closureId}:quantity`, "amount"], ["volume", "positive"]
+  ]);
+  assert.equal(packagingIssues({ ...draft, bottles: [{ ...draft.bottles[0], quantity: "0" }] }).get(`${rowId}:quantity`), "positive");
 });

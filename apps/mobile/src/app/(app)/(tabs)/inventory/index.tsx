@@ -7,14 +7,16 @@ import type { InventoryStockItem } from "@meadtools/api-contract";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 import { stockInputSchema } from "@meadtools/inventory-domain";
 
-import { Chips } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useStockCostLabel } from "@/inventory/stock-costs";
+import { StaleNotice } from "@/inventory/collection-ui";
+import { loadState } from "@/inventory/load-state";
+import { useShortStockCost } from "@/inventory/stock-costs";
 import { queryStockList, stockFilterOptions, type StockFilter } from "@/inventory/stock-list";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
+import { MenuButton } from "@/recipes/line-menu";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
 
@@ -63,6 +65,9 @@ export function StockList() {
     (category: InventoryStockItem["category"]) => t(`inventory.categories.${category}`),
     [t]
   );
+  const filterLabel = useCallback((option: StockFilter) => option === "all"
+    ? t("mobileInventory.allCategories")
+    : option === "review" ? t("inventory.reconcile.title") : categoryLabel(option), [t, categoryLabel]);
   const filters = useMemo(() => stockFilterOptions(stock ?? [], categories), [stock]);
   // A filter can disappear when its last item is archived or reviewed.
   const activeFilter = filters.includes(filter) ? filter : "all";
@@ -94,30 +99,34 @@ export function StockList() {
         returnKeyType="search"
         value={search}
       />
-      <Chips<StockFilter>
-        label={t("mobileInventory.filter")}
-        onChange={(value) => changeQuery(() => setFilter(value))}
-        optionLabel={(option) => option === "all"
-          ? t("mobileInventory.filterAll")
-          : option === "review" ? t("inventory.reconcile.title") : categoryLabel(option)}
-        options={filters}
-        value={activeFilter}
-      />
-      <Text accessibilityLiveRegion="polite" style={[styles.body, styles.muted, listStyles.count]}>
-        {narrowed
-          ? t("mobileInventory.stockShown", { shown: matches.length, total })
-          : t("mobileInventory.stockCount", { count: total })}
-      </Text>
+      <View style={listStyles.filterRow}>
+        <MenuButton
+          accessibilityLabel={`${t("mobileInventory.filter")}: ${filterLabel(activeFilter)}`}
+          actions={filters.map((option) => ({
+            label: filterLabel(option),
+            selected: option === activeFilter,
+            onPress: () => changeQuery(() => setFilter(option))
+          }))}
+          label={filterLabel(activeFilter)}
+          title={t("mobileInventory.filter")}
+        />
+        <Text accessibilityLiveRegion="polite" style={[styles.body, styles.muted, listStyles.count]}>
+          {narrowed
+            ? t("mobileInventory.stockShown", { shown: matches.length, total })
+            : t("mobileInventory.stockCount", { count: total })}
+        </Text>
+      </View>
     </View>
   ) : (
     <StockRow item={item} onPress={openStock} />
-  ), [colors.background, t, search, filters, activeFilter, categoryLabel, styles, narrowed, matches.length, total, openStock]);
+  ), [colors.background, t, search, filters, activeFilter, filterLabel, styles, narrowed, matches.length, total, openStock]);
 
-  if (error || isPending || !data?.can_manage) {
+  const loaded = loadState({ data, error });
+  if (loaded === "failed" || isPending || !data?.can_manage) {
     return (
       <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[listStyles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: colors.background }}>
-        {isPending ? <ActivityIndicator accessibilityLabel={t("inventory.loading")} /> : error ? (
+        {isPending ? <ActivityIndicator accessibilityLabel={t("inventory.loading")} /> : loaded === "failed" ? (
           <StockCard>
             <StockText kind="error">{t("inventory.loadError")}</StockText>
             <StockButton label={t("equipment.retry")} onPress={() => void refetch()} />
@@ -153,26 +162,22 @@ export function StockList() {
       windowSize={9}
       ListHeaderComponent={
         <View style={listStyles.header}>
-          <View style={listStyles.links}>
-            {([
-              ["inventory.meads.title", "/inventory/meads"],
-              ["equipment.title", "/inventory/equipment"],
-              ["inventory.organization.manage", "/inventory/organization"],
-              ["mobileInventory.costs", "/inventory/costs"]
-            ] as const).map(([label, href]) => (
-              <View key={href} style={listStyles.link}>
-                <StockButton label={t(label)} onPress={() => router.push(href)} />
-              </View>
-            ))}
+          {loaded === "stale" ? <StaleNotice retry={() => void refetch()} /> : null}
+          <View style={listStyles.actions}>
+            <View style={listStyles.add}>
+              <StockButton label={t("inventory.add")} onPress={() => openStock("new")} primary />
+            </View>
+            <MenuButton
+              actions={([
+                ["inventory.meads.title", "/inventory/meads"],
+                ["equipment.title", "/inventory/equipment"],
+                ["inventory.organization.manage", "/inventory/organization"],
+                ["mobileInventory.costs", "/inventory/costs"]
+              ] as const).map(([label, href]) => ({ label: t(label), onPress: () => router.push(href) }))}
+              label={t("mobileInventory.manage")}
+              title={t("mobileInventory.manage")}
+            />
           </View>
-          <StockText kind="muted">{data.currency
-            ? t("inventoryCosts.currencyCurrent", { currency: data.currency })
-            : t("inventoryCosts.currencyUnset")}</StockText>
-          <StockButton
-            label={t("inventory.add")}
-            onPress={() => openStock("new")}
-            primary
-          />
           {total === 0 ? (
             <StockCard>
               <StockText kind="heading">{t("inventory.emptyTitle")}</StockText>
@@ -205,12 +210,12 @@ const StockRow = memo(function StockRow({ item, onPress }: {
   const styles = useStockStyles();
   const { selectedId } = useSplitLayout();
   const selected = item.id === selectedId;
-  const costLabel = useStockCostLabel();
+  const costLabel = useShortStockCost();
   const amount = `${numberFormat(i18n.language, { maximumFractionDigits: 3 }).format(item.quantity.value)} ${
     t(`inventory.units.${item.quantity.unit}`)}`;
   const detail = [
     t(`inventory.categories.${item.category}`),
-    item.cost.unit_cost !== null ? costLabel(item) : null
+    costLabel(item)
   ].filter(Boolean).join(" · ");
 
   return (
@@ -232,7 +237,7 @@ const StockRow = memo(function StockRow({ item, onPress }: {
         <Text style={[styles.body, listStyles.amount]}>{amount}</Text>
       </View>
       <View style={listStyles.rowTop}>
-        <Text numberOfLines={1} style={[styles.body, styles.muted, listStyles.detail]}>{detail}</Text>
+        <Text numberOfLines={2} style={[styles.body, styles.muted, listStyles.detail]}>{detail}</Text>
         {item.reconciliation_required ? (
           <Text style={[listStyles.pill, { borderColor: colors.error, color: colors.error }]}>
             {t("inventory.reconcile.title")}
@@ -246,9 +251,10 @@ const StockRow = memo(function StockRow({ item, onPress }: {
 const listStyles = StyleSheet.create({
   content: { gap: spacing.sm, padding: spacing.lg, paddingTop: spacing.lg },
   header: { gap: spacing.md, marginBottom: spacing.xs },
-  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  link: { flexGrow: 1, width: "45%" },
-  controls: { gap: spacing.xs, paddingBottom: spacing.xs, paddingTop: spacing.xs },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  add: { flexGrow: 1, width: "50%" },
+  filterRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "space-between" },
+  controls: { gap: spacing.sm, paddingBottom: spacing.xs, paddingTop: spacing.xs },
   count: { fontSize: typography.size.caption },
   row: { gap: spacing.xs, paddingVertical: spacing.md },
   // A thicker border, with the padding taking up the difference.

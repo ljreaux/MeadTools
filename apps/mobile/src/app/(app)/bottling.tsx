@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
-import { useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, type TextStyle, View, type ViewStyle } from "react-native";
+import { Fragment, useRef, useState, type ReactNode } from "react";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -14,21 +14,25 @@ import type {
 } from "@meadtools/api-contract";
 import type { BrewPackagingData } from "@meadtools/brew-domain/entry-payload";
 import { BOTTLE_SIZES_L } from "@meadtools/core/extra-calculators";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import { colorThemes, spacing, typography } from "@meadtools/design-tokens";
 import { InventoryError, type BottlingSelection } from "@meadtools/inventory-domain";
 
 import {
   BottlingReviewError, buildBottlingSelection, buildPackaging, emptyBottle, initialPackagingDraft,
-  packagingStockReview, wholeCount, type BottleDraft, type PackagingDraft, type PackagingPayload
+  packagingIssues, packagingStockReview, wholeCount, type BottleDraft, type PackagingDraft, type PackagingPayload
 } from "@/entries/bottling";
-import { Pressable } from "@/components/pressable";
+import { CalculatorField, CalculatorSwitch, Chips } from "@/components/calculator-ui";
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
+import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { StockButton, StockCard, StockForm, StockFormActions, StockInput, StockText } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
+import { BuilderAmountRow } from "@/recipes/builder-ui";
+import { ChoiceMenu, UnitPicker } from "@/recipes/line-menu";
 
 type Review = {
   payload: PackagingPayload | null;
@@ -96,6 +100,19 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
   const attempt = useRef<CreateBrewEntryRequestBody | null>(null);
   // Mirrors `attempt` for rendering: a retry must resend the same request.
   const [attemptPending, setAttemptPending] = useState(false);
+  // Problems show from the first review attempt, and clear as each one is fixed.
+  const [reviewAttempt, setReviewAttempt] = useState(0);
+  const issues = packagingIssues(draft);
+  const issueText = (key: string) => {
+    const issue = reviewAttempt ? issues.get(key) : undefined;
+    return issue ? t(`mobileInventory.fieldErrors.${issue}`) : null;
+  };
+  // Back from the review returns to the form, unless its save is still unconfirmed.
+  const reviewing = review !== null && !attemptPending;
+  const closeReview = () => { setReview(null); setMessage(""); };
+  const cancel = useFormGuard({
+    values: draft, ownScreen: !reviewing, asks: !reviewing, busy, onClose: () => { if (reviewing) closeReview(); else router.back(); }
+  });
 
   const premium = review?.context.can_manage === true;
   const meads = useQuery({
@@ -132,9 +149,13 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
 
   async function startReview(removing: boolean) {
     if (!online || locked.current) return;
+    setMessage("");
+    if (!removing) {
+      setReviewAttempt((count) => count + 1);
+      if (issues.size) return;
+    }
     locked.current = true;
     setBusy(true);
-    setMessage("");
     try {
       const payload = removing ? null : buildPackaging(draft, entry?.datetime ?? new Date().toISOString());
       const context = await api.getBrewInventory(brewId);
@@ -220,71 +241,99 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
     }
   }
 
-  function field(label: string, value: string, onChangeText: (value: string) => void, inputMode: "text" | "numeric" | "decimal" = "text") {
-    return <View style={styles.group}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} style={styles.input} inputMode={inputMode} value={value} onChangeText={onChangeText} />
-    </View>;
+  function field(
+    label: string, value: string, onChangeText: (value: string) => void,
+    { inputMode = "text", issue = null, hint, multiline }: {
+      inputMode?: "text" | "numeric" | "decimal"; issue?: string | null; hint?: string; multiline?: boolean;
+    } = {}
+  ) {
+    return <CalculatorField label={label} hint={hint} warning={issue}>
+      <StockInput accessibilityLabel={label} inputMode={inputMode} invalid={issue !== null} multiline={multiline} value={value} onChangeText={onChangeText} />
+    </CalculatorField>;
+  }
+
+  /** An amount with its unit beside it. */
+  function amount<T extends string>(
+    label: string, value: string, onChangeText: (value: string) => void,
+    unit: { value: T; options: readonly { id: T; name: string }[]; onChange: (value: T) => void },
+    { issue, hint }: { issue: string | null; hint?: string }
+  ) {
+    return <CalculatorField label={label} hint={hint} warning={issue}>
+      <BuilderAmountRow
+        field={<StockInput accessibilityLabel={label} inputMode="decimal" invalid={issue !== null} value={value} onChangeText={onChangeText} />}
+        unit={<UnitPicker label={t("mobileBrews.addEntry.unitLabel")} options={unit.options.map(({ id }) => id)} value={unit.value}
+          onChange={unit.onChange} optionLabel={(id) => unit.options.find((option) => option.id === id)!.name} />}
+      />
+    </CalculatorField>;
   }
 
   function options<T extends string | null>(
-    label: string, value: T, values: readonly { id: T; name: string }[], onSelect: (value: T) => void
+    label: string, value: T, values: readonly { id: T; name: string }[], onSelect: (value: T) => void,
+    /** For a list as long as the brewer's inventory. */
+    menu = false
   ) {
-    return <View style={styles.group}>
-      <Text style={styles.label}>{label}</Text>
-      <ScrollView horizontal contentContainerStyle={styles.options} keyboardShouldPersistTaps="handled"
-        accessibilityLabel={label} accessibilityRole="radiogroup">
-        {values.map(({ id, name }) => <Pressable key={id ?? "none"} accessibilityRole="radio"
-          accessibilityState={{ checked: value === id }} style={[styles.button, id === value && styles.selected]}
-          onPress={() => onSelect(id)}><Text style={[styles.body, id === value && styles.selectedText]}>{name}</Text></Pressable>)}
-      </ScrollView>
-    </View>;
-  }
-
-  function toggle(label: string, checked: boolean, onChange: () => void) {
-    return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }}
-      style={styles.button} onPress={onChange}><Text style={styles.body}>{checked ? "☑" : "☐"} {label}</Text></Pressable>;
+    // Chips are keyed by text, so "none" stands in for an empty choice.
+    const key = (id: T) => id ?? "none";
+    const choice = {
+      label, options: values.map(({ id }) => key(id)), value: key(value),
+      onChange: (next: string) => onSelect(values.find(({ id }) => key(id) === next)!.id),
+      optionLabel: (option: string) => values.find(({ id }) => key(id) === option)?.name ?? "—"
+    };
+    return <CalculatorField label={label}>
+      {menu ? <View style={styles.menu}><ChoiceMenu {...choice} /></View> : <Chips wrap {...choice} />}
+    </CalculatorField>;
   }
 
   function renderDraft() {
-    return <>
-      <Text accessibilityRole="header" style={styles.heading}>{t("mobileBrews.bottling.bottles")}</Text>
-      {draft.bottles.map((row, index) => <View key={row.id} style={styles.card}>
-        {field(t("mobileBrews.bottling.bottleCount", { index: index + 1 }), row.quantity, (quantity) => patchBottle(row.id, { quantity }), "numeric")}
-        {options(t("mobileBrews.bottling.size"), row.size,
-          [...Object.keys(BOTTLE_SIZES_L).map((size) => ({ id: size, name: size })), { id: "custom", name: t("mobileBrews.bottling.custom") }],
-          (size) => patchBottle(row.id, { size }))}
-        {row.size === "custom" ? <>
-          {field(t("mobileBrews.bottling.customSize"), row.custom, (custom) => patchBottle(row.id, { custom }), "decimal")}
-          {options(t("mobileBrews.addEntry.unitLabel"), row.customUnit,
-            [{ id: "ml", name: "mL" }, { id: "liter", name: "L" }, { id: "fl_oz", name: unitLabel("fl_oz") }, { id: "gallon", name: unitLabel("gal") }],
-            (customUnit) => patchBottle(row.id, { customUnit }))}
-        </> : null}
-        {/* A recording needs a bottle row, so the last one has no Remove. */}
-        {draft.bottles.length > 1 ? (
-          <ActionButton destructive label={t("mobileBrews.bottling.removeRow")} onPress={() => setDraft((current) => ({ ...current, bottles: current.bottles.filter((item) => item.id !== row.id) }))} styles={styles} />
-        ) : null}
-      </View>)}
-      <ActionButton label={t("mobileBrews.bottling.addBottle")} onPress={() => setDraft((current) => ({ ...current, bottles: [...current.bottles, emptyBottle(Crypto.randomUUID())] }))} disabled={draft.bottles.length >= 50} styles={styles} />
-      <Text accessibilityRole="header" style={styles.heading}>{t("mobileBrews.bottling.closures")}</Text>
-      {draft.closures.map((row, index) => <View key={row.id} style={styles.card}>
-        {field(t("mobileBrews.bottling.closureName", { index: index + 1 }), row.name,
-          (name) => setDraft((current) => ({ ...current, closures: current.closures.map((item) => item.id === row.id ? { ...item, name } : item) })))}
-        {field(t("mobileBrews.bottling.closureCount", { index: index + 1 }), row.quantity,
-          (quantity) => setDraft((current) => ({ ...current, closures: current.closures.map((item) => item.id === row.id ? { ...item, quantity } : item) })), "numeric")}
-        <ActionButton destructive label={t("mobileBrews.bottling.removeRow")} onPress={() => setDraft((current) => ({ ...current, closures: current.closures.filter((item) => item.id !== row.id) }))} styles={styles} />
-      </View>)}
-      <ActionButton label={t("mobileBrews.bottling.addClosure")} onPress={() => setDraft((current) => ({
-        ...current, closures: [...current.closures, { id: Crypto.randomUUID(), name: "", quantity: "" }]
-      }))} disabled={draft.closures.length >= 50} styles={styles} />
-      {field(t("mobileBrews.bottling.volume"), draft.volume, (volume) => setDraft((current) => ({ ...current, volume })), "decimal")}
-      <Text style={styles.hint}>{t("mobileBrews.bottling.volumeHint")}</Text>
-      {options(t("mobileBrews.addEntry.unitLabel"), draft.unit, [{ id: "L", name: "L" }, { id: "gal", name: unitLabel("gal") }],
-        (unit) => setDraft((current) => ({ ...current, unit })))}
-      {field(t("mobileBrews.addEntry.noteLabel"), draft.note, (note) => setDraft((current) => ({ ...current, note })))}
-      <ActionButton label={t("bottlingInventory.title")} onPress={() => void startReview(false)} disabled={busy || !online} primary styles={styles} />
-      {entry ? <ActionButton label={t("bottlingInventory.removeTitle")} onPress={() => void startReview(true)} disabled={busy || !online} styles={styles} /> : null}
-    </>;
+    const setBottles = (change: (rows: BottleDraft[]) => BottleDraft[]) =>
+      setDraft((current) => ({ ...current, bottles: change(current.bottles) }));
+    const setClosures = (change: (rows: PackagingDraft["closures"]) => PackagingDraft["closures"]) =>
+      setDraft((current) => ({ ...current, closures: change(current.closures) }));
+    return <StockForm attempt={reviewAttempt}>
+      {draft.bottles.map((row, index) => {
+        const fields = <>
+          {options(t("mobileBrews.bottling.size"), row.size,
+            [...Object.keys(BOTTLE_SIZES_L).map((size) => ({ id: size, name: size })), { id: "custom", name: t("mobileBrews.bottling.custom") }],
+            (size) => patchBottle(row.id, { size }), true)}
+          {row.size === "custom" ? amount(t("mobileBrews.bottling.customSize"), row.custom, (custom) => patchBottle(row.id, { custom }), {
+            value: row.customUnit,
+            options: [{ id: "ml", name: "mL" }, { id: "liter", name: "L" }, { id: "fl_oz", name: unitLabel("fl_oz") }, { id: "gallon", name: unitLabel("gal") }],
+            onChange: (customUnit) => patchBottle(row.id, { customUnit })
+          }, { issue: issueText(`${row.id}:custom`) }) : null}
+          {field(t("mobileBrews.bottling.count"), row.quantity, (quantity) => patchBottle(row.id, { quantity }),
+            { inputMode: "numeric", issue: issueText(`${row.id}:quantity`) })}
+        </>;
+        // A recording needs a bottle size, so a single one has no Remove.
+        return draft.bottles.length === 1 ? <Fragment key={row.id}>{fields}</Fragment> : <StockCard key={row.id}>
+          <StockText kind="heading">{t("mobileInventory.bottleSizeNumber", { number: index + 1 })}</StockText>
+          {fields}
+          <StockButton destructive label={t("mobileBrews.bottling.removeSize")} onPress={() => setBottles((rows) => rows.filter((item) => item.id !== row.id))} />
+        </StockCard>;
+      })}
+      <StockButton label={t("inventory.meads.addSize")} disabled={draft.bottles.length >= 50}
+        onPress={() => { setReviewAttempt(0); setBottles((rows) => [...rows, emptyBottle(Crypto.randomUUID())]); }} />
+      {draft.closures.map((row, index) => <StockCard key={row.id}>
+        <StockText kind="heading">{t("mobileBrews.bottling.closureNumber", { index: index + 1 })}</StockText>
+        {field(t("mobileBrews.bottling.closure"), row.name,
+          (name) => setClosures((rows) => rows.map((item) => item.id === row.id ? { ...item, name } : item)),
+          { issue: issueText(`${row.id}:name`) })}
+        {field(t("mobileBrews.bottling.closuresUsed"), row.quantity,
+          (quantity) => setClosures((rows) => rows.map((item) => item.id === row.id ? { ...item, quantity } : item)),
+          { inputMode: "numeric", issue: issueText(`${row.id}:quantity`) })}
+        <StockButton destructive label={t("mobileBrews.bottling.removeClosure")} onPress={() => setClosures((rows) => rows.filter((item) => item.id !== row.id))} />
+      </StockCard>)}
+      <StockButton label={t("mobileBrews.bottling.addClosure")} disabled={draft.closures.length >= 50}
+        onPress={() => { setReviewAttempt(0); setClosures((rows) => [...rows, { id: Crypto.randomUUID(), name: "", quantity: "" }]); }} />
+      {amount(t("mobileBrews.bottling.volumeOptional"), draft.volume, (volume) => setDraft((current) => ({ ...current, volume })), {
+        value: draft.unit, options: [{ id: "L", name: "L" }, { id: "gal", name: unitLabel("gal") }],
+        onChange: (unit) => setDraft((current) => ({ ...current, unit }))
+      }, { issue: issueText("volume"), hint: t("mobileBrews.bottling.volumeHint") })}
+      {field(t("mobileBrews.addEntry.noteLabel"), draft.note, (note) => setDraft((current) => ({ ...current, note })), { multiline: true })}
+      {message ? <StockText kind="error">{message}</StockText> : null}
+      <StockFormActions label={t(busy ? "equipment.saving" : "bottlingInventory.title")} onSave={() => void startReview(false)}
+        busy={busy} disabled={!online} onCancel={cancel} />
+      {entry ? <StockButton destructive label={t("bottlingInventory.removeTitle")} onPress={() => void startReview(true)} disabled={busy || !online} /> : null}
+    </StockForm>;
   }
 
   function renderReview(current: Review): ReactNode {
@@ -319,12 +368,12 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       <Text style={styles.body}>{t(removal ? "bottlingInventory.removeHelp" : premium ? "bottlingInventory.help" : "mobileBrews.bottling.untracked")}</Text>
       {current.payload ? <Text style={styles.label}>{n.format(current.payload.data.displayValue ?? 0)} {unitLabel(current.payload.data.displayUnit ?? "L")}</Text> : null}
       {attemptPending ? null : <>
-        {stockReview?.rows.map(({ line, options: stocks, selected }) => <View key={line.key} style={styles.card}>
+        {stockReview?.rows.map(({ line, options: stocks, selected }) => <StockCard key={line.key}>
           {options(`${line.name} · ${line.quantity.value}`, selected,
             [...stocks.map((stock) => ({ id: stock.id, name: `${stock.name} · ${n.format(stock.quantity.value)}` })),
               { id: null, name: t("brewInventory.untrackedChoice") }],
-            (id) => setStockChoices((current) => ({ ...current, [line.key]: id })))}
-        </View>)}
+            (id) => setStockChoices((current) => ({ ...current, [line.key]: id })), true)}
+        </StockCard>)}
         {balances.map(({ stock_id, quantity }) => <Text key={stock_id} style={styles.hint}>
           {stockReview?.stock.get(stock_id)?.name} · {t("inventory.balanceAfter", {
             value: n.format(quantity.value), unit: unitLabel(quantity.unit)
@@ -340,7 +389,7 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
           {source?.outputs.map((output, index) => <Text key={`${output.row_id}:${index}`} style={styles.hint}>
             {output.name} · {n.format(output.size_liters)} L · {output.quantity}
           </Text>)}
-          {!removal && rows.length ? toggle(t("bottlingInventory.track"), track, () => { setTrack(!track); setConfirmed(false); }) : null}
+          {!removal && rows.length ? <CalculatorSwitch label={t("bottlingInventory.track")} value={track} onValueChange={(next) => { setTrack(next); setConfirmed(false); }} /> : null}
           {track && !removal ? <>
             {meads.isError || organization.isError ? <Text accessibilityRole="alert" style={styles.error}>{t("inventory.loadError")}</Text> : null}
             <Text style={styles.hint}>{t("bottlingInventory.storageHelp")}</Text>
@@ -349,23 +398,23 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
             {rows.map((row) => {
               const assigned = splits.filter((split) => split.rowId === row.id);
               const remaining = row.quantity - assigned.reduce((sum, split) => sum + (Number(split.count) || 0), 0);
-              return <View key={row.id} style={styles.card}>
+              return <StockCard key={row.id}>
                 <Text style={styles.label}>{row.label === "Custom" ? `${n.format(row.sizeLiters)} L` : row.label} · {row.quantity}</Text>
                 {assigned.map((split) => <View key={split.id} style={styles.group}>
-                  {field(t("bottlingInventory.bottlesToTrack"), split.count, (count) => patchSplit(split.id, { count }), "numeric")}
-                  {options(t("bottlingInventory.entry"), split.target, targetOptions, (target) => patchSplit(split.id, { target }))}
+                  {field(t("bottlingInventory.bottlesToTrack"), split.count, (count) => patchSplit(split.id, { count }), { inputMode: "numeric" })}
+                  {options(t("bottlingInventory.entry"), split.target, targetOptions, (target) => patchSplit(split.id, { target }), true)}
                   {mode === "sync" ? <>
-                    {options(t("bottlingInventory.addedLocation"), split.location, locations, (location) => patchSplit(split.id, { location }))}
+                    {options(t("bottlingInventory.addedLocation"), split.location, locations, (location) => patchSplit(split.id, { location }), true)}
                     {split.location ? field(t("mobileBrews.bottling.position"), split.position, (position) => patchSplit(split.id, { position })) : null}
                   </> : null}
-                  <ActionButton label={t("bottlingInventory.removeSplit")} onPress={() => setSplits((current) => current.filter((item) => item.id !== split.id))} styles={styles} />
+                  <StockButton label={t("bottlingInventory.removeSplit")} onPress={() => setSplits((current) => current.filter((item) => item.id !== split.id))} />
                 </View>)}
                 <Text style={remaining < 0 ? styles.error : styles.hint}>{t(remaining < 0 ? "bottlingInventory.overAssigned" : "bottlingInventory.untrackedCount", { count: Math.abs(remaining) })}</Text>
-                <ActionButton label={t("bottlingInventory.split")} onPress={() => setSplits((current) => [...current, newSplit(row.id!, remaining > 0 ? String(remaining) : "")])} disabled={splits.length >= 100} styles={styles} />
-              </View>;
+                <StockButton label={t("bottlingInventory.split")} onPress={() => setSplits((current) => [...current, newSplit(row.id!, remaining > 0 ? String(remaining) : "")])} disabled={splits.length >= 100} />
+              </StockCard>;
             })}
           </> : null}
-          {preview.size > 0 && meads.data ? <View style={styles.card}>
+          {preview.size > 0 && meads.data ? <StockCard>
             <Text style={styles.label}>{t("bottlingInventory.balancePreview")}</Text>
             {[...preview.entries()].map(([key, item]) => {
               const mead = meads.data?.meads.find((row) => row.id === item.target);
@@ -380,13 +429,16 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
                 })}
               </Text>;
             })}
-          </View> : null}
-          {outputNeedsConfirmation ? toggle(t(mode === "reconcile" ? "bottlingInventory.confirmReconcile" : "bottlingInventory.confirmOlder"),
-            confirmed, () => setConfirmed(!confirmed)) : null}
+          </StockCard> : null}
+          {outputNeedsConfirmation ? <CalculatorSwitch
+            label={t(mode === "reconcile" ? "bottlingInventory.confirmReconcile" : "bottlingInventory.confirmOlder")}
+            value={confirmed} onValueChange={setConfirmed} /> : null}
         </> : null}
       </>}
-      <ActionButton label={t(removal ? "mobileBrews.bottling.confirmRemoval" : "bottlingInventory.save")} onPress={() => void saveReview()} disabled={attemptPending ? busy || !online : blocked} primary styles={styles} />
-      {attemptPending ? null : <ActionButton label={t("mobileBrews.addEntry.cancel")} onPress={() => { setReview(null); setMessage(""); }} disabled={busy} styles={styles} />}
+      {message ? <StockText kind="error">{message}</StockText> : null}
+      <StockFormActions label={t(busy ? "equipment.saving" : attemptPending ? "equipment.retry" : removal ? "mobileBrews.bottling.confirmRemoval" : "bottlingInventory.save")}
+        onSave={() => void saveReview()} busy={busy} disabled={attemptPending ? !online : blocked}
+        onCancel={attemptPending ? undefined : cancel} cancelLabel={t("mobileBrews.bottling.backToForm")} />
     </>;
   }
 
@@ -395,51 +447,22 @@ function BottlingForm({ brewId, name, entry, online }: { brewId: string; name: s
       <Text style={styles.heading}>{name}</Text>
       {!online ? <Text accessibilityRole="alert" style={styles.error}>{t("mobileBrews.bottling.offline")}</Text> : null}
       {online || review ? review ? renderReview(review) : renderDraft() : null}
-      {!review ? <ActionButton label={t("mobileBrews.addEntry.cancel")} onPress={() => router.back()} disabled={busy} styles={styles} /> : null}
-      {busy ? <ActivityIndicator accessibilityLabel={t("mobileBrews.addEntry.saving")} color={colors.accent} /> : null}
-      {message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{message}</Text> : null}
+      {!online && !review ? <StockButton label={t("mobileBrews.addEntry.cancel")} onPress={cancel} /> : null}
     </ScrollView>
   </KeyboardAwareScreen>;
 }
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
+    menu: { alignItems: "flex-start" },
     screen: { flex: 1, backgroundColor: colors.background },
     center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.lg },
     group: { gap: spacing.sm },
-    card: { borderColor: colors.border, borderWidth: 1, borderRadius: radii.lg, padding: spacing.md, gap: spacing.md },
-    options: { gap: spacing.sm },
     heading: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
     label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
     body: { color: colors.text, fontSize: typography.size.body },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    error: { color: colors.error, fontSize: typography.size.body },
-    input: { minHeight: 48, color: colors.text, backgroundColor: colors.surface, borderColor: colors.border,
-      borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.md, fontSize: typography.size.body },
-    button: { minHeight: 44, justifyContent: "center", borderColor: colors.border, borderWidth: 1,
-      borderRadius: radii.lg, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, backgroundColor: colors.surface },
-    // Chosen options fill like segmented controls elsewhere in the app.
-    selected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    selectedText: { color: colors.onAccent, fontWeight: typography.weight.bold },
-    action: { alignItems: "center", borderColor: colors.accent },
-    actionText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
-    destructiveText: { color: colors.error },
-    primary: { backgroundColor: colors.accent, borderColor: colors.accent, alignItems: "center" },
-    primaryText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.5 }
+    error: { color: colors.error, fontSize: typography.size.body }
   });
-}
-
-type ActionButtonStyles = Record<"button" | "disabled" | "primary" | "action", ViewStyle> &
-  Record<"primaryText" | "actionText" | "destructiveText", TextStyle>;
-
-/** A centered, bold button like the app's other actions. */
-function ActionButton({ label, onPress, disabled = false, primary = false, destructive = false, styles }: {
-  label: string; onPress: () => void; disabled?: boolean; primary?: boolean; destructive?: boolean; styles: ActionButtonStyles;
-}) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled }}
-    disabled={disabled} onPress={onPress} style={[styles.button, styles.action, primary && styles.primary, disabled && styles.disabled]}>
-    <Text style={primary ? styles.primaryText : [styles.actionText, destructive && styles.destructiveText]}>{label}</Text>
-  </Pressable>;
 }

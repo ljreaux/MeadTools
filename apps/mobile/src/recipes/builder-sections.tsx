@@ -7,6 +7,7 @@ import { isValidNumber, parseNumber } from "@meadtools/core/numeric";
 import { isValidLossPercentage } from "@meadtools/core/loss";
 
 import { CalculatorField, CalculatorSwitch, DecimalInput, Segmented } from "@/components/calculator-ui";
+import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { calculatorInputText, formatCalculatorResult, readCalculatorNumber } from "@/tools/calculator-input";
 
@@ -153,7 +154,7 @@ export function InitialDetailsSection() {
         <Text accessibilityRole="header" style={[styles.heading, { flex: 1 }]}>
           {t("initialDetails.title")}
         </Text>
-        <Text importantForAccessibility="no" style={styles.heading}>{open ? "▴" : "▾"}</Text>
+        <DisclosureIcon open={open} />
       </Pressable>
       {open ? (
         <>

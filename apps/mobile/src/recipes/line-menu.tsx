@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useContentWidth } from "@/layout/use-content-width";
@@ -91,13 +92,13 @@ export function MenuSheet({
             <View style={[styles.sheet, widthStyle, { paddingBottom: insets.bottom + spacing.sm }]}>
               <Text numberOfLines={1} style={styles.title}>{title}</Text>
               <ScrollView style={{ maxHeight: 420 }}>
-                {actions.map((action) => (
+                {actions.map((action, index) => (
                   <Pressable
                     // The check mark is drawn only; the selected state says it.
                     accessibilityLabel={action.label}
                     accessibilityRole="button"
                     accessibilityState={{ selected: action.selected }}
-                    key={action.label}
+                    key={`${index}-${action.label}`}
                     onPress={() => {
                       setOpen(false);
                       action.onPress();
@@ -122,7 +123,11 @@ export function MenuSheet({
  * The ⋮ button on a list line, opening its actions (move, remove), in place
  * of the web's drag handles and trash button.
  */
-export function LineMenuButton({ name, actions }: { name: string; actions: readonly LineMenuAction[] }) {
+export function LineMenuButton({ name, actions, disabled = false }: {
+  name: string;
+  actions: readonly LineMenuAction[];
+  disabled?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -130,9 +135,63 @@ export function LineMenuButton({ name, actions }: { name: string; actions: reado
     <MenuSheet
       accessibilityLabel={t("mobileRecipes.builder.lineMenu", { name })}
       actions={actions}
-      style={styles.button}
+      disabled={disabled}
+      style={[styles.button, disabled && styles.pressed]}
       title={name}
       trigger={<AppSymbol name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={colors.text} />}
+    />
+  );
+}
+
+/** A bordered button that opens a list, such as "Manage ▾" or a list's filter. */
+export function MenuButton({ title, label, actions, accessibilityLabel, disabled }: {
+  title: string;
+  label: string;
+  actions: readonly LineMenuAction[];
+  accessibilityLabel?: string;
+  disabled?: boolean;
+}) {
+  const { colors } = useThemeColors();
+  const styles = createStyles(colors);
+  return (
+    <MenuSheet
+      accessibilityLabel={accessibilityLabel ?? label}
+      actions={actions}
+      disabled={disabled}
+      style={[styles.unit, styles.menuButton, disabled && styles.pressed]}
+      title={title}
+      trigger={
+        <>
+          <Text style={[styles.unitText, styles.menuText]}>{label}</Text>
+          <DisclosureIcon size={18} />
+        </>
+      }
+    />
+  );
+}
+
+/** One choice from a longer list, such as a list's filter: the button shows the current one. */
+export function ChoiceMenu<T extends string>({ label, options, value, onChange, optionLabel, showLabel = false }: {
+  /** Names the choice for screen readers and titles the list. */
+  label: string;
+  options: readonly T[];
+  value: T;
+  onChange: (next: T) => void;
+  optionLabel: (option: T) => string;
+  /** Also shows the name on the button, when the choice alone is unclear. */
+  showLabel?: boolean;
+}) {
+  const shown = optionLabel(value);
+  return (
+    <MenuButton
+      accessibilityLabel={`${label}, ${shown}`}
+      actions={options.map((option) => ({
+        label: optionLabel(option),
+        selected: option === value,
+        onPress: () => onChange(option)
+      }))}
+      label={showLabel ? `${label}: ${shown}` : shown}
+      title={label}
     />
   );
 }
@@ -171,7 +230,7 @@ export function UnitPicker<T extends string>({
       trigger={
         <>
           <Text numberOfLines={1} style={styles.unitText}>{shown}</Text>
-          <Text importantForAccessibility="no" style={styles.unitChevron}>▾</Text>
+          <DisclosureIcon size={18} />
         </>
       }
     />
@@ -184,7 +243,10 @@ function createStyles(colors: Colors) {
     pressed: { opacity: 0.5 },
     backdrop: { backgroundColor: "rgba(0, 0, 0, 0.4)", flex: 1, justifyContent: "flex-end" },
     sheet: {
-      backgroundColor: colors.surfaceRaised,
+      // The raised surface is close to the text color in dark mode, so the sheet uses the cards' color with an edge.
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderTopWidth: 1,
       borderTopLeftRadius: radii.lg * 2,
       borderTopRightRadius: radii.lg * 2,
       paddingTop: spacing.md
@@ -212,7 +274,8 @@ function createStyles(colors: Colors) {
       minWidth: 64,
       paddingHorizontal: spacing.sm
     },
-    unitText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    unitChevron: { color: colors.textMuted, fontSize: typography.size.caption }
+    menuButton: { backgroundColor: colors.surface, maxWidth: "100%", paddingHorizontal: spacing.md },
+    menuText: { flexShrink: 1 },
+    unitText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold }
   });
 }

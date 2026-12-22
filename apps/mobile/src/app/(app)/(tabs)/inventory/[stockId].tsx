@@ -8,22 +8,33 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { StaleNotice } from "@/inventory/collection-ui";
+import { loadState } from "@/inventory/load-state";
 import { StockPriceHistory, useStockCostLabel } from "@/inventory/stock-costs";
 import type { StockAction, StockCommand } from "@/inventory/stock-draft";
 import { StockEditor } from "@/inventory/stock-editor";
-import { StockButton, StockCard, StockHistoryRow, StockText, useStockStyles } from "@/inventory/stock-ui";
+import {
+  StockButton, StockCard, StockFigure, StockHistoryRow, StockLinkGroup, StockLinkRow, StockText, useStockStyles
+} from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
 
-const adjustmentActions = ["receipt", "manual_use", "correction"] as const;
 const reloadCodes = new Set([
   "NOT_FOUND", "OPERATION_CONFLICT", "PREMIUM_REQUIRED",
   "RECONCILIATION_REQUIRED", "STALE_STOCK", "STOCK_ARCHIVED"
 ]);
 
+/**
+ * Keyed by item: a link or the list beside this screen can change the item in
+ * place, and an open form must not carry over to another item.
+ */
 export default function InventoryStockScreen() {
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
+  return <StockScreen key={stockId} stockId={stockId} />;
+}
+
+function StockScreen({ stockId }: { stockId: string }) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const styles = useStockStyles();
@@ -33,7 +44,7 @@ export default function InventoryStockScreen() {
   const overview = useStockOverview();
   const costLabel = useStockCostLabel();
   const adding = stockId === "new";
-  const allowed = overview.data?.can_manage === true && !overview.isError;
+  const allowed = overview.data?.can_manage === true && loadState(overview) !== "failed";
   const history = useQuery({
     queryKey: ["inventory-stock", session?.id, stockId],
     queryFn: () => api.getInventoryStock(stockId),
@@ -128,7 +139,11 @@ export default function InventoryStockScreen() {
   }
 
   const waiting = overview.isPending || (allowed && !adding && !history.isFetchedAfterMount);
-  const loadFailed = overview.isError || (allowed && !adding && history.isError);
+  const waitingForItem = busy || history.isFetching;
+  const loads = [loadState(overview), ...(allowed && !adding ? [loadState(history)] : [])];
+  const loadFailed = loads.includes("failed");
+  const retryLoad = () => void Promise.all([overview, ...(adding ? [] : [history])]
+    .filter(({ isError }) => isError).map(({ refetch }) => refetch()));
   return (
     <CalculatorScreen>
       <Stack.Screen options={{ title: adding ? t("inventory.add") : item?.name ?? t("inventory.title") }} />
@@ -137,7 +152,7 @@ export default function InventoryStockScreen() {
           <StockText kind="error">{t("inventory.loadError")}</StockText>
           <StockButton
             label={t("equipment.retry")}
-            onPress={() => void (overview.isError ? overview.refetch() : history.refetch())}
+            onPress={retryLoad}
           />
         </StockCard>
       ) : waiting ? (
@@ -153,6 +168,7 @@ export default function InventoryStockScreen() {
           action={action}
           review={history.data}
           currency={overview.data?.currency ?? null}
+          stock={overview.data?.stock ?? []}
           busy={busy}
           retryOnly={retryOnly}
           error={error}
@@ -161,11 +177,10 @@ export default function InventoryStockScreen() {
         />
       ) : item && history.data ? (
         <>
+          {loads.includes("stale") ? <StaleNotice retry={retryLoad} /> : null}
           <StockCard>
-            <StockText kind="heading">{t("inventory.actualQuantity")}</StockText>
-            <StockText>{number.format(item.quantity.value)} {units}</StockText>
-            <StockText kind="muted">{t(`inventory.categories.${item.category}`)}</StockText>
-            <StockText>{costLabel(item)}</StockText>
+            <StockFigure label={t("inventory.actualQuantity")} value={`${number.format(item.quantity.value)} ${units}`} />
+            <StockText kind="muted">{t(`inventory.categories.${item.category}`)} · {costLabel(item)}</StockText>
             {item.notes ? <StockText>{item.notes}</StockText> : null}
             {item.reconciliation_required ? <StockText kind="error">{t("inventory.needsReview")}</StockText> : null}
           </StockCard>
@@ -173,30 +188,32 @@ export default function InventoryStockScreen() {
           {retryOnly ? (
             <StockButton label={t("equipment.retry")} onPress={() => void save(null)} disabled={busy} primary />
           ) : (
-            <View style={styles.row}>
-              <StockButton grow label={t("inventory.actions.details")} onPress={() => openEditor("details")} disabled={busy || history.isFetching} />
+            <>
               {item.reconciliation_required ? (
-                <StockButton grow
-                  label={t("inventory.reconcile.title")}
-                  onPress={() => openEditor("reconcile")}
-                  disabled={busy || history.isFetching || !history.data.reconciliation}
-                  primary
-                />
-              ) : adjustmentActions.map((change) => (
-                <StockButton grow
-                  key={change}
-                  label={t(`inventory.actions.${change}`)}
-                  onPress={() => openEditor(change)}
-                  disabled={busy || history.isFetching}
-                />
-              ))}
-              <StockButton grow label={t("inventory.actions.set_unit_cost")} onPress={() => openEditor("set_unit_cost")}
-                disabled={busy || history.isFetching} />
-              <StockButton grow label={t("inventory.organization.organize")}
-                onPress={() => router.push({ pathname: "/inventory/organize/[targetId]", params: { targetId: item.id, kind: "stock", name: item.name } })}
-                disabled={busy} />
-              <StockButton grow label={t("mobileInventory.archive")} onPress={confirmArchive} disabled={busy || history.isFetching} destructive />
-            </View>
+                <StockButton label={t("inventory.reconcile.title")} onPress={() => openEditor("reconcile")}
+                  disabled={waitingForItem || !history.data.reconciliation} primary />
+              ) : (
+                <View style={styles.row}>
+                  <StockButton grow label={t("inventory.actions.manual_use")} onPress={() => openEditor("manual_use")}
+                    disabled={waitingForItem} primary />
+                  <StockButton grow label={t("inventory.actions.receipt")} onPress={() => openEditor("receipt")}
+                    disabled={waitingForItem} />
+                </View>
+              )}
+              <StockLinkGroup>
+                {item.reconciliation_required ? null : (
+                  <StockLinkRow first label={t("inventory.actions.correction")} onPress={() => openEditor("correction")}
+                    disabled={waitingForItem} />
+                )}
+                <StockLinkRow first={item.reconciliation_required} label={t("inventory.actions.details")}
+                  onPress={() => openEditor("details")} disabled={waitingForItem} />
+                <StockLinkRow label={t("inventory.actions.set_unit_cost")} onPress={() => openEditor("set_unit_cost")}
+                  disabled={waitingForItem} />
+                <StockLinkRow label={t("inventory.organization.organize")} disabled={busy}
+                  onPress={() => router.push({ pathname: "/inventory/organize/[targetId]", params: { targetId: item.id, kind: "stock", name: item.name } })} />
+                <StockLinkRow destructive label={t("mobileInventory.archive")} onPress={confirmArchive} disabled={waitingForItem} />
+              </StockLinkGroup>
+            </>
           )}
           <StockText kind="heading">{t("inventory.history")}</StockText>
           {history.data.adjustments.length === 0 ? <StockText>{t("inventory.noHistory")}</StockText> : null}

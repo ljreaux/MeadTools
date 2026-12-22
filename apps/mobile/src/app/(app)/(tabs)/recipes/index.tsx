@@ -227,7 +227,7 @@ const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountR
     >
       <View style={listStyles.rowText}>
         <Text numberOfLines={2} style={styles.heading}>{recipe.name.trim() || t("untitledRecipe")}</Text>
-        {metadata ? <Text numberOfLines={1} style={styles.caption}>{metadata}</Text> : null}
+        {metadata ? <Text numberOfLines={2} style={styles.caption}>{metadata}</Text> : null}
       </View>
       {/* Only the exception is badged, so a long list is not a column of "Public". */}
       {recipe.private ? (

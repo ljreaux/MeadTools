@@ -25,6 +25,7 @@ import {
   vesselGroups
 } from "@meadtools/inventory-domain";
 
+import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -401,7 +402,7 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
             style={({ pressed }) => [styles.row, styles.toggle, pressed && styles.dim]}
           >
             <Text style={[styles.label, styles.grow]}>{t("brewInventory.vesselHistory")}</Text>
-            <Text importantForAccessibility="no" style={styles.muted}>{historyOpen ? "▴" : "▾"}</Text>
+            <DisclosureIcon open={historyOpen} />
           </Pressable>
           {historyOpen ? (
             <View style={styles.gap}>

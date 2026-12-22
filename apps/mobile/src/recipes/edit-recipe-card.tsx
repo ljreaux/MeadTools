@@ -46,6 +46,7 @@ export function EditRecipeCard({
       <RecipeDetailsFields
         details={target.details}
         disabled={saving}
+        problem={problem}
         nameLabel={t("changesForm.subtitle")}
         onChange={(patch) => {
           clearProblem();

@@ -6,7 +6,7 @@ A recipe tells you what the ingredients would cost at today’s prices. A brew c
 
 1. Open [Inventory](https://meadtools.com/account/inventory) and choose **Consumables**. Managing prices requires Premium.
 2. Choose **Add stock** for a new item or **Add more** for a purchase of an existing item. Choose your currency and enter the quantity and unit.
-3. For a 3 kg jar that cost $24, enter `24` under **Total paid** and `3 kg` under **For**. That works out to $8 per kg. If the jar is your only stock, using 500 g costs $4.
+3. For a 3 kg jar that cost $24, enter `24` under **Total paid** (**Price** in the app) and `3 kg` under **For**. That works out to $8 per kg. If the jar is your only stock, using 500 g costs $4.
 
 Adding more at a different price changes the weighted average. If you leave a purchase unpriced, the average can become unknown. **Set unit cost** sets a price for everything currently on hand.
 

@@ -16,6 +16,18 @@ export function useStockCostLabel() {
   };
 }
 
+/** The cost in a stock list row, rounded: "USD 0.18 per US fl oz". The item's page has the exact average. */
+export function useShortStockCost() {
+  const { t } = useTranslation();
+  const { shortUnitCost } = useCostFormat();
+  return ({ cost, quantity }: InventoryStockItem) => {
+    if (cost.unit_cost === null || !cost.currency) return null;
+    const amount = shortUnitCost(cost.unit_cost, cost.currency);
+    return quantity.unit === "units" ? t("inventoryCosts.unitCostEach", { cost: amount }) :
+      t("inventoryCosts.unitCost", { cost: amount, unit: t(`inventory.units.${quantity.unit}`) });
+  };
+}
+
 export function StockPriceHistory({ history }: { history: InventoryStockHistoryResponse }) {
   const { t, i18n } = useTranslation();
   const { money, number } = useCostFormat();

@@ -10,7 +10,8 @@ import { finishedMeadTotals } from "@meadtools/inventory-domain";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { CollectionGate, useBottleLabel } from "@/inventory/collection-ui";
+import { CollectionGate, StaleNotice, useBottleLabel } from "@/inventory/collection-ui";
+import { loadState } from "@/inventory/load-state";
 import { StockButton, StockCard, StockInput, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useFinishedMeads } from "@/inventory/use-collections";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
@@ -48,7 +49,7 @@ export function MeadList() {
   const { t, i18n } = useTranslation();
   const { open: openItem } = useSplitLayout();
   const { colors } = useThemeColors();
-  const { data, isError, isPending, refetch } = useFinishedMeads();
+  const { data, error, isPending, refetch } = useFinishedMeads();
   // Only a pull shows the spinner; the refetch on focus stays in the background.
   const [pulling, setPulling] = useState(false);
   const pullToRefresh = () => {
@@ -69,10 +70,11 @@ export function MeadList() {
   );
   const renderItem = useCallback(({ item }: { item: Mead }) => <MeadRow mead={item} onPress={open} />, [open]);
 
-  if (isError || isPending || data?.can_manage !== true) {
+  const loaded = loadState({ data, error });
+  if (loaded === "failed" || isPending || data?.can_manage !== true) {
     return (
       <CalculatorScreen>
-        <CollectionGate error={isError} pending={isPending} allowed={data?.can_manage === true} retry={() => void refetch()}>
+        <CollectionGate error={loaded === "failed"} pending={isPending} allowed={data?.can_manage === true} retry={() => void refetch()}>
           {null}
         </CollectionGate>
       </CalculatorScreen>
@@ -97,6 +99,7 @@ export function MeadList() {
         windowSize={9}
         ListHeaderComponent={
           <View style={listStyles.header}>
+            {loaded === "stale" ? <StaleNotice retry={() => void refetch()} /> : null}
             <StockButton label={t("inventory.meads.add")} onPress={() => open("new")} primary />
             {meads?.length ? (
               <StockInput accessibilityLabel={t("inventory.meads.search")} placeholder={t("inventory.meads.search")}

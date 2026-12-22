@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { YeastResponse } from "@meadtools/api-contract";
@@ -10,6 +10,7 @@ import { useCatalog } from "@/catalogs/use-catalog";
 import { Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { ChoiceMenu, MenuButton } from "@/recipes/line-menu";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
@@ -59,17 +60,7 @@ export default function YeastTableScreen() {
     NITROGEN_KEYS[value] ? t(`n2Requirement.${NITROGEN_KEYS[value]}`) : value;
   const unit = t(`units.${scale}`);
 
-  const chip = (key: string, label: string, selected: boolean, onPress: () => void) => (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      key={key}
-      onPress={onPress}
-      style={[styles.chip, selected && styles.chipSelected]}
-    >
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
-    </Pressable>
-  );
+  const sortLabel = (key: YeastSortKey) => t(`YeastTable:tableHeadings.${key}`);
 
   const header = (
     <View style={styles.header}>
@@ -85,32 +76,31 @@ export default function YeastTableScreen() {
         style={styles.search}
         value={query}
       />
-      <ScrollView
-        accessibilityLabel={t("YeastTable:brandPlaceholder")}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={styles.chips}
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        {BRANDS.map((option) => chip(option.label, t(option.label), brand === option.value, () => setBrand(option.value)))}
-      </ScrollView>
-      <ScrollView
-        accessibilityLabel={t("mobileTools.yeasts.sortBy")}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={styles.chips}
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        {SORT_KEYS.map((key) => {
-          const selected = sort.key === key;
-          const arrow = selected ? (sort.descending ? " ↓" : " ↑") : "";
-          return chip(key, `${t(`YeastTable:tableHeadings.${key}`)}${arrow}`, selected, () =>
-            setSort((current) => ({ key, descending: current.key === key ? !current.descending : false }))
-          );
-        })}
-      </ScrollView>
+      <View style={styles.menus}>
+        <ChoiceMenu
+          label={t("YeastTable:tableHeadings.brand")}
+          options={BRANDS.map((option) => option.label)}
+          value={BRANDS.find((option) => option.value === brand)!.label}
+          onChange={(next) => setBrand(BRANDS.find((option) => option.label === next)!.value)}
+          optionLabel={(option) => t(option)}
+        />
+        <MenuButton
+          title={t("mobileTools.yeasts.sortBy")}
+          accessibilityLabel={`${t("mobileTools.yeasts.sortBy")}, ${sortLabel(sort.key)}`}
+          label={`${sortLabel(sort.key)} ${sort.descending ? "↓" : "↑"}`}
+          actions={[
+            ...SORT_KEYS.map((key) => ({
+              label: sortLabel(key),
+              selected: sort.key === key,
+              onPress: () => setSort({ key, descending: false })
+            })),
+            {
+              label: t("mobileTools.yeasts.reverseOrder"),
+              onPress: () => setSort((current) => ({ ...current, descending: !current.descending }))
+            }
+          ]}
+        />
+      </View>
       <Segmented label={t("YeastTable:units.title")} onChange={setScale} optionLabel={(option) => t(`units.${option}`)} options={SCALES} value={scale} />
       {catalog.data ? (
         <Text accessibilityLiveRegion="polite" style={styles.count}>
@@ -186,19 +176,7 @@ function createStyles(colors: typeof colorThemes.light) {
       minHeight: 48,
       paddingHorizontal: spacing.lg
     },
-    chips: { gap: spacing.sm },
-    chip: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.round,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    chipText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
-    chipTextSelected: { color: colors.onAccent },
+    menus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     count: { color: colors.textMuted, fontSize: typography.size.caption },
     empty: { color: colors.textMuted, fontSize: typography.size.body, paddingVertical: spacing.xl, textAlign: "center" },
     row: {

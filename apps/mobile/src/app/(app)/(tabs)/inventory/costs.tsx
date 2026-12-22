@@ -7,7 +7,10 @@ import { useTranslation } from "react-i18next";
 import type { UpdateInventoryCostExclusionsRequestBody } from "@meadtools/api-contract";
 
 import { CalculatorField, CalculatorScreen } from "@/components/calculator-ui";
-import { CollectionGate, CollectionSave } from "@/inventory/collection-ui";
+import { DisclosureIcon } from "@/components/disclosure-icon";
+import { Pressable } from "@/components/pressable";
+import { CollectionGate, CollectionSave, StaleNotice } from "@/inventory/collection-ui";
+import { loadState } from "@/inventory/load-state";
 import { CurrencyPicker } from "@/inventory/price-fields";
 import { StockButton, StockCard, StockInput, StockLinkRow, StockText, useStockStyles } from "@/inventory/stock-ui";
 import { useCostExclusions } from "@/inventory/use-cost-exclusions";
@@ -25,7 +28,7 @@ export default function InventoryCostsScreen() {
   const router = useRouter();
   const styles = useStockStyles();
   const overview = useStockOverview();
-  const allowed = overview.data?.can_manage === true && !overview.isError;
+  const allowed = overview.data?.can_manage === true && loadState(overview) !== "failed";
   const exclusions = useCostExclusions(allowed);
   const change = useInventoryChange("costs");
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -54,7 +57,8 @@ export default function InventoryCostsScreen() {
   return (
     <CalculatorScreen>
       <Stack.Screen options={{ title: t("mobileInventory.costs") }} />
-      <CollectionGate error={overview.isError} pending={overview.isPending} allowed={allowed} retry={() => void overview.refetch()}>
+      <CollectionGate error={loadState(overview) === "failed"} pending={overview.isPending} allowed={allowed} retry={() => void overview.refetch()}>
+        {loadState(overview) === "stale" ? <StaleNotice retry={() => void overview.refetch()} /> : null}
         <StockCard>
           <StockText kind="heading">{t("inventoryCosts.currency")}</StockText>
           <StockText>{current ? t("inventoryCosts.currencyCurrent", { currency: current }) : t("inventoryCosts.currencyUnset")}</StockText>
@@ -98,7 +102,11 @@ export default function InventoryCostsScreen() {
           {!editingCurrency && !change.retryOnly && change.error ? <StockText kind="error">{change.error}</StockText> : null}
         </StockCard>
         <StockCard>
-          <StockButton label={t("mobileInventory.recipeEstimates")} onPress={() => setShowRecipes(!showRecipes)} />
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: showRecipes }} onPress={() => setShowRecipes(!showRecipes)}
+            style={({ pressed }) => [styles.listTop, pressed && styles.dim]}>
+            <View style={styles.rowName}><StockText kind="heading">{t("mobileInventory.recipeEstimates")}</StockText></View>
+            <DisclosureIcon open={showRecipes} />
+          </Pressable>
           {showRecipes ? (
             <>
               {recipes.isPending ? <ActivityIndicator /> : recipes.isError ? <StockButton label={t("equipment.retry")} onPress={() => void recipes.refetch()} /> : (

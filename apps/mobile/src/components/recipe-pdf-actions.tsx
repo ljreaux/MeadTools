@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
 import { useNavigation } from "expo-router";
 import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { radii, spacing } from "@meadtools/design-tokens";
+import { spacing } from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
 import { useRecipeStyles } from "@/components/recipe-view";
 import { useApiClient } from "@/providers/app-providers";
+import { MenuButton } from "@/recipes/line-menu";
 
 type PdfAction = "view" | "share" | "print";
 const labels = {
@@ -42,7 +43,6 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
   const { colors, styles } = useRecipeStyles();
   const api = useApiClient();
   const navigation = useNavigation();
-  const busy = useRef(false);
   const [running, setRunning] = useState<PdfAction | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState<PdfPreview | null>(null);
@@ -54,8 +54,7 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
   if (Platform.OS !== "ios" && Platform.OS !== "android") return null;
 
   async function run(action: PdfAction) {
-    if (busy.current) return;
-    busy.current = true;
+    if (running) return;
     setRunning(action);
     setMessage(null);
     let directory: Directory | undefined;
@@ -107,7 +106,6 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
       }
     } finally {
       if (!retainFile) removePdf(directory);
-      busy.current = false;
       setRunning(null);
     }
   }
@@ -115,31 +113,16 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
   return (
     <View style={pdfStyles.container}>
       <View style={pdfStyles.actions}>
-        {(["view", "share", "print"] as const).map((action) => (
-          <Pressable
-            key={action}
-            // Without a label, Android keeps "busy" as the description after the action finishes.
-            accessibilityLabel={t(labels[action])}
-            accessibilityRole="button"
-            accessibilityState={{ busy: running === action, disabled: running !== null }}
-            disabled={running !== null}
-            onPress={() => void run(action)}
-            style={({ pressed }) => [
-              pdfStyles.button,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-              pressed && styles.pressed
-            ]}
-          >
-            {running === action ? <ActivityIndicator color={colors.accent} /> : null}
-            <Text
-              adjustsFontSizeToFit
-              numberOfLines={1}
-              style={[styles.heading, { color: running ? colors.textMuted : colors.accent }]}
-            >
-              {t(labels[action])}
-            </Text>
-          </Pressable>
-        ))}
+        <MenuButton
+          title={t("PDF.title")}
+          label={running ? t("PDF.generating") : t("mobileRecipes.pdfMenu")}
+          disabled={running !== null}
+          actions={(["view", "share", "print"] as const).map((action) => ({
+            label: t(labels[action]),
+            onPress: () => void run(action)
+          }))}
+        />
+        {running ? <ActivityIndicator color={colors.accent} /> : null}
       </View>
       {message ? <Text accessibilityRole="alert" style={styles.body}>{t(message)}</Text> : null}
       {preview ? (
@@ -175,19 +158,7 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
 
 const pdfStyles = StyleSheet.create({
   container: { gap: spacing.sm },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  button: {
-    alignItems: "center",
-    borderRadius: radii.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    flexGrow: 1,
-    gap: spacing.xs,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    width: "30%"
-  },
+  actions: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   viewer: { flex: 1 },
   toolbar: {
     flexDirection: "row",

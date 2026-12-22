@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -149,7 +149,6 @@ function PublicRecipeDetails({ recipe }: { recipe: RecipeSource }) {
         </Text>
         <RatingMugs average={recipe.averageRating ?? 0} count={recipe.ratings.length} size={20} />
       </View>
-      <RateRecipe recipe={recipe} />
       {recipe.cover_image_id ? (
         <RecipeCover
           key={`${recipe.id}:${recipe.cover_image_id}`}
@@ -162,6 +161,7 @@ function PublicRecipeDetails({ recipe }: { recipe: RecipeSource }) {
         storedData={recipe.dataV2}
         recipeId={recipe.id}
         view={{ kind: "public", name: recipe.name, author }}
+        rating={<RateRecipe recipe={recipe} />}
       />
     </>
   );
@@ -174,11 +174,14 @@ type RecipeContentsView =
 function RecipeContents({
   storedData,
   recipeId,
-  view
+  view,
+  rating
 }: {
   storedData: unknown;
   recipeId: number;
   view: RecipeContentsView;
+  /** The rating form for another brewer's recipe, shown after the recipe itself. */
+  rating?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { styles } = useRecipeStyles();
@@ -187,14 +190,20 @@ function RecipeContents({
   const parsed = recipeDataV2Schema.safeParse(storedData);
   if (!parsed.success) {
     return (
-      <Text style={styles.body}>
-        {t(storedData === null ? "legacyRecipeMessage" : "mobileRecipes.detailError")}
-      </Text>
+      <>
+        <Text style={styles.body}>
+          {t(storedData === null ? "legacyRecipeMessage" : "mobileRecipes.detailError")}
+        </Text>
+        {rating}
+      </>
     );
   }
 
   const data = parsed.data;
   const derived = calculateRecipeDerivedState(data);
+
+  const createBrew = (recipeName: string) =>
+    router.push({ pathname: "/new-brew", params: { recipeId: String(recipeId), recipeName } });
 
   async function openInBuilder() {
     setOpening(true);
@@ -219,6 +228,7 @@ function RecipeContents({
       {view.kind === "owned" ? (
         <>
           <BuilderButton disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void openInBuilder()} primary />
+          <BuilderButton label={t("brews.create.action")} onPress={() => createBrew(view.details.name)} />
           <RecipePdfActions recipeId={recipeId} />
         </>
       ) : (
@@ -226,9 +236,7 @@ function RecipeContents({
           <BuilderButton disabled={opening} label={t("saveCopy")} onPress={() => void openInBuilder()} primary />
           <BuilderButton
             label={t("brews.create.action")}
-            onPress={() =>
-              router.push({ pathname: "/new-brew", params: { recipeId: String(recipeId), recipeName: view.name } })
-            }
+            onPress={() => createBrew(view.name)}
           />
         </>
       )}
@@ -247,6 +255,7 @@ function RecipeContents({
       {view.kind === "public" || !view.details.private ? (
         <>
           <PublicRecipeBrews recipeId={recipeId} />
+          {rating}
           <RecipeComments recipeId={recipeId} />
         </>
       ) : null}

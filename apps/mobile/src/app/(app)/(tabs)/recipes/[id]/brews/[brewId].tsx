@@ -13,7 +13,7 @@ import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { isConnectionError } from "@/api/errors";
 import { BrewCharts } from "@/brews/brew-charts";
-import { BrewTabs, type BrewTab } from "@/brews/brew-detail-ui";
+import { BrewTabs, PUBLIC_BREW_TABS, type PublicBrewTab } from "@/brews/brew-detail-ui";
 import { BrewCover, BrewPhotos } from "@/brews/brew-photos";
 import { BrewTimelineSummary, timelineStyles } from "@/brews/brew-timeline-summary";
 import { TimeSeriesChart } from "@/charts/time-series-chart";
@@ -56,7 +56,7 @@ export default function PublicBrewScreen() {
     // A private or removed brew stays unavailable; say so at once.
     retry: (count, error) => !(error instanceof MeadToolsApiError && error.status === 404) && count < 1
   });
-  const [tab, setTab] = useState<BrewTab>("timeline");
+  const [tab, setTab] = useState<PublicBrewTab>("timeline");
   const brew = query.data ?? null;
   const timeline = useMemo(() => (brew ? projectBrewTimeline(brew) : []), [brew]);
 
@@ -121,12 +121,12 @@ export default function PublicBrewScreen() {
         <View style={screenStyles.header}>
           <PublicBrewHeader brew={brew} recipeId={recipeId!} />
           <BrewCover brewId={brew.id} publicView />
-          <BrewTabs value={tab} onChange={setTab} />
+          <BrewTabs tabs={PUBLIC_BREW_TABS} value={tab} onChange={setTab} />
         </View>
       }
       ListEmptyComponent={
         tab === "timeline" ? (
-          <View style={styles.card}><Text style={styles.muted}>{t("mobileBrews.timeline.empty")}</Text></View>
+          <View style={styles.card}><Text style={styles.muted}>{t("mobileBrews.timeline.emptyPublic")}</Text></View>
         ) : null
       }
       ListFooterComponent={tabContent}
@@ -259,6 +259,7 @@ function WirelessReadings({ logs }: { logs: PublicBrewDetailResponse["logs"] }) 
       unit: metric === "gravity" ? "SG" : metric === "temperature" ? `°${tempUnit}` : metric === "abv" ? "%" : "",
       color: palette[index],
       digits: metric === "gravity" ? 4 : 2,
+      minDigits: metric === "gravity" ? 3 : 0,
       initiallyVisible: metric === "gravity" || metric === "temperature",
       note: metric === "abv" ? t("mobileHydrometers.abvHint") : undefined
     })).filter((item) => item.samples.length > 0);

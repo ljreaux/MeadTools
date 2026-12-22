@@ -5,20 +5,28 @@ import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { finishedMeadTotals } from "@meadtools/inventory-domain";
+
 import { CalculatorScreen } from "@/components/calculator-ui";
-import { CollectionGate, CollectionSave, useBottleLabel } from "@/inventory/collection-ui";
+import { CollectionGate, CollectionSave, StaleNotice, useBottleLabel } from "@/inventory/collection-ui";
+import { loadState } from "@/inventory/load-state";
 import { MeadEditor, type MeadAction, type MeadChange } from "@/inventory/mead-editor";
-import { StockButton, StockCard, StockHistoryRow, StockText, useStockStyles } from "@/inventory/stock-ui";
+import {
+  StockButton, StockCard, StockFigure, StockHistoryRow, StockLinkGroup, StockLinkRow, StockText, useStockStyles
+} from "@/inventory/stock-ui";
 import { useFinishedMeads } from "@/inventory/use-collections";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
 
-const amountActions = ["receipt", "manual_use", "correction"] as const;
-
+/** Keyed by mead, so an open form never carries over to another mead. */
 export default function FinishedMeadScreen() {
-  const { t, i18n } = useTranslation();
   const { meadId } = useLocalSearchParams<{ meadId: string }>();
+  return <MeadScreen key={meadId} meadId={meadId} />;
+}
+
+function MeadScreen({ meadId }: { meadId: string }) {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const styles = useStockStyles();
   const label = useBottleLabel();
@@ -26,7 +34,7 @@ export default function FinishedMeadScreen() {
   const { session } = useSession();
   const adding = meadId === "new";
   const overview = useFinishedMeads();
-  const allowed = overview.data?.can_manage === true && !overview.isError;
+  const allowed = overview.data?.can_manage === true && loadState(overview) !== "failed";
   const history = useQuery({
     queryKey: ["finished-mead", session?.id, meadId],
     queryFn: () => api.getFinishedMead(meadId),
@@ -36,8 +44,13 @@ export default function FinishedMeadScreen() {
   const [action, setAction] = useState<MeadAction | null>(adding ? "add" : null);
   const change = useInventoryChange("meads");
   const mead = history.data?.mead;
+  const waiting = history.isFetching || change.busy;
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   const delta = numberFormat(i18n.language, { signDisplay: "exceptZero" });
+
+  const loads = [loadState(overview), ...(allowed && !adding ? [loadState(history)] : [])];
+  const retryLoad = () => void Promise.all([overview, ...(adding ? [] : [history])]
+    .filter(({ isError }) => isError).map(({ refetch }) => refetch()));
 
   function open(next: MeadAction) {
     change.clear();
@@ -69,16 +82,18 @@ export default function FinishedMeadScreen() {
   return (
     <CalculatorScreen>
       <Stack.Screen options={{ title: adding ? t("inventory.meads.add") : mead?.name ?? t("inventory.meads.title") }} />
-      <CollectionGate error={overview.isError || (allowed && !adding && history.isError)}
+      <CollectionGate error={loads.includes("failed")}
         pending={overview.isPending || (allowed && !adding && !history.isFetchedAfterMount)} allowed={allowed}
-        retry={() => void (overview.isError ? overview.refetch() : history.refetch())}>
+        retry={retryLoad}>
         {action ? (
           <MeadEditor key={action} action={action} mead={mead} busy={change.busy} retryOnly={change.retryOnly} error={change.error}
             onSave={save} onCancel={() => { change.clear(); if (adding) router.back(); else setAction(null); }} />
         ) : mead && history.data ? (
           <>
+            {loads.includes("stale") ? <StaleNotice retry={retryLoad} /> : null}
             <StockCard>
-              <StockText kind="heading">{t("inventory.meads.onHand")}</StockText>
+              <StockFigure label={t("inventory.meads.onHand")}
+                value={t("inventory.meads.bottleCount", { count: finishedMeadTotals(mead.bottles).bottles })} />
               {mead.bottles.map((bottle) => (
                 <StockText key={bottle.id}>{label(bottle)} · {t("inventory.meads.remaining", { count: bottle.quantity })}</StockText>
               ))}
@@ -88,16 +103,18 @@ export default function FinishedMeadScreen() {
               <>
                 {change.error ? <StockText kind="error">{change.error}</StockText> : null}
                 <View style={styles.row}>
-                  <StockButton grow label={t("inventory.meads.actions.details")} onPress={() => open("details")} disabled={history.isFetching || change.busy} />
-                  {amountActions.map((next) => (
-                    <StockButton grow key={next} label={t(`inventory.meads.actions.${next}`)} onPress={() => open(next)}
-                      disabled={history.isFetching || change.busy || (next !== "receipt" && !mead.bottles.length)} />
-                  ))}
-                  <StockButton grow label={t("inventory.organization.organize")}
-                    onPress={() => router.push({ pathname: "/inventory/organize/[targetId]", params: { targetId: mead.id, kind: "mead", name: mead.name } })}
-                    disabled={change.busy} />
-                  <StockButton grow label={t("inventory.meads.archive")} onPress={() => archive()} disabled={history.isFetching || change.busy} destructive />
+                  <StockButton grow label={t("inventory.meads.actions.manual_use")} onPress={() => open("manual_use")}
+                    disabled={waiting || !mead.bottles.length} primary />
+                  <StockButton grow label={t("inventory.meads.actions.receipt")} onPress={() => open("receipt")} disabled={waiting} />
                 </View>
+                <StockLinkGroup>
+                  <StockLinkRow first label={t("inventory.meads.actions.correction")} onPress={() => open("correction")}
+                    disabled={waiting || !mead.bottles.length} />
+                  <StockLinkRow label={t("inventory.meads.actions.details")} onPress={() => open("details")} disabled={waiting} />
+                  <StockLinkRow label={t("inventory.organization.organize")} disabled={change.busy}
+                    onPress={() => router.push({ pathname: "/inventory/organize/[targetId]", params: { targetId: mead.id, kind: "mead", name: mead.name } })} />
+                  <StockLinkRow destructive label={t("inventory.meads.archive")} onPress={() => archive()} disabled={waiting} />
+                </StockLinkGroup>
               </>
             )}
             <StockText kind="heading">{t("inventory.history")}</StockText>

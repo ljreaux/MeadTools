@@ -273,7 +273,8 @@ export function Chips<T extends string>({
   value,
   onChange,
   optionLabel,
-  compact = false
+  compact = false,
+  wrap = false
 }: {
   label: string;
   options: readonly T[];
@@ -282,8 +283,33 @@ export function Chips<T extends string>({
   optionLabel: (option: T) => string;
   /** Shorter chips, matching a compact segmented control. */
   compact?: boolean;
+  /** Chips continue on the next line, so a short list never hides a choice off screen. */
+  wrap?: boolean;
 }) {
   const { styles } = useStyles();
+  const chips = options.map((option) => {
+    const selected = option === value;
+    return (
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityState={{ checked: selected }}
+        key={option}
+        onPress={() => onChange(option)}
+        style={[styles.chip, compact && styles.chipCompact, selected && styles.segmentSelected]}
+      >
+        <Text style={[styles.segmentText, compact && styles.segmentTextCompact, selected && styles.segmentTextSelected]}>
+          {optionLabel(option)}
+        </Text>
+      </Pressable>
+    );
+  });
+  if (wrap) {
+    return (
+      <View accessibilityLabel={label} accessibilityRole="radiogroup" style={[styles.chips, styles.chipsWrap]}>
+        {chips}
+      </View>
+    );
+  }
   return (
     <ScrollView
       accessibilityLabel={label}
@@ -293,22 +319,7 @@ export function Chips<T extends string>({
       keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}
     >
-      {options.map((option) => {
-        const selected = option === value;
-        return (
-          <Pressable
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            key={option}
-            onPress={() => onChange(option)}
-            style={[styles.chip, compact && styles.chipCompact, selected && styles.segmentSelected]}
-          >
-            <Text style={[styles.segmentText, compact && styles.segmentTextCompact, selected && styles.segmentTextSelected]}>
-              {optionLabel(option)}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {chips}
     </ScrollView>
   );
 }
@@ -389,12 +400,14 @@ function createStyles(colors: Colors) {
     switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
     switchRowStacked: { alignItems: "flex-start", flexDirection: "column", gap: spacing.sm },
     chips: { gap: spacing.sm, paddingVertical: spacing.xs },
+    chipsWrap: { flexDirection: "row", flexWrap: "wrap" },
     chip: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
       borderRadius: radii.round,
       borderWidth: 1,
       justifyContent: "center",
+      maxWidth: "100%",
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },

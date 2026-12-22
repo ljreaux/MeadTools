@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { CalculatorField } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
@@ -94,33 +95,33 @@ export default function SignInScreen() {
             style={styles.mark}
           />
           <Text accessibilityRole="header" selectable style={styles.heading}>
-            {t("accountPage.login")}
+            {t("mobileGuest.signIn")}
           </Text>
-          <TextInput
-            accessibilityLabel={t("accountPage.email")}
-            autoCapitalize="none"
-            autoComplete="email"
-            inputMode="email"
-            onChangeText={setEmail}
-            placeholder={t("accountPage.email")}
-            placeholderTextColor={colors.placeholder}
-            style={styles.input}
-            textContentType="emailAddress"
-            value={email}
-          />
-          <TextInput
-            accessibilityLabel={t("accountPage.password")}
-            autoCapitalize="none"
-            autoComplete="current-password"
-            onChangeText={setPassword}
-            onSubmitEditing={handleSignIn}
-            placeholder={t("accountPage.password")}
-            placeholderTextColor={colors.placeholder}
-            secureTextEntry
-            style={styles.input}
-            textContentType="password"
-            value={password}
-          />
+          <CalculatorField label={t("accountPage.email")}>
+            <TextInput
+              accessibilityLabel={t("accountPage.email")}
+              autoCapitalize="none"
+              autoComplete="email"
+              inputMode="email"
+              onChangeText={setEmail}
+              style={styles.input}
+              textContentType="emailAddress"
+              value={email}
+            />
+          </CalculatorField>
+          <CalculatorField label={t("accountPage.password")}>
+            <TextInput
+              accessibilityLabel={t("accountPage.password")}
+              autoCapitalize="none"
+              autoComplete="current-password"
+              onChangeText={setPassword}
+              onSubmitEditing={handleSignIn}
+              secureTextEntry
+              style={styles.input}
+              textContentType="password"
+              value={password}
+            />
+          </CalculatorField>
           {signInMutation.isError ? (
             <Text accessibilityRole="alert" selectable style={styles.error}>
               {errorMessage}
@@ -139,7 +140,7 @@ export default function SignInScreen() {
             {signInMutation.isPending ? (
               <ActivityIndicator color={colors.onAccent} />
             ) : (
-              <Text style={styles.buttonText}>{t("accountPage.login")}</Text>
+              <Text style={styles.buttonText}>{t("mobileGuest.signIn")}</Text>
             )}
           </Pressable>
           {/* Sign in with Apple is iOS only; Google needs its client ids. */}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { nutrientCatalog, stabilizerCatalog, type CatalogReference } from "@meadtools/inventory-domain";
@@ -7,9 +8,11 @@ import { nutrientCatalog, stabilizerCatalog, type CatalogReference } from "@mead
 import { useCatalog } from "@/catalogs/use-catalog";
 import { CalculatorField } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
+import { catalogLabelKey } from "@/tools/calculator-input";
 
 import type { StockCategory } from "./stock-draft";
-import { StockButton, StockInput, StockText } from "./stock-ui";
+import { ingredientStockCategory, type StockChoice } from "./stock-fields";
+import { StockButton, StockInput, StockText, useStockStyles } from "./stock-ui";
 
 type Choice = CatalogReference & { name: string };
 type SelectionProps = {
@@ -56,16 +59,18 @@ function CatalogPicker({ value, onChange, disabled, choices, failed }: Selection
   const label = t("inventory.catalogLink");
   const current = value && choices.find((choice) => choice.catalog === value.catalog && choice.id === value.id);
 
+  if (value) {
+    return (
+      <CalculatorField label={label}>
+        <CatalogLink name={current?.name} disabled={disabled} onRemove={() => onChange(null)} />
+      </CalculatorField>
+    );
+  }
   return (
-    <CalculatorField label={label} hint={t("inventory.catalogHelp")}>
-      {value && (
-        <>
-          <StockText>{current?.name ?? t("mobileInventory.catalogLinked")}</StockText>
-          <StockButton label={t("inventory.catalogNone")} disabled={disabled} onPress={() => onChange(null)} />
-        </>
-      )}
+    <CalculatorField label={label} hint={t(failed ? "inventory.catalogLoadError" : "inventory.catalogHelp")}>
       <StockInput
         accessibilityLabel={label}
+        autoCorrect={false}
         editable={!disabled}
         onChangeText={setSearch}
         placeholder={t("mobileInventory.catalogSearch")}
@@ -83,7 +88,43 @@ function CatalogPicker({ value, onChange, disabled, choices, failed }: Selection
             }}
           />
         ))}
-      {failed ? <StockText kind="muted">{t("inventory.catalogLoadError")}</StockText> : null}
     </CalculatorField>
   );
+}
+
+/** The catalog item stock is linked to, with a way to remove the link. */
+export function CatalogLink({ name, disabled, onRemove }: { name: string | undefined; disabled: boolean; onRemove: () => void }) {
+  const { t } = useTranslation();
+  const styles = useStockStyles();
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowName}>
+        <StockText kind="muted">
+          {name ? t("mobileInventory.linkedTo", { name }) : t("mobileInventory.catalogLinked")}
+        </StockText>
+      </View>
+      <StockButton label={t("mobileInventory.removeLink")} disabled={disabled} onPress={onRemove} />
+    </View>
+  );
+}
+
+/** Every catalog item a new stock item can be named after. */
+export function useStockChoices(): { choices: StockChoice[]; failed: boolean } {
+  const { t } = useTranslation();
+  const ingredients = useCatalog("ingredients");
+  const yeasts = useCatalog("yeasts");
+  const additives = useCatalog("additives");
+  const choices = useMemo<StockChoice[]>(() => {
+    const choice = (catalog: CatalogReference["catalog"], id: string, name: string, category: StockChoice["category"]) =>
+      ({ id: `${catalog}:${id}`, name, category, reference: { catalog, id } });
+    return [
+      ...(ingredients.data?.data ?? []).map((item) => choice("ingredient", String(item.id),
+        t(catalogLabelKey(item.name), { defaultValue: item.name }), ingredientStockCategory(item.name, item.category))),
+      ...(yeasts.data?.data ?? []).map((item) => choice("yeast", String(item.id), `${item.brand} ${item.name}`, "yeast")),
+      ...(additives.data?.data ?? []).map((item) => choice("additive", String(item.id), item.name, "additive")),
+      ...nutrientCatalog.map((item) => choice("nutrient", item.id, item.name, "additive")),
+      ...stabilizerCatalog.map((item) => choice("additive", item.id, item.name, "additive"))
+    ];
+  }, [additives.data, ingredients.data, yeasts.data, t]);
+  return { choices, failed: ingredients.isError && yeasts.isError && additives.isError };
 }

@@ -28,8 +28,9 @@ import {
 } from "@meadtools/brew-domain/brew-list";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
-import { Chips, Segmented } from "@/components/calculator-ui";
+import { Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
+import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -39,6 +40,7 @@ import { brewListSyncState, outboxRecordsByBrew } from "@/outbox/list-sync-state
 import { effectiveStage } from "@/outbox/stage-change";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
+import { ChoiceMenu } from "@/recipes/line-menu";
 
 const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
 const STAGES = [
@@ -248,8 +250,8 @@ export function BrewList() {
   function renderFilters() {
     return (
       <View style={styles.filters}>
-        <Text style={styles.filterLabel}>{t("brews.stage")}</Text>
-        <Chips<BrewListStageFilter>
+        <View style={styles.filterMenus}>
+        <ChoiceMenu<BrewListStageFilter>
           label={t("brews.stage")}
           onChange={setStage}
           optionLabel={(option) =>
@@ -258,8 +260,7 @@ export function BrewList() {
           options={[ALL, ...STAGES]}
           value={stage}
         />
-        <Text style={styles.filterLabel}>{t("brews.filters.recipe.label")}</Text>
-        <Chips<string>
+        <ChoiceMenu<string>
           label={t("brews.filters.recipe.label")}
           onChange={setRecipe}
           optionLabel={(option) =>
@@ -272,14 +273,15 @@ export function BrewList() {
           options={[ALL, NO_RECIPE, ...recipeOptions.map((option) => String(option.id))]}
           value={recipe}
         />
-        <Text style={styles.filterLabel}>{t("mobileBrews.list.sort")}</Text>
-        <Chips<SortOption>
+        <ChoiceMenu<SortOption>
           label={t("mobileBrews.list.sort")}
+          showLabel
           onChange={setSort}
           optionLabel={(option) => t(`mobileBrews.list.sorts.${option}`)}
           options={SORT_OPTIONS}
           value={sort}
         />
+        </View>
         {activeFilterCount > 0 ? (
           <Pressable
             accessibilityRole="button"
@@ -323,14 +325,14 @@ export function BrewList() {
           accessibilityRole="button"
           accessibilityState={{ expanded: filtersOpen }}
           onPress={() => setFiltersOpen((open) => !open)}
-          style={styles.textButton}
+          style={[styles.textButton, styles.filterToggle]}
         >
           <Text style={styles.textButtonLabel}>
             {activeFilterCount > 0
               ? t("mobileBrews.list.filtersCount", { count: activeFilterCount })
               : t("brews.filters.label")}
-            {filtersOpen ? " ▴" : " ▾"}
           </Text>
+          <DisclosureIcon open={filtersOpen} />
         </Pressable>
         {filtersOpen ? renderFilters() : null}
       </View>
@@ -554,11 +556,8 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingHorizontal: spacing.lg
     },
     filters: { gap: spacing.sm },
-    filterLabel: {
-      color: colors.textMuted,
-      fontSize: typography.size.caption,
-      fontWeight: typography.weight.bold
-    },
+    filterMenus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    filterToggle: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
     textButton: {
       alignSelf: "flex-start",
       justifyContent: "center",

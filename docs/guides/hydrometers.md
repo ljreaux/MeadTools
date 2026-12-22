@@ -4,7 +4,7 @@ A floating hydrometer such as an iSpindel, Tilt or RAPT Pill sends a gravity rea
 
 ## Connect the device once
 
-Open [Hydrometer setup](https://meadtools.com/account/hydrometer/setup) while signed in, or on mobile go to **Tools → Hydrometers**. Choose your device and connection method and follow the steps on that screen. You set this up once per device, not once per batch.
+Open [Hydrometer setup](https://meadtools.com/account/hydrometer/setup) while signed in, or on mobile go to **Tools → Hydrometers → Hydrometer setup**. Choose your device and connection method and follow the steps on that screen. You set this up once per device, not once per batch.
 
 - **iSpindel:** enter the MeadTools address and your token in the iSpindel’s configuration page, then add your calibration formula.
 - **Tilt:** set up logging in the Tilt app with the address MeadTools gives you.
@@ -21,6 +21,8 @@ Sanitize the hydrometer and drop it into the fermenter after you take your own s
 Starting the other way around, from a device that’s already floating in a new batch? Open it in **Devices** and choose **Start Brew**. This creates a new brew and links it, but the brew has no recipe until you link one.
 
 ## Use the curve
+
+In the app, open a hydrometer and tap **Hydrometer readings**. Pick **24 hours**, **7 days**, **30 days** or **All** above the chart, or **Custom** to choose the dates yourself.
 
 - **Nutrient timing:** the curve tells you when gravity has dropped to the 1/3 sugar break without waiting for a manual reading. Log the last addition when it gets there.
 - **A stall:** if the line flattens well above your estimated FG, check temperature and nutrients before the yeast settle out.

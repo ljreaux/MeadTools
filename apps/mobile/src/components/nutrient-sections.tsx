@@ -211,6 +211,7 @@ export function YeastFields({ calc }: Props) {
           <CalculatorField label={t("yeastBrand")}>
             <Chips
               label={t("yeastBrand")}
+              wrap
               onChange={(brand) => dispatch({ type: "setYeastBrand", brand, yeasts })}
               optionLabel={(brand) => brand}
               options={brands}
@@ -257,6 +258,7 @@ export function YeastFields({ calc }: Props) {
       <CalculatorField label={t("n2Requirement.label")}>
         <Chips
           label={t("n2Requirement.label")}
+          wrap
           onChange={(value) => dispatch({ type: "setNitrogenRequirement", value })}
           optionLabel={(option) => t(`n2Requirement.${NITROGEN_KEYS[option]}`)}
           options={NITROGEN}
@@ -288,6 +290,7 @@ export function NutrientSelectionFields({ calc }: Props) {
             <CalculatorField hint={t("other.nutrientPresetHelp")} label={t("mobileTools.nutrients.presets")}>
               <Chips
                 label={t("mobileTools.nutrients.presets")}
+                wrap
                 onChange={(name) => {
                   const preset = presetCatalog.data!.data.find((item) => item.name === name);
                   if (preset) dispatch({ type: "selectOtherNutrientPreset", preset });
@@ -395,6 +398,7 @@ export function GoFermFields({ calc }: Props) {
       <CalculatorField label={t("goFermType")}>
         <Chips
           label={t("goFermType")}
+          wrap
           onChange={(value) => dispatch({ type: "setGoFermType", value })}
           optionLabel={(option) => t(GO_FERM_KEYS[option])}
           options={GO_FERM}

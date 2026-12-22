@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { syncNutrientAutoFields, type NutrientAction } from "@meadtools/core/nutrients";
 
-import { CalculatorSection } from "@/components/calculator-ui";
+import { CalculatorNote, CalculatorSection } from "@/components/calculator-ui";
 import {
   BatchFields,
   GoFermFields,
@@ -54,6 +54,7 @@ export function useNutrientAutoSync() {
 export function NutrientsSection({ showResults = true }: { showResults?: boolean }) {
   const { t } = useTranslation();
   const calc = useRecipeNutrients();
+  const ready = useNutrientsReady();
   const [showSettings, setShowSettings] = useState(false);
 
   return (
@@ -73,20 +74,27 @@ export function NutrientsSection({ showResults = true }: { showResults?: boolean
       {showSettings ? <NutrientSettingsFields calc={calc} /> : null}
       <CalculatorSection title={t("gfDetails")} />
       <GoFermFields calc={calc} />
-      {showResults ? <NutrientResults calc={calc} /> : null}
+      {showResults ? ready ? <NutrientResults calc={calc} /> : (
+        <>
+          <CalculatorSection title={t("nuteResults.label")} />
+          <CalculatorNote>{t("mobileRecipes.builder.resultsEmpty")}</CalculatorNote>
+        </>
+      ) : null}
     </>
   );
 }
 
-/**
- * Target and remaining YAN, nutrient amounts and Go-Ferm, for the results
- * column. Like the recipe results, they wait for a volume and fermentable
- * sugar; until then the nutrient step's own inputs are all there is.
- */
+/** Like the recipe results, nutrient amounts wait for a volume and fermentable sugar. */
+function useNutrientsReady() {
+  const { derived } = useRecipeBuilder().view;
+  return derived.totalVolume > 0 && derived.ogPrimary > 1;
+}
+
+/** Target and remaining YAN, nutrient amounts and Go-Ferm, for the results column. */
 export function NutrientResultsSection() {
-  const { view } = useRecipeBuilder();
+  const ready = useNutrientsReady();
   const calc = useRecipeNutrients();
-  if (view.derived.totalVolume <= 0 || view.derived.ogPrimary <= 1) return null;
+  if (!ready) return null;
   return <NutrientResults calc={calc} />;
 }
 

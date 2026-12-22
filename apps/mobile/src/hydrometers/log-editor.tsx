@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Modal, Text, View } from "react-native";
+import { Modal, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
   HydrometerLogResponse,
   UpdateHydrometerLogRequestBody
 } from "@meadtools/api-contract";
 import { convertReadingTemperature } from "@meadtools/brew-domain/hydrometer";
-import { spacing } from "@meadtools/design-tokens";
+import { typography } from "@meadtools/design-tokens";
 import {
   CalculatorField,
   CalculatorScreen,
@@ -14,7 +14,7 @@ import {
   Segmented
 } from "@/components/calculator-ui";
 import { DateTimeField } from "@/components/date-time-field";
-import { Pressable } from "@/components/pressable";
+import { StockFormActions } from "@/inventory/stock-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { logDraft, logNumberFields, parseLogDraft } from "./log-draft";
 
@@ -45,7 +45,7 @@ export function HydrometerLogEditor({
       }}
     >
       <CalculatorScreen>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 24 }}>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontSize: typography.size.title, fontWeight: typography.weight.bold }}>
           {t("mobileHydrometers.editLog")}
         </Text>
         <DateTimeField
@@ -81,32 +81,15 @@ export function HydrometerLogEditor({
             {t("mobileHydrometers.saveError")}
           </Text>
         ) : null}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: busy || !parsed }}
-            disabled={busy || !parsed}
-            style={{
-              padding: spacing.md,
-              minHeight: 44,
-              backgroundColor: colors.accent,
-              opacity: busy || !parsed ? 0.5 : 1
-            }}
-            onPress={() => {
-              if (parsed) onSave(parsed);
-            }}
-          >
-            <Text style={{ color: colors.onAccent }}>{t(busy ? "saving" : "save")}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            style={{ padding: spacing.md, minHeight: 44 }}
-            onPress={onClose}
-          >
-            <Text style={{ color: colors.text }}>{t("cancel")}</Text>
-          </Pressable>
-        </View>
+        <StockFormActions
+          label={t(busy ? "saving" : "save")}
+          busy={busy}
+          disabled={!parsed}
+          onCancel={onClose}
+          onSave={() => {
+            if (parsed) onSave(parsed);
+          }}
+        />
       </CalculatorScreen>
     </Modal>
   );

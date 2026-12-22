@@ -17,6 +17,8 @@ export type TimeSeries = {
   color: string;
   samples: readonly ChartSample[];
   digits?: number;
+  /** Always shown decimals, such as 3 for a gravity. */
+  minDigits?: number;
   initiallyVisible?: boolean;
   note?: string;
 };
@@ -46,11 +48,11 @@ export function TimeSeriesChart({
   const geometry = useMemo(() => overlayChartGeometry(visible, width, 210), [visible, width]);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
   // Adding 0 turns -0 into 0, so a value that rounds to zero never shows as "-0".
-  const formatNumber = (value: number, digits: number) =>
-    numberFormat(i18n.language, { maximumFractionDigits: digits }).format(
+  const formatNumber = (value: number, { digits = 2, minDigits = 0 }: TimeSeries) =>
+    numberFormat(i18n.language, { minimumFractionDigits: minDigits, maximumFractionDigits: digits }).format(
       Number(value.toFixed(digits)) + 0
     );
-  const format = (value: number, item: TimeSeries) => `${formatNumber(value, item.digits ?? 2)} ${item.unit}`.trim();
+  const format = (value: number, item: TimeSeries) => `${formatNumber(value, item)} ${item.unit}`.trim();
   const configs = new Map(series.map((item) => [item.key, item]));
   const currentTime =
     geometry && selectedTime !== null && geometry.times.includes(selectedTime)
@@ -136,7 +138,7 @@ export function TimeSeriesChart({
                 }
               ]}
             >
-              {formatNumber(value, config.digits ?? 2)}
+              {formatNumber(value, config)}
             </Text>
           ))}
         </View>

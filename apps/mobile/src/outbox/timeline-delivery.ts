@@ -189,3 +189,8 @@ export function mergeTimelineWithOutbox(
     .sort((a, b) => time(b.row.item.datetime) - time(a.row.item.datetime) || a.index - b.index)
     .map(({ row }) => row);
 }
+
+/** Entries that could not be sent yet: offline, signed out or rejected. */
+export function unsentCount(rows: readonly TimelineRow[]): number {
+  return rows.filter((row) => row.kind === "local" && (row.delivery.tone === "warning" || row.delivery.tone === "error")).length;
+}

@@ -20,7 +20,11 @@ export function CatalogNameField<T extends { id: string | number; name: string }
   placeholder,
   customHint,
   onChangeName,
-  onSelect
+  onSelect,
+  hint,
+  warning,
+  editable = true,
+  maxLength
 }: {
   label: string;
   name: string;
@@ -30,6 +34,12 @@ export function CatalogNameField<T extends { id: string | number; name: string }
   customHint: string;
   onChangeName: (name: string) => void;
   onSelect: (item: T) => void;
+  /** Help under the field while nothing is being searched. */
+  hint?: string;
+  /** What is wrong with the name, such as a missing one. */
+  warning?: string | null;
+  editable?: boolean;
+  maxLength?: number;
 }) {
   const { t, i18n } = useTranslation();
   const [searching, setSearching] = useState(false);
@@ -45,10 +55,13 @@ export function CatalogNameField<T extends { id: string | number; name: string }
     : [];
 
   return (
-    <CalculatorField label={label}>
+    <CalculatorField label={label} hint={searching && query ? undefined : hint} warning={warning}>
       <BuilderInput
         accessibilityLabel={label}
         autoCorrect={false}
+        editable={editable}
+        invalid={Boolean(warning)}
+        maxLength={maxLength}
         onBlur={() => setSearching(false)}
         onChangeText={(text) => {
           setSearching(true);

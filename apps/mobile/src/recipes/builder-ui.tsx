@@ -1,11 +1,13 @@
 import type { SymbolViewProps } from "expo-symbols";
 import { AppSymbol } from "@/components/app-symbol";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { DisclosureIcon } from "@/components/disclosure-icon";
+import { useFormField } from "@/components/form-fields";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
@@ -81,7 +83,7 @@ export function BuilderAmountRow({ field, unit }: { field: ReactNode; unit: Reac
   return (
     <View style={[styles.amountRow, stacked && styles.amountRowStacked]}>
       <View style={!stacked && styles.amountField}>{field}</View>
-      <View style={stacked && styles.amountUnitStacked}>{unit}</View>
+      <View style={stacked ? styles.amountUnitStacked : styles.amountUnit}>{unit}</View>
     </View>
   );
 }
@@ -130,12 +132,14 @@ export function BuilderButton({
 }
 
 /** A plain text field, such as an ingredient name or a note. */
-export function BuilderInput(props: TextInputProps) {
+export function BuilderInput({ invalid = false, ref, ...props }: TextInputProps & { invalid?: boolean; ref?: Ref<TextInput> }) {
   const { colors, styles } = useBuilderStyles();
+  const input = useFormField(invalid, ref);
   return (
     <TextInput
+      ref={input}
       placeholderTextColor={colors.placeholder}
-      style={[styles.input, props.multiline && styles.inputMultiline]}
+      style={[styles.input, props.multiline && styles.inputMultiline, invalid && styles.cardError]}
       {...props}
     />
   );
@@ -224,7 +228,7 @@ export function BuilderInfo({ children }: { children: ReactNode }) {
       >
         <AppSymbol name={{ ios: "info.circle", android: "info" }} size={16} tintColor={colors.textMuted} />
         <Text style={styles.muted}>{t("mobileRecipes.builder.moreInfo")}</Text>
-        <Text importantForAccessibility="no" style={styles.muted}>{open ? "▴" : "▾"}</Text>
+        <DisclosureIcon open={open} size={18} />
       </Pressable>
       {open ? <View style={styles.infoBody}>{children}</View> : null}
     </View>
@@ -297,7 +301,7 @@ export function BuilderLine({
               {amounts}
             </>
           )}
-          <Text importantForAccessibility="no" style={styles.lineChevron}>{expanded ? "▴" : "▾"}</Text>
+          <DisclosureIcon open={expanded} />
         </Pressable>
         {menu}
       </View>
@@ -348,6 +352,8 @@ function createStyles(colors: Colors) {
     amountRow: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
     amountRowStacked: { flexDirection: "column" },
     amountField: { flex: 1 },
+    // A row, so the unit button is as tall as the field.
+    amountUnit: { flexDirection: "row" },
     amountUnitStacked: { alignSelf: "flex-start" },
     button: {
       alignItems: "center",

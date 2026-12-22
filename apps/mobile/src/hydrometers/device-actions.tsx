@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
-import { Link, useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { HydrometerDeviceResponse } from "@meadtools/api-contract";
 import { linkHydrometerWithUnassignedLogs } from "@meadtools/brew-domain/hydrometer-lifecycle";
 import { spacing } from "@meadtools/design-tokens";
 import { useApiClient } from "@/providers/app-providers";
+import { StockLinkGroup, StockLinkRow } from "@/inventory/stock-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
   HydrometerActionButton,
@@ -19,6 +20,7 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
+  const router = useRouter();
   const action = useHydrometerAction();
   const { brews } = useHydrometerCollections();
   const [sheet, setSheet] = useState<"start" | "link" | null>(null);
@@ -72,39 +74,43 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
       ) : null}
       {device.brew_id ? (
         <>
-          <Link
-            href={{
-              pathname: "/tools/hydrometers/brews/[brewId]",
-              params: { brewId: device.brew_id }
-            }}
-            style={{ color: colors.accent, paddingVertical: spacing.md }}
-          >
-            {t("mobileHydrometers.lifecycle.manageBrew")}
-          </Link>
-          <HydrometerActionButton
-            label={t("mobileHydrometers.lifecycle.unlink")}
-            disabled={disabled}
-            onPress={() =>
-              Alert.alert(
-                t("mobileHydrometers.lifecycle.unlink"),
-                t("mobileHydrometers.lifecycle.unlinkConfirm"),
-                [
-                  { text: t("cancel"), style: "cancel" },
-                  {
-                    text: t("mobileHydrometers.lifecycle.unlink"),
-                    onPress: () => {
-                      void (async () => {
-                        const result = await action.run(() =>
-                          api.unlinkHydrometerDevice(device.brew_id!, device.id)
-                        );
-                        if (result) setNotice("unlinked");
-                      })();
+          <StockLinkGroup>
+            <StockLinkRow
+              first
+              label={t("mobileHydrometers.lifecycle.manageBrew")}
+              onPress={() =>
+                router.push({
+                  pathname: "/tools/hydrometers/brews/[brewId]",
+                  params: { brewId: device.brew_id! }
+                })
+              }
+            />
+            <StockLinkRow
+              action
+              label={t("mobileHydrometers.lifecycle.unlink")}
+              disabled={disabled}
+              onPress={() =>
+                Alert.alert(
+                  t("mobileHydrometers.lifecycle.unlink"),
+                  t("mobileHydrometers.lifecycle.unlinkConfirm"),
+                  [
+                    { text: t("cancel"), style: "cancel" },
+                    {
+                      text: t("mobileHydrometers.lifecycle.unlink"),
+                      onPress: () => {
+                        void (async () => {
+                          const result = await action.run(() =>
+                            api.unlinkHydrometerDevice(device.brew_id!, device.id)
+                          );
+                          if (result) setNotice("unlinked");
+                        })();
+                      }
                     }
-                  }
-                ]
-              )
-            }
-          />
+                  ]
+                )
+              }
+            />
+          </StockLinkGroup>
           {notice === "importFailed" ? (
             <HydrometerActionButton
               label={t("mobileHydrometers.lifecycle.importLogs")}
@@ -123,6 +129,7 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
       ) : (
         <View style={styles.actions}>
           <HydrometerActionButton
+            grow
             label={t("mobileHydrometers.lifecycle.start")}
             disabled={disabled}
             onPress={() => {
@@ -131,6 +138,7 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
             }}
           />
           <HydrometerActionButton
+            grow
             label={t("mobileHydrometers.lifecycle.linkBrew")}
             disabled={disabled}
             onPress={() => {
