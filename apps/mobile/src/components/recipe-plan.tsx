@@ -100,7 +100,7 @@ function StabilizerPlan({
         <RecipeRow
           first
           label={t(`PDF.${settings.type}`)}
-          detail={`${t("accountPage.or")} ${quantity(campden)} ${t("campden")}`}
+          detail={`${t("accountPage.or")} ${formatCalculatorResult(i18n.language, campden, 1)} ${t("campden")}`}
           value={`${quantity(sulfite)} ${t("units.g")}`}
         />
         <RecipeRow label={t("PDF.ksorb")} value={`${quantity(sorbate)} ${t("units.g")}`} />

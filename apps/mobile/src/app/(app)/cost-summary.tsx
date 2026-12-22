@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Alert } from "react-native";
+import { ActivityIndicator, Alert, Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { UpdateBrewCostRequestBody, UpdateInventoryCostExclusionsRequestBody } from "@meadtools/api-contract";
 
 import { Button } from "@/components/button";
 import { CalculatorScreen, Segmented } from "@/components/calculator-ui";
+import { HeaderButton } from "@/components/header-button";
 import { CollectionGate, CollectionSave } from "@/inventory/collection-ui";
 import { CostSummaryView } from "@/inventory/cost-summary-view";
 import { StockCard, StockText } from "@/inventory/stock-ui";
@@ -68,7 +69,16 @@ export default function CostSummaryScreen() {
 
   return (
     <CalculatorScreen>
-      <Stack.Screen options={{ title, headerBackButtonDisplayMode: "minimal" }} />
+      <Stack.Screen
+        options={{
+          title,
+          headerBackButtonDisplayMode: "minimal",
+          // Android's sheet has its own Back.
+          headerRight: Platform.OS === "ios"
+            ? () => <HeaderButton label={t("mobileAccount.done")} onPress={() => router.back()} />
+            : undefined
+        }}
+      />
       {name ? <StockText kind="heading">{name}</StockText> : null}
       {query.isError || (!brewId && !validRecipe) ? (
         <StockCard>

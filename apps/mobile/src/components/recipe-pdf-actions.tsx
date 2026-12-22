@@ -112,8 +112,8 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
 
   return (
     <View style={pdfStyles.container}>
-      <View style={pdfStyles.actions}>
         <MenuButton
+          wide
           title={t("PDF.title")}
           label={running ? t("PDF.generating") : t("mobileRecipes.pdfMenu")}
           disabled={running !== null}
@@ -123,7 +123,6 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
           }))}
         />
         {running ? <ActivityIndicator color={colors.accent} /> : null}
-      </View>
       {message ? <Text accessibilityRole="alert" style={styles.body}>{t(message)}</Text> : null}
       {preview ? (
         <Modal animationType="slide" onRequestClose={() => setPreview(null)}>
@@ -158,7 +157,6 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
 
 const pdfStyles = StyleSheet.create({
   container: { gap: spacing.sm },
-  actions: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   viewer: { flex: 1 },
   toolbar: {
     flexDirection: "row",

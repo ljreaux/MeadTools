@@ -9,6 +9,7 @@ import {
   Text,
   View
 } from "react-native";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { HydrometerLogResponse } from "@meadtools/api-contract";
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -106,6 +107,14 @@ export function HydrometerReadingsScreen({
         : [...(query.data ?? [])].sort((a, b) => Date.parse(b.datetime) - Date.parse(a.datetime)),
     [query.data, query.isError]
   );
+  // A brew's readings can be empty because nothing sends any.
+  const devices = useQuery({
+    queryKey: ["hydrometerDevices", session?.id],
+    queryFn: () => api.listHydrometerDevices(),
+    enabled: Boolean(session && brewId) && query.isSuccess && logs.length === 0
+  });
+  const unlinked = Boolean(brewId) && query.isSuccess && logs.length === 0 && devices.isSuccess &&
+    !devices.data.some((device) => device.brew_id === brewId);
   const points = useMemo(() => buildWirelessHydrometerChartData(logs, tempUnit), [logs, tempUnit]);
   const chartSeries = useMemo(
     () =>
@@ -186,6 +195,11 @@ export function HydrometerReadingsScreen({
       ]
     );
   }
+  /** Closes this sheet first, or the brew's hydrometer page would open behind it. */
+  function linkHydrometer() {
+    router.back();
+    router.push({ pathname: "/tools/hydrometers/brews/[brewId]", params: { brewId: brewId! } });
+  }
   if (!deviceId && !brewId) {
     return (
       <View style={[styles.content, widthStyle, { backgroundColor: colors.background }]}>
@@ -251,6 +265,11 @@ export function HydrometerReadingsScreen({
             label={t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
             onPress={() => void (expired ? signOut({ expired: true }) : query.refetch())}
           />
+        </>
+      ) : unlinked ? (
+        <>
+          <Text style={{ color: colors.text }}>{t("mobileHydrometers.lifecycle.noLinkedDevices")}</Text>
+          <Button label={t("mobileHydrometers.lifecycle.linkDevice")} onPress={linkHydrometer} primary />
         </>
       ) : (
         <>

@@ -33,7 +33,7 @@ export default function SulfiteScreen() {
           },
           {
             label: t("mobileTools.result.campden"),
-            value: result ? formatCalculatorResult(locale, result.campdenTablets, 2) : null
+            value: result ? formatCalculatorResult(locale, Math.round(result.campdenTablets * 10) / 10, 1) : null
           }
         ]}
       />

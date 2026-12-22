@@ -33,6 +33,7 @@ import {
   readCalculatorNumber,
   readCalculatorNumbers
 } from "@/tools/calculator-input";
+import { ChoiceMenu } from "@/recipes/line-menu";
 import { useUnitSwitch } from "@/tools/use-unit-switch";
 
 const TEMPERATURE_SCALES = ["F", "C"] as const;
@@ -126,7 +127,7 @@ export default function PrimingSugarScreen() {
         />
       </CalculatorField>
       <CalculatorField label={t("mobileTools.inputs.bottleSize")}>
-        <Segmented label={t("mobileTools.inputs.bottleSize")} onChange={setBottle} optionLabel={(option) => option} options={BOTTLES} value={bottle} />
+        <ChoiceMenu label={t("mobileTools.inputs.bottleSize")} onChange={setBottle} optionLabel={(option) => option} options={BOTTLES} value={bottle} />
       </CalculatorField>
 
       {ingredients.isPending ? (

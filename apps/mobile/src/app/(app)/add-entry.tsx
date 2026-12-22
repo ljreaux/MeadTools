@@ -51,7 +51,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockLinkGroup, StockLinkRow } from "@/inventory/stock-ui";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
-import { UnitPicker } from "@/recipes/line-menu";
+import { ChoiceMenu, MenuButton, UnitPicker } from "@/recipes/line-menu";
 import {
   ADDITION_UNITS,
   buildAdditionInput,
@@ -743,6 +743,7 @@ export default function AddEntryScreen() {
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
                         onValueChange={setApplyCorrection}
+                        style={{ alignSelf: "center" }}
                         value={applyCorrection}
                       />
                     </Pressable>
@@ -796,7 +797,9 @@ export default function AddEntryScreen() {
           const row = selectedPlan;
           return (
             <>
-              <Text style={styles.label}>{plannedLabel(row)}</Text>
+              <Text style={styles.label}>
+                {row.kind === "YEAST" && yeastManual && row.name ? t("brews.primary.logDifferentYeast") : plannedLabel(row)}
+              </Text>
               {row.kind === "YEAST" ? renderYeastFields() : null}
               {row.source === "recipe_go_ferm" ? (
                 <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: skipGoFerm }}
@@ -894,15 +897,26 @@ export default function AddEntryScreen() {
           .sort((a, b) => Number(b.brand === yeastBrand) - Number(a.brand === yeastBrand) || a.name.localeCompare(b.name))
           .slice(0, 6)
       : [];
+    const brandLabel = (brand: string) => t(`${brand.toLowerCase()}.label`, { defaultValue: brand });
+    const brandYeasts = yeastOptions.filter((yeast) => yeast.brand === yeastBrand).sort((a, b) => a.name.localeCompare(b.name));
+    const pickYeast = (yeast: NutrientYeastOption) => {
+      setYeastBrand(yeast.brand);
+      setYeastStrain(yeast.name);
+      setYeastId(yeast.id);
+      setNitrogen(normalizeNitrogenRequirement(yeast.nitrogen_requirement));
+    };
     return (
       <>
         {plan?.plannedYeast && !yeastManual ? (
           <Button label={t("brews.primary.logDifferentYeast")} onPress={() => startYeastPitch(true)} plain />
         ) : null}
-        {field(t("yeastBrand"), chips(t("yeastBrand"), brands, yeastBrand, (next) => {
-          setYeastBrand(next);
-          setYeastId(null);
-        }, (brand) => t(`${brand.toLowerCase()}.label`, { defaultValue: brand })))}
+        {field(t("yeastBrand"), (
+          <ChoiceMenu label={t("yeastBrand")} options={brands} value={yeastBrand} optionLabel={brandLabel}
+            onChange={(next) => {
+              setYeastBrand(next);
+              setYeastId(null);
+            }} />
+        ))}
         {field(t("yeastStrain"), (
           <View style={styles.stockList}>
             <TextField
@@ -920,16 +934,15 @@ export default function AddEntryScreen() {
               invalid={Boolean(errors.name)}
               value={yeastStrain}
             />
+            {brandYeasts.length && !matches.length ? (
+              <MenuButton label={t("mobileTools.nutrients.browseStrains")} title={t("yeastStrain")}
+                actions={brandYeasts.map((yeast) => ({ label: yeast.name, selected: yeast.id === yeastId, onPress: () => pickYeast(yeast) }))} />
+            ) : null}
             {matches.map((yeast) => (
               <Pressable
                 accessibilityRole="button"
                 key={yeast.id}
-                onPress={() => {
-                  setYeastBrand(yeast.brand);
-                  setYeastStrain(yeast.name);
-                  setYeastId(yeast.id);
-                  setNitrogen(normalizeNitrogenRequirement(yeast.nitrogen_requirement));
-                }}
+                onPress={() => pickYeast(yeast)}
                 style={styles.stockRow}
               >
                 <View style={styles.grow}>

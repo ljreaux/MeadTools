@@ -20,6 +20,10 @@ import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useContentWidth } from "@/layout/use-content-width";
 
+/** Past this many, iOS's action sheet fills the screen, so the app's own sheet opens instead. */
+const ACTION_SHEET_MAX = 10;
+const ITEM_HEIGHT = 52;
+
 type Colors = typeof colorThemes.light;
 
 export type LineMenuAction = {
@@ -31,8 +35,8 @@ export type LineMenuAction = {
 };
 
 /**
- * A button that opens a short list of choices: a native action sheet on iOS
- * and a bottom sheet on Android. `trigger` draws the button's contents.
+ * A button that opens a list of choices: a native action sheet for a short list
+ * on iOS, and a bottom sheet for a long one and on Android. `trigger` draws the button's contents.
  */
 export function MenuSheet({
   title,
@@ -57,7 +61,7 @@ export function MenuSheet({
   const [open, setOpen] = useState(false);
 
   const show = () => {
-    if (process.env.EXPO_OS !== "ios") {
+    if (process.env.EXPO_OS !== "ios" || actions.length > ACTION_SHEET_MAX) {
       setOpen(true);
       return;
     }
@@ -87,11 +91,29 @@ export function MenuSheet({
         {trigger}
       </Pressable>
       {open ? (
-        <Modal animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent transparent visible>
-          <Pressable accessibilityLabel={t("cancel")} onPress={() => setOpen(false)} style={styles.backdrop}>
+        <Modal
+          animationType="fade"
+          onRequestClose={() => setOpen(false)}
+          statusBarTranslucent
+          supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}
+          transparent
+          visible
+        >
+          <View style={styles.overlay}>
+            {/* Behind the sheet, not around it: VoiceOver reads a button's contents as one item. */}
+            <Pressable
+              accessibilityLabel={t("cancel")}
+              accessibilityRole="button"
+              onPress={() => setOpen(false)}
+              style={[StyleSheet.absoluteFill, styles.backdrop]}
+            />
             <View style={[styles.sheet, widthStyle, { paddingBottom: insets.bottom + spacing.sm }]}>
               <Text numberOfLines={1} style={styles.title}>{title}</Text>
-              <ScrollView style={{ maxHeight: 420 }}>
+              <ScrollView
+                // Opens at the current choice, with a couple of others above it.
+                contentOffset={{ x: 0, y: Math.max(0, actions.findIndex((action) => action.selected) - 2) * ITEM_HEIGHT }}
+                style={{ maxHeight: 420 }}
+              >
                 {actions.map((action, index) => (
                   <Pressable
                     // The check mark is drawn only; the selected state says it.
@@ -112,7 +134,7 @@ export function MenuSheet({
                 ))}
               </ScrollView>
             </View>
-          </Pressable>
+          </View>
         </Modal>
       ) : null}
     </>
@@ -144,12 +166,14 @@ export function LineMenuButton({ name, actions, disabled = false }: {
 }
 
 /** A bordered button that opens a list, such as "Manage ▾" or a list's filter. */
-export function MenuButton({ title, label, actions, accessibilityLabel, disabled }: {
+export function MenuButton({ title, label, actions, accessibilityLabel, disabled, wide = false }: {
   title: string;
   label: string;
   actions: readonly LineMenuAction[];
   accessibilityLabel?: string;
   disabled?: boolean;
+  /** Fills the row, like the buttons above and below it. */
+  wide?: boolean;
 }) {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -158,7 +182,7 @@ export function MenuButton({ title, label, actions, accessibilityLabel, disabled
       accessibilityLabel={accessibilityLabel ?? label}
       actions={actions}
       disabled={disabled}
-      style={[styles.unit, styles.menuButton, disabled && styles.pressed]}
+      style={[styles.unit, styles.menuButton, wide && styles.menuWide, disabled && styles.pressed]}
       title={title}
       trigger={
         <>
@@ -171,18 +195,20 @@ export function MenuButton({ title, label, actions, accessibilityLabel, disabled
 }
 
 /** One choice from a longer list, such as a list's filter: the button shows the current one. */
-export function ChoiceMenu<T extends string>({ label, options, value, onChange, optionLabel, showLabel = false, disabled }: {
+export function ChoiceMenu<T extends string>({ label, options, value, onChange, optionLabel, placeholder = "—", showLabel = false, disabled }: {
   /** Names the choice for screen readers and titles the list. */
   label: string;
   options: readonly T[];
-  value: T;
+  value: T | null;
   onChange: (next: T) => void;
   optionLabel: (option: T) => string;
+  /** Shown while nothing is chosen. */
+  placeholder?: string;
   /** Also shows the name on the button, when the choice alone is unclear. */
   showLabel?: boolean;
   disabled?: boolean;
 }) {
-  const shown = optionLabel(value);
+  const shown = value === null ? placeholder : optionLabel(value);
   return (
     <MenuButton
       accessibilityLabel={`${label}, ${shown}`}
@@ -243,7 +269,8 @@ function createStyles(colors: Colors) {
   return StyleSheet.create({
     button: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
     pressed: { opacity: 0.5 },
-    backdrop: { backgroundColor: "rgba(0, 0, 0, 0.4)", flex: 1, justifyContent: "flex-end" },
+    overlay: { flex: 1, justifyContent: "flex-end" },
+    backdrop: { backgroundColor: "rgba(0, 0, 0, 0.4)" },
     sheet: {
       // The raised surface is close to the text color in dark mode, so the sheet uses the cards' color with an edge.
       backgroundColor: colors.surface,
@@ -259,7 +286,7 @@ function createStyles(colors: Colors) {
       paddingBottom: spacing.sm,
       paddingHorizontal: spacing.xl
     },
-    item: { justifyContent: "center", minHeight: 52, paddingHorizontal: spacing.xl },
+    item: { justifyContent: "center", minHeight: ITEM_HEIGHT, paddingHorizontal: spacing.xl },
     itemPressed: { backgroundColor: "rgba(127, 127, 127, 0.2)" },
     itemText: { color: colors.text, fontSize: typography.size.body },
     destructive: { color: colors.error },
@@ -277,6 +304,7 @@ function createStyles(colors: Colors) {
       paddingHorizontal: spacing.sm
     },
     menuButton: { alignSelf: "flex-start", backgroundColor: colors.surface, maxWidth: "100%", paddingHorizontal: spacing.md },
+    menuWide: { alignSelf: "stretch" },
     menuText: { flexShrink: 1 },
     unitText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold }
   });

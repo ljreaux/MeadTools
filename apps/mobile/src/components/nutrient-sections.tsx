@@ -24,6 +24,7 @@ import {
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { calculatorInputText, convertVolumeText, formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
+import { ChoiceMenu } from "@/recipes/line-menu";
 import { NUTRIENT_KEYS, type NutrientCalculator } from "@/tools/use-nutrient-calculator";
 import { useUnitSwitch } from "@/tools/use-unit-switch";
 
@@ -137,15 +138,17 @@ export function BatchFields({ calc, embedded = false }: Props & { embedded?: boo
     </CalculatorField>
   );
   if (embedded) {
+    // An empty recipe has no gravity yet, only a leftover from rounding.
+    const empty = !(parseNumber(data.inputs.volume) > 0);
     const unit = t(data.inputs.volumeUnits === "gal" ? "units.gal" : "units.L");
     const volume = parseNumber(data.inputs.volume);
     return (
       <>
         <ResultCard
-          note={sugarBreak}
+          note={empty ? null : sugarBreak}
           values={[
             { label: t("nuteVolume"), value: Number.isFinite(volume) ? `${formatCalculatorResult(locale, volume, 3)} ${unit}` : null },
-            { label: t("nuteSgLabel"), value: Number.isFinite(sg) ? formatCalculatorResult(locale, sg, 3, true) : null }
+            { label: t("nuteSgLabel"), value: Number.isFinite(sg) && !empty ? formatCalculatorResult(locale, sg, 3, true) : null }
           ]}
         />
         {offsetField}
@@ -193,6 +196,10 @@ export function YeastFields({ calc }: Props) {
   const { styles } = useStyles();
   const { data, dispatch, yeasts, brands, yeastCatalog } = calc;
   const [strainQuery, setStrainQuery] = useState("");
+  const brandYeasts = useMemo(
+    () => yeasts.filter((yeast) => yeast.brand === data.selected.yeastBrand).sort((a, b) => a.name.localeCompare(b.name)),
+    [yeasts, data.selected.yeastBrand]
+  );
   const strainMatches = useMemo(() => {
     const query = strainQuery.trim().toLowerCase();
     if (!query) return [];
@@ -211,7 +218,7 @@ export function YeastFields({ calc }: Props) {
       ) : (
         <>
           <CalculatorField label={t("yeastBrand")}>
-            <Chips
+            <ChoiceMenu
               label={t("yeastBrand")}
               onChange={(brand) => dispatch({ type: "setYeastBrand", brand, yeasts })}
               optionLabel={(brand) => brand}
@@ -219,10 +226,18 @@ export function YeastFields({ calc }: Props) {
               value={data.selected.yeastBrand}
             />
           </CalculatorField>
-          <CalculatorField
-            hint={t("mobileTools.nutrients.selectedYeast", { strain: data.selected.yeastStrain, brand: data.selected.yeastBrand })}
-            label={t("yeastStrain")}
-          >
+          <CalculatorField label={t("yeastStrain")}>
+            {/* The brand's strains, or the search below across every brand. */}
+            <ChoiceMenu
+              label={t("yeastStrain")}
+              onChange={(name) => {
+                const yeast = brandYeasts.find((item) => item.name === name);
+                if (yeast) dispatch({ type: "selectYeast", yeast });
+              }}
+              optionLabel={(name) => name}
+              options={brandYeasts.map((yeast) => yeast.name)}
+              value={data.selected.yeastStrain}
+            />
             <TextField
               accessibilityLabel={t("mobileTools.nutrients.strainSearch")}
               autoCapitalize="none"

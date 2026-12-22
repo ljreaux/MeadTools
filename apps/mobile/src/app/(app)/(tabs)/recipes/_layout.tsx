@@ -1,12 +1,9 @@
 import { router, Stack } from "expo-router";
-import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AccountButton } from "@/account/account-button";
+import { HeaderButton } from "@/components/header-button";
 import { AccountRequired } from "@/account/account-required";
-import { Pressable } from "@/components/pressable";
-import { useThemeColors } from "@/hooks/useThemeColors";
-import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
 import { SplitLayout } from "@/layout/split-layout";
 import { useSplitLayoutMode } from "@/layout/use-window-class";
 import { RecipeBuilderProvider } from "@/recipes/recipe-builder-provider";
@@ -17,17 +14,6 @@ export const unstable_settings = { anchor: "index" };
 
 // The builder and imported drafts use the whole window, even beside the list.
 const FULL_WIDTH_PATHS = ["/recipes/builder", "/recipes/draft", "/recipes/chat-draft"];
-
-function HeaderButton({ label, onPress }: { label: string; onPress: () => void }) {
-  const { colors } = useThemeColors();
-  return (
-    <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
-      <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={{ color: colors.text, fontSize: 17 }}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
 
 export default function RecipesLayout() {
   const { t } = useTranslation();

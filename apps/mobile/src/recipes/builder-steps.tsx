@@ -139,7 +139,14 @@ export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (s
 }
 
 /** Back and Next at the end of a step, like the web builder's card buttons. */
-export function StepFooter({ value, onChange }: { value: BuilderStep; onChange: (step: BuilderStep) => void }) {
+export function StepFooter({ value, onChange, saveLabel, saving, onSave }: {
+  value: BuilderStep;
+  onChange: (step: BuilderStep) => void;
+  /** The last step ends with the header's Save. */
+  saveLabel: string;
+  saving: boolean;
+  onSave: () => void;
+}) {
   const { t } = useTranslation();
   const index = BUILDER_STEPS.indexOf(value);
   const previous = BUILDER_STEPS[index - 1];
@@ -161,7 +168,9 @@ export function StepFooter({ value, onChange }: { value: BuilderStep; onChange: 
           onPress={() => onChange(next)}
           primary
         />
-      ) : null}
+      ) : (
+        <Button disabled={saving} grow label={saveLabel} onPress={onSave} primary />
+      )}
     </BuilderRow>
   );
 }
@@ -188,14 +197,15 @@ function createStyles(colors: Colors) {
     },
     label: { color: colors.onAccent, fontSize: typography.size.caption - 2 },
     tabsScroll: { flexGrow: 0 },
-    tabs: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+    // Close together, so the last step shows without scrolling on a wide phone and peeks in on others.
+    tabs: { gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
     tab: {
       borderColor: colors.border,
       borderRadius: radii.round,
       borderWidth: 1,
       justifyContent: "center",
       minHeight: 36,
-      paddingHorizontal: spacing.md
+      paddingHorizontal: 6
     },
     tabSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
     tabText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },

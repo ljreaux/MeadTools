@@ -22,6 +22,7 @@ import {
 } from "@meadtools/brew-domain/stage-flow";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { isConnectionError } from "@/api/errors";
 import { Button } from "@/components/button";
 import {
   ContainerEditor,
@@ -82,7 +83,16 @@ export default function ChangeStageScreen() {
   if (!brew) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={colors.accent} />
+        {brewQuery.isError ? (
+          <>
+            <Text accessibilityRole="alert" style={styles.body}>
+              {t(isConnectionError(brewQuery.error) ? "mobileBrews.offlineBody" : "mobileBrews.errorBody")}
+            </Text>
+            <Button busy={brewQuery.isFetching} label={t("mobileBrews.retry")} onPress={() => void brewQuery.refetch()} primary />
+          </>
+        ) : (
+          <ActivityIndicator color={colors.accent} />
+        )}
       </View>
     );
   }
@@ -261,6 +271,7 @@ function createStyles(colors: typeof colorThemes.light) {
     centered: {
       alignItems: "center",
       flex: 1,
+      gap: spacing.lg,
       justifyContent: "center",
       padding: spacing.xl,
       backgroundColor: colors.background

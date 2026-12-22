@@ -140,6 +140,7 @@ export function EmailPreferences({ userId }: { userId: number }) {
             <Switch
               accessibilityLabel={t("releaseEmails.optIn")}
               disabled={save.isPending}
+              style={{ alignSelf: "center" }}
               value={optedIn}
               onValueChange={(value) => save.mutate(value)}
             />
@@ -357,6 +358,7 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
                   accessibilityLabel={t("accountPage.googleAvatar.label")}
                   disabled={update.isPending}
                   onValueChange={(show_google_avatar) => update.mutate({ show_google_avatar })}
+                  style={{ alignSelf: "center" }}
                   value={profile.data.show_google_avatar}
                 />
               </View>

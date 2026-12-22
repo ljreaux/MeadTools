@@ -133,7 +133,7 @@ export function InitialDetailsSection() {
     Alert.alert(t("desktop.confirm"), t("calculateDetailsDialog"), [
       { text: t("cancel"), style: "cancel" },
       {
-        text: t("SUBMIT"),
+        text: t("mobileRecipes.builder.apply"),
         onPress: () => {
           if (og === null || batchVolume === null) return;
           dispatch({ type: "setIngredientsToTarget", og, volume: batchVolume });
@@ -177,7 +177,7 @@ export function InitialDetailsSection() {
             />
             <BuilderText kind="muted">{label(state.unitDefaults.volume)}</BuilderText>
           </CalculatorField>
-          <Button disabled={!canSubmit} label={t("SUBMIT")} onPress={submit} primary />
+          <Button disabled={!canSubmit} label={t("mobileRecipes.builder.apply")} onPress={submit} primary />
         </>
       ) : null}
     </BuilderCard>
@@ -390,7 +390,7 @@ export function ResultsSection() {
               <Button
                 disabled={targetSg === null}
                 grow
-                label={t("SUBMIT")}
+                label={t("mobileRecipes.builder.apply")}
                 onPress={() => {
                   if (targetSg === null) return;
                   dispatch({ type: "adjustSecondaryToTargetBacksweetenedFg", targetSg });
@@ -420,6 +420,13 @@ export function ScaleSection() {
   return (
     <BuilderCard>
       <BuilderHeading>{t("scale.title")}</BuilderHeading>
+      <Segmented
+        label={t("mobileRecipes.builder.scaleBy")}
+        onChange={(mode) => setPrimaryOnly(mode === "primary")}
+        optionLabel={(mode) => t(mode === "primary" ? "mobileRecipes.builder.scalePrimary" : "mobileRecipes.builder.scaleTotal")}
+        options={["total", "primary"] as const}
+        value={primaryOnly ? "primary" : "total"}
+      />
       <BuilderValue
         label={t(primaryOnly ? "scale.currentPrimary" : "scale.current")}
         unit={unit}
@@ -432,11 +439,6 @@ export function ScaleSection() {
           value={target}
         />
       </CalculatorField>
-      <CalculatorSwitch
-        label={t(primaryOnly ? "scale.modePrimary" : "scale.modeTotal")}
-        onValueChange={setPrimaryOnly}
-        value={primaryOnly}
-      />
       <Button
         disabled={totalVolume === 0 || primaryVolume === 0 || targetVolume === null}
         label={t("scale.title")}

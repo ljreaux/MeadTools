@@ -44,6 +44,7 @@ export function RecipeDetailsFields({
         onValueChange={(next) => onChange({ private: next })}
         value={details.private}
       />
+      <CalculatorNote>{t(details.private ? "mobileRecipes.save.privateHint" : "mobileRecipes.save.publicHint")}</CalculatorNote>
       {details.private ? null : (
         <>
           <CalculatorSwitch

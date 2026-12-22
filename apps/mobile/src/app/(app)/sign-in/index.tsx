@@ -15,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { isConnectionError } from "@/api/errors";
+import { PasswordField } from "@/components/password-field";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
 import { CalculatorField } from "@/components/calculator-ui";
@@ -57,7 +59,7 @@ export default function SignInScreen() {
     signInMutation.error instanceof MeadToolsApiError &&
     signInMutation.error.status === 401
       ? t("auth.login.error")
-      : t("error");
+      : t(isConnectionError(signInMutation.error) ? "mobileAuth.offline" : "error");
   const googleAuthConfigured = isGoogleAuthConfigured();
 
   function openWebPage(path: string) {
@@ -109,13 +111,11 @@ export default function SignInScreen() {
             />
           </CalculatorField>
           <CalculatorField label={t("accountPage.password")}>
-            <TextField
+            <PasswordField
               accessibilityLabel={t("accountPage.password")}
-              autoCapitalize="none"
               autoComplete="current-password"
               onChangeText={setPassword}
               onSubmitEditing={handleSignIn}
-              secureTextEntry
               textContentType="password"
               value={password}
             />

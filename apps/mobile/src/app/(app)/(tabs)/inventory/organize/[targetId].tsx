@@ -9,7 +9,7 @@ import { validateAllocationTotal } from "@meadtools/inventory-domain";
 
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
-import { CalculatorField, CalculatorScreen, Chips, Segmented } from "@/components/calculator-ui";
+import { CalculatorField, CalculatorScreen, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { CollectionGate, CollectionSave, StaleNotice, useBottleLabel } from "@/inventory/collection-ui";
 import { loadState } from "@/inventory/load-state";
@@ -19,6 +19,7 @@ import { useFormGuard } from "@/hooks/use-form-guard";
 import { useInventoryOrganization } from "@/inventory/use-collections";
 import { useInventoryChange } from "@/inventory/use-inventory-change";
 import { useStockOverview } from "@/inventory/use-stock";
+import { ChoiceMenu } from "@/recipes/line-menu";
 import { useApiClient } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
 
@@ -87,7 +88,7 @@ export default function OrganizeStockScreen() {
         {!editing && change.error ? <StockText kind="error">{change.error}</StockText> : null}
         {mode !== "categories" && rows.length > 1 && !editing ? (
           <CalculatorField label={t("inventory.meads.bottleSize")}>
-            <Chips label={t("inventory.meads.bottleSize")} options={rows.map(({ id }) => id)} value={row?.id ?? null}
+            <ChoiceMenu label={t("inventory.meads.bottleSize")} options={rows.map(({ id }) => id)} value={row?.id ?? null}
               onChange={setSelection} optionLabel={(id) => {
                 const size = rows.find((stock) => stock.id === id)!;
                 return label({ size_liters: size.bottle_size_liters ?? 0, display_size: size.display_size });
@@ -165,7 +166,7 @@ function CategoryAssignment({ labels, expected, busy, retryOnly, error, onSave, 
               current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
             )}>
             <Switch accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-              pointerEvents="none" value={checked} disabled={disabled} />
+              pointerEvents="none" style={{ alignSelf: "center" }} value={checked} disabled={disabled} />
             <StockText>{name}</StockText>
           </Pressable>
         );

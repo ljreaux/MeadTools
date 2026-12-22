@@ -1,6 +1,8 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useRef, useState } from "react";
+import { useNavigation } from "expo-router";
+import { usePreventRemove } from "expo-router/react-navigation";
+import { createContext, use, useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -35,6 +37,34 @@ const ORDERS = ["asc", "desc"] as const;
 
 type Comment = RecipeCommentListItemResponse;
 type ReplyTarget = { id: string | null; set: (id: string | null) => void };
+type DraftKind = "new" | "reply" | "edit";
+
+/** The open comment boxes with unsent text, so nothing closes them without asking. */
+const CommentDrafts = createContext<{
+  report: (kind: DraftKind, unsent: boolean) => void;
+  /** Runs `action`, asking first when it would drop unsent text of these kinds. */
+  leave: (kinds: readonly DraftKind[], action: () => void) => void;
+}>({ report: () => undefined, leave: (_kinds, action) => action() });
+
+function useCommentDrafts() {
+  const { t } = useTranslation();
+  const navigation = useNavigation();
+  const [unsent, setUnsent] = useState<Record<DraftKind, number>>({ new: 0, reply: 0, edit: 0 });
+  const report = useCallback((kind: DraftKind, added: boolean) =>
+    setUnsent((counts) => ({ ...counts, [kind]: counts[kind] + (added ? 1 : -1) })), []);
+  const ask = (action: () => void) =>
+    Alert.alert(t("mobileCommunity.comments.leaveTitle"), t("mobileCommunity.comments.leaveBody"), [
+      { text: t("mobileRecipes.save.keepEditing"), style: "cancel" },
+      { text: t("mobileRecipes.save.discard"), style: "destructive", onPress: action }
+    ]);
+  usePreventRemove(unsent.new + unsent.reply + unsent.edit > 0, ({ data }) =>
+    ask(() => navigation.dispatch(data.action)));
+  return {
+    report,
+    leave: (kinds: readonly DraftKind[], action: () => void) =>
+      kinds.some((kind) => unsent[kind] > 0) ? ask(action) : action()
+  };
+}
 
 /**
  * The web's recipe comments: oldest or newest first, more on request,
@@ -50,6 +80,7 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
   const [order, setOrder] = useState<CommentOrder>("asc");
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const reloadComments = useReloadComments(recipeId);
+  const drafts = useCommentDrafts();
   const roots = useInfiniteQuery({
     queryKey: [...recipeCommentsKey(recipeId), "roots", order],
     queryFn: ({ pageParam }) => api.listRecipeComments(recipeId, { limit: PAGE_SIZE, order, cursor: pageParam }),
@@ -61,69 +92,75 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
   const reply: ReplyTarget = { id: replyingTo, set: setReplyingTo };
 
   return (
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>{t("mobileCommunity.comments.title")}</Text>
-      <Button
-        expanded={open}
-        label={
-          open
-            ? t("mobileCommunity.comments.hide")
-            : total > 0
-              ? t("mobileCommunity.comments.showCount", { count: total })
-              : t("mobileCommunity.comments.show")
-        }
-        onPress={() => {
-          // Opening the comments reads them again, so others' new comments show.
-          if (!open) void reloadComments();
-          setOpen((value) => !value);
-        }}
-      />
-      {open ? (
-        <>
-          <Segmented
-            compact
-            label={t("mobileCommunity.comments.sort")}
-            onChange={setOrder}
-            optionLabel={(option) => t(option === "asc" ? "mobileCommunity.comments.oldest" : "mobileCommunity.comments.newest")}
-            options={ORDERS}
-            value={order}
-          />
-          {session ? (
-            <CommentComposer
-              label={t("mobileCommunity.comments.new")}
-              onSaved={reloadComments}
-              submit={(text) => api.createRecipeComment(recipeId, { comment: text })}
-              submitLabel={t("mobileCommunity.comments.post")}
+    <CommentDrafts value={drafts}>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.heading}>{t("mobileCommunity.comments.title")}</Text>
+        <Button
+          expanded={open}
+          label={
+            open
+              ? t("mobileCommunity.comments.hide")
+              : total > 0
+                ? t("mobileCommunity.comments.showCount", { count: total })
+                : t("mobileCommunity.comments.show")
+          }
+          onPress={() => {
+            // Opening the comments reads them again, so others' new comments show.
+            if (!open) void reloadComments();
+            drafts.leave(["new", "reply", "edit"], () => {
+              setOpen((value) => !value);
+              setReplyingTo(null);
+            });
+          }}
+        />
+        {open ? (
+          <>
+            <Segmented
+              compact
+              label={t("mobileCommunity.comments.sort")}
+              onChange={(next) => drafts.leave(["reply", "edit"], () => setOrder(next))}
+              optionLabel={(option) => t(option === "asc" ? "mobileCommunity.comments.oldest" : "mobileCommunity.comments.newest")}
+              options={ORDERS}
+              value={order}
             />
-          ) : (
-            <Button label={t("mobileGuest.signInToComment")} onPress={openSignIn} />
-          )}
-          {roots.isPending ? (
-            <ActivityIndicator accessibilityLabel={t("mobileCommunity.comments.loading")} color={colors.accent} />
-          ) : roots.isError ? (
-            <>
-              <Text style={styles.body}>{t("mobileCommunity.comments.loadError")}</Text>
-              <Button label={t("mobileBrews.retry")} onPress={() => void roots.refetch()} />
-            </>
-          ) : comments.length === 0 ? (
-            <Text style={styles.muted}>{t("mobileCommunity.comments.empty")}</Text>
-          ) : (
-            comments.map((comment, index) => (
-              <View key={comment.id} style={index > 0 ? [threadStyles.divider, { borderTopColor: colors.border }] : undefined}>
-                <CommentRow comment={comment} depth={0} order={order} recipeId={recipeId} reply={reply} />
-              </View>
-            ))
-          )}
-          {roots.hasNextPage ? (
-            <Button
-              disabled={roots.isFetchingNextPage}
-              label={t(roots.isFetchingNextPage ? "mobileCommunity.comments.loadingMore" : "mobileCommunity.comments.loadMore")}
-              onPress={() => void roots.fetchNextPage()}
-            />
-          ) : null}
-        </>
-      ) : null}
-    </View>
+            {session ? (
+              <CommentComposer
+                kind="new"
+                label={t("mobileCommunity.comments.new")}
+                onSaved={reloadComments}
+                submit={(text) => api.createRecipeComment(recipeId, { comment: text })}
+                submitLabel={t("mobileCommunity.comments.post")}
+              />
+            ) : (
+              <Button label={t("mobileGuest.signInToComment")} onPress={openSignIn} />
+            )}
+            {roots.isPending ? (
+              <ActivityIndicator accessibilityLabel={t("mobileCommunity.comments.loading")} color={colors.accent} />
+            ) : roots.isError ? (
+              <>
+                <Text style={styles.body}>{t("mobileCommunity.comments.loadError")}</Text>
+                <Button label={t("mobileBrews.retry")} onPress={() => void roots.refetch()} />
+              </>
+            ) : comments.length === 0 ? (
+              <Text style={styles.muted}>{t("mobileCommunity.comments.empty")}</Text>
+            ) : (
+              comments.map((comment, index) => (
+                <View key={comment.id} style={index > 0 ? [threadStyles.divider, { borderTopColor: colors.border }] : undefined}>
+                  <CommentRow comment={comment} depth={0} order={order} recipeId={recipeId} reply={reply} />
+                </View>
+              ))
+            )}
+            {roots.hasNextPage ? (
+              <Button
+                disabled={roots.isFetchingNextPage}
+                label={t(roots.isFetchingNextPage ? "mobileCommunity.comments.loadingMore" : "mobileCommunity.comments.loadMore")}
+                onPress={() => void roots.fetchNextPage()}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </View>
+    </CommentDrafts>
   );
 }
 
@@ -145,6 +182,7 @@ function CommentRow({
   const api = useApiClient();
   const { session } = useSession();
   const reloadComments = useReloadComments(recipeId);
+  const { leave } = use(CommentDrafts);
   const [showReplies, setShowReplies] = useState(false);
   const [editing, setEditing] = useState(false);
   const replies = useInfiniteQuery({
@@ -195,6 +233,7 @@ function CommentRow({
       ) : editing ? (
         <CommentComposer
           initial={comment.comment}
+          kind="edit"
           label={t("mobileCommunity.comments.editLabel")}
           onCancel={() => setEditing(false)}
           onSaved={() => {
@@ -214,7 +253,7 @@ function CommentRow({
               accessibilityLabel={t("mobileCommunity.comments.replyTo", { name })}
               expanded={replying}
               label={t("mobileCommunity.comments.reply")}
-              onPress={() => reply.set(replying ? null : comment.id)}
+              onPress={() => leave(["reply"], () => reply.set(replying ? null : comment.id))}
             />
           ) : null}
           {mine ? (
@@ -222,10 +261,12 @@ function CommentRow({
               <TextAction
                 accessibilityLabel={t("mobileCommunity.comments.editYours")}
                 label={t("mobileCommunity.comments.edit")}
-                onPress={() => {
-                  setEditing(true);
-                  if (replying) reply.set(null);
-                }}
+                onPress={() =>
+                  leave(replying ? ["reply"] : [], () => {
+                    setEditing(true);
+                    if (replying) reply.set(null);
+                  })
+                }
               />
               <TextAction
                 accessibilityLabel={t("mobileCommunity.comments.deleteYours")}
@@ -246,6 +287,7 @@ function CommentRow({
       {replying ? (
         <CommentComposer
           autoFocus
+          kind="reply"
           label={t("mobileCommunity.comments.replyLabel", { name })}
           onCancel={() => reply.set(null)}
           onSaved={() => {
@@ -265,7 +307,7 @@ function CommentRow({
               ? t("mobileCommunity.comments.hideReplies")
               : t("mobileCommunity.comments.showReplies", { count: comment.reply_count })
           }
-          onPress={() => setShowReplies((value) => !value)}
+          onPress={() => leave(showReplies ? ["reply", "edit"] : [], () => setShowReplies((value) => !value))}
         />
       ) : null}
       {showReplies ? (
@@ -297,6 +339,7 @@ function CommentRow({
  * and the server's answer: cleared and closed once saved, kept on failure.
  */
 function CommentComposer({
+  kind,
   label,
   submitLabel,
   submit,
@@ -305,6 +348,7 @@ function CommentComposer({
   initial = "",
   autoFocus = false
 }: {
+  kind: DraftKind;
   label: string;
   submitLabel: string;
   submit: (text: string) => Promise<unknown>;
@@ -331,6 +375,13 @@ function CommentComposer({
       onSaved();
     }
   });
+  const { report } = use(CommentDrafts);
+  const unsent = text.trim() !== initial.trim();
+  useEffect(() => {
+    if (!unsent) return;
+    report(kind, true);
+    return () => report(kind, false);
+  }, [kind, report, unsent]);
   const problem = commentDraftProblem(text);
   const length = text.trim().length;
   const over = problem === "tooLong";

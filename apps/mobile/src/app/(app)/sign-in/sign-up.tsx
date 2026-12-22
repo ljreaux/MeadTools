@@ -13,6 +13,8 @@ import { useTranslation } from "react-i18next";
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { isConnectionError } from "@/api/errors";
+import { PasswordField } from "@/components/password-field";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
 import { createAuthStyles } from "@/auth/auth-styles";
@@ -102,13 +104,11 @@ export default function SignUpScreen() {
             />
           </CalculatorField>
           <CalculatorField label={t("accountPage.password")}>
-            <TextField
+            <PasswordField
               accessibilityLabel={t("accountPage.password")}
-              autoCapitalize="none"
               autoComplete="new-password"
               onChangeText={setPassword}
               onSubmitEditing={handleSignUp}
-              secureTextEntry
               textContentType="newPassword"
               value={password}
             />
@@ -129,7 +129,7 @@ export default function SignUpScreen() {
             </View>
           ) : signUp.isError ? (
             <Text accessibilityRole="alert" selectable style={styles.error}>
-              {t("auth.registration.error")}
+              {t(isConnectionError(signUp.error) ? "mobileAuth.offline" : "auth.registration.error")}
             </Text>
           ) : null}
           <Button

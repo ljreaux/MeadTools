@@ -327,6 +327,7 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
                   <Switch
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants"
+                    style={{ alignSelf: "center" }}
                     value={asCover}
                     onValueChange={setAsCover}
                   />

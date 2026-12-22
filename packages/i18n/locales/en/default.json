@@ -2179,7 +2179,6 @@
       "loading": "Loading your recipes…",
       "loadErrorTitle": "Could not load recipes",
       "noRecipesTitle": "No recipes yet",
-      "noRecipesBody": "Create a recipe on the web, then start a brew from it here.",
       "nameLabel": "Brew name",
       "nameHint": "Leave blank to use the recipe name.",
       "chooseAnother": "Choose another recipe",
@@ -2189,7 +2188,8 @@
         "session": "Your session expired. Sign in again to start a brew.",
         "notFound": "This recipe is no longer available.",
         "failed": "Something went wrong starting this brew. Try again."
-      }
+      },
+      "noRecipesHint": "Create a recipe first, then start a brew from it."
     },
     "list": {
       "show": "Show brews",
@@ -2238,7 +2238,10 @@
       "closuresUsed": "Closures used",
       "removeClosure": "Remove this closure",
       "volumeOptional": "Packaged volume (optional)",
-      "backToForm": "Back to the form"
+      "backToForm": "Back to the form",
+      "edit": "Edit bottling",
+      "more": "Record more bottles",
+      "latestOnly": "These numbers are from the latest bottling. Open Timeline to see or edit earlier ones."
     },
     "plannedAdditions": {
       "title": "Planned additions",
@@ -2456,9 +2459,7 @@
       "emptyPublic": "No timeline activity yet."
     },
     "untitled": "Untitled brew",
-    "volume": "{{value}} L",
     "stagePanel": {
-      "linkOnWeb": "Link a recipe on the MeadTools website.",
       "nutrientTotal": "{{total}} g total / {{each}} g each",
       "markGoFermNotUsed": "Mark Go-Ferm not used",
       "logAllMissing_one": "Log {{count}} missing item",
@@ -2683,7 +2684,9 @@
       "unitCost": "Save unit cost",
       "mead": "Save mead",
       "bottles": "Add bottles"
-    }
+    },
+    "chooseCurrency": "Choose a currency",
+    "currencyCodeSearch": "Other currency code, such as JPY"
   },
   "mobileChat": {
     "title": "AI chat",
@@ -2888,7 +2891,9 @@
         "quote": "quote",
         "spoiler": "spoiler"
       },
-      "image": "Image: {{name}}"
+      "image": "Image: {{name}}",
+      "leaveTitle": "Discard your comment?",
+      "leaveBody": "What you wrote hasn't been saved."
     }
   },
   "mobileCrashReports": {
@@ -2994,7 +2999,11 @@
       "settingsSummary": "Units, losses and scaling",
       "saved": "Saved",
       "done": "Done",
-      "resultsBar": "Recipe results"
+      "resultsBar": "Recipe results",
+      "scaleBy": "Volume to scale",
+      "scaleTotal": "Total",
+      "scalePrimary": "Primary",
+      "apply": "Apply"
     },
     "save": {
       "detailsHeading": "Recipe details",
@@ -3013,7 +3022,9 @@
       "name": "Recipe name",
       "private": "Private recipe",
       "activityEmails": "Email me about activity",
-      "activityEmailsHint": "You’ll get one email a day when there are new comments or ratings."
+      "activityEmailsHint": "You’ll get one email a day when there are new comments or ratings.",
+      "privateHint": "Only you can see this recipe.",
+      "publicHint": "Anyone can see this recipe in Public recipes."
     },
     "draft": {
       "opening": "Opening the recipe draft…",
@@ -4676,7 +4687,6 @@
     },
     "nutrients": {
       "strainSearch": "Search yeast strains",
-      "selectedYeast": "Selected: {{strain}} ({{brand}})",
       "presets": "Presets",
       "otherName": "Nutrient name",
       "adjustYan": "Set provided YAN by hand",
@@ -4688,7 +4698,8 @@
         "results": "Results"
       },
       "showResults": "Show results",
-      "stepOf": "Step {{step}} of {{total}}"
+      "stepOf": "Step {{step}} of {{total}}",
+      "browseStrains": "Browse strains"
     }
   },
   "mobileHydrometers": {
@@ -4756,7 +4767,7 @@
     "chooseSeries": "Choose a reading to display.",
     "axisRange": "Axis range: {{from}} to {{to}}.",
     "lifecycle": {
-      "brews": "Hydrometer brews",
+      "brews": "Manage brews",
       "manageBrew": "Manage brew",
       "start": "Start new brew",
       "brewName": "Brew name",
@@ -4903,6 +4914,9 @@
     "appleCreateMessage": "No MeadTools account uses {{email}}. Create one with your Apple ID? By creating an account, you agree to the MeadTools Terms of Service and Privacy Policy.",
     "appleError": "Couldn't sign in with Apple. Try again.",
     "appleNoEmail": "Apple didn't share an email address, so MeadTools can't find or create your account. Remove MeadTools from Sign in with Apple in your Apple ID settings, then try again and share your email.",
-    "appleLinkedElsewhere": "This MeadTools account is already linked to a different Apple ID. Sign in with that Apple ID, or with your email and password."
+    "appleLinkedElsewhere": "This MeadTools account is already linked to a different Apple ID. Sign in with that Apple ID, or with your email and password.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "offline": "Couldn't reach MeadTools. Check your connection and try again."
   }
 }

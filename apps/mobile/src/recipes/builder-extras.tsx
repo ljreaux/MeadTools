@@ -79,7 +79,7 @@ export function StabilizersSection() {
       {adding ? (
         <>
           <CalculatorSwitch
-            label={t("pH")}
+            label={t("mobileTools.inputs.takingPhReading")}
             onValueChange={(next) => dispatch({ type: "stabilizers/setTakingPh", takingPh: next })}
             value={takingPh}
           />

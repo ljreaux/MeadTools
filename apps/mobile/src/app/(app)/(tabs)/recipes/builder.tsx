@@ -128,6 +128,12 @@ export default function RecipeBuilderScreen() {
     ]);
   });
 
+  const save = () => {
+    if (editing) void saveChanges();
+    else router.push(target.kind === "draft" ? { pathname: "/recipes/save", params: { draft: "1" } } : "/recipes/save");
+  };
+  const saveLabel = saving ? t("saving") : justSaved ? t("mobileRecipes.builder.saved") : t("save");
+
   const stepContent = (
     <>
       {step === "ingredients" ? (
@@ -193,7 +199,7 @@ export default function RecipeBuilderScreen() {
       ) : (
         <NotesSection />
       )}
-      <StepFooter onChange={changeStep} value={step} />
+      <StepFooter onChange={changeStep} onSave={save} saveLabel={saveLabel} saving={!ready || saving} value={step} />
     </>
   );
 
@@ -221,15 +227,11 @@ export default function RecipeBuilderScreen() {
               accessibilityState={{ disabled: !ready || saving }}
               disabled={!ready || saving}
               hitSlop={8}
-              onPress={() =>
-                editing
-                  ? void saveChanges()
-                  : router.push(target.kind === "draft" ? { pathname: "/recipes/save", params: { draft: "1" } } : "/recipes/save")
-              }
+              onPress={save}
               style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8, opacity: !ready || saving ? 0.5 : 1 }}
             >
               <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={{ color: colors.text, fontSize: 17 }}>
-                {saving ? t("saving") : justSaved ? t("mobileRecipes.builder.saved") : t("save")}
+                {saveLabel}
               </Text>
             </Pressable>
             </View>

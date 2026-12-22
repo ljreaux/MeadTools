@@ -95,6 +95,7 @@ export default function DeleteAccountScreen() {
               <Text style={[styles.settingLabel, styles.identity]}>{t("accountDeletion.self.recipesKeep")}</Text>
               <Switch
                 accessibilityLabel={t("accountDeletion.self.recipesKeep")}
+                style={{ alignSelf: "center" }}
                 value={keepPublicRecipes}
                 onValueChange={setKeepPublicRecipes}
               />

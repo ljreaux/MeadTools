@@ -103,6 +103,16 @@ export default function NewBrewScreen() {
     setFailure(null);
   }
 
+  /** Closes this sheet first, or the builder would open behind it. */
+  function openBuilder() {
+    if (splitMode === "split") {
+      openInSplitTabFromModal("/recipes", "/recipes/builder");
+    } else {
+      router.back();
+      router.push("/recipes/builder");
+    }
+  }
+
   async function start() {
     if (!selected || inFlight.current) return;
     inFlight.current = true;
@@ -220,7 +230,8 @@ export default function NewBrewScreen() {
       return (
         <View style={styles.status}>
           <Text style={styles.statusTitle}>{t("mobileBrews.newBrew.noRecipesTitle")}</Text>
-          <Text style={styles.body}>{t("mobileBrews.newBrew.noRecipesBody")}</Text>
+          <Text style={styles.body}>{t("mobileBrews.newBrew.noRecipesHint")}</Text>
+          <Button label={t("recipeBuilder.homeHeading")} onPress={openBuilder} primary />
         </View>
       );
     }

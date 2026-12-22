@@ -349,6 +349,8 @@ export function CalculatorSwitch({
         importantForAccessibility="no-hide-descendants"
         disabled={disabled}
         onValueChange={onValueChange}
+        // React Native puts a switch at the top of its row unless told otherwise.
+        style={stacked ? undefined : styles.switch}
         value={value}
       />
     </Pressable>
@@ -383,6 +385,7 @@ function createStyles(colors: Colors) {
     warning: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
     row: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
     switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+    switch: { alignSelf: "center" },
     switchRowStacked: { alignItems: "flex-start", flexDirection: "column", gap: spacing.sm },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingVertical: spacing.xs },
     chip: {

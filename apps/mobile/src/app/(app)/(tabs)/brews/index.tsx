@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import * as Localization from "expo-localization";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
@@ -25,6 +26,7 @@ import {
   type BrewListStageFilter,
   type BrewListStatus
 } from "@meadtools/brew-domain/brew-list";
+import { L_TO_VOLUME } from "@meadtools/core/recipe";
 import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
@@ -37,6 +39,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { useAllBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
+import { preferredVolumeUnit } from "@/outbox/entry-forms";
 import { brewListSyncState, outboxRecordsByBrew } from "@/outbox/list-sync-state";
 import { effectiveStage } from "@/outbox/stage-change";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -100,6 +103,20 @@ export function BrewList() {
     () => (isSessionError ? [] : (brewsQuery.data ?? [])),
     [brewsQuery.data, isSessionError]
   );
+
+  // Shared with the Recipes tab; the brew list itself doesn't say the unit.
+  const recipesQuery = useQuery({
+    queryKey: ["recipes", session?.id],
+    queryFn: () => apiClient.listRecipes(),
+    enabled: Boolean(session)
+  });
+  const volumeUnits = useMemo(
+    () => new Map(recipesQuery.data?.map((recipe) => [recipe.id, recipe.dataV2?.unitDefaults.volume ?? "L"])),
+    [recipesQuery.data]
+  );
+
+  // A brew of someone else's recipe uses the phone's own unit.
+  const fallbackVolumeUnit = preferredVolumeUnit(Localization.getLocales()[0]?.measurementSystem);
 
   // Beside an open brew, rows also show queued entries, so a change made
   // offline in the detail pane shows up in the list too.
@@ -324,7 +341,11 @@ export function BrewList() {
 
   function renderBrew({ item: brew }: { item: BrewViewListItem }) {
     const name = brew.name?.trim() || brew.recipe_name || t("mobileBrews.untitled");
-    const volume = brew.current_volume_liters;
+    // In the recipe's volume unit, as on the brew's own page.
+    const volumeUnit = volumeUnits.get(brew.recipe_id ?? -1) ?? fallbackVolumeUnit;
+    const volume = recipesQuery.isLoading || brew.current_volume_liters === null
+      ? null
+      : brew.current_volume_liters * L_TO_VOLUME[volumeUnit];
     const records = recordsByBrew?.get(brew.id);
     const shownStage = records ? effectiveStage(brew.stage, records) : brew.stage;
     const syncState = records ? brewListSyncState(records) : null;
@@ -361,11 +382,7 @@ export function BrewList() {
           )}
           {volume !== null ? (
             <Text style={styles.detailText}>
-              {t("mobileBrews.volume", {
-                value: numberFormat(i18n.language, {
-                  maximumFractionDigits: 1
-                }).format(volume)
-              })}
+              {`${numberFormat(i18n.language, { maximumFractionDigits: 1 }).format(volume)} ${t(`units.${volumeUnit}`, { defaultValue: volumeUnit })}`}
             </Text>
           ) : null}
           <Text style={styles.detailText}>

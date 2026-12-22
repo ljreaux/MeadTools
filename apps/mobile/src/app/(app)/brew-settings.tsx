@@ -344,6 +344,7 @@ function SettingSwitch({
         disabled={disabled}
         importantForAccessibility="no-hide-descendants"
         onValueChange={onValueChange}
+        style={{ alignSelf: "center" }}
         value={value}
       />
     </Pressable>

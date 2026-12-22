@@ -141,7 +141,10 @@ function PlannedPanel({ brew, stage, records, name }: Props) {
         <View style={styles.notice}>
           <Text style={styles.label}>{t("brews.planned.linkRecipeTitle")}</Text>
           <Text style={styles.body}>{t("brews.planned.linkRecipeRequiredHelp")}</Text>
-          <Text style={styles.muted}>{t("mobileBrews.stagePanel.linkOnWeb")}</Text>
+          <Button
+            label={t("mobileHydrometers.lifecycle.linkRecipe")}
+            onPress={() => router.push({ pathname: "/tools/hydrometers/brews/[brewId]", params: { brewId: brew.id } })}
+          />
         </View>
       ) : null}
       {outbox && canStart ? (
@@ -191,7 +194,7 @@ function PlannedPanel({ brew, stage, records, name }: Props) {
             [t("pH"), planned.stabilizers.takingPh ? planned.stabilizers.phReading || "—" : t("brews.planned.phNotTracked")],
             [
               t(STABILIZER_TYPES[planned.stabilizers.type]),
-              `${number(planned.stabilizers.sulfiteGrams, 3)} g ${t("accountPage.or")} ${number(planned.stabilizers.campdenTablets)} ${t("campden")}`
+              `${number(planned.stabilizers.sulfiteGrams, 3)} g ${t("accountPage.or")} ${number(planned.stabilizers.campdenTablets, 1)} ${t("campden")}`
             ],
             [t("sorbate"), `${number(planned.stabilizers.sorbateGrams)} g`]
           ]}
@@ -526,7 +529,8 @@ function usePanelActions({ brew, stage, records, name }: Props) {
     openPlanned: (row: string, extra: Record<string, string> = {}) =>
       openEntry({ type: "ADDITION", planned: "1", row, ...extra }),
     openStageChange: () => router.push({ pathname: "/change-stage", params: { brewId: brew.id, name } }),
-    openBottling: () => router.push({ pathname: "/bottling", params: { brewId: brew.id } }),
+    openBottling: (entryId?: string) =>
+      router.push({ pathname: "/bottling", params: { brewId: brew.id, ...(entryId ? { entryId } : null) } }),
     async enqueue(inputs: (EnqueueEntryInput | null)[]) {
       const ready = inputs.filter((input): input is EnqueueEntryInput => input !== null);
       if (!outbox || !ready.length) return;
@@ -670,7 +674,7 @@ function SecondaryPanel(props: Props) {
             <Text style={[styles.muted, styles.grow]}>{sulfiteLabel(state.supplemental)}</Text>
             <Text style={styles.infoValue}>
               {state.supplemental.sulfiteForm === "campden"
-                ? `${number(state.supplemental.additional.campden, 2)} ${t("tablets")} ${t("brews.secondary.additionalNeeded")}`
+                ? `${number(state.supplemental.additional.campden, 1)} ${t("tablets")} ${t("brews.secondary.additionalNeeded")}`
                 : `${number(state.supplemental.additional.sulfite, 3)} g ${t("brews.secondary.additionalNeeded")}`}
             </Text>
           </View>
@@ -844,6 +848,8 @@ function PackagedPanel(props: Props) {
   const p = usePanelActions(props);
   const { styles, t, number, data } = p;
   const state = data.packaged;
+  const { packaging } = state;
+  const sessions = props.brew.entries.filter((entry) => entry.type === "PACKAGING").length;
   return (
     <View style={styles.card}>
       <View style={styles.tiles}>
@@ -855,18 +861,26 @@ function PackagedPanel(props: Props) {
           warn={!state.readyToComplete}
         />
       </View>
+      {sessions > 1 ? <Text style={styles.muted}>{t("mobileBrews.bottling.latestOnly")}</Text> : null}
       <Notice title={t("brews.packaged.focus")} body={t("brews.packaged.workflowHint")}>
         {p.outbox ? (
           <View style={styles.actions}>
             {state.readyToComplete ? <Button grow="full" primary label={t("brews.bulkAge.markComplete")} onPress={p.openStageChange} /> : null}
-            <Button grow={state.readyToComplete ? true : "full"} primary={!state.readyToComplete} label={t("mobileBrews.bottling.action")} onPress={p.openBottling} />
+            {packaging ? (
+              <>
+                <Button grow label={t("mobileBrews.bottling.edit")} onPress={() => p.openBottling(packaging.id)} />
+                <Button grow label={t("mobileBrews.bottling.more")} onPress={() => p.openBottling()} />
+              </>
+            ) : (
+              <Button grow="full" primary label={t("mobileBrews.bottling.action")} onPress={() => p.openBottling()} />
+            )}
             <Button grow label={t("brews.bulkAge.addNote")} onPress={() => p.openEntry({ type: "NOTE" })} />
             <Button grow label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
           </View>
         ) : null}
       </Notice>
       {state.packaging && state.packagingData?.bottleRows?.length ? (
-        <Notice title={t("brews.complete.packagingRecap")}>
+        <Notice title={t(sessions > 1 ? "brews.packaged.latestPackaging" : "brews.complete.packagingRecap")}>
           <BottleRows rows={state.packagingData.bottleRows} volume={(liters) => p.volume(liters)} />
         </Notice>
       ) : null}
@@ -882,27 +896,26 @@ function CompletePanel(props: Props) {
     const parsed = value ? new Date(value) : null;
     return parsed && Number.isFinite(parsed.getTime())
       ? new Intl.DateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" }).format(parsed)
-      : "-";
+      : "—";
   };
-  const abv = state.abv != null && state.abv >= 0 ? `${number(state.abv)}%` : "-";
-  const dash = (value: string) => (value === "—" ? "-" : value);
+  const abv = state.abv != null && state.abv >= 0 ? `${number(state.abv)}%` : "—";
   return (
     <View style={styles.card}>
       <View style={styles.tiles}>
         <Tile label={t("brews.complete.completed")} value={date(state.completedAt)} warn={false} />
         <Tile label={t("brews.complete.abv")} value={abv} warn={state.abv == null} />
-        <Tile label={t("brews.complete.packagedVolume")} value={dash(p.volume(state.packagedVolumeL))} warn={!state.packagedVolumeL} />
-        <Tile label={t("brews.packaged.packageCount")} value={state.packageCount > 0 ? number(state.packageCount, 0) : "-"} warn={state.packageCount <= 0} />
-        <Tile label={t("brews.complete.originalGravity")} value={dash(gravity(state.originalGravity))} warn={!state.originalGravity} />
-        <Tile label={t("brews.complete.finalGravity")} value={dash(gravity(state.finalGravity))} warn={!state.finalGravity} />
-        <Tile label={t("iSpindelDashboard.brews.latestGrav")} value={dash(gravity(state.latestGravity))} warn={!state.latestGravity} />
+        <Tile label={t("brews.complete.packagedVolume")} value={p.volume(state.packagedVolumeL)} warn={!state.packagedVolumeL} />
+        <Tile label={t("brews.packaged.packageCount")} value={state.packageCount > 0 ? number(state.packageCount, 0) : "—"} warn={state.packageCount <= 0} />
+        <Tile label={t("brews.complete.originalGravity")} value={gravity(state.originalGravity)} warn={!state.originalGravity} />
+        <Tile label={t("brews.complete.finalGravity")} value={gravity(state.finalGravity)} warn={!state.finalGravity} />
+        <Tile label={t("iSpindelDashboard.brews.latestGrav")} value={gravity(state.latestGravity)} warn={!state.latestGravity} />
       </View>
       <Notice title={t("brews.complete.packagingRecap")}>
         <Text style={styles.muted}>
-          {`${dash(p.volume(state.packagingData?.packagedVolumeLiters))}${state.packageCount > 0 ? ` - ${number(state.packageCount, 0)} ${t("brews.packaged.packages")}` : ""}`}
+          {`${p.volume(state.packagingData?.packagedVolumeLiters)}${state.packageCount > 0 ? ` · ${number(state.packageCount, 0)} ${t("brews.packaged.packages")}` : ""}`}
         </Text>
         {state.packagingData?.bottleRows?.length ? (
-          <BottleRows rows={state.packagingData.bottleRows} volume={(liters) => dash(p.volume(liters))} />
+          <BottleRows rows={state.packagingData.bottleRows} volume={(liters) => p.volume(liters)} />
         ) : null}
         {state.packaging?.note ? <Text style={styles.body}>{state.packaging.note}</Text> : null}
         {!state.packaging ? <Text style={styles.muted}>{t("brews.complete.noPackaging")}</Text> : null}
@@ -919,7 +932,7 @@ function CompletePanel(props: Props) {
         )) : <Text style={styles.muted}>{t("brews.complete.noFinalNotes")}</Text>}
       </Section>
       {p.outbox ? (
-        <Button label={t("brews.actions.addEntry")} onPress={() => p.openEntry({ type: "TASTING" })} />
+        <Button label={t("brews.bulkAge.addTasting")} onPress={() => p.openEntry({ type: "TASTING" })} />
       ) : null}
     </View>
   );

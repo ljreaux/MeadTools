@@ -5,13 +5,13 @@ import { inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-
 
 import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
-import { CalculatorField, Chips } from "@/components/calculator-ui";
+import { CalculatorField } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
-import { UnitPicker } from "@/recipes/line-menu";
+import { ChoiceMenu, UnitPicker } from "@/recipes/line-menu";
 
 import { priceUnits, type PriceDraft } from "./price-draft";
-import { StockText } from "./stock-ui";
+import { StockLinkGroup, StockLinkRow, StockText } from "./stock-ui";
 import { useInventoryChange } from "./use-inventory-change";
 
 const commonCurrencies = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD"];
@@ -30,17 +30,25 @@ export function CurrencyPicker({ value, onChange, disabled }: {
     return name && name !== code ? `${code} · ${name}` : code;
   };
   const filter = search.trim().toLocaleLowerCase(language);
-  const options = filter ? inventoryCurrencyCodes().filter((code) => label(code).toLocaleLowerCase(language).includes(filter)).slice(0, 8)
-    : [...new Set([...(value ? [value] : []), ...commonCurrencies])];
+  const matches = filter
+    ? inventoryCurrencyCodes().filter((code) => label(code).toLocaleLowerCase(language).includes(filter)).slice(0, 8)
+    : [];
+  // Without currency names on the device, only codes can be searched.
+  const searchLabel = t(names ? "inventoryCosts.currencySearch" : "mobileInventory.currencyCodeSearch");
+  const choose = (code: string) => { onChange(code); setSearch(""); };
   return (
     <CalculatorField label={t("inventoryCosts.currency")}>
-      <TextField accessibilityLabel={t("inventoryCosts.currencySearch")} placeholder={t("inventoryCosts.currencySearch")}
+      <ChoiceMenu label={t("inventoryCosts.currency")} placeholder={t("mobileInventory.chooseCurrency")} disabled={disabled}
+        options={[...new Set([...(value ? [value] : []), ...commonCurrencies])]} value={value} onChange={choose} optionLabel={label} />
+      <TextField accessibilityLabel={searchLabel} placeholder={searchLabel}
         autoCorrect={false} value={search} onChangeText={setSearch} editable={!disabled} />
-      {options.length ? (
-        <Chips label={t("inventoryCosts.currency")} options={options} value={value}
-          onChange={(code) => { if (!disabled) { onChange(code); setSearch(""); } }}
-          optionLabel={label} />
-      ) : <StockText kind="muted">{t("mobileInventory.noCurrencies")}</StockText>}
+      {matches.length ? (
+        <StockLinkGroup>
+          {matches.map((code, index) => (
+            <StockLinkRow key={code} first={index === 0} label={label(code)} disabled={disabled} onPress={() => choose(code)} />
+          ))}
+        </StockLinkGroup>
+      ) : filter ? <StockText kind="muted">{t("mobileInventory.noCurrencies")}</StockText> : null}
     </CalculatorField>
   );
 }

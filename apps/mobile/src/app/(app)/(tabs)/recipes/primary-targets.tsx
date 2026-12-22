@@ -117,7 +117,7 @@ export default function PrimaryTargetsScreen() {
       </BuilderCard>
       <Button
         disabled={!canSubmit}
-        label={t("SUBMIT")}
+        label={t("mobileRecipes.builder.apply")}
         onPress={() => {
           if (og === null || targetVolume === null) return;
           dispatch({

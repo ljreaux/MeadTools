@@ -10,10 +10,10 @@ import { bottleDisplaySizeSchema } from "@meadtools/inventory-domain";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import { TextField } from "@/components/text-field";
-import { CalculatorField, Chips } from "@/components/calculator-ui";
+import { CalculatorField } from "@/components/calculator-ui";
 import { parseDecimalInput } from "@/outbox/gravity-entry-form";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
-import { UnitPicker } from "@/recipes/line-menu";
+import { ChoiceMenu, UnitPicker } from "@/recipes/line-menu";
 
 import { buildMeadReceipt, buildNewMead, type BottleDraft } from "./collection-draft";
 import { CollectionSave, useBottleLabel } from "./collection-ui";
@@ -122,12 +122,12 @@ export function MeadEditor({ action, mead, busy, retryOnly, error, onSave, onCan
       {action === "receipt" && Boolean(snapshot?.bottles.length) ? (
         <View style={styles.row}>
           <StockText>{t("mobileInventory.newBottleSize")}</StockText>
-          <Switch accessibilityLabel={t("mobileInventory.newBottleSize")} value={newSize} onValueChange={setNewSize} disabled={disabled} />
+          <Switch accessibilityLabel={t("mobileInventory.newBottleSize")} style={{ alignSelf: "center" }} value={newSize} onValueChange={setNewSize} disabled={disabled} />
         </View>
       ) : null}
       {changeCount && !showSizeDraft && snapshot?.bottles.length ? (
         <CalculatorField label={t("inventory.meads.bottleSize")}>
-          <Chips label={t("inventory.meads.bottleSize")} options={snapshot.bottles.map(({ id }) => id)} value={bottleId}
+          <ChoiceMenu label={t("inventory.meads.bottleSize")} options={snapshot.bottles.map(({ id }) => id)} value={bottleId}
             onChange={(id) => {
               if (disabled) return;
               setBottleId(id);

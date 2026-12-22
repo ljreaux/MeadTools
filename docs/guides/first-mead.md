@@ -9,7 +9,7 @@ This walkthrough follows one batch: a one-gallon traditional mead (just honey, w
 Open the [recipe builder](https://meadtools.com/). You don’t need to sign in until you save.
 
 1. Under **Units**, choose pounds and gallons, or kilograms and liters.
-2. Open **Initial Details**, keep **SG** selected, enter `1.100` for OG and `1` for volume, then choose **Submit**.
+2. Open **Initial Details**, keep **SG** selected, enter `1.100` for OG and `1` for volume, then choose **Submit** (**Apply** in the mobile app).
 3. The builder fills in about **2.85 lb of honey** and **0.76 gal of water**. Together they make one gallon. A common first mistake is adding a full gallon of water on top of the honey, which waters the batch down to about 1.080.
 4. Check **Results**. **Estimated FG** defaults to 0.996, which is about where a dry mead finishes. Leave it there for this batch. ABV shows about 13.8%.
 
