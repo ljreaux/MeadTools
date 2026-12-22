@@ -165,8 +165,9 @@ eas submit --platform android --profile production --path <file.aab>
 eas submit --platform ios --profile production --path <file.ipa>
 ```
 
-iOS submission needs the App Store Connect app's Apple ID number in `eas.json`
-as `submit.production.ios.ascAppId`.
+`submit.production` in `eas.json` holds the Play track and the App Store Connect
+app's Apple ID number (`ascAppId`). Changing `eas.json` changes the native
+fingerprint, so the next release needs new builds instead of an update.
 
 What to tell testers:
 
