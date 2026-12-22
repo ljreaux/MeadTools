@@ -31,6 +31,8 @@ import {
 import { Copy, CopyCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+const CLAUDE_LISTING_URL = "https://claude.ai/directory/meadtools";
+
 function Steps({ items }: { items: string[] }) {
   return (
     <ol className="list-decimal space-y-2 pl-6">
@@ -89,6 +91,9 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
     serverOrigin
   );
   const isVercelPreview = new URL(endpoint).hostname.endsWith(".vercel.app");
+  const isLocal =
+    origin.startsWith("http://localhost") ||
+    origin.startsWith("http://127.0.0.1");
   const [accountRead, setAccountRead] = useState(false);
   const [tokenName, setTokenName] = useState("");
   const [createdToken, setCreatedToken] = useState("");
@@ -258,8 +263,7 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
               </InputGroupAddon>
             </InputGroup>
           )}
-          {(origin.startsWith("http://localhost") ||
-            origin.startsWith("http://127.0.0.1")) && (
+          {isLocal && (
             <p className="max-w-3xl text-sm text-muted-foreground">
               {t("mcpGuide.localNote")}
             </p>
@@ -292,6 +296,7 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
               <h3 className="text-lg font-semibold">
                 {t("mcpGuide.chatgptTitle")}
               </h3>
+              <p>{t("mcpGuide.chatgptAvailability")}</p>
               <Steps
                 items={[
                   t("mcpGuide.chatgptStep1"),
@@ -314,22 +319,56 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
               <h3 className="text-lg font-semibold">
                 {t("mcpGuide.claudeTitle")}
               </h3>
+              <p>{t("mcpGuide.claudeDirectoryBody")}</p>
+              <Button asChild>
+                <a
+                  href={CLAUDE_LISTING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("mcpGuide.claudeDirectoryLink")}
+                </a>
+              </Button>
+              {(isLocal || isVercelPreview) && (
+                <p className="text-sm text-muted-foreground">
+                  {t("mcpGuide.claudeDirectoryProduction")}
+                </p>
+              )}
               <Steps
                 items={[
-                  t("mcpGuide.claudeStep1"),
-                  t("mcpGuide.claudeStep2"),
-                  t("mcpGuide.claudeStep3"),
+                  t("mcpGuide.claudeDirectoryStep1"),
+                  t("mcpGuide.claudeDirectoryStep2"),
+                  t("mcpGuide.claudeDirectoryStep3"),
                   t("mcpGuide.claudeStep4")
                 ]}
               />
-              <a
-                className="inline-block text-sm text-primary underline"
-                href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t("mcpGuide.claudeDocs")}
-              </a>
+              <p className="text-sm text-muted-foreground">
+                {t("mcpGuide.claudeDirectoryTeams")}
+              </p>
+              <Accordion type="single" collapsible>
+                <AccordionItem value="claude-custom">
+                  <AccordionTrigger>
+                    {t("mcpGuide.claudeCustomTitle")}
+                  </AccordionTrigger>
+                  <AccordionContent className="space-y-4">
+                    <Steps
+                      items={[
+                        t("mcpGuide.claudeStep1"),
+                        t("mcpGuide.claudeStep2"),
+                        t("mcpGuide.claudeStep3")
+                      ]}
+                    />
+                    <a
+                      className="inline-block text-sm text-primary underline"
+                      href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("mcpGuide.claudeDocs")}
+                    </a>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
               <PluginZipInstall client="claude" />
             </TabsContent>
             <TabsContent value="other" className="mt-5 max-w-3xl space-y-3">

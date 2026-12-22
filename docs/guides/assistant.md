@@ -16,7 +16,7 @@ If a reply is pending, reopen the conversation and check its status before submi
 
 You need active Premium access and a compatible client. MCP calls use no MeadTools prompt credits. Your AI provider may charge separately.
 
-1. Open [Integrations](https://meadtools.com/integrations/mcp) on the web and follow the connection method offered for your client.
+1. In Claude, add MeadTools from its [connector directory listing](https://claude.ai/directory/meadtools). For ChatGPT and other clients, open [Integrations](https://meadtools.com/integrations/mcp) on the web and follow the steps for your client. MeadTools isn’t in ChatGPT’s plugin directory yet.
 2. Sign in to the intended account and review the requested permissions. Reading your own brews or recipes requires separate account-read consent.
 3. Confirm the client lists the tools. Try a calculation or public recipe search before asking for an account record.
 4. If public tools work but your own brews are missing, reconnect and choose the option that includes your own brews and recipes. Refresh the tool list afterward.
