@@ -108,7 +108,9 @@ web can't offer:
   build configuration (#661), TestFlight and Play internal testing (#662) and
   using the app without an account (#705).
   Aiming for the January 4, 2027 release, so the website's app-link files are
-  live before testers get builds. Tester builds follow that release.
+  live before links are checked on tester builds. The first tester builds were
+  made locally in December; the production workflow makes the first EAS ones
+  after that release, for testers only.
 - **1C: Device testing and store submission (#696):** Google Play's closed test
   (#667; it applies to the account), real-device checks of every area (#665)
   and the store listings (#666), landing with the March 1 release and the first

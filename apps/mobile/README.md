@@ -231,9 +231,20 @@ from Metro and ignore it.
   EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas update --channel preview --environment preview --message "<what changed>"
   ```
 
-  Production updates go through the dispatch-only production workflow above,
-  never by hand. `eas update:rollback` and `eas channel:pause` stop a bad
-  update.
+  Production updates go through the dispatch-only production workflow above.
+  `eas update:rollback` and `eas channel:pause` stop a bad update.
+- **Updating builds made with `--local`.** The production workflow only finds
+  builds made on EAS. For a local build it would start new builds, so publish
+  the update from `apps/mobile` instead, with the same approval as a workflow
+  run:
+
+  ```sh
+  EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas env:exec production \
+    'EAS_BUILD_PROFILE=production eas update --channel production --environment production --message "<what changed>"'
+  ```
+
+  The update only reaches builds whose fingerprint matches this checkout. Once
+  EAS has made production builds, use the workflow again.
 - **Testing an update locally.** EAS builds get their channel from `eas.json`;
   a local build needs a temporary `updates.requestHeaders` entry of
   `{"expo-channel-name": "preview"}` in `app.json`. Build a Release
