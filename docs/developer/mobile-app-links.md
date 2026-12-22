@@ -42,7 +42,9 @@ A build opens links on the website it uses: the host of `EXPO_PUBLIC_MEADTOOLS_A
 **Android** checks the app's signing key against `assetlinks.json`. Set `ANDROID_APP_LINK_CERT_FINGERPRINTS` in each Vercel environment to the SHA-256 fingerprints of the builds that use it, separated by commas:
 
 - **Preview:** the EAS upload key of preview builds (`eas credentials -p android`, the preview profile, **SHA256 Fingerprint**).
-- **Production:** the Play App Signing key from Play Console (**Test and release → App integrity → App signing**). Add the upload key too if you install EAS builds directly.
+- **Production:** all three Play App Signing keys from Play Console (**Protected with Play → App signing**): the classical key, the post-quantum key, and the key under **Previous app signing keys**, which Android 16 and older use. Add the upload key too if you install EAS builds directly.
+
+Google sign-in needs the same keys: one Android OAuth client in Google Cloud for each key's SHA-1.
 
 Without a fingerprint the file is 404 and Android opens links in the browser. Fingerprints are public, but they change only when a key does, so keep them in Vercel rather than in code. Android checks the file when the app is installed.
 

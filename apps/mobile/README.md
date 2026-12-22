@@ -154,6 +154,30 @@ or the build fails because its runtime fingerprint doesn't match:
 EXPO_NO_DOTENV=1 eas build --local --platform android --profile production
 ```
 
+A local Gradle build made in this checkout (such as `expo run:android`) edits
+files in `node_modules`, which changes the Android fingerprint. If the EAS build
+stops with "Runtime version mismatch", run `npm ci` at the repository root and
+build again. Do the same before publishing an update from this checkout.
+
+iOS needs a Mac with Xcode, CocoaPods and fastlane. The app config also needs
+the Google iOS client ID before EAS loads it, so run the build inside
+`eas env:exec`:
+
+```sh
+export EXPO_NO_DOTENV=1
+EAS_BUILD_PROFILE=preview eas env:exec production \
+  'EAS_BUILD_PROFILE=production eas build --local --platform ios --profile production'
+```
+
+If it stops with "Distribution certificate … hasn't been imported
+successfully", the Mac is missing Apple's current intermediate certificate. Add
+**Worldwide Developer Relations - G3** from
+[Apple's certificate authority page](https://www.apple.com/certificateauthority/)
+to the login keychain.
+
+If `eas submit` or `eas credentials` can't read the app config, on either
+platform, use the same `env:exec` wrapper.
+
 ## Tester builds
 
 A new production build is sent to testers by the production workflow: Android

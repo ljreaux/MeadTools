@@ -50,7 +50,7 @@ const SHA256_FINGERPRINT = /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/;
  * The SHA-256 fingerprints of the Android signing certificates, from
  * ANDROID_APP_LINK_CERT_FINGERPRINTS (comma or space separated). Each
  * deployment lists the keys of the builds that use it: Preview the EAS
- * upload key of preview builds, Production the Play App Signing key.
+ * upload key of preview builds, Production every Play App Signing key.
  * Malformed entries are dropped.
  */
 export function androidCertFingerprints(value = process.env.ANDROID_APP_LINK_CERT_FINGERPRINTS) {
