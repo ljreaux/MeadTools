@@ -120,7 +120,7 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
           </Text>
           <HydrometerActionButton
             label={t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
-            onPress={() => void (expired ? signOut() : brews.refetch())}
+            onPress={() => void (expired ? signOut({ expired: true }) : brews.refetch())}
           />
         </>
       )}

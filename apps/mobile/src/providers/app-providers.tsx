@@ -7,23 +7,19 @@ import {
   use,
   useCallback,
   useEffect,
-  useRef,
   useState
 } from "react";
 
-import {
-  MeadToolsApiError,
-  type MeadToolsApiClient
-} from "@meadtools/api-client";
+import type { MeadToolsApiClient } from "@meadtools/api-client";
 
 import { createMobileApiClient } from "@/api/client";
 import {
-  clearSession as clearStoredSession,
+  clearSession,
   loadSession,
   type MobileSession,
   saveSession
 } from "@/auth/session-storage";
-import { createSessionHolder } from "@/auth/session-holder";
+import { createSessionManager } from "@/auth/session-manager";
 import { isAccessTokenExpired } from "@/auth/token";
 
 type SessionContextValue = {
@@ -51,7 +47,10 @@ type SessionContextValue = {
     nonce: string;
     createAccount?: boolean;
   }): Promise<void>;
-  signOut(): Promise<void>;
+  /** With `expired`, sign-in opens afterwards so the account can come back. */
+  signOut(options?: { expired?: boolean }): Promise<void>;
+  /** Whether the last account has to sign in again; true only once. */
+  takeSignInPrompt(): boolean;
 };
 
 const ApiClientContext = createContext<MeadToolsApiClient | null>(null);
@@ -64,190 +63,80 @@ const MobileQueryClientProvider = QueryClientProvider as unknown as ComponentTyp
   client: QueryClient;
 }>;
 
+type AccountResponse = { accessToken: string; refreshToken: string };
+type AccountUser = { email: string; id: number; role: string | null };
+
+const mobileSession = (tokens: AccountResponse, user: AccountUser): MobileSession => ({
+  accessToken: tokens.accessToken,
+  email: user.email,
+  id: user.id,
+  refreshToken: tokens.refreshToken,
+  role: user.role
+});
+
 function SessionProvider({
   children,
   queryClient
 }: PropsWithChildren<{ queryClient: QueryClient }>) {
-  const [sessionHolder] = useState(createSessionHolder);
   const [session, setSession] = useState<MobileSession | null>(null);
   const [status, setStatus] =
     useState<SessionContextValue["status"]>("loading");
-  const [apiClient] = useState(() =>
-    createMobileApiClient(() => sessionHolder.get()?.accessToken)
-  );
+  // Signing in and refreshing never send the current account's token.
+  const [authClient] = useState(() => createMobileApiClient());
 
-  const updateSession = useCallback((nextSession: MobileSession | null) => {
-    sessionHolder.set(nextSession);
-    setSession(nextSession);
-    setStatus(nextSession ? "authenticated" : "unauthenticated");
-  }, [sessionHolder]);
+  const [{ manager, takeSignInPrompt }] = useState(() => {
+    let accountId: number | null = null;
+    let signInPrompt = false;
+    return {
+      manager: createSessionManager({
+        load: loadSession,
+        save: saveSession,
+        clear: clearSession,
+        refresh: async ({ email, refreshToken }) =>
+          (await authClient.refreshAccessToken({ email, refreshToken })).accessToken,
+        isExpired: isAccessTokenExpired,
+        onChange(next, expired) {
+          const nextId = next?.id ?? null;
+          // One account's data never stays for another, or for nobody.
+          if (accountId !== null && accountId !== nextId) queryClient.clear();
+          accountId = nextId;
+          signInPrompt = expired;
+          setSession(next);
+          setStatus(next ? "authenticated" : "unauthenticated");
+        }
+      }),
+      takeSignInPrompt() {
+        const prompt = signInPrompt;
+        signInPrompt = false;
+        return prompt;
+      }
+    };
+  });
+  const [apiClient] = useState(() => createMobileApiClient(manager.getAccessToken));
 
   useEffect(() => {
-    let active = true;
+    void manager.restore();
+  }, [manager]);
 
-    async function restoreSession() {
-      let storedSession: MobileSession | null;
-
-      try {
-        storedSession = await loadSession();
-      } catch {
-        if (active) {
-          updateSession(null);
-        }
-        return;
-      }
-
-      if (!active) {
-        return;
-      }
-
-      if (!storedSession) {
-        updateSession(null);
-        return;
-      }
-
-      if (!isAccessTokenExpired(storedSession.accessToken)) {
-        updateSession(storedSession);
-        return;
-      }
-
-      try {
-        const refreshed = await apiClient.refreshAccessToken({
-          email: storedSession.email,
-          refreshToken: storedSession.refreshToken
-        });
-        const nextSession = {
-          ...storedSession,
-          accessToken: refreshed.accessToken
-        };
-
-        await saveSession(nextSession);
-        if (active) {
-          updateSession(nextSession);
-        }
-      } catch (error) {
-        if (error instanceof MeadToolsApiError) {
-          await clearStoredSession();
-        }
-        if (active) {
-          updateSession(null);
-        }
-      }
-    }
-
-    void restoreSession();
-
-    return () => {
-      active = false;
-    };
-  }, [apiClient, updateSession]);
-
-  const signIn = useCallback(
-    async (input: { email: string; password: string }) => {
-      const response = await apiClient.login(input);
-      const nextSession: MobileSession = {
-        accessToken: response.accessToken,
-        email: response.email,
-        id: response.id,
-        refreshToken: response.refreshToken,
-        role: response.role
-      };
-
-      await saveSession(nextSession);
-      updateSession(nextSession);
-    },
-    [apiClient, updateSession]
-  );
+  const signIn = useCallback(async (input: { email: string; password: string }) => {
+    const response = await authClient.login(input);
+    await manager.signIn(mobileSession(response, response));
+  }, [authClient, manager]);
 
   const register = useCallback(
     async (input: { email: string; password: string; public_username?: string }) => {
-      const response = await apiClient.register(input);
-      const nextSession: MobileSession = {
-        accessToken: response.accessToken,
-        email: response.email,
-        id: response.id,
-        refreshToken: response.refreshToken,
-        role: response.role
-      };
-
-      await saveSession(nextSession);
-      updateSession(nextSession);
+      const response = await authClient.register(input);
+      await manager.signIn(mobileSession(response, response));
     },
-    [apiClient, updateSession]
+    [authClient, manager]
   );
-
-  const refreshRef = useRef<Promise<MobileSession | null> | null>(null);
-
-  const getAccessTokenForUser = useCallback(
-    async (userId: number, options?: { forceRefresh?: boolean }) => {
-      const current = sessionHolder.get();
-      if (!current || current.id !== userId) {
-        return null;
-      }
-      if (
-        !options?.forceRefresh &&
-        !isAccessTokenExpired(current.accessToken)
-      ) {
-        return current.accessToken;
-      }
-
-      refreshRef.current ??= (async () => {
-        try {
-          const refreshed = await apiClient.refreshAccessToken({
-            email: current.email,
-            refreshToken: current.refreshToken
-          });
-          // Never apply a refresh to a session that was replaced meanwhile.
-          if (sessionHolder.get() !== current) {
-            return sessionHolder.get();
-          }
-          const nextSession = { ...current, accessToken: refreshed.accessToken };
-          await saveSession(nextSession);
-          updateSession(nextSession);
-          return nextSession;
-        } catch (error) {
-          if (
-            error instanceof MeadToolsApiError &&
-            [400, 401, 403].includes(error.status)
-          ) {
-            return null;
-          }
-          throw error;
-        } finally {
-          refreshRef.current = null;
-        }
-      })();
-
-      const refreshedSession = await refreshRef.current;
-      return refreshedSession?.id === userId &&
-        sessionHolder.get() === refreshedSession
-        ? refreshedSession.accessToken
-        : null;
-    },
-    [apiClient, sessionHolder, updateSession]
-  );
-
-  const signOut = useCallback(async () => {
-    await clearStoredSession();
-    queryClient.clear();
-    updateSession(null);
-  }, [queryClient, updateSession]);
 
   const signInWithGoogle = useCallback(
     async (idToken: string, options?: { createAccount?: boolean }) => {
-      const response = await apiClient.signInWithGoogle(idToken, options);
-      const nextSession: MobileSession = {
-        accessToken: response.accessToken,
-        email: response.user.email,
-        id: response.user.id,
-        refreshToken: response.refreshToken,
-        role: response.user.role
-      };
-
-      await saveSession(nextSession);
-      updateSession(nextSession);
+      const response = await authClient.signInWithGoogle(idToken, options);
+      await manager.signIn(mobileSession(response, response.user));
     },
-    [apiClient, updateSession]
+    [authClient, manager]
   );
 
   const signInWithApple = useCallback(
@@ -257,32 +146,24 @@ function SessionProvider({
       nonce: string;
       createAccount?: boolean;
     }) => {
-      const response = await apiClient.signInWithApple(input);
-      const nextSession: MobileSession = {
-        accessToken: response.accessToken,
-        email: response.user.email,
-        id: response.user.id,
-        refreshToken: response.refreshToken,
-        role: response.user.role
-      };
-
-      await saveSession(nextSession);
-      updateSession(nextSession);
+      const response = await authClient.signInWithApple(input);
+      await manager.signIn(mobileSession(response, response.user));
     },
-    [apiClient, updateSession]
+    [authClient, manager]
   );
 
   return (
     <SessionContext
       value={{
-        getAccessTokenForUser,
+        getAccessTokenForUser: manager.getAccessTokenForUser,
         session,
         status,
         register,
         signIn,
         signInWithApple,
         signInWithGoogle,
-        signOut
+        signOut: manager.signOut,
+        takeSignInPrompt
       }}
     >
       <ApiClientContext value={apiClient}>{children}</ApiClientContext>

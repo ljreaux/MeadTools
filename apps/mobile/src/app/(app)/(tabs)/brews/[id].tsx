@@ -332,7 +332,7 @@ export default function BrewScreen() {
             {!isNotFound ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => void (isSessionError ? signOut() : brewQuery.refetch())}
+                onPress={() => void (isSessionError ? signOut({ expired: true }) : brewQuery.refetch())}
                 style={styles.retryButton}
               >
                 <Text style={styles.retryText}>

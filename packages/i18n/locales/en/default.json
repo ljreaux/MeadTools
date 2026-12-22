@@ -4780,6 +4780,51 @@
       "removeConfirm": "Remove {{device}}? This permanently deletes its unassigned readings and removes the device link from readings associated with brews. The brews and their readings are kept. This cannot be undone."
     }
   },
+  "mobileGuest": {
+    "signIn": "Sign in",
+    "signInToRate": "Sign in to rate this recipe",
+    "signInToComment": "Sign in to comment",
+    "areas": {
+      "account": {
+        "title": "Sign in to continue",
+        "body": "This part of MeadTools needs an account."
+      },
+      "brews": {
+        "title": "Track your brews",
+        "body": "Sign in to start brews, log readings and set reminders."
+      },
+      "chat": {
+        "title": "AI chat",
+        "body": "Sign in to chat with the recipe assistant. It is part of Premium."
+      },
+      "hydrometers": {
+        "title": "Hydrometers",
+        "body": "Sign in to link your hydrometers and see their readings."
+      },
+      "inventory": {
+        "title": "Inventory",
+        "body": "Sign in to track your stock, finished meads and equipment. Inventory is part of Premium."
+      },
+      "recipeDraft": {
+        "title": "Open this recipe draft",
+        "body": "Sign in with the account this draft was made for."
+      },
+      "recipes": {
+        "title": "Your recipes",
+        "body": "Sign in to see the recipes saved to your account."
+      },
+      "saveRecipe": {
+        "title": "Save this recipe",
+        "body": "Sign in or create an account to save it. Your recipe is kept while you do."
+      }
+    },
+    "draftChoice": {
+      "title": "Which recipe do you want to keep?",
+      "body": "You started a recipe before signing in, and this account already has an unsaved recipe on this device. The one you don't keep is removed.",
+      "guest": "Keep the one I just made",
+      "account": "Keep my account's recipe"
+    }
+  },
   "mobileAuth": {
     "privacyPolicy": "Privacy policy",
     "linkError": "Couldn't open that page. Try again.",

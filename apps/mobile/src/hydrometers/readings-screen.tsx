@@ -242,7 +242,7 @@ export function HydrometerReadingsScreen({
           </Text>
           {action(
             t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh"),
-            () => void (expired ? signOut() : query.refetch())
+            () => void (expired ? signOut({ expired: true }) : query.refetch())
           )}
         </>
       ) : (

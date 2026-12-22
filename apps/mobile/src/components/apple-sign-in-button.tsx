@@ -6,12 +6,11 @@ import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { appleSignInErrorKey } from "@/auth/apple-errors";
+import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
-
-const colors = colorThemes.dark;
 
 type AppleSignIn = {
   identityToken: string;
@@ -27,6 +26,7 @@ type AppleSignIn = {
  */
 export function AppleSignInButton() {
   const { t } = useTranslation();
+  const { colors } = useThemeColors();
   const { signInWithApple } = useSession();
   const [available, setAvailable] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -113,7 +113,7 @@ export function AppleSignInButton() {
         style={[styles.button, signIn.isPending && styles.pending]}
       />
       {failure ? (
-        <Text accessibilityRole="alert" selectable style={styles.error}>
+        <Text accessibilityRole="alert" selectable style={[styles.error, { color: colors.error }]}>
           {failure}
         </Text>
       ) : null}
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
     opacity: 0.45
   },
   error: {
-    color: colors.error,
     fontSize: typography.size.caption
   }
 });

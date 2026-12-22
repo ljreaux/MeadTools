@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { decodeDraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 
+import { AccountRequired } from "@/account/account-required";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
 import { BuilderButton, BuilderText } from "@/recipes/builder-ui";
@@ -21,6 +22,14 @@ const sha256 = (text: string) => Crypto.digestStringAsync(Crypto.CryptoDigestAlg
  * the website's draft page. Links reach this screen through `+native-intent`.
  */
 export default function RecipeDraftScreen() {
+  const { mcp } = useLocalSearchParams<{ mcp?: string }>();
+  // An MCP draft is kept on the server for the account it was made with.
+  return mcp === undefined ? <OpenRecipeDraft /> : (
+    <AccountRequired area="recipeDraft"><OpenRecipeDraft /></AccountRequired>
+  );
+}
+
+function OpenRecipeDraft() {
   const { t } = useTranslation();
   const { mcp, token } = useLocalSearchParams<{ mcp?: string; token?: string }>();
   const navigation = useNavigation();

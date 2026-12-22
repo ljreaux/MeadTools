@@ -3,6 +3,7 @@ import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AccountButton } from "@/account/account-button";
+import { AccountRequired } from "@/account/account-required";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { PINNED_TEXT_MAX_SCALE } from "@/recipes/builder-ui";
@@ -43,7 +44,14 @@ export default function RecipesLayout() {
         fullWidthPaths={FULL_WIDTH_PATHS}
         sections={[{ rootPath: "/recipes", detailPath: /^\/recipes\/(\d+)$/, list: <RecipeList />, title: t("mobileNav.recipes") }]}
       >
-        <Stack>
+        <Stack
+          // Building and browsing work without an account; saving needs one.
+          screenLayout={({ route, children }) =>
+            route.name === "save" ? <AccountRequired area="saveRecipe">{children}</AccountRequired>
+              : route.name === "chat-draft" ? <AccountRequired area="recipeDraft">{children}</AccountRequired>
+                : <>{children}</>
+          }
+        >
           {/* Beside the list the first screen is an empty pane, and the builder
               button moves into the list. */}
           <Stack.Screen

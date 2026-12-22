@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { AccountRequired } from "@/account/account-required";
 import { SideInset } from "@/layout/side-inset";
 
 // Keep the tab shell behind a modal that was opened from a deep link.
@@ -13,12 +14,18 @@ export default function AppLayout() {
     <Stack
       // The tabs keep their own side inset; a modal over them needs one too,
       // or the iPhone Duo's camera covers the end of its first lines.
+      // Every one but sign-in belongs to an account.
       screenLayout={({ route, children }) =>
-        route.name === "(tabs)" ? <>{children}</> : <SideInset>{children}</SideInset>
+        route.name === "(tabs)" ? <>{children}</> : (
+          <SideInset>
+            {route.name === "sign-in" ? children : <AccountRequired area="account">{children}</AccountRequired>}
+          </SideInset>
+        )
       }
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="account" options={{ headerShown: false, presentation: "modal" }} />
+      <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen name="hydrometer-readings" options={{ title: t("mobileHydrometers.readings"), presentation: "modal" }} />
       <Stack.Screen
         name="add-entry"

@@ -1,6 +1,6 @@
 # Use MeadTools on your phone or tablet
 
-Sign in with the same account you use on the web. If you already started a batch, open **Brews** and select it by name. You can pick up where you left off without creating another brew.
+You can use every [calculator](calculators.md), browse public recipes and build a recipe without an account. To save recipes, keep brews or use hydrometers, Inventory and Chat, tap the account button and sign in with the same account you use on the web. If you already started a batch, open **Brews** and select it by name. You can pick up where you left off without creating another brew.
 
 ## Before you lose reception
 
@@ -19,6 +19,12 @@ When you’re back online, check the timeline for **Synced**. If the entry is mi
 | Chat | Ask the [recipe assistant](assistant.md) a question or reopen a conversation. |
 
 On a wide tablet you may see the list and the selected item side by side. Tap another row to switch batches. In a narrower window, go back to the list first.
+
+## Start a recipe without an account
+
+Open **Recipes** and tap **Recipe Builder**. Your unsaved recipe stays on this device, even if you close the app. When you tap **Save**, sign in or create an account; your recipe is still there afterward. If that account already has an unsaved recipe on this device, MeadTools asks which one to keep.
+
+If you open the app without a connection, you stay signed in, and entries you haven't synced stay on the device.
 
 ## Set a reminder
 

@@ -125,7 +125,7 @@ export default function SignUpScreen() {
               </Text>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.dismissTo({ pathname: "/", params: { email: email.trim() } })}
+                onPress={() => router.dismissTo({ pathname: "/sign-in", params: { email: email.trim() } })}
                 style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
               >
                 <Text style={styles.secondaryButtonText}>{t("mobileAuth.signInInstead")}</Text>

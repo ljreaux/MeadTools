@@ -12,7 +12,7 @@ import { RecipeCoverThumbnail } from "@/components/recipe-cover-thumbnail";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
 import { useSplitLayout } from "@/layout/split-layout";
 import { useScrollContentWidth } from "@/layout/use-content-width";
-import { useApiClient, useSession } from "@/providers/app-providers";
+import { useApiClient } from "@/providers/app-providers";
 import {
   mergePublicRecipePages,
   nextPublicRecipePage,
@@ -34,7 +34,6 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
   const { colors, styles } = useRecipeStyles();
   const contentWidth = useScrollContentWidth("wide", spacing.lg);
   const api = useApiClient();
-  const { session } = useSession();
   const listRef = useRef<FlatList<PublicRecipe>>(null);
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
@@ -53,8 +52,7 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
     queryFn: ({ pageParam }) =>
       api.listPublicRecipes({ page: pageParam, limit: PUBLIC_RECIPES_PAGE_SIZE, query: search }),
     initialPageParam: 1,
-    getNextPageParam: nextPublicRecipePage,
-    enabled: Boolean(session)
+    getNextPageParam: nextPublicRecipePage
   });
   const pages = recipes.data?.pages;
   const items = useMemo(() => mergePublicRecipePages(pages ?? []), [pages]);

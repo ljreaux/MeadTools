@@ -12,10 +12,22 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import i18n, { changeToDeviceLanguage, initI18n } from "@/i18n";
 import { BrewEntryOutboxProvider } from "@/outbox/entry-outbox-provider";
 import { AppProviders, useSession } from "@/providers/app-providers";
+import { AppReadyContext } from "@/providers/app-ready";
 import { ReminderNotifications } from "@/reminders/reminder-notifications";
 
 function RootNavigator() {
-  const { status } = useSession();
+  const { session, status } = useSession();
+  const accountId = session?.id ?? null;
+  // Leaving an account closes every screen, so nothing it had open stays for
+  // the next one. Signing in keeps the open screens.
+  const [openFor, setOpenFor] = useState(accountId);
+  const leaving = openFor !== null && openFor !== accountId;
+  if (openFor === null && accountId !== null) setOpenFor(accountId);
+  useEffect(() => {
+    if (!leaving) return;
+    const reopen = setTimeout(() => setOpenFor(accountId));
+    return () => clearTimeout(reopen);
+  }, [accountId, leaving]);
   const { colors, resolvedColorScheme } = useThemeColors();
   const baseTheme = resolvedColorScheme === "dark" ? DarkTheme : DefaultTheme;
   // Native headers and tab content follow the MeadTools palette.
@@ -38,14 +50,14 @@ function RootNavigator() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={status === "unauthenticated"}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-        <Stack.Protected guard={status === "authenticated"}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-      </Stack>
+      <AppReadyContext value={!leaving}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" options={{ animation: "none" }} />
+          <Stack.Protected guard={!leaving}>
+            <Stack.Screen name="(app)" options={{ animation: "none" }} />
+          </Stack.Protected>
+        </Stack>
+      </AppReadyContext>
       <ReminderNotifications />
       <StatusBar style="auto" />
     </ThemeProvider>

@@ -54,7 +54,7 @@ export function HydrometerDeviceScreen({ deviceId }: { deviceId?: string }) {
         <Text accessibilityLiveRegion="polite" style={styles.body}>
           {t(sessionExpired ? "mobileHydrometers.sessionExpiredBody" : isConnectionError(query.error) ? "mobileHydrometers.offlineBody" : failed ? "mobileHydrometers.errorBody" : missing ? "mobileHydrometers.missingBody" : "mobileHydrometers.emptyBody")}
         </Text>
-        <Pressable accessibilityRole="button" onPress={() => void (sessionExpired ? signOut() : query.refetch())} style={styles.button}>
+        <Pressable accessibilityRole="button" onPress={() => void (sessionExpired ? signOut({ expired: true }) : query.refetch())} style={styles.button}>
           <Text style={styles.buttonText}>{t(sessionExpired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}</Text>
         </Pressable>
         {missing && !sessionExpired ? (

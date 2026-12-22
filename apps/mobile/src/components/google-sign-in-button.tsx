@@ -18,7 +18,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
-  colorThemes,
   radii,
   spacing,
   typography
@@ -26,9 +25,8 @@ import {
 
 import { Pressable } from "@/components/pressable";
 import { googleAuthClientIds } from "@/config/google-auth";
+import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
-
-const colors = colorThemes.dark;
 
 /**
  * Google's dark sign-in button colors (Google Identity branding guidelines),
@@ -66,6 +64,7 @@ function GoogleLogo() {
 
 export function GoogleSignInButton() {
   const { t } = useTranslation();
+  const { colors } = useThemeColors();
   const { signInWithGoogle } = useSession();
   const [nativeError, setNativeError] = useState(false);
   const {
@@ -170,7 +169,7 @@ export function GoogleSignInButton() {
         )}
       </Pressable>
       {isError || nativeError ? (
-        <Text accessibilityRole="alert" selectable style={styles.error}>
+        <Text accessibilityRole="alert" selectable style={[styles.error, { color: colors.error }]}>
           {/* The server answers 404 when no MeadTools account uses the address. */}
           {error instanceof MeadToolsApiError && error.status === 404
             ? t("mobileAuth.googleNoAccount")
@@ -210,7 +209,6 @@ const styles = StyleSheet.create({
     fontWeight: "500"
   },
   error: {
-    color: colors.error,
     fontSize: typography.size.caption,
     paddingTop: spacing.sm
   }

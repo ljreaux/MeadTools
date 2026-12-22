@@ -46,7 +46,7 @@ export function RecipeLoadStatus({
       {expired || (error && retry && !unavailable) ? (
         <Pressable
           accessibilityRole="button"
-          onPress={expired ? () => void signOut() : retry}
+          onPress={expired ? () => void signOut({ expired: true }) : retry}
           style={styles.action}
         >
           <Text style={[styles.heading, { color: colors.accent }]}>

@@ -202,8 +202,10 @@ preview builds, `meadtools.com` for production. Android also needs
 
 ## Project shape
 
-- `src/app/(auth)` and `src/app/(app)` keep unauthenticated and authenticated
-  routes separate.
+- The app opens without an account. `src/app/(app)` holds every screen;
+  `AccountRequired` (`src/account/account-required.tsx`) wraps the ones that
+  need an account in their layouts. A new screen that reads account data must
+  be inside one. `sign-in` opens as a sheet over the current screen.
 - `src/providers` owns app-wide API and query state.
 - Native sessions are persisted with Expo SecureStore; access tokens are
   supplied to the shared API client at request time.

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { RecipeCommentListItemResponse } from "@meadtools/api-contract/contracts";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { openSignIn } from "@/account/account-required";
 import { isConnectionError } from "@/api/errors";
 import { Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
@@ -52,8 +53,7 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
     queryKey: [...recipeCommentsKey(recipeId), "roots", order],
     queryFn: ({ pageParam }) => api.listRecipeComments(recipeId, { limit: PAGE_SIZE, order, cursor: pageParam }),
     initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
-    enabled: Boolean(session)
+    getNextPageParam: (page) => page.nextCursor
   });
   const comments = roots.data?.pages.flatMap((page) => page.data) ?? [];
   const total = roots.data?.pages[0]?.totalCount ?? 0;
@@ -73,7 +73,7 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
         }
         onPress={() => {
           // Opening the comments reads them again, so others' new comments show.
-          if (!open && session) void reloadComments();
+          if (!open) void reloadComments();
           setOpen((value) => !value);
         }}
       />
@@ -87,12 +87,16 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
             options={ORDERS}
             value={order}
           />
-          <CommentComposer
-            label={t("mobileCommunity.comments.new")}
-            onSaved={reloadComments}
-            submit={(text) => api.createRecipeComment(recipeId, { comment: text })}
-            submitLabel={t("mobileCommunity.comments.post")}
-          />
+          {session ? (
+            <CommentComposer
+              label={t("mobileCommunity.comments.new")}
+              onSaved={reloadComments}
+              submit={(text) => api.createRecipeComment(recipeId, { comment: text })}
+              submitLabel={t("mobileCommunity.comments.post")}
+            />
+          ) : (
+            <BuilderButton label={t("mobileGuest.signInToComment")} onPress={openSignIn} />
+          )}
           {roots.isPending ? (
             <ActivityIndicator accessibilityLabel={t("mobileCommunity.comments.loading")} color={colors.accent} />
           ) : roots.isError ? (
@@ -160,7 +164,7 @@ function CommentRow({
   const name = commentAuthorName(comment, t("mobileCommunity.anonymous"));
   const deleted = Boolean(comment.deleted_at);
   const mine = !deleted && session?.id === comment.user_id;
-  const canReply = !deleted && canReplyAtDepth(depth);
+  const canReply = session !== null && !deleted && canReplyAtDepth(depth);
   const replying = reply.id === comment.id;
   const posted = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(comment.created_at)

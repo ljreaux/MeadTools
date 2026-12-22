@@ -4,6 +4,15 @@ import { nutrientDataV2Schema, recipeDataV2Schema } from "@meadtools/schemas";
 import { outboxAccountKey, type OutboxAccount } from "../outbox/entry-outbox-record";
 import type { OutboxFileSystem } from "../outbox/entry-outbox-store";
 
+/** Whose drafts these are: an account, or whoever uses the device signed out. */
+export type RecipeDraftOwner = OutboxAccount | { userId: null; apiOrigin: string };
+
+/** The signed-out folder never matches an account's `user-<id>-…` folder. */
+const ownerKey = (owner: RecipeDraftOwner) =>
+  owner.userId === null
+    ? outboxAccountKey({ userId: 0, apiOrigin: owner.apiOrigin }).replace(/^user-0-/, "guest-")
+    : outboxAccountKey({ userId: owner.userId, apiOrigin: owner.apiOrigin });
+
 /** Unsaved changes to one saved recipe: the builder data and its details. */
 export type RecipeEditDraft = {
   data: RecipeBuilderData;
@@ -32,29 +41,29 @@ export type OpenedRecipeDraft = { details: RecipeDraftDetails; data: RecipeBuild
  * opened chat or MCP drafts, one file per draft link.
  */
 export type RecipeDraftStore = {
-  read(account: OutboxAccount): Promise<RecipeBuilderData | null>;
-  write(account: OutboxAccount, data: RecipeBuilderData): Promise<void>;
-  clear(account: OutboxAccount): Promise<void>;
-  readEdit(account: OutboxAccount, recipeId: number): Promise<RecipeEditDraft | null>;
-  writeEdit(account: OutboxAccount, recipeId: number, draft: RecipeEditDraft): Promise<void>;
-  clearEdit(account: OutboxAccount, recipeId: number): Promise<void>;
-  readDraft(account: OutboxAccount, key: string): Promise<OpenedRecipeDraft | null>;
-  writeDraft(account: OutboxAccount, key: string, draft: OpenedRecipeDraft): Promise<void>;
-  clearDraft(account: OutboxAccount, key: string): Promise<void>;
+  read(account: RecipeDraftOwner): Promise<RecipeBuilderData | null>;
+  write(account: RecipeDraftOwner, data: RecipeBuilderData): Promise<void>;
+  clear(account: RecipeDraftOwner): Promise<void>;
+  readEdit(account: RecipeDraftOwner, recipeId: number): Promise<RecipeEditDraft | null>;
+  writeEdit(account: RecipeDraftOwner, recipeId: number, draft: RecipeEditDraft): Promise<void>;
+  clearEdit(account: RecipeDraftOwner, recipeId: number): Promise<void>;
+  readDraft(account: RecipeDraftOwner, key: string): Promise<OpenedRecipeDraft | null>;
+  writeDraft(account: RecipeDraftOwner, key: string, draft: OpenedRecipeDraft): Promise<void>;
+  clearDraft(account: RecipeDraftOwner, key: string): Promise<void>;
 };
 
 const VERSION = 1;
-const draftPath = (account: OutboxAccount) => [`v${VERSION}`, outboxAccountKey(account), "builder.json"];
-const tempPath = (account: OutboxAccount) => [`v${VERSION}`, outboxAccountKey(account), "builder.json.tmp"];
-const editPath = (account: OutboxAccount, recipeId: number) =>
-  [`v${VERSION}`, outboxAccountKey(account), `recipe-${recipeId}.json`];
-const editTempPath = (account: OutboxAccount, recipeId: number) =>
-  [`v${VERSION}`, outboxAccountKey(account), `recipe-${recipeId}.json.tmp`];
+const draftPath = (account: RecipeDraftOwner) => [`v${VERSION}`, ownerKey(account), "builder.json"];
+const tempPath = (account: RecipeDraftOwner) => [`v${VERSION}`, ownerKey(account), "builder.json.tmp"];
+const editPath = (account: RecipeDraftOwner, recipeId: number) =>
+  [`v${VERSION}`, ownerKey(account), `recipe-${recipeId}.json`];
+const editTempPath = (account: RecipeDraftOwner, recipeId: number) =>
+  [`v${VERSION}`, ownerKey(account), `recipe-${recipeId}.json.tmp`];
 /** Draft keys come from `recipeDraftKey`; anything else is refused. */
 const DRAFT_KEY = /^(?:(?:mcp|link)-[A-Za-z0-9-]{1,64}|chat-[0-9a-fA-F-]{36}-[1-9][0-9]{0,15}|copy-[1-9][0-9]{0,15})$/;
-const openedDraftPath = (account: OutboxAccount, key: string) => {
+const openedDraftPath = (account: RecipeDraftOwner, key: string) => {
   if (!DRAFT_KEY.test(key)) throw new Error("Invalid recipe draft key");
-  return [`v${VERSION}`, outboxAccountKey(account), `draft-${key}.json`];
+  return [`v${VERSION}`, ownerKey(account), `draft-${key}.json`];
 };
 
 /** The draft fields, checked like stored recipe data; nutrients are required. */

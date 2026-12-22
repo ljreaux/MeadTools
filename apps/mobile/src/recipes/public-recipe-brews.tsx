@@ -9,7 +9,7 @@ import { radii, spacing } from "@meadtools/design-tokens";
 import { Pressable } from "@/components/pressable";
 import { BrewCoverThumbnail } from "@/components/recipe-cover-thumbnail";
 import { useRecipeStyles } from "@/components/recipe-view";
-import { useApiClient, useSession } from "@/providers/app-providers";
+import { useApiClient } from "@/providers/app-providers";
 
 import { publicBrewName } from "./public-brews";
 
@@ -22,11 +22,9 @@ export function PublicRecipeBrews({ recipeId }: { recipeId: number }) {
   const { t } = useTranslation();
   const { colors, styles } = useRecipeStyles();
   const api = useApiClient();
-  const { session } = useSession();
   const brews = useQuery({
     queryKey: ["public-recipe-brews", recipeId],
-    queryFn: () => api.listPublicRecipeBrews(recipeId),
-    enabled: Boolean(session)
+    queryFn: () => api.listPublicRecipeBrews(recipeId)
   });
   // As on the web, a cover column only when some brew has a cover.
   const covers = brews.data?.some((brew) => brew.cover_image_id) ?? false;

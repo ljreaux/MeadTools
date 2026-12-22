@@ -25,15 +25,17 @@ import {
 } from "@meadtools/recipe-builder";
 
 import { apiBaseUrl } from "@/config/api";
-import { normalizeApiOrigin, type OutboxAccount } from "@/outbox/entry-outbox-record";
+import { normalizeApiOrigin } from "@/outbox/entry-outbox-record";
 import { createExpoDocumentFileSystem } from "@/outbox/expo-outbox-file-system";
 import { useSession } from "@/providers/app-providers";
 
+import { keepNewRecipeDraft, readKeptDraft, readNewRecipeDraft, takeOverDraft } from "./draft-handover";
 import { builderUnitDefaults } from "./recipe-builder-units";
 import {
   createRecipeDraftStore,
   type OpenedRecipeDraft,
   type RecipeDraftDetails,
+  type RecipeDraftOwner,
   type RecipeDraftStore,
   type RecipeEditDraft
 } from "./recipe-draft-store";
@@ -84,6 +86,11 @@ type RecipeBuilderContextValue = {
   dispatch: (action: RecipeBuilderAction) => void;
   /** False until the saved draft has been read (inputs stay disabled). */
   ready: boolean;
+  /**
+   * Set after signing in when the recipe made while signed out and the
+   * account's own unsaved recipe both exist. The builder waits for a choice.
+   */
+  draftChoice: { keep: (choice: "guest" | "account") => void } | null;
   /** Starts a new recipe in the device's preferred units. */
   reset: () => void;
   target: RecipeBuilderTarget;
@@ -125,51 +132,37 @@ type RecipeBuilderContextValue = {
 
 const RecipeBuilderContext = createContext<RecipeBuilderContextValue | null>(null);
 
+const blankDraft = () =>
+  selectRecipeBuilderView(createRecipeBuilderState(deps, deviceUnitDefaults())).data;
+
 const deviceUnitDefaults = () => builderUnitDefaults(Localization.getLocales()[0]?.measurementSystem);
 
 /**
- * Holds the signed-in account's recipe builder, shared by every builder
- * screen in the Recipes tab. The unsaved draft is kept on the device per
- * account, like the web builder's local draft, so it survives restarts and is
- * never shown to another account.
+ * Holds the recipe builder, shared by every builder screen in the Recipes
+ * tab. The unsaved draft is kept on the device per account, like the web
+ * builder's local draft, so it survives restarts and is never shown to
+ * another account. Without an account it is kept for the device, and signing
+ * in hands it to the account. Leaving an account remounts the whole app (see
+ * the root layout), so one builder only ever goes from signed out to signed in.
  */
 export function RecipeBuilderProvider({ children }: PropsWithChildren) {
-  const { session } = useSession();
-  const userId = session?.id ?? null;
-  // A new account gets a new builder, so one account's draft never shows for another.
-  return (
-    <AccountRecipeBuilder key={userId ?? "signed-out"} userId={userId}>
-      {children}
-    </AccountRecipeBuilder>
-  );
-}
-
-function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: number | null }>) {
+  const userId = useSession().session?.id ?? null;
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     createRecipeBuilderState(deps, deviceUnitDefaults())
   );
-  const persist = userId !== null && Platform.OS !== "web";
+  const persist = Platform.OS !== "web";
   const [ready, setReady] = useState(!persist);
-  const account = useMemo<OutboxAccount | null>(
-    () => (userId === null ? null : { userId, apiOrigin: normalizeApiOrigin(apiBaseUrl) }),
+  const account = useMemo<RecipeDraftOwner>(
+    () => ({ userId, apiOrigin: normalizeApiOrigin(apiBaseUrl) }),
     [userId]
   );
-
-  useEffect(() => {
-    if (!persist || !account) return;
-    let cancelled = false;
-    draftStore()
-      .read(account)
-      .catch(() => null)
-      .then((draft) => {
-        if (cancelled) return;
-        if (draft) dispatch({ type: "hydrate", data: draft });
-        setReady(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [account, persist]);
+  // The builder waits while signing in hands the signed-out recipe over.
+  const [owner, setOwner] = useState(account);
+  if (owner !== account) {
+    setOwner(account);
+    if (persist) setReady(false);
+  }
+  const [choice, setChoice] = useState<{ guest: RecipeBuilderData; account: RecipeBuilderData } | null>(null);
 
   const [target, setTarget] = useState<RecipeBuilderTarget>({ kind: "new" });
   const view = selectRecipeBuilderView(state);
@@ -181,42 +174,46 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
   useEffect(() => {
     targetRef.current = target;
   }, [target]);
-  const pending = useRef<{ timer: ReturnType<typeof setTimeout>; save: () => void } | null>(null);
+  const pending = useRef<{ timer: ReturnType<typeof setTimeout>; save: () => Promise<void> } | null>(null);
+  // The last write, so a handover never overtakes one still on its way.
+  const writing = useRef<Promise<void>>(Promise.resolve());
   const flush = useCallback(() => {
     const current = pending.current;
-    if (!current) return;
-    clearTimeout(current.timer);
-    pending.current = null;
-    current.save();
+    if (current) {
+      clearTimeout(current.timer);
+      pending.current = null;
+      writing.current = current.save();
+    }
+    return writing.current;
   }, []);
 
   // Save after edits settle; an edit before the draft loads would overwrite it.
   // A saved recipe keeps its changes in a file of its own while they are unsaved.
   useEffect(() => {
-    if (!persist || !ready || !account) return;
+    if (!persist || !ready) return;
     const store = draftStore();
     const save = target.kind === "new"
-      ? () => void store.write(account, draft).catch(() => {})
+      ? () => store.write(account, draft).catch(() => {})
       : target.kind === "draft"
-        ? () => void store.writeDraft(account, target.key, { details: target.details, data: draft }).catch(() => {})
+        ? () => store.writeDraft(account, target.key, { details: target.details, data: draft }).catch(() => {})
         : isDirty
-        ? () => void store.writeEdit(account, target.recipeId, { data: draft, ...target.details }).catch(() => {})
-        : () => void store.clearEdit(account, target.recipeId).catch(() => {});
+        ? () => store.writeEdit(account, target.recipeId, { data: draft, ...target.details }).catch(() => {})
+        : () => store.clearEdit(account, target.recipeId).catch(() => {});
     if (pending.current) clearTimeout(pending.current.timer);
     pending.current = { save, timer: setTimeout(() => {
       pending.current = null;
-      save();
+      writing.current = save();
     }, SAVE_DELAY_MS) };
   }, [account, draft, isDirty, persist, ready, target]);
 
   // Leaving the app or the account saves at once.
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (next) => {
-      if (next !== "active") flush();
+      if (next !== "active") void flush();
     });
     return () => {
       subscription.remove();
-      flush();
+      void flush();
     };
   }, [flush]);
 
@@ -227,15 +224,78 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
   // The load that opened the current target; see `currentSession`.
   const session = useRef(0);
 
+  // True while a saved recipe or draft link is being opened.
+  const opening = useRef(false);
+  const ownerRef = useRef(account);
+  // Whose new recipe the builder has read; until then it must not be saved over.
+  const newRecipeOwner = useRef<RecipeDraftOwner | null>(null);
+
+  /** Opens the new recipe kept for the current owner, or a fresh one. */
+  const loadNewRecipe = useCallback(async (id: number) => {
+    const reading = ownerRef.current;
+    // Without a read, keep what is on screen rather than blocking the builder.
+    const kept = await readNewRecipeDraft(draftStore(), reading, blankDraft()).catch(() => null);
+    if (id !== loadId.current) return;
+    if (kept?.kind === "choose") {
+      setChoice({ guest: kept.guest, account: kept.account });
+      return;
+    }
+    if (kept?.data) dispatch({ type: "hydrate", data: kept.data });
+    else if (kept) reset();
+    newRecipeOwner.current = reading;
+    setReady(true);
+  }, [reset]);
+
+  // On opening, and again when signing in: the signed-out edits are written
+  // first, so the account takes over the latest ones.
+  useEffect(() => {
+    if (!persist) return;
+    ownerRef.current = account;
+    // A link that is being opened makes the builder ready itself.
+    if (opening.current) return;
+    let cancelled = false;
+    const id = ++loadId.current;
+    void (async () => {
+      const opened = targetRef.current;
+      await flush();
+      if (cancelled || id !== loadId.current) return;
+      if (opened.kind === "draft") {
+        // An open link draft or copy stays open and is now the account's.
+        await takeOverDraft(draftStore(), account, opened.key);
+        if (!cancelled && id === loadId.current) setReady(true);
+        return;
+      }
+      await loadNewRecipe(id);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [account, flush, loadNewRecipe, persist]);
+
+  const keepDraft = useCallback((kept: "guest" | "account") => {
+    if (!choice) return;
+    const id = loadId.current;
+    void keepNewRecipeDraft(draftStore(), account, choice[kept]).catch(() => {}).then(() => {
+      if (id !== loadId.current) return;
+      dispatch({ type: "hydrate", data: choice[kept] });
+      newRecipeOwner.current = account;
+      setChoice(null);
+      setReady(true);
+    });
+  }, [account, choice]);
+
   const startEditing = useCallback(async (recipe: EditableRecipe) => {
-    flush();
+    void flush();
     const id = ++loadId.current;
     const { id: recipeId, ...saved } = recipe;
     setReady(false);
-    const kept = persist && account
+    setChoice(null);
+    opening.current = true;
+    const kept = persist
       ? await draftStore().readEdit(account, recipeId).catch(() => null)
       : null;
     if (id !== loadId.current) return;
+    opening.current = false;
     const current = kept ?? saved;
     dispatch({ type: "hydrate", data: current.data });
     if (kept) dispatch({ type: "markDirty" });
@@ -293,20 +353,33 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
   }, [target]);
 
   const openDraft = useCallback(async (key: string, resolve: () => Promise<OpenedRecipeDraft>) => {
-    flush();
+    void flush();
     const id = ++loadId.current;
     setReady(false);
+    setChoice(null);
+    opening.current = true;
     try {
-      const kept = persist && account ? await draftStore().readDraft(account, key).catch(() => null) : null;
+      const kept = persist ? await readKeptDraft(draftStore(), account, key) : null;
       const opened = kept ?? (await resolve());
       if (id !== loadId.current) return;
       dispatch({ type: "hydrate", data: opened.data });
       setTarget({ kind: "draft", key, details: opened.details });
       session.current = id;
-    } finally {
-      if (id === loadId.current) setReady(true);
+      opening.current = false;
+      setReady(true);
+    } catch (error) {
+      if (id === loadId.current) {
+        opening.current = false;
+        // A link that opened the app can fail before the new recipe was read.
+        if (persist && targetRef.current.kind === "new" && newRecipeOwner.current !== ownerRef.current) {
+          await loadNewRecipe(id);
+        } else {
+          setReady(true);
+        }
+      }
+      throw error;
     }
-  }, [account, flush, persist]);
+  }, [account, flush, loadNewRecipe, persist]);
 
   const stopEditing = useCallback((options?: { keepChanges?: boolean; session?: number }) => {
     const target = targetRef.current;
@@ -314,45 +387,37 @@ function AccountRecipeBuilder({ userId, children }: PropsWithChildren<{ userId: 
     if (options?.session !== undefined && options.session !== session.current) return;
     targetRef.current = { kind: "new" };
     session.current = ++loadId.current;
+    opening.current = false;
     if (options?.keepChanges) {
-      flush();
+      void flush();
     } else {
       if (pending.current) clearTimeout(pending.current.timer);
       pending.current = null;
-      if (persist && account) {
+      if (persist) {
         const store = draftStore();
         void (target.kind === "edit" ? store.clearEdit(account, target.recipeId) : store.clearDraft(account, target.key))
           .catch(() => {});
       }
     }
     setTarget({ kind: "new" });
-    if (!persist || !account) {
+    if (!persist) {
       reset();
       return;
     }
     // Back to the new-recipe draft, as it was left.
     setReady(false);
-    const id = loadId.current;
-    void draftStore()
-      .read(account)
-      .catch(() => null)
-      .then((saved: RecipeBuilderData | null) => {
-        if (id !== loadId.current) return;
-        if (saved) dispatch({ type: "hydrate", data: saved });
-        else reset();
-        setReady(true);
-      });
-  }, [account, flush, persist, reset]);
+    void loadNewRecipe(loadId.current);
+  }, [account, flush, loadNewRecipe, persist, reset]);
 
   const isEditingNow = useCallback(() => targetRef.current.kind === "edit", []);
   const currentSession = useCallback(() => session.current, []);
 
   const value = useMemo(
     () => ({
-      state, view, dispatch, ready, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow,
+      state, view, dispatch, ready, draftChoice: choice ? { keep: keepDraft } : null, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow,
       currentSession
     }),
-    [state, view, ready, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow, currentSession]
+    [state, view, ready, choice, keepDraft, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow, currentSession]
   );
   return <RecipeBuilderContext value={value}>{children}</RecipeBuilderContext>;
 }

@@ -35,7 +35,11 @@ A deactivated or deleted account (`isUsableAccount` in `apps/web/lib/auth/accoun
 
 ## Mobile sessions
 
-Mobile keeps the session in Expo SecureStore (`apps/mobile/src/auth/session-storage.ts`). The provider in `apps/mobile/src/providers/app-providers.tsx` hands the current access token to the [API client](api-client.md) and refreshes it when it expires. Requests that arrive during a refresh wait for the same refresh call instead of starting their own.
+Mobile keeps the session in Expo SecureStore (`apps/mobile/src/auth/session-storage.ts`). The [session manager](../../apps/mobile/src/auth/session-manager.ts), set up by the provider in `apps/mobile/src/providers/app-providers.tsx`, hands the current access token to the [API client](api-client.md) and refreshes it when it expires. Signed-out requests carry no token, so public routes work without an account. Requests that arrive during a refresh wait for the same refresh call instead of starting their own.
+
+The app opens signed in from the saved session without waiting for the server. If an expired token can’t be refreshed because there is no connection or the server is failing, the account stays signed in and the next request tries again. Only a refused refresh at launch signs it out and opens sign-in: a 400, 401 or 403, or the refresh route’s 500 with `Invalid refresh token`. Later in a session, a refused refresh leaves the screen open with its **Sign in again** action, so unsent work isn’t interrupted.
+
+Leaving an account closes every screen and clears the query cache. Signing in keeps the open screens and hands over the recipe built while signed out (`apps/mobile/src/recipes/draft-handover.ts`).
 
 If the user signs out or switches accounts while a refresh is in progress, the provider checks the session again before saving the new token. Queued offline entries belong to the account that created them and are never sent under a different account. Brew reminders on the phone belong to an account the same way: a session change cancels every other account's reminders (see [Mobile brew reminders](mobile-reminders.md)).
 

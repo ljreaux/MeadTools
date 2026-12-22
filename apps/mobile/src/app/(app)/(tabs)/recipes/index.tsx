@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { AccountRecipeResponse } from "@meadtools/api-contract/contracts";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { SignInCard } from "@/account/account-required";
 import { Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { RecipeLoadStatus, useRecipeStyles } from "@/components/recipe-view";
@@ -37,7 +38,9 @@ export function RecipeList() {
   const { t } = useTranslation();
   const { mode } = useSplitLayout();
   const { colors } = useRecipeStyles();
-  const [scope, setScope] = useState<RecipeScope>("mine");
+  const { session } = useSession();
+  // Without an account there are only public recipes to start with.
+  const [scope, setScope] = useState<RecipeScope>(session ? "mine" : "public");
   const scopeSwitch = (
     <Segmented
       compact
@@ -169,6 +172,8 @@ function MyRecipeList({ header }: { header: ReactNode }) {
               <Text style={[styles.heading, { color: colors.accent }]}>{t("mobileRecipes.clearSearch")}</Text>
             </Pressable>
           </View>
+        ) : !session ? (
+          <SignInCard area="recipes" />
         ) : (
           <RecipeLoadStatus
             loading={recipes.isPending}

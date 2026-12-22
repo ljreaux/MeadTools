@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { RecipeSource } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { openSignIn } from "@/account/account-required";
 import { isConnectionError } from "@/api/errors";
 import { Pressable } from "@/components/pressable";
 import { Mug } from "@/components/rating-mugs";
@@ -52,6 +53,15 @@ export function RateRecipe({ recipe }: { recipe: RecipeSource }) {
     setSaved(null);
     rate.reset();
   };
+
+  if (!session) {
+    return (
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.heading}>{t("ratings.leave")}</Text>
+        <BuilderButton label={t("mobileGuest.signInToRate")} onPress={openSignIn} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.card}>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { DraftChoice } from "@/recipes/draft-choice";
 import { BuilderButton } from "@/recipes/builder-ui";
 import { useRecipeBuilder, type RecipeDetails } from "@/recipes/recipe-builder-provider";
 import { RecipeDetailsFields, RecipeSaveProblemText } from "@/recipes/recipe-details-fields";
@@ -16,7 +17,7 @@ import { useRecipeSave } from "@/recipes/use-recipe-save";
 export default function SaveRecipeScreen() {
   const { t } = useTranslation();
   const { copy } = useLocalSearchParams<{ copy?: string }>();
-  const { ready, reset, stopEditing, target } = useRecipeBuilder();
+  const { draftChoice, ready, reset, stopEditing, target } = useRecipeBuilder();
   const { saveNew, saving, problem, clearProblem } = useRecipeSave();
   const draft = target.kind === "draft" ? target.details : null;
   // A chat or MCP draft starts with its own name, as on the web.
@@ -34,6 +35,8 @@ export default function SaveRecipeScreen() {
     router.back();
     router.replace({ pathname: "/recipes/[id]", params: { id: String(recipeId) } });
   }
+
+  if (draftChoice) return <DraftChoice />;
 
   return (
     <CalculatorScreen>

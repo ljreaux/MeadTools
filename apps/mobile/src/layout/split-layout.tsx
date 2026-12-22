@@ -66,6 +66,7 @@ export function SplitLayout({
   sections,
   fullWidthPaths = [],
   titleAccessory,
+  stacked = false,
   children
 }: {
   sections: readonly SplitSection[];
@@ -73,9 +74,12 @@ export function SplitLayout({
   fullWidthPaths?: readonly string[];
   /** Shown before the list pane's heading, such as the account button. */
   titleAccessory?: ReactNode;
+  /** Leaves the list out at any width, such as while signed out. */
+  stacked?: boolean;
   children: ReactNode;
 }) {
-  const mode = useSplitLayoutMode();
+  const windowMode = useSplitLayoutMode();
+  const mode = stacked ? "stack" : windowMode;
   const { width: windowWidth } = useWindowDimensions();
   // The tab's own width: less than the window's beside the iPad sidebar.
   const [rowWidth, setRowWidth] = useState<number>();

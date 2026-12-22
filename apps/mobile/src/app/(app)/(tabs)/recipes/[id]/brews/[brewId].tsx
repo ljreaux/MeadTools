@@ -23,7 +23,7 @@ import { useRecipeStyles } from "@/components/recipe-view";
 import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import type { BrewEntryOutboxRecord } from "@/outbox/entry-outbox-record";
-import { useApiClient, useSession } from "@/providers/app-providers";
+import { useApiClient } from "@/providers/app-providers";
 import {
   publicBrewAsBrewResponse,
   publicBrewName,
@@ -49,11 +49,10 @@ export default function PublicBrewScreen() {
   const { t } = useTranslation();
   const { colors, styles } = useRecipeStyles();
   const api = useApiClient();
-  const { session } = useSession();
   const query = useQuery({
     queryKey: ["public-brew", recipeId, brewId],
     queryFn: () => api.getPublicRecipeBrew(recipeId!, brewId),
-    enabled: Boolean(session && recipeId && brewId),
+    enabled: Boolean(recipeId && brewId),
     // A private or removed brew stays unavailable; say so at once.
     retry: (count, error) => !(error instanceof MeadToolsApiError && error.status === 404) && count < 1
   });

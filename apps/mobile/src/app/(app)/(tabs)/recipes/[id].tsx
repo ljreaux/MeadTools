@@ -4,13 +4,14 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { RecipeSource } from "@meadtools/api-client";
+import { MeadToolsApiError, type RecipeSource } from "@meadtools/api-client";
 import { calculateRecipeDerivedState, type RecipeDerivedState } from "@meadtools/core/derived";
 import { parseNumber } from "@meadtools/core/numeric";
 import { spacing } from "@meadtools/design-tokens";
 import type { RecipeBuilderData } from "@meadtools/recipe-builder";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 
+import { SignInCard } from "@/account/account-required";
 import { RatingMugs } from "@/components/rating-mugs";
 import { PublicRecipeCosts, RecipeCosts } from "@/components/recipe-costs";
 import { RecipeCover } from "@/components/recipe-cover";
@@ -53,9 +54,9 @@ export default function RecipeDetailScreen() {
   const recipe = useQuery({
     queryKey: ["recipe", session?.id, recipeId],
     queryFn: () => apiClient.getRecipe(recipeId),
-    enabled: Boolean(session) && validId
+    enabled: validId
   });
-  const ownedRecipe = !recipe.isError && recipe.data?.user_id === session?.id
+  const ownedRecipe = !recipe.isError && session && recipe.data?.user_id === session.id
     ? recipe.data
     : null;
   // Another brewer's recipe opens read-only, as on the web's public page.
@@ -109,14 +110,20 @@ export default function RecipeDetailScreen() {
         ) : publicRecipe ? (
           <PublicRecipeDetails recipe={publicRecipe} />
         ) : (
-          <RecipeLoadStatus
-            loading={validId && recipe.isPending}
-            error={recipe.error}
-            message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileCommunity.unavailable")}
-            // The recipe may be another brewer's private recipe, not only a deleted one.
-            unavailableMessage={t("mobileCommunity.unavailable")}
-            retry={() => void recipe.refetch()}
-          />
+          <>
+            <RecipeLoadStatus
+              loading={validId && recipe.isPending}
+              error={recipe.error}
+              message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileCommunity.unavailable")}
+              // The recipe may be another brewer's private recipe, not only a deleted one.
+              unavailableMessage={t("mobileCommunity.unavailable")}
+              retry={() => void recipe.refetch()}
+            />
+            {/* Or the brewer's own private recipe, opened from a link. */}
+            {!session && recipe.error instanceof MeadToolsApiError && recipe.error.status === 403 ? (
+              <SignInCard area="recipes" />
+            ) : null}
+          </>
         )}
       </ScrollView>
     </KeyboardInsetView>

@@ -154,7 +154,7 @@ export default function SignInScreen() {
           ) : null}
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/sign-up", params: email.trim() ? { email: email.trim() } : {} })}
+            onPress={() => router.push({ pathname: "/sign-in/sign-up", params: email.trim() ? { email: email.trim() } : {} })}
             style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
           >
             <Text style={styles.secondaryButtonText}>{t("mobileAuth.createAccount")}</Text>

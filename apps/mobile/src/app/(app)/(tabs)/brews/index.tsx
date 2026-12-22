@@ -183,7 +183,7 @@ export function BrewList() {
           </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => void (isSessionError ? signOut() : brewsQuery.refetch())}
+            onPress={() => void (isSessionError ? signOut({ expired: true }) : brewsQuery.refetch())}
             style={styles.retryButton}
           >
             <Text style={styles.retryText}>

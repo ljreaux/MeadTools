@@ -8,16 +8,33 @@ import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
 
+import { openSignIn } from "./account-required";
 import { accountAvatarUrl, useAccountProfile } from "./account-sections";
 
 /**
  * Opens Account as a sheet. Shown in each tab's header (and above the list on
  * split windows), since Account gave its tab to AI chat: Android shows at
- * most five tabs.
+ * most five tabs. Without an account it opens sign-in.
  */
 export function AccountButton() {
   const { session } = useSession();
-  return session ? <SignedInAccountButton userId={session.id} /> : null;
+  return session ? <SignedInAccountButton userId={session.id} /> : <SignInButton />;
+}
+
+function SignInButton() {
+  const { t } = useTranslation();
+  const { colors } = useThemeColors();
+  return (
+    <Pressable
+      accessibilityLabel={t("mobileGuest.signIn")}
+      accessibilityRole="button"
+      hitSlop={8}
+      onPress={openSignIn}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    >
+      <AppSymbol name={{ ios: "person.crop.circle", android: "account_circle" }} size={26} tintColor={colors.text} />
+    </Pressable>
+  );
 }
 
 function SignedInAccountButton({ userId }: { userId: number }) {

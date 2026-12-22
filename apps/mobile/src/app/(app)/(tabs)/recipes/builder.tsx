@@ -21,6 +21,7 @@ import {
   BuilderText,
   PINNED_TEXT_MAX_SCALE
 } from "@/recipes/builder-ui";
+import { DraftChoice } from "@/recipes/draft-choice";
 import { DraftRecipeCard } from "@/recipes/draft-recipe-card";
 import { EditRecipeCard } from "@/recipes/edit-recipe-card";
 import { IngredientCard } from "@/recipes/ingredient-card";
@@ -42,7 +43,7 @@ export default function RecipeBuilderScreen() {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const navigation = useNavigation();
-  const { state, dispatch, ready, target, stopEditing, isEditingNow, currentSession } = useRecipeBuilder();
+  const { state, dispatch, ready, draftChoice, target, stopEditing, isEditingNow, currentSession } = useRecipeBuilder();
   const recipeSave = useRecipeSave();
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const catalog = useCatalog("ingredients");
@@ -268,6 +269,8 @@ export default function RecipeBuilderScreen() {
             <CalculatorScreen scrollRef={scrollRef}>{stepContent}</CalculatorScreen>
           </View>
         )
+      ) : draftChoice ? (
+        <DraftChoice />
       ) : (
         <ActivityIndicator accessibilityLabel={t("mobileRecipes.builder.loading")} style={{ flex: 1 }} />
       )}

@@ -78,6 +78,8 @@ reached through links to the web.
 - Crash and error reporting with Sentry, without personal data (#660)
 - Universal Links and App Links: MeadTools website links and brew QR codes
   scanned with the camera open the matching screen (#663)
+- Use without an account: calculators, public recipes and the recipe builder;
+  sign-in opens when something needs an account (#705)
 
 ## Parity areas
 
@@ -103,8 +105,10 @@ web can't offer:
 - **1B: Builds, tester distribution and app services (#695):** branding (#657),
   crash and error reporting (#660), over-the-air updates per channel (#664),
   Universal Links and App Links for `https://meadtools.com` (#663), production
-  build configuration (#661) and TestFlight and Play internal testing (#662).
-  Aiming for the February 1 release, otherwise March 1.
+  build configuration (#661), TestFlight and Play internal testing (#662) and
+  using the app without an account (#705).
+  Aiming for the January 4, 2027 release, so the website's app-link files are
+  live before testers get builds. Tester builds follow that release.
 - **1C: Device testing and store submission (#696):** Google Play's closed test
   (#667; it applies to the account), real-device checks of every area (#665)
   and the store listings (#666), landing with the March 1 release and the first
