@@ -15,8 +15,11 @@ export const DEFAULT_MAX_PROVIDER_CALLS = 14;
 export const DEFAULT_MAX_TOTAL_OUTPUT_TOKENS = 8_000;
 /** Limits the serialized provider context for every completion request. */
 export const DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS = 160_000;
-/** Stops a turn once cumulative provider-reported token usage becomes excessive. */
-export const DEFAULT_MAX_TOTAL_PROVIDER_TOKENS = 100_000;
+/**
+ * Stops a turn once cumulative provider-reported token usage becomes excessive.
+ * Tool definitions are resent with every call, so they use up much of this.
+ */
+export const DEFAULT_MAX_TOTAL_PROVIDER_TOKENS = 130_000;
 
 export type ChatbotConfig = {
   provider: "openai";
@@ -85,7 +88,7 @@ export function getChatbotConfig(
       environment.CHATBOT_MAX_TOTAL_PROVIDER_TOKENS,
       DEFAULT_MAX_TOTAL_PROVIDER_TOKENS,
       8_000,
-      100_000,
+      DEFAULT_MAX_TOTAL_PROVIDER_TOKENS,
     ),
     usageEnvironment: parseUsageEnvironment(
       environment.CHATBOT_USAGE_ENVIRONMENT ??

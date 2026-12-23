@@ -13,6 +13,7 @@ export * from "./public-reads";
 import {
   calculatorTools,
   calculatorToolDefinitions,
+  hostedCalculatorToolDefinitions,
   calculatorToolNames,
   isCalculatorTool,
   isHostedCalculatorTool,
@@ -543,7 +544,7 @@ export type HostedAgentToolDefinition = {
  */
 export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
   [
-    ...calculatorToolDefinitions.filter((tool) => isHostedCalculatorTool(tool.name)),
+    ...hostedCalculatorToolDefinitions,
     ...bjcpToolDefinitions,
     ...accountReadToolDefinitions,
     ...publicReadToolDefinitions,

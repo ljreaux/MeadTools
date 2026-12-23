@@ -22,7 +22,7 @@ export const CHAT_TITLE_RESERVATION_TOKENS = 2_000;
  * ledger settles measured provider usage afterward. A bounded overage can put
  * the account below zero, which blocks the next provider turn until top-up.
  */
-export const CHAT_TURN_PREAUTHORIZATION_CREDITS = 67;
+export const CHAT_TURN_PREAUTHORIZATION_CREDITS = 80;
 /** A 1.5× warning band gives brewers time to top up before chat is blocked. */
 export const CHAT_TURN_CREDIT_WARNING_CREDITS = Math.floor(
   CHAT_TURN_PREAUTHORIZATION_CREDITS * 1.5,

@@ -89,8 +89,8 @@ test("chat credit billing reserves the bounded maximum and skips deterministic t
     feePolicy,
   });
   assert.equal(CHAT_TITLE_RESERVATION_TOKENS, 2_000);
-  assert.equal(CHAT_TURN_PREAUTHORIZATION_CREDITS, 67);
-  assert.equal(CHAT_TURN_CREDIT_WARNING_CREDITS, 100);
+  assert.equal(CHAT_TURN_PREAUTHORIZATION_CREDITS, 80);
+  assert.equal(CHAT_TURN_CREDIT_WARNING_CREDITS, 120);
   assert.equal(reservation.chargedCredits, 22);
   const expensiveReservation = reserveCreditsForBoundedChatTurn({
     maxProviderTokens: 66_000,

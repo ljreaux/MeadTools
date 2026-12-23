@@ -22,7 +22,7 @@ Defaults are in `apps/web/lib/ai/chat-config.ts`. Each can be overridden with an
 | Tool calls per turn | 12 |
 | Model calls per turn | 14 |
 | Output tokens per call / per turn | 4,000 / 8,000 |
-| Total model tokens per turn | 100,000 |
+| Total model tokens per turn | 130,000 |
 | Model input | 160,000 characters |
 
 MeadTools saves the conversation in its own database and sends `store: false` to the OpenAI Responses API. The provider adapter in `apps/web/lib/ai/openai.ts` surfaces failed completions without automatically retrying them.
@@ -80,7 +80,7 @@ Two things the model can never do alone:
 
 A turn works like a card hold:
 
-1. **Hold.** Before calling the model, reserve 67 credits (`CHAT_TURN_PREAUTHORIZATION_CREDITS`). If the balance can’t cover it, the turn fails before anything is spent. The UI warns below 100.
+1. **Hold.** Before calling the model, reserve 80 credits (`CHAT_TURN_PREAUTHORIZATION_CREDITS`). If the balance can’t cover it, the turn fails before anything is spent. The UI warns below 120.
 2. **Run.** After each model call, the token usage is checkpointed.
 3. **Settle.** Price the actual tokens with the pricing version and fee policy chosen at the start, charge that and release the rest of the hold. A photo read is priced at its own model’s rate, and both costs are added before the markup and rounding. Every model-backed turn costs at least one credit. Answers that don’t need the model, like refusing an off-topic question, cost nothing.
 

@@ -2696,7 +2696,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function toolActivityKey(name: string): string | undefined {
   if (["list_recipes", "get_recipe"].includes(name)) return "progressRecipe";
   if (["list_brews", "get_brew", "get_brew_timeline", "get_brew_sensor_history", "summarize_brew_sensor_history"].includes(name)) return "progressBrew";
-  if (["build_recipe_draft", "calculate_gravity_target", "explain_recipe"].includes(name)) return "progressCalculation";
+  if (["build_recipe_draft", "calculate_gravity_target", "evaluate_recipe", "explain_recipe"].includes(name)) return "progressCalculation";
   if (["search_wiki", "fetch_wiki_page"].includes(name)) return "progressSources";
   if (["search_ingredients", "search_additives", "search_yeasts"].includes(name)) return "progressCatalog";
   if (name === "read_photo") return "progressPhoto";

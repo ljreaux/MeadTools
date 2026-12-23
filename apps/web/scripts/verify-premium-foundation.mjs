@@ -121,7 +121,7 @@ async function interruptedPhotoTurn({ attempts, chat, photo }) {
     getActiveCreditPricing({ provider: "openai", model, at: new Date("2027-01-01") })));
   const created = new Date("2027-01-01T00:00:00Z");
   await reserveCreditBalance({ userId: u.id, operationId: requestId,
-    idempotencyKey: randomUUID(), reservationCredits: 67,
+    idempotencyKey: randomUUID(), reservationCredits: 80,
     pricingVersionId: luna.id, feePolicyVersionId: policy.id, now: created });
   await chatUsage.recordChatbotUsageStart({ requestId, userId: u.id,
     environment: "test", model: "gpt-5.6-luna" });
@@ -191,7 +191,7 @@ test("a photo read is charged when the chat model never answered", async () => {
 test("an unconfirmed call beside a photo keeps the hold, then charges only what is known", async () => {
   const turn = await interruptedPhotoTurn({ attempts: 2, chat: false, photo: true });
   assert.deepEqual(await turn.recover(2), { reversed: 0, settled: 0, skipped: 1 });
-  assert.equal(await balance(turn.u.id), 933);
+  assert.equal(await balance(turn.u.id), 920);
   assert.deepEqual(await turn.recover(25), { reversed: 0, settled: 1, skipped: 0 });
   assert.equal(await balance(turn.u.id), 984);
 });
