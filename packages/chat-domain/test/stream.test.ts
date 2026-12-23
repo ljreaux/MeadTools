@@ -28,7 +28,7 @@ test("SSE handles byte-split UTF-8, CRLF, progress, preview reset, final answer 
     { type: "tool_call", toolName: "search_wiki", detail: { count: 2 } },
     { type: "answer_delta", delta: "Honig 🍯" }, { type: "answer_reset" },
     { type: "tool_result", toolName: "search_wiki", status: "ok" },
-    { type: "result", answer: "Final honey answer" }, { type: "complete" }
+    { type: "result", answer: "Final honey answer", photoChecks: [] }, { type: "complete" }
   ]);
 });
 
@@ -44,7 +44,7 @@ test("stream failures, missing terminal events and cross-conversation events nev
 test("unknown custom events and wire text do not leak tool payloads or duplicate the final answer", async () => {
   assert.deepEqual(await collect([start, custom("private.debug", { secret: "never display" }),
     { type: "TEXT_MESSAGE_CONTENT", delta: "duplicate" }, result, finish]), [
-      { type: "result", answer: "Final honey answer" }, { type: "complete" }
+      { type: "result", answer: "Final honey answer", photoChecks: [] }, { type: "complete" }
     ]);
 });
 

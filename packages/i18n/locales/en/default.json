@@ -2803,7 +2803,30 @@
     "draftChanged": "This draft is unavailable or has changed. Return to the conversation and refresh to open the latest revision.",
     "backToConversation": "Back to conversation",
     "conversationActions": "Conversation actions",
-    "creditBalance": "{{count, number}} credits available"
+    "creditBalance": "{{count, number}} credits available",
+    "cameraDenied": "MeadTools can’t use the camera. Allow camera access in Settings, or choose a photo instead.",
+    "brewEntry": {
+      "heading": "Add this to your brew?",
+      "brew": "Brew",
+      "type": "Entry",
+      "value": "Details",
+      "startingVolume": "Starting volume",
+      "title": "Title",
+      "note": "Note",
+      "date": "Date",
+      "dateNow": "When you save it",
+      "inventoryNote": "This does not change your inventory.",
+      "kinds": {
+        "INGREDIENT": "Ingredient",
+        "NUTRIENT": "Nutrient",
+        "YEAST": "Yeast",
+        "OTHER": "Other"
+      },
+      "retry": "Try again",
+      "saved": "Saved to your brew.",
+      "failed": "This entry could not be saved. Check your connection and try again. It won’t be added twice.",
+      "open": "Open brew"
+    }
   },
   "mobileAccount": {
     "creditsLoadFailed": "Could not load your credit balance.",

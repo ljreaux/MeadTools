@@ -191,6 +191,8 @@ Mostly shared math in `@meadtools/core`; available offline.
 ### 11. AI chat (Premium) (#559)
 
 - Chat with conversations and drafts
+- Send a photo with a message, and check the numbers read from it (#709)
+- Review and save brew entries the assistant drafts (#709)
 - Credit balance and usage (no purchases)
 
 ### 12. Account (#560)

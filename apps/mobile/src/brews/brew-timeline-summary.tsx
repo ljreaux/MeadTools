@@ -31,7 +31,7 @@ export function BrewTimelineSummary({
     ? t("mobileBrews.timeline.dateUnavailable")
     : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(date);
   const typeLabel = t(`mobileBrews.timeline.types.${item.type}`, { defaultValue: t("mobileBrews.timeline.activity") });
-  const detail = timelineDetail(item, gravityUnit, t, i18n.language);
+  const detail = timelineDetailText(item.detail, gravityUnit, t, i18n.language);
   const showTitle = item.title && !detail && item.title !== typeLabel;
 
   return (
@@ -50,13 +50,12 @@ export function BrewTimelineSummary({
   );
 }
 
-function timelineDetail(
-  item: BrewTimelineItem,
+export function timelineDetailText(
+  detail: BrewTimelineItem["detail"],
   gravityUnit: "SG" | "BRIX",
   t: ReturnType<typeof useTranslation>["t"],
   language: string
 ): string | null {
-  const detail = item.detail;
   if (!detail) return null;
   const number = numberFormat(language, { maximumFractionDigits: 2 });
   switch (detail.kind) {

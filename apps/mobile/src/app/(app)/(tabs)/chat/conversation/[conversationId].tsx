@@ -3,17 +3,21 @@ import { TextField } from "@/components/text-field";
 import { AppSymbol } from "@/components/app-symbol";
 import { MenuSheet } from "@/recipes/line-menu";
 import { ChatAction, ChatCitation, ChatComposer, ChatEmptyState, ChatIconButton, ChatMessage, ChatNotice, ChatPill, ChatThreadLayout, ChatTyping, useChatStyles } from "@/chat/chat-ui";
+import { ChatBrewActionCard } from "@/chat/brew-action-card";
+import { ChatMessagePhoto } from "@/chat/message-photo";
+import { ChatPhotoCheckCard } from "@/chat/photo-check-card";
 import { ChatRecipeDraftCard } from "@/chat/recipe-draft-card";
 import { chatProgress, latestRetryableUserMessageId, CHAT_TURN_PREAUTHORIZATION_CREDITS } from "@meadtools/chat-domain";
 import { useChatTurn } from "@/chat/use-chat-turn";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Keyboard, ScrollView, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { chatConversationIdPathParamsSchema, updateChatConversationRequestBodySchema } from "@meadtools/api-contract/chat";
 import type { UpdateChatConversationRequestBody } from "@meadtools/api-contract/contracts";
 import { ChatAccessBoundary } from "@/chat/access-boundary";
+import { usePhotosEnabled } from "@/chat/use-photos-enabled";
 import { startNewConversation } from "@/chat/conversation-list";
 import { takeFirstMessage } from "@/chat/first-message";
 import { useSplitLayout } from "@/layout/split-layout";
@@ -97,10 +101,11 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
     const first = takeFirstMessage(conversationId);
     if (first) {
       followLatest.current = true;
-      void turn.send(first);
+      void turn.send(first.message, first.photo);
     }
   });
   const credits = useQuery({ queryKey: ["account-credits", userId], queryFn: () => api.getCreditBalance(), retry: false });
+  const photosEnabled = usePhotosEnabled(userId);
   const busy = update.isPending || remove.isPending || turn.busy;
   const unavailable = turn.accessLost || privateChatUnavailable(thread.error) || privateChatUnavailable(update.error) || privateChatUnavailable(remove.error);
   const current = unavailable ? undefined : thread.data?.pages[0]?.conversation;
@@ -110,7 +115,7 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
   const retryId = latestRetryableUserMessageId(messages);
   const retryMessage = messages.find((message) => message.id === retryId);
   const progress = chatProgress(turn.turn?.tools ?? [], Boolean(turn.turn?.preview));
-  const progressKey = progress.phase === "working" ? "mobileChat.progressWorking" : `mobileChat.progress${progress.phase[0].toUpperCase()}${progress.phase.slice(1)}`;
+  const progressKey = progress.phase === "working" ? progress.toolName === "read_photo" ? "chatbotTest.progressPhoto" : "mobileChat.progressWorking" : `mobileChat.progress${progress.phase[0].toUpperCase()}${progress.phase.slice(1)}`;
 
   function saveTitle() {
     const parsed = updateChatConversationRequestBodySchema.safeParse({ title });
@@ -130,16 +135,18 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
     // Wait a frame: Android ignores a scroll requested before the new content is laid out natively.
     requestAnimationFrame(() => { if (followLatest.current) scrollRef.current?.scrollToEnd({ animated: false }); });
   }
+  const canSend = !disabled && !turn.draftPhoto.preparing && Boolean(turn.draft.trim() || turn.draftPhoto.photo);
   function send() {
-    if (disabled || !turn.draft.trim()) return;
+    if (!canSend) return;
     followLatest.current = true;
-    void turn.send(turn.draft);
+    void turn.send(turn.draft, turn.draftPhoto.photo);
   }
   const lowCredits = credits.data && credits.data.availableCredits < CHAT_TURN_PREAUTHORIZATION_CREDITS;
   const composer = current ? current.state === "active" ? (
     <ChatComposer label={t("mobileChat.messageLabel")} placeholder={t("mobileChat.messagePlaceholder")}
       value={turn.draft} onChangeText={turn.setDraft} editable
-      sending={turn.turn?.phase === "sending"} canSend={!disabled && Boolean(turn.draft.trim())}
+      sending={turn.turn?.phase === "sending"} canSend={canSend}
+      photo={turn.draftPhoto} photosEnabled={photosEnabled}
       onSend={send} onStop={turn.stop} sendLabel={t("mobileChat.send")} stopLabel={t("chatbotTest.stopStreaming")}
       hint={credits.data ? t("mobileChat.creditBalance", { count: credits.data.availableCredits }) : undefined}>
       {!online ? <ChatNotice text={t("mobileChat.onlineRequired")} /> : null}
@@ -204,21 +211,36 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
             {!messages.length && !turn.turn ? (
               <ChatEmptyState title={t("chatbotTest.emptyStateTitle")} body={t("chatbotTest.emptyState")} context={t("chatbotTest.emptyStateContext")} />
             ) : null}
-            {messages.map((message) => {
+            {messages.map((message, index) => {
               const user = message.role === "user";
               const status = message.status !== "complete" ? (
                 <Text style={[styles.statusText, message.status === "failed" && styles.errorText]}>{t(`mobileChat.messageStatus.${message.status}`)}</Text>
               ) : null;
-              const retry = message.id === retryId && retryMessage ? (
+              const sentPhoto = message.clientMessageId ? turn.sentPhotos[message.clientMessageId] : undefined;
+              // Only a photo sent from this screen can be sent again; the server doesn't keep one that failed.
+              const photoGone = message.photo?.status === "not_saved" && !sentPhoto;
+              const retry = message.id === retryId && retryMessage ? photoGone ? (
+                <Text style={styles.statusText}>{t("chatbotTest.photo.sendAgain")}</Text>
+              ) : (
                 <ChatPill icon={{ ios: "arrow.counterclockwise", android: "refresh" }} label={t("chatbotTest.retry")} disabled={disabled}
-                  onPress={() => { followLatest.current = true; void turn.send(retryMessage.content); }} />
+                  onPress={() => { followLatest.current = true; void turn.send(retryMessage.content, sentPhoto); }} />
               ) : null;
               const citations = message.citations.map((citation, index) => {
                 const url = citationWebUrl(citation.url);
                 return url ? <ChatCitation key={`${index}:${url}`} title={citation.title || url} url={url} /> : null;
               }).filter(Boolean);
-              return <ChatMessage key={message.id} user={user} label={t(user ? "mobileChat.you" : "mobileChat.assistant")} content={message.content}
-                footer={status || retry || citations.length ? <>{citations}{status}{retry}</> : undefined} />;
+              // An answer's cards belong to the message it replied to.
+              const askedId = user ? null : messages[index - 1]?.clientMessageId;
+              const offer = askedId ? turn.offers[askedId] : undefined;
+              const latest = index === messages.length - 1 && !turn.turn;
+              return <Fragment key={message.id}>
+                <ChatMessage user={user} label={t(user ? "mobileChat.you" : "mobileChat.assistant")} content={message.content}
+                  media={message.photo || sentPhoto ? <ChatMessagePhoto saved={message.photo} sent={sentPhoto} /> : undefined}
+                  footer={status || retry || citations.length ? <>{citations}{status}{retry}</> : undefined} />
+                {offer?.photoChecks.length && latest ? <ChatPhotoCheckCard checks={offer.photoChecks} disabled={disabled}
+                  onSend={(text) => { followLatest.current = true; void turn.send(text); }} /> : null}
+                {offer?.brewAction && askedId ? <ChatBrewActionCard userId={userId} proposal={offer.brewAction} entryId={askedId} disabled={!online} /> : null}
+              </Fragment>;
             })}
             {thread.data?.pages[0]?.latestDraft ? <ChatRecipeDraftCard conversationId={conversationId}
               snapshot={thread.data.pages[0].latestDraft} disabled={disabled} /> : null}
@@ -228,7 +250,8 @@ function Conversation({ userId, conversationId }: { userId: number; conversation
               </ChatNotice>
             ) : null}
             {turn.turn && !messages.some((message) => message.clientMessageId === turn.turn?.submission.clientMessageId) ? (
-              <ChatMessage user label={t("mobileChat.you")} content={turn.turn.submission.message} />
+              <ChatMessage user label={t("mobileChat.you")} content={turn.turn.submission.message}
+                media={turn.turn.submission.photo ? <ChatMessagePhoto sent={turn.turn.submission.photo} /> : undefined} />
             ) : null}
             {turn.turn?.phase === "sending" ? (
               <>

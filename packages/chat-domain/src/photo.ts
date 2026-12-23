@@ -131,6 +131,20 @@ export const chatPhotoCheckSchema = z.discriminatedUnion("action", [
 ]);
 export type ChatPhotoCheck = z.infer<typeof chatPhotoCheckSchema>;
 
+/** Gravity is always written with three decimals, such as 1.050. */
+export function chatPhotoValueText(
+  name: ChatPhotoCheck["name"],
+  value: number,
+): string {
+  return name === "specific_gravity" ? value.toFixed(3) : String(value);
+}
+
+/** A corrected number as typed, accepting a decimal comma. Undefined if it isn't one. */
+export function parseChatPhotoValue(text: string): string | undefined {
+  const value = text.trim().replace(",", ".");
+  return value && Number.isFinite(Number(value)) ? value : undefined;
+}
+
 /** What a client asks the brewer to confirm after a photo turn. */
 export function chatPhotoChecks(notes: ChatPhotoNotes): ChatPhotoCheck[] {
   if (notes.group === "unclear" || notes.group === "not_brewing") return [];

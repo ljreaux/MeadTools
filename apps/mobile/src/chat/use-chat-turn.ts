@@ -8,16 +8,28 @@ import { chatTurnSubmissionSchema, type ChatTurnSubmission, type NativeChatStrea
 import type { ChatMessageResponse } from "@meadtools/api-contract/contracts";
 import { createMobileApiClient } from "@/api/client";
 import { useSession } from "@/providers/app-providers";
-import { chatSendErrorKey, submissionDelivery } from "./send-state";
+import type { ChatPhotoCheck } from "@meadtools/chat-domain";
+import type { BrewActionProposal } from "@meadtools/brew-domain/action-proposal";
+import type { PreparedPhoto } from "@/photos/pick-photo";
+import { chatPhotoRefusal, chatSendErrorKey, submissionDelivery } from "./send-state";
+import { useChatPhoto } from "./use-chat-photo";
 
 type Tool = { name: string; status: "running" | "ok" | "error" };
 type Turn = { submission: ChatTurnSubmission; preview: string; tools: Tool[]; phase: "sending" | "uncertain"; canRetrySame: boolean };
+
+/** What a finished answer offers besides its text. Not saved with the chat. */
+export type ChatTurnOffer = { photoChecks: ChatPhotoCheck[]; brewAction?: BrewActionProposal };
 
 export function useChatTurn(userId: number, conversationId: string) {
   const client = useQueryClient();
   const { getAccessTokenForUser } = useSession();
   const api = useMemo(() => createMobileApiClient(() => getAccessTokenForUser(userId)), [getAccessTokenForUser, userId]);
   const [draft, setDraft] = useState("");
+  const draftPhoto = useChatPhoto();
+  /** By the client ID of the message each answer replied to. */
+  const [offers, setOffers] = useState<Readonly<Record<string, ChatTurnOffer>>>({});
+  /** Kept so a failed message can be sent again with its photo while this screen is open. */
+  const [sentPhotos, setSentPhotos] = useState<Readonly<Record<string, PreparedPhoto>>>({});
   const [turn, setTurn] = useState<Turn | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -69,8 +81,12 @@ export function useChatTurn(userId: number, conversationId: string) {
     } finally { if (mounted.current) setChecking(false); }
   }
 
-  function apply(event: NativeChatStreamEvent) {
+  function apply(event: NativeChatStreamEvent, clientMessageId: string) {
     if (!mounted.current) return;
+    if (event.type === "result" && (event.photoChecks.length || event.brewAction)) {
+      const { photoChecks, brewAction } = event;
+      setOffers((current) => ({ ...current, [clientMessageId]: { photoChecks, brewAction } }));
+    }
     setTurn((current) => {
       if (!current) return current;
       if (event.type === "answer_reset") return { ...current, preview: "" };
@@ -88,23 +104,27 @@ export function useChatTurn(userId: number, conversationId: string) {
     });
   }
 
-  async function send(message: string, retrySame?: ChatTurnSubmission) {
+  async function send(message: string, photo?: PreparedPhoto, retrySame?: ChatTurnSubmission) {
     if (active.current || checking || (latest.current && !retrySame)) return;
-    const parsed = chatTurnSubmissionSchema.safeParse(retrySame ?? { conversationId, clientMessageId: randomUUID(), message });
+    const parsed = chatTurnSubmissionSchema.safeParse(retrySame ?? { conversationId, clientMessageId: randomUUID(), message, ...(photo ? { photo } : {}) });
     if (!parsed.success) { setErrorKey("mobileChat.sendInvalid"); return; }
     const submission = parsed.data;
     const controller = new AbortController();
     active.current = controller;
-    if (draft.trim() === submission.message) setDraft("");
+    if (draft.trim() === submission.message && draftPhoto.photo === photo) {
+      setDraft("");
+      draftPhoto.remove();
+    }
+    if (photo) setSentPhotos((current) => ({ ...current, [submission.clientMessageId]: photo }));
     setTurn({ submission, preview: "", tools: [], phase: "sending", canRetrySame: false });
     setErrorKey(null);
     let failure: unknown;
     try {
-      for await (const event of api.streamChatMessage(submission, { signal: controller.signal })) apply(event);
+      for await (const event of api.streamChatMessage(submission, { signal: controller.signal })) apply(event, submission.clientMessageId);
     } catch (error) {
       failure = error;
       if (mounted.current) {
-        setErrorKey(controller.signal.aborted ? "mobileChat.sendStopped" : chatSendErrorKey(error));
+        setErrorKey(controller.signal.aborted ? "mobileChat.sendStopped" : chatSendErrorKey(error, Boolean(photo)));
         if (error instanceof MeadToolsApiError && [401, 403, 404].includes(error.status)) setAccessLost(true);
       }
     } finally {
@@ -116,9 +136,12 @@ export function useChatTurn(userId: number, conversationId: string) {
           const messages = await reload();
           if (mounted.current) {
             const delivery = submissionDelivery(submission.clientMessageId, messages);
-            if (delivery === "unknown" && failure instanceof MeadToolsApiError && [400, 401, 402, 403, 404, 413, 429].includes(failure.status)) {
+            const refusal = chatPhotoRefusal(failure);
+            if (delivery === "unknown" && failure instanceof MeadToolsApiError && (refusal || [400, 401, 402, 403, 404, 413, 429].includes(failure.status))) {
               setTurn(null);
               setDraft((current) => current || submission.message);
+              if (photo) draftPhoto.setPhoto((current) => current ?? photo);
+              if (refusal === "PHOTOS_UNAVAILABLE") void client.invalidateQueries({ queryKey: ["chat-access", userId] });
             } else reconcile(submission, messages);
           }
         } catch {
@@ -130,7 +153,7 @@ export function useChatTurn(userId: number, conversationId: string) {
     }
   }
 
-  return { turn, draft, setDraft, errorKey, accessLost, checking, busy: turn?.phase === "sending" || checking,
+  return { turn, draft, setDraft, draftPhoto, offers, sentPhotos, errorKey, accessLost, checking, busy: turn?.phase === "sending" || checking,
     send, checkDelivery, stop: () => active.current?.abort(),
-    retrySame: () => { const current = latest.current; if (current?.canRetrySame) void send(current.submission.message, current.submission); } };
+    retrySame: () => { const current = latest.current; if (current?.canRetrySame) void send(current.submission.message, sentPhotos[current.submission.clientMessageId], current.submission); } };
 }

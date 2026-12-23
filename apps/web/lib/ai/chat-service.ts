@@ -22,7 +22,7 @@ import {
   buildRecipeDraftInputSchema,
   type BuildRecipeDraftInput,
 } from "@meadtools/recipe-workflows";
-import { CHAT_PROVIDER_HISTORY_MESSAGES, chatPhotoNotesSchema, type ChatPhotoCheck, type ChatAnswerEvent, type ChatToolProgressDetail, describeChatToolProgress } from "@meadtools/chat-domain";
+import { CHAT_PROVIDER_HISTORY_MESSAGES, chatPhotoNotesSchema, type ChatTurnResultInput, type ChatAnswerEvent, type ChatToolProgressDetail, describeChatToolProgress } from "@meadtools/chat-domain";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 import type { WikiFetcher } from "@meadtools/wiki-knowledge";
 import { z } from "zod";
@@ -101,14 +101,10 @@ export type ChatTurnUsage = ChatUsage & {
   latencyMs: number;
 };
 
-export type ChatTurnResult = {
-  answer: string;
+/** A finished turn, checked against the shape every client reads. */
+export type ChatTurnResult = ChatTurnResultInput & {
   toolResults: Array<{ toolName: string; result: unknown }>;
   recipeDraftInput?: BuildRecipeDraftInput;
-  /** The brewer explicitly discarded the active draft for this conversation. */
-  clearRecipeDraft?: boolean;
-  /** Numbers read from this turn's photo, for the brewer to check. */
-  photoChecks?: ChatPhotoCheck[];
   usage: ChatTurnUsage;
 };
 

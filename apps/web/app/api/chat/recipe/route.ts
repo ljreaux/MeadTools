@@ -118,9 +118,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Room for a photo even while photos are off, so the reply can say that
+  // instead of calling the message too large. The text limit is checked below.
   const body = await readBoundedBody(
     request,
-    MAX_CHAT_REQUEST_BYTES + (access.photosEnabled ? MAX_CHAT_PHOTO_BYTES : 0),
+    MAX_CHAT_REQUEST_BYTES + MAX_CHAT_PHOTO_BYTES,
   );
   if (!body) return requestTooLargeResponse();
 

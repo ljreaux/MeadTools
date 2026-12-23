@@ -64,7 +64,6 @@ import { useAuthToken } from "@/hooks/auth/useAuthToken";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateBrewEntry } from "@/hooks/reactQuery/useCreateBrewEntry";
-import type { CreateBrewEntryInput } from "@/hooks/reactQuery/useAccountBrews";
 import { useCreateRecipeMutation } from "@/hooks/reactQuery/useRecipeQuery";
 import { useChatAccess } from "@/hooks/reactQuery/useChatAccess";
 import { useCreditAccount } from "@/hooks/reactQuery/useCreditAccount";
@@ -95,11 +94,14 @@ import {
   type BuildRecipeDraftInput,
 } from "@meadtools/recipe-workflows";
 import {
+  brewActionEntryInput,
+  brewActionFromTurn,
   chatAnswerEventSchema,
-  chatPhotoCheckSchema,
+  chatTurnResultSchema,
   chatProgress,
   chatToolProgressDetailSchema,
   type ChatToolProgressDetail,
+  type ChatTurnResult,
   CHAT_TURN_CREDIT_WARNING_CREDITS,
   CHAT_TURN_PREAUTHORIZATION_CREDITS,
   latestRetryableUserMessageId,
@@ -156,28 +158,6 @@ type ChatMessage = ChatSessionMessage & {
   id: string;
   status?: PersistedChatMessage["status"];
   photo?: ChatMessagePhotoSource;
-};
-
-type ChatTurnUsage = {
-  provider: "openai";
-  model: string;
-  inputTokens: number;
-  outputTokens: number;
-  totalTokens: number;
-  cachedInputTokens: number;
-  requestIds: string[];
-  toolCalls: number;
-  latencyMs: number;
-};
-
-type ChatTurnResult = {
-  answer: string;
-  toolResults: Array<{ toolName: string; result: unknown }>;
-  recipeDraftInput?: BuildRecipeDraftInput;
-  clearRecipeDraft?: boolean;
-  conversationTitle?: string;
-  photoChecks?: unknown;
-  usage: ChatTurnUsage;
 };
 
 type ToolActivity = {
@@ -294,6 +274,8 @@ export default function RecipeChat({
   const [confirmedBrewActions, setConfirmedBrewActions] = useState<Set<string>>(
     () => new Set(),
   );
+  /** One entry ID per proposal, so trying again can't add the entry twice. */
+  const brewActionEntryIdsRef = useRef(new Map<string, string>());
   const copyResetTimeoutRef = useRef<number | undefined>(undefined);
   const tokenRef = useRef<string | null>(null);
   const conversationIdRef = useRef<string | undefined>(undefined);
@@ -434,8 +416,9 @@ export default function RecipeChat({
       }
       if (eventType !== "recipe.turn" || !isRecord(data)) return;
       const messageId = data.messageId;
-      const result = data.result;
-      if (typeof messageId !== "string" || !isChatTurnResult(result)) return;
+      const parsedResult = chatTurnResultSchema.safeParse(data.result);
+      if (typeof messageId !== "string" || !parsedResult.success) return;
+      const result = parsedResult.data;
       const draft = recipeDataFrom(result.toolResults);
       if (result.clearRecipeDraft) {
         setActiveRecipeData(undefined);
@@ -444,7 +427,8 @@ export default function RecipeChat({
         setSavedDraftName("");
       } else {
         if (draft) setActiveRecipeData(draft);
-        if (result.recipeDraftInput) setRecipeDraftInput(result.recipeDraftInput);
+        const plan = buildRecipeDraftInputSchema.safeParse(result.recipeDraftInput);
+        if (plan.success) setRecipeDraftInput(plan.data);
       }
       const conversationTitle = result.conversationTitle;
       if (conversationTitle) {
@@ -462,7 +446,7 @@ export default function RecipeChat({
         });
       }
       setAnswerPreview("");
-      setModel(result.usage.model);
+      if (result.usage) setModel(result.usage.model);
       setTurnResults((current) => ({ ...current, [messageId]: result }));
     },
     onError: () => {
@@ -913,10 +897,7 @@ export default function RecipeChat({
   /** Only for the newest answer: later messages supersede it. */
   const photoChecks = useMemo(() => {
     const latest = messages.at(-1);
-    const checks = chatPhotoCheckSchema
-      .array()
-      .safeParse(latest ? turnResults[latest.id]?.photoChecks : undefined);
-    return checks.success ? checks.data : [];
+    return (latest && turnResults[latest.id]?.photoChecks) ?? [];
   }, [messages, turnResults]);
   const canRetry =
     canUseChat &&
@@ -1089,10 +1070,13 @@ export default function RecipeChat({
     actionId: string,
     proposal: BrewActionProposal,
   ) {
+    const entryIds = brewActionEntryIdsRef.current;
+    const entryId = entryIds.get(actionId) ?? crypto.randomUUID();
+    entryIds.set(actionId, entryId);
     try {
       await createBrewEntryMutation.mutateAsync({
         brewId: proposal.target.brewId,
-        input: brewActionEntryInput(proposal),
+        input: brewActionEntryInput(proposal, entryId),
       });
       setConfirmedBrewActions((current) => new Set(current).add(actionId));
       toast({ description: t("chatbotTest.brewActionSaved") });
@@ -1424,9 +1408,8 @@ export default function RecipeChat({
                         messages.map((message) => {
                           const proposal =
                             message.role === "assistant"
-                              ? brewActionProposalFrom(
-                                  turnResults[message.id]?.toolResults,
-                                )
+                              && turnResults[message.id]
+                              ? brewActionFromTurn(turnResults[message.id])
                               : undefined;
                           return (
                             <MessageScrollerItem
@@ -2574,47 +2557,6 @@ function fetchedWikiSourceUrl(
   return undefined;
 }
 
-function brewActionProposalFrom(
-  toolResults: ChatTurnResult["toolResults"] | undefined,
-): BrewActionProposal | undefined {
-  if (!toolResults) return undefined;
-  for (const toolResult of [...toolResults].reverse()) {
-    if (
-      toolResult.toolName !== "prepare_brew_action" ||
-      !isRecord(toolResult.result)
-    )
-      continue;
-    if (
-      toolResult.result.status !== "ok" ||
-      !isRecord(toolResult.result.result)
-    )
-      continue;
-    const proposal = toolResult.result.result;
-    if (
-      proposal.version === 1 &&
-      proposal.kind === "create_brew_entry" &&
-      isRecord(proposal.target) &&
-      typeof proposal.target.brewId === "string" &&
-      typeof proposal.target.brewLabel === "string" &&
-      typeof proposal.summary === "string" &&
-      isRecord(proposal.entry) &&
-      typeof proposal.entry.type === "string"
-    ) {
-      return proposal as BrewActionProposal;
-    }
-  }
-  return undefined;
-}
-
-function brewActionEntryInput(
-  proposal: BrewActionProposal,
-): CreateBrewEntryInput {
-  return {
-    ...proposal.entry,
-    client_entry_id: crypto.randomUUID(),
-  } as CreateBrewEntryInput;
-}
-
 function isChatTurnEvent(value: unknown): value is ChatToolEvent {
   return (
     isRecord(value) &&
@@ -2656,17 +2598,6 @@ function markToolComplete(
 
   return tools.map((tool, index) =>
     index === toolIndex ? { ...tool, status: nextStatus, detail: { ...tool.detail, ...detail } } : tool,
-  );
-}
-
-function isChatTurnResult(value: unknown): value is ChatTurnResult {
-  return (
-    isRecord(value) &&
-    typeof value.answer === "string" &&
-    Array.isArray(value.toolResults) &&
-    isRecord(value.usage) &&
-    typeof value.usage.model === "string" &&
-    typeof value.usage.totalTokens === "number"
   );
 }
 

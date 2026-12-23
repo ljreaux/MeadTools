@@ -8,12 +8,11 @@ import {
   type ModelTokenPricing,
   type TokenUsage,
 } from "@meadtools/credit-accounting";
+import { CHAT_THREAD_ASSISTANT_RESERVATION_BYTES } from "./limits";
 
 export const CHAT_THREAD_RETENTION_DAYS = 90;
 export const CHAT_THREAD_MAX_MESSAGES = 500;
 export const CHAT_THREAD_MAX_CONTENT_BYTES = 1_048_576;
-/** Reserve room for an assistant reply when accepting a new user turn. */
-export const CHAT_THREAD_ASSISTANT_RESERVATION_BYTES = 65_536;
 export const CHAT_PROVIDER_HISTORY_MESSAGES = 32;
 /** Covers the compact title request's bounded prompt and 32-token completion. */
 export const CHAT_TITLE_RESERVATION_TOKENS = 2_000;
@@ -257,4 +256,7 @@ export const chatToolProgressDetailSchema = z.object({
 }).strict();
 export type ChatToolProgressDetail = z.infer<typeof chatToolProgressDetailSchema>;
 export { describeChatToolProgress } from "./tool-progress";
+export * from "./brew-action";
+export { CHAT_THREAD_ASSISTANT_RESERVATION_BYTES };
 export * from "./photo";
+export * from "./turn-result";

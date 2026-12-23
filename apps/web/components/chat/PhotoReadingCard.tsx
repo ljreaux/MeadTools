@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ChatPhotoCheck } from "@meadtools/chat-domain";
+import {
+  chatPhotoValueText as format,
+  parseChatPhotoValue,
+  type ChatPhotoCheck,
+} from "@meadtools/chat-domain";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-
-/** Gravity is always written with three decimals, such as 1.050. */
-function format(name: ChatPhotoCheck["name"], value: number): string {
-  return name === "specific_gravity" ? value.toFixed(3) : String(value);
-}
 
 /**
  * Lets the brewer confirm or correct numbers read from their photo. It sends
@@ -63,10 +62,7 @@ export function PhotoReadingCard({
     );
   }
 
-  // Accepts a decimal comma, which German keyboards type.
-  const valid = values.every(
-    (value) => value.trim() && Number.isFinite(Number(value.replace(",", "."))),
-  );
+  const valid = values.every((value) => parseChatPhotoValue(value));
   return (
     <Card className="mt-2 w-full max-w-md shadow-none">
       <CardHeader className="space-y-1 pb-2">
@@ -89,7 +85,7 @@ export function PhotoReadingCard({
                   .map((check, index) =>
                     [
                       t(`chatbotTest.photo.reading.${check.name}`),
-                      values[index]!.trim().replace(",", "."),
+                      parseChatPhotoValue(values[index]!),
                       check.unit,
                     ]
                       .filter(Boolean)

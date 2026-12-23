@@ -266,6 +266,8 @@ test("refused photos cost nothing and leave the chat unchanged", async () => {
   await check({ earlier: [{ id: "x", role: "user", content: "x".repeat(151_000) }] }, 413, undefined);
   await updateChatAccessSettings({ photosEnabled: false });
   await check({}, 503, "PHOTOS_UNAVAILABLE");
+  await check({ photo: { ...photo, base64: "A".repeat(1_000_000) } }, 503, "PHOTOS_UNAVAILABLE");
+  await check({ photo: null, earlier: [{ id: "x", role: "user", content: "x".repeat(151_000) }] }, 413, undefined);
 });
 
 test("the daily limit stops a read before it is paid for", async () => {

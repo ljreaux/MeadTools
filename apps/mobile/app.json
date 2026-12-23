@@ -73,15 +73,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "MeadTools uses your photo library so you can add photos to your brews.",
-          "cameraPermission": "MeadTools uses your camera to take photos of your brews and scan brew QR codes.",
+          "photosPermission": "MeadTools uses your photo library so you can add photos to your brews and send them in chat.",
+          "cameraPermission": "MeadTools uses your camera to take photos for your brews and chat, and to scan brew QR codes.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "MeadTools uses your camera to take photos of your brews and scan brew QR codes.",
+          "cameraPermission": "MeadTools uses your camera to take photos for your brews and chat, and to scan brew QR codes.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

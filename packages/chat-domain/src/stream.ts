@@ -1,24 +1,37 @@
 import { z } from "zod";
+import { chatPhotoUploadSchema } from "@meadtools/api-contract/chat";
+import type { BrewActionProposal } from "@meadtools/brew-domain/action-proposal";
 import { chatAnswerEventSchema, chatToolProgressDetailSchema } from "./index";
+import type { ChatPhotoCheck } from "./photo";
+import { brewActionFromTurn, chatTurnResultSchema } from "./turn-result";
 
-/** The native client sends only the newest text; the server loads owned history. */
+/**
+ * The native client sends only the newest message; the server loads owned
+ * history. The text may be empty when there is a photo.
+ */
 export const chatTurnSubmissionSchema = z.object({
   conversationId: z.string().uuid(),
   clientMessageId: z.string().uuid(),
-  message: z.string().trim().min(1).max(4_000)
-}).strict();
+  message: z.string().trim().max(4_000),
+  // Checked by size only: the server validates the encoding, and matching
+  // megabytes of base64 against a pattern is slow on a phone.
+  photo: chatPhotoUploadSchema.extend({ base64: z.string().min(4).max(4_194_304) }).optional()
+}).strict().refine((turn) => turn.message.length > 0 || turn.photo !== undefined, {
+  path: ["message"],
+  message: "A message needs text or a photo."
+});
 export type ChatTurnSubmission = z.infer<typeof chatTurnSubmissionSchema>;
 
 const toolEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("tool_call"), toolName: z.string().max(160), detail: chatToolProgressDetailSchema.optional() }),
   z.object({ type: z.literal("tool_result"), toolName: z.string().max(160), status: z.string().max(80), detail: chatToolProgressDetailSchema.optional() })
 ]);
-const turnResultSchema = z.object({ result: z.object({ answer: z.string().max(65_536), conversationTitle: z.string().max(160).optional() }) });
+const turnResultSchema = z.object({ result: chatTurnResultSchema });
 
 export type NativeChatStreamEvent =
   | z.infer<typeof chatAnswerEventSchema>
   | z.infer<typeof toolEventSchema>
-  | { type: "result"; answer: string }
+  | { type: "result"; answer: string; photoChecks: ChatPhotoCheck[]; brewAction?: BrewActionProposal }
   | { type: "complete" };
 
 export class ChatStreamError extends Error {
@@ -71,7 +84,14 @@ export async function* readChatEventStream(
       const parsed = turnResultSchema.safeParse(chunk.value);
       if (!parsed.success || result) throw new ChatStreamError("invalid");
       result = true;
-      return { type: "result", answer: parsed.data.result.answer };
+      // Other tool results stay here; only a drafted brew entry is shown.
+      const brewAction = brewActionFromTurn(parsed.data.result);
+      return {
+        type: "result",
+        answer: parsed.data.result.answer,
+        photoChecks: parsed.data.result.photoChecks,
+        ...(brewAction ? { brewAction } : {})
+      };
     }
   }
   for await (const bytes of chunks) {

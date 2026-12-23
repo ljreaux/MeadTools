@@ -1,6 +1,7 @@
 import { chatTurnSubmissionSchema, readChatEventStream, type ChatTurnSubmission, type NativeChatStreamEvent } from "@meadtools/chat-domain/stream";
 import {
   chatConversationIdPathParamsSchema, chatConversationListQuerySchema,
+  chatPhotoAccessResponseSchema, chatPhotoPathParamsSchema,
   chatThreadQuerySchema, chatConversationsResponseSchema,
   chatConversationThreadResponseSchema, createChatConversationRequestBodySchema,
   createChatConversationResponseSchema, updateChatConversationRequestBodySchema,
@@ -702,7 +703,7 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     async *streamChatMessage(input: ChatTurnSubmission, config: { signal?: AbortSignal } = {}): AsyncGenerator<NativeChatStreamEvent> {
       const parsed = chatTurnSubmissionSchema.safeParse(input);
       if (!parsed.success) throw new MeadToolsContractError("Invalid chat message", parsed.error.issues);
-      const { conversationId, clientMessageId, message } = parsed.data;
+      const { conversationId, clientMessageId, message, photo } = parsed.data;
       const response = await options.fetch(`${baseUrl}/api/chat/recipe`, {
         method: "POST",
         headers: { ...await requestHeaders(options), accept: "text/event-stream" },
@@ -710,7 +711,7 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
         body: JSON.stringify({
           threadId: conversationId, runId: clientMessageId, state: {}, tools: [], context: [],
           messages: [{ id: clientMessageId, role: "user", content: message }],
-          forwardedProps: { conversationId, clientMessageId }
+          forwardedProps: { conversationId, clientMessageId, ...(photo ? { photo } : {}) }
         })
       });
       if (!response.ok) throw new MeadToolsApiError(response.status, await readJson(response));
@@ -766,6 +767,16 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
       const body = await request(`/api/chat/conversations/${path.data.conversationId}${params.size ? `?${params}` : ""}`, { method: "GET" });
       const parsed = chatConversationThreadResponseSchema.safeParse(body);
       if (!parsed.success) throw new MeadToolsContractError("Invalid conversation thread", parsed.error.issues);
+      return parsed.data;
+    },
+
+    /** A 60-second link to a photo saved in the account's own chat. Never store it. */
+    async getChatPhotoAccess(photoId: string, variant: "image" | "thumbnail" = "image") {
+      const path = chatPhotoPathParamsSchema.safeParse({ photoId });
+      if (!path.success) throw new MeadToolsContractError("Invalid chat photo", path.error.issues);
+      const body = await request(`/api/chat/photos/${path.data.photoId}?variant=${variant}`, { method: "GET" });
+      const parsed = chatPhotoAccessResponseSchema.safeParse(body);
+      if (!parsed.success) throw new MeadToolsContractError("Invalid chat photo link", parsed.error.issues);
       return parsed.data;
     },
 

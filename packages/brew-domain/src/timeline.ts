@@ -41,7 +41,10 @@ function stage(value: unknown): BrewStage | null {
     : null;
 }
 
-function detail(entry: BrewViewEntry<unknown>): BrewTimelineDetail | null {
+/** What an entry recorded, whether it is saved or still a draft. */
+export function brewTimelineDetail(
+  entry: Pick<BrewViewEntry<unknown>, "type"> & Partial<Pick<BrewViewEntry<unknown>, "title" | "gravity" | "temperature" | "temp_units" | "data">>
+): BrewTimelineDetail | null {
   const data = object(entry.data);
   switch (entry.type) {
     case "GRAVITY": {
@@ -116,7 +119,7 @@ export function projectBrewTimeline<TData>(brew: TimelineBrew<TData>): BrewTimel
       title: nonempty(entry.title),
       note: nonempty(entry.note),
       stage: stageById.get(entry.id) ?? null,
-      detail: detail(entry)
+      detail: brewTimelineDetail(entry)
     }))
     .sort((a, b) => {
       const left = Date.parse(a.datetime);

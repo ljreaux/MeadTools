@@ -18,7 +18,7 @@ test("native stream transport sends one AG-UI request, keeps the supplied ID and
       cancel: async () => { cancelled = true; }, releaseLock: () => { released = true; }
     }) } };
   } });
-  assert.deepEqual(await consume(api.streamChatMessage(input, { signal: controller.signal })), [{ type: "result", answer: "Saved answer" }, { type: "complete" }]);
+  assert.deepEqual(await consume(api.streamChatMessage(input, { signal: controller.signal })), [{ type: "result", answer: "Saved answer", photoChecks: [] }, { type: "complete" }]);
   const body = JSON.parse(request!.body!);
   assert.deepEqual(body.messages, [{ id: input.clientMessageId, role: "user", content: "Mead question" }]);
   assert.deepEqual(body.forwardedProps, { conversationId: input.conversationId, clientMessageId: input.clientMessageId });
@@ -44,4 +44,23 @@ test("abort releases the reader and cannot report a completed turn", async () =>
   }) });
   await assert.rejects(consume(api.streamChatMessage(input, { signal: controller.signal })));
   assert.equal(cancelled, true);
+});
+
+test("a photo goes once in forwardedProps, with empty text, and saved photos are read by ID", async () => {
+  const requests: { url: string; init: ApiRequestInit }[] = [];
+  const api = createMeadToolsApiClient({ baseUrl: "https://meadtools.test", fetch: async (url, init) => {
+    requests.push({ url, init });
+    return url.includes("/photos/")
+      ? { ok: true, status: 200, json: async () => ({ url: "https://photos.test/a", expires_at: "2026-12-23T00:00:00.000Z" }) }
+      : { ok: false, status: 413, json: async () => ({ error: "Too large", code: "PHOTO_TOO_LARGE" }) };
+  } });
+  const photo = { content_type: "image/jpeg" as const, base64: "AAAA" };
+  await assert.rejects(consume(api.streamChatMessage({ ...input, message: "", photo })), MeadToolsApiError);
+  const body = JSON.parse(requests[0].init.body!);
+  assert.equal(body.messages[0].content, "");
+  assert.deepEqual(body.forwardedProps.photo, photo);
+  assert.equal(requests[0].init.body!.split("AAAA").length, 2);
+  assert.equal((await api.getChatPhotoAccess(input.conversationId, "thumbnail")).url, "https://photos.test/a");
+  assert.match(requests[1].url, /\/api\/chat\/photos\/[0-9a-f-]+\?variant=thumbnail$/);
+  await assert.rejects(api.getChatPhotoAccess("../secrets"), MeadToolsContractError);
 });

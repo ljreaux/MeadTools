@@ -1,8 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { Image } from "expo-image";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -15,9 +13,10 @@ import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { pickPhoto, type PhotoSource } from "@/photos/pick-photo";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
-import { photoAccess, photoErrorCode, preparePhotoUpload } from "./brew-photos-logic";
+import { photoAccess, photoErrorCode } from "./brew-photos-logic";
 import { numberFormat } from "@/number-format";
 
 type Stage = "idle" | "processing" | "uploading";
@@ -222,26 +221,16 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
     }
   }
 
-  async function pick(source: "camera" | "library") {
+  async function pick(source: PhotoSource) {
     if (stage !== "idle") return;
     setError(null);
-    // The system photo picker needs no library permission; only the camera asks.
-    if (source === "camera" && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
-      setError(t("mobileBrews.photos.cameraDenied"));
-      return;
-    }
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1, exif: false };
-    const result =
-      source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-    const asset = result.canceled ? null : result.assets[0];
-    if (!asset) return;
-    setStage("processing");
     try {
-      const prepared = await preparePhotoUpload(asset, async (size, quality) => {
-        const rendered = await ImageManipulator.manipulate(asset.uri).resize(size).renderAsync();
-        const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: quality, base64: true });
-        return saved.base64;
-      });
+      const prepared = await pickPhoto(source, () => setStage("processing"));
+      if (!prepared) return;
+      if (prepared === "denied") {
+        setError(t("mobileBrews.photos.cameraDenied"));
+        return;
+      }
       await upload({
         ...prepared,
         operation_id: Crypto.randomUUID(),
