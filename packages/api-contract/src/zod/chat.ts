@@ -96,6 +96,19 @@ export const createChatConversationResponseSchema = z.object({
 export const updateChatConversationResponseSchema =
   createChatConversationResponseSchema;
 
+export const chatPhotoPathParamsSchema = z.object({
+  photoId: z.string().uuid(),
+});
+
+export const chatPhotoAccessQuerySchema = z.object({
+  variant: z.enum(["image", "thumbnail"]).default("image"),
+});
+
+export const chatPhotoAccessResponseSchema = z.object({
+  url: z.string().url(),
+  expires_at: z.string().datetime(),
+});
+
 export const deleteChatConversationResponseSchema = z.object({
   deleted: z.literal(true),
 });

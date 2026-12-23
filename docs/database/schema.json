@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "7ebbc798385164199b7e6156a14f2e34271bd0c7b795641556f0c46f0a276ba7",
-    "migrations": "8a0432a7157ff4bf6e5e48f34e6afa9c1f2e3b044fc8e76c7c2dbc65d2a4d1e0"
+    "schema": "2be047f8496a92ca8206e5234149c1e817286b988a77927b69f091ecf5ade2dd",
+    "migrations": "9a8fd835d70c7e20d1ea96bcc8dfce71ce03f1b675134944e977cef7931d8f15"
   },
   "migrations": [
     {
@@ -211,6 +211,10 @@
     {
       "name": "20261222210000_add_chat_photo_usage",
       "sha256": "ae90c7f0ffc10be4c87f717727402039218a760f03b0b92c71e88e0894115332"
+    },
+    {
+      "name": "20261222220000_add_chat_photos",
+      "sha256": "9c6952df5463a4d9c47af9ad0a99d6d02b107bb9eed6ea819a73b7d23c417cfa"
     }
   ],
   "models": [
@@ -3642,6 +3646,212 @@
         "@@unique([conversation_id, sequence])",
         "@@unique([conversation_id, client_message_id])",
         "@@index([conversation_id, created_at])"
+      ]
+    },
+    {
+      "name": "chat_photos",
+      "table": "chat_photos",
+      "area": "chat",
+      "documentation": "A private photo on a user's chat message. A row without a message is a\\nphoto whose stored files still need deleting.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "message_id",
+          "column": "message_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chat_photos_message"
+          ],
+          "uniqueGroups": [
+            [
+              "message_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chat_photos_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "String",
+          "nativeType": "VarChar(16)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "image_key",
+          "column": "image_key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "thumbnail_key",
+          "column": "thumbnail_key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "width",
+          "column": "width",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "height",
+          "column": "height",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "size_bytes",
+          "column": "size_bytes",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cleanup_after",
+          "column": "cleanup_after",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "message_id"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id])",
+        "@@index([status, cleanup_after])"
       ]
     },
     {
@@ -14228,6 +14438,38 @@
       "parentCardinality": "0..1",
       "childCardinality": "0..N",
       "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chat_photos_message",
+      "child": "chat_photos",
+      "parent": "chat_messages",
+      "name": "chat_messagesTochat_photos",
+      "from": [
+        "message_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..1",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chat_photos_user",
+      "child": "chat_photos",
+      "parent": "users",
+      "name": "chat_photosTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "NoAction",
       "onUpdate": "Cascade (Prisma default)"
     },
     {

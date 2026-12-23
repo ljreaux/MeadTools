@@ -435,6 +435,7 @@ async function clearDb() {
   await prisma.bjcpRateBucket.deleteMany();
   await prisma.bjcpChatControl.deleteMany();
   await prisma.brew_images.deleteMany();
+  await prisma.chat_photos.deleteMany();
   // Order matters because of FKs
   await prisma.equipment_assignment_events.deleteMany();
   await prisma.equipment.deleteMany();

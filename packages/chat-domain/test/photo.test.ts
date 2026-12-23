@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  CHAT_PHOTO_LIMITS,
   chatPhotoReadingAction,
+  checkChatPhotoAllowance,
   parseChatPhotoNotes,
   type ChatPhotoNotes,
   type ChatPhotoReading,
@@ -88,5 +90,18 @@ test("a value outside its own range, or an estimated label, is not offered", () 
   assert.equal(
     chatPhotoReadingAction({ ...sugar, certainty: "estimate", likely_low: 20, likely_high: 28 }),
     "retake",
+  );
+});
+
+test("photo limits name the limit that was reached", () => {
+  const input = { readsToday: 0, conversationPhotos: 0, storedBytes: 0, bytes: 1_000, beforeRead: true };
+  assert.doesNotThrow(() => checkChatPhotoAllowance(input));
+  const rejects = (change: Partial<typeof input>, code: string) =>
+    assert.throws(() => checkChatPhotoAllowance({ ...input, ...change }), { code });
+  rejects({ readsToday: CHAT_PHOTO_LIMITS.readsPerDay }, "DAILY_LIMIT");
+  rejects({ conversationPhotos: CHAT_PHOTO_LIMITS.perConversation }, "CONVERSATION_LIMIT");
+  rejects({ storedBytes: CHAT_PHOTO_LIMITS.accountBytes - 999 }, "STORAGE_FULL");
+  assert.doesNotThrow(() =>
+    checkChatPhotoAllowance({ ...input, storedBytes: CHAT_PHOTO_LIMITS.accountBytes - 1_000 }),
   );
 });

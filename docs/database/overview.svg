@@ -1,13 +1,13 @@
-<svg width="1406pt" height="2784pt"
- viewBox="0.00 0.00 1406.00 2784.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Overview — every table"><metadata>{&quot;schema&quot;:&quot;7ebbc798385164199b7e6156a14f2e34271bd0c7b795641556f0c46f0a276ba7&quot;,&quot;migrations&quot;:&quot;8a0432a7157ff4bf6e5e48f34e6afa9c1f2e3b044fc8e76c7c2dbc65d2a4d1e0&quot;}</metadata>
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 2755)">
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-2755 1377.29,-2755 1377.29,28.8 -28.8,28.8"/>
+<svg width="1406pt" height="2873pt"
+ viewBox="0.00 0.00 1406.00 2873.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Overview — every table"><metadata>{&quot;schema&quot;:&quot;2be047f8496a92ca8206e5234149c1e817286b988a77927b69f091ecf5ade2dd&quot;,&quot;migrations&quot;:&quot;9a8fd835d70c7e20d1ea96bcc8dfce71ce03f1b675134944e977cef7931d8f15&quot;}</metadata>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 2844)">
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-2844 1377.29,-2844 1377.29,28.8 -28.8,28.8"/>
 <!-- Account&#45;&gt;User -->
 <g id="fk_Account_user" class="edge">
 <title>Account:header&#45;&gt;User:header</title>
 <g id="a_fk_Account_user"><a xlink:title="Account (userId) &#45;&gt; User (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M122.9,-790.6C188.37,-790.6 346.49,-790.6 346.49,-790.6 346.49,-790.6 346.49,-785 346.49,-785"/>
-<polygon fill="#64748b" stroke="#64748b" points="348.76,-785 346.49,-778.5 344.21,-785 348.76,-785"/>
+<path fill="none" stroke="#64748b" d="M122.9,-839.47C188.37,-839.47 346.49,-839.47 346.49,-839.47 346.49,-839.47 346.49,-838.08 346.49,-838.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="348.76,-838.08 346.49,-831.58 344.21,-838.08 348.76,-838.08"/>
 </a>
 </g>
 </g>
@@ -15,8 +15,8 @@
 <g id="fk_account_deletion_requests_user" class="edge">
 <title>account_deletion_requests:header&#45;&gt;users:header</title>
 <g id="a_fk_account_deletion_requests_user"><a xlink:title="account_deletion_requests (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1208.91,-1984.6C1270.13,-1984.6 1345.49,-1984.6 1345.49,-1984.6 1345.49,-1984.6 1345.49,-941.92 1345.49,-941.92"/>
-<polygon fill="#64748b" stroke="#64748b" points="1347.76,-941.92 1345.49,-935.42 1343.21,-941.92 1347.76,-941.92"/>
+<path fill="none" stroke="#64748b" d="M1208.91,-2190.6C1270.13,-2190.6 1345.49,-2190.6 1345.49,-2190.6 1345.49,-2190.6 1345.49,-967.92 1345.49,-967.92"/>
+<polygon fill="#64748b" stroke="#64748b" points="1347.76,-967.92 1345.49,-961.42 1343.21,-967.92 1347.76,-967.92"/>
 </a>
 </g>
 </g>
@@ -24,8 +24,8 @@
 <g id="fk_apple_accounts_user" class="edge">
 <title>apple_accounts:header&#45;&gt;users:header</title>
 <g id="a_fk_apple_accounts_user"><a xlink:title="apple_accounts (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1179.27,-1932.6C1241.69,-1932.6 1343.49,-1932.6 1343.49,-1932.6 1343.49,-1932.6 1343.49,-942.03 1343.49,-942.03"/>
-<polygon fill="#64748b" stroke="#64748b" points="1345.76,-942.03 1343.49,-935.53 1341.21,-942.03 1345.76,-942.03"/>
+<path fill="none" stroke="#64748b" d="M1179.27,-2138.6C1241.69,-2138.6 1343.49,-2138.6 1343.49,-2138.6 1343.49,-2138.6 1343.49,-968.18 1343.49,-968.18"/>
+<polygon fill="#64748b" stroke="#64748b" points="1345.76,-968.18 1343.49,-961.68 1341.21,-968.18 1345.76,-968.18"/>
 </a>
 </g>
 </g>
@@ -33,8 +33,8 @@
 <g id="fk_BjcpChatTurn_session" class="edge">
 <title>BjcpChatTurn:header&#45;&gt;BjcpChatSession:header</title>
 <g id="a_fk_BjcpChatTurn_session"><a xlink:title="BjcpChatTurn (session_id) &#45;&gt; BjcpChatSession (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M143.25,-2036.6C143.25,-2036.6 280.42,-2036.6 280.42,-2036.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="280.42,-2038.88 286.92,-2036.6 280.42,-2034.33 280.42,-2038.88"/>
+<path fill="none" stroke="#64748b" d="M143.25,-2125.6C143.25,-2125.6 280.42,-2125.6 280.42,-2125.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="280.42,-2127.88 286.92,-2125.6 280.42,-2123.33 280.42,-2127.88"/>
 </a>
 </g>
 </g>
@@ -42,8 +42,8 @@
 <g id="fk_BjcpIngredientClassification_ingredient" class="edge">
 <title>BjcpIngredientClassification:header&#45;&gt;BjcpIngredient:header</title>
 <g id="a_fk_BjcpIngredientClassification_ingredient"><a xlink:title="BjcpIngredientClassification (ingredient_id) &#45;&gt; BjcpIngredient (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M182.68,-2088.6C182.68,-2088.6 290.12,-2088.6 290.12,-2088.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="290.12,-2090.88 296.62,-2088.6 290.12,-2086.33 290.12,-2090.88"/>
+<path fill="none" stroke="#64748b" d="M182.68,-2177.6C182.68,-2177.6 290.12,-2177.6 290.12,-2177.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="290.12,-2179.88 296.62,-2177.6 290.12,-2175.33 290.12,-2179.88"/>
 </a>
 </g>
 </g>
@@ -51,8 +51,8 @@
 <g id="fk_brew_entries_brews" class="edge">
 <title>brew_entries:header&#45;&gt;brews:header</title>
 <g id="a_fk_brew_entries_brews"><a xlink:title="brew_entries (brew_id) &#45;&gt; brews (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M378.49,-1712.14C378.49,-1691.18 378.49,-1651.13 378.49,-1651.13 378.49,-1651.13 548.62,-1651.13 548.62,-1651.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="548.62,-1653.41 555.12,-1651.13 548.62,-1648.86 548.62,-1653.41"/>
+<path fill="none" stroke="#64748b" d="M379.49,-1711.06C379.49,-1685.07 379.49,-1627.7 379.49,-1627.7 379.49,-1627.7 548.73,-1627.7 548.73,-1627.7"/>
+<polygon fill="#64748b" stroke="#64748b" points="548.73,-1629.98 555.23,-1627.7 548.73,-1625.43 548.73,-1629.98"/>
 </a>
 </g>
 </g>
@@ -60,8 +60,8 @@
 <g id="fk_brew_entries_users" class="edge">
 <title>brew_entries:header&#45;&gt;users:header</title>
 <g id="a_fk_brew_entries_users"><a xlink:title="brew_entries (user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M386.47,-1716.44C481.85,-1716.44 715.49,-1716.44 715.49,-1716.44 715.49,-1716.44 715.49,-922.2 715.49,-922.2 715.49,-922.2 1298.46,-922.2 1298.46,-922.2"/>
-<polygon fill="#64748b" stroke="#64748b" points="1298.46,-924.48 1304.96,-922.2 1298.46,-919.93 1298.46,-924.48"/>
+<path fill="none" stroke="#64748b" d="M375.49,-1711.21C375.49,-1704.51 375.49,-1697.6 375.49,-1697.6 375.49,-1697.6 1330.49,-1697.6 1330.49,-1697.6 1330.49,-1697.6 1330.49,-968.01 1330.49,-968.01"/>
+<polygon fill="#64748b" stroke="#64748b" points="1332.76,-968.01 1330.49,-961.51 1328.21,-968.01 1332.76,-968.01"/>
 </a>
 </g>
 </g>
@@ -69,8 +69,8 @@
 <g id="fk_brew_images_entry" class="edge">
 <title>brew_images:header&#45;&gt;brew_entries:header</title>
 <g id="a_fk_brew_images_entry"><a xlink:title="brew_images (entry_id) &#45;&gt; brew_entries (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M808.29,-1732.76C808.29,-1732.76 394.33,-1732.76 394.33,-1732.76"/>
-<polygon fill="#64748b" stroke="#64748b" points="394.33,-1730.49 387.83,-1732.76 394.33,-1735.04 394.33,-1730.49"/>
+<path fill="none" stroke="#64748b" d="M808.29,-1730.4C808.29,-1730.4 394.33,-1730.4 394.33,-1730.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="394.33,-1728.13 387.83,-1730.4 394.33,-1732.68 394.33,-1728.13"/>
 </a>
 </g>
 </g>
@@ -78,8 +78,8 @@
 <g id="fk_brew_images_brew" class="edge">
 <title>brew_images:header&#45;&gt;brews:header</title>
 <g id="a_fk_brew_images_brew"><a xlink:title="brew_images (brew_id) &#45;&gt; brews (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M808.24,-1721.88C734.52,-1721.88 586.49,-1721.88 586.49,-1721.88 586.49,-1721.88 586.49,-1667.04 586.49,-1667.04"/>
-<polygon fill="#64748b" stroke="#64748b" points="588.76,-1667.04 586.49,-1660.54 584.21,-1667.04 588.76,-1667.04"/>
+<path fill="none" stroke="#64748b" d="M808.24,-1716.8C734.52,-1716.8 586.49,-1716.8 586.49,-1716.8 586.49,-1716.8 586.49,-1641.19 586.49,-1641.19"/>
+<polygon fill="#64748b" stroke="#64748b" points="588.76,-1641.19 586.49,-1634.69 584.21,-1641.19 588.76,-1641.19"/>
 </a>
 </g>
 </g>
@@ -87,8 +87,8 @@
 <g id="fk_brew_images_recipe" class="edge">
 <title>brew_images:header&#45;&gt;recipes:header</title>
 <g id="a_fk_brew_images_recipe"><a xlink:title="brew_images (recipe_id) &#45;&gt; recipes (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M889.75,-1724.6C970.82,-1724.6 1144.49,-1724.6 1144.49,-1724.6 1144.49,-1724.6 1144.49,-1640.95 1144.49,-1640.95"/>
-<polygon fill="#64748b" stroke="#64748b" points="1146.76,-1640.95 1144.49,-1634.45 1142.21,-1640.95 1146.76,-1640.95"/>
+<path fill="none" stroke="#64748b" d="M889.81,-1723.6C970.04,-1723.6 1140.49,-1723.6 1140.49,-1723.6 1140.49,-1723.6 1140.49,-1639.95 1140.49,-1639.95"/>
+<polygon fill="#64748b" stroke="#64748b" points="1142.76,-1639.95 1140.49,-1633.45 1138.21,-1639.95 1142.76,-1639.95"/>
 </a>
 </g>
 </g>
@@ -96,8 +96,8 @@
 <g id="fk_brew_images_user" class="edge">
 <title>brew_images:header&#45;&gt;users:header</title>
 <g id="a_fk_brew_images_user"><a xlink:title="brew_images (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: NoAction; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M889.78,-1731.4C1007.19,-1731.4 1337.49,-1731.4 1337.49,-1731.4 1337.49,-1731.4 1337.49,-942.01 1337.49,-942.01"/>
-<polygon fill="#64748b" stroke="#64748b" points="1339.76,-942.01 1337.49,-935.51 1335.21,-942.01 1339.76,-942.01"/>
+<path fill="none" stroke="#64748b" d="M889.45,-1730.4C1005.89,-1730.4 1333.49,-1730.4 1333.49,-1730.4 1333.49,-1730.4 1333.49,-967.91 1333.49,-967.91"/>
+<polygon fill="#64748b" stroke="#64748b" points="1335.76,-967.91 1333.49,-961.41 1331.21,-967.91 1335.76,-967.91"/>
 </a>
 </g>
 </g>
@@ -105,8 +105,8 @@
 <g id="fk_brews_cover_image" class="edge">
 <title>brews:header&#45;&gt;brew_images:header</title>
 <g id="a_fk_brews_cover_image"><a xlink:title="brews (cover_image_id) &#45;&gt; brew_images (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M570.49,-1658.86C570.49,-1681.44 570.49,-1727.32 570.49,-1727.32 570.49,-1727.32 800.16,-1727.32 800.16,-1727.32"/>
-<polygon fill="#64748b" stroke="#64748b" points="800.16,-1729.6 806.66,-1727.32 800.16,-1725.05 800.16,-1729.6"/>
+<path fill="none" stroke="#64748b" d="M570.49,-1632.82C570.49,-1660.1 570.49,-1723.6 570.49,-1723.6 570.49,-1723.6 800.16,-1723.6 800.16,-1723.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="800.16,-1725.88 806.66,-1723.6 800.16,-1721.33 800.16,-1725.88"/>
 </a>
 </g>
 </g>
@@ -114,8 +114,8 @@
 <g id="fk_brews_recipes" class="edge">
 <title>brews:header&#45;&gt;recipes:header</title>
 <g id="a_fk_brews_recipes"><a xlink:title="brews (recipe_id) &#45;&gt; recipes (id); 0..N child / 0..1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M600.25,-1640.7C701.29,-1640.7 1118.49,-1640.7 1118.49,-1640.7 1118.49,-1640.7 1118.49,-1639.93 1118.49,-1639.93"/>
-<polygon fill="#64748b" stroke="#64748b" points="1120.76,-1641 1118.49,-1634.5 1116.21,-1641 1120.76,-1641"/>
+<path fill="none" stroke="#64748b" d="M600.1,-1620.1C600.1,-1620.1 1098.47,-1620.1 1098.47,-1620.1"/>
+<polygon fill="#64748b" stroke="#64748b" points="1098.47,-1622.38 1104.97,-1620.1 1098.47,-1617.83 1098.47,-1622.38"/>
 </a>
 </g>
 </g>
@@ -123,8 +123,8 @@
 <g id="fk_brews_users" class="edge">
 <title>brews:header&#45;&gt;users:header</title>
 <g id="a_fk_brews_users"><a xlink:title="brews (user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M600.16,-1647.2C723.8,-1647.2 1332.49,-1647.2 1332.49,-1647.2 1332.49,-1647.2 1332.49,-942.21 1332.49,-942.21"/>
-<polygon fill="#64748b" stroke="#64748b" points="1334.76,-942.21 1332.49,-935.71 1330.21,-942.21 1334.76,-942.21"/>
+<path fill="none" stroke="#64748b" d="M600.3,-1611.37C678.8,-1611.37 941.49,-1611.37 941.49,-1611.37 941.49,-1611.37 941.49,-952.13 941.49,-952.13 941.49,-952.13 1298.35,-952.13 1298.35,-952.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="1298.35,-954.41 1304.85,-952.13 1298.35,-949.86 1298.35,-954.41"/>
 </a>
 </g>
 </g>
@@ -132,8 +132,8 @@
 <g id="fk_chat_access_grants_user" class="edge">
 <title>chat_access_grants:header&#45;&gt;users:header</title>
 <g id="a_fk_chat_access_grants_user"><a xlink:title="chat_access_grants (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1190.14,-1258.6C1243.94,-1258.6 1315.49,-1258.6 1315.49,-1258.6 1315.49,-1258.6 1315.49,-942.01 1315.49,-942.01"/>
-<polygon fill="#64748b" stroke="#64748b" points="1317.76,-942.01 1315.49,-935.51 1313.21,-942.01 1317.76,-942.01"/>
+<path fill="none" stroke="#64748b" d="M1190.14,-1258.6C1243.94,-1258.6 1315.49,-1258.6 1315.49,-1258.6 1315.49,-1258.6 1315.49,-968.19 1315.49,-968.19"/>
+<polygon fill="#64748b" stroke="#64748b" points="1317.76,-968.19 1315.49,-961.69 1313.21,-968.19 1317.76,-968.19"/>
 </a>
 </g>
 </g>
@@ -141,8 +141,8 @@
 <g id="fk_chat_access_settings_updated_by" class="edge">
 <title>chat_access_settings:header&#45;&gt;users:header</title>
 <g id="a_fk_chat_access_settings_updated_by"><a xlink:title="chat_access_settings (updated_by_user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1194.55,-1206.6C1247.08,-1206.6 1313.49,-1206.6 1313.49,-1206.6 1313.49,-1206.6 1313.49,-941.86 1313.49,-941.86"/>
-<polygon fill="#64748b" stroke="#64748b" points="1315.76,-941.86 1313.49,-935.36 1311.21,-941.86 1315.76,-941.86"/>
+<path fill="none" stroke="#64748b" d="M1194.45,-1206.6C1246.66,-1206.6 1312.49,-1206.6 1312.49,-1206.6 1312.49,-1206.6 1312.49,-968.11 1312.49,-968.11"/>
+<polygon fill="#64748b" stroke="#64748b" points="1314.76,-968.11 1312.49,-961.61 1310.21,-968.11 1314.76,-968.11"/>
 </a>
 </g>
 </g>
@@ -150,8 +150,8 @@
 <g id="fk_chat_conversations_user" class="edge">
 <title>chat_conversations:header&#45;&gt;users:header</title>
 <g id="a_fk_chat_conversations_user"><a xlink:title="chat_conversations (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1189.34,-1828.6C1251.12,-1828.6 1340.49,-1828.6 1340.49,-1828.6 1340.49,-1828.6 1340.49,-942.09 1340.49,-942.09"/>
-<polygon fill="#64748b" stroke="#64748b" points="1342.76,-942.09 1340.49,-935.59 1338.21,-942.09 1342.76,-942.09"/>
+<path fill="none" stroke="#64748b" d="M1189.34,-1983.6C1250.51,-1983.6 1338.49,-1983.6 1338.49,-1983.6 1338.49,-1983.6 1338.49,-967.97 1338.49,-967.97"/>
+<polygon fill="#64748b" stroke="#64748b" points="1340.76,-967.97 1338.49,-961.47 1336.21,-967.97 1340.76,-967.97"/>
 </a>
 </g>
 </g>
@@ -159,8 +159,8 @@
 <g id="fk_chat_drafts_conversation" class="edge">
 <title>chat_drafts:header&#45;&gt;chat_conversations:header</title>
 <g id="a_fk_chat_drafts_conversation"><a xlink:title="chat_drafts (conversation_id) &#45;&gt; chat_conversations (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M884.5,-1833.13C884.5,-1833.13 1066.33,-1833.13 1066.33,-1833.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="1066.33,-1835.41 1072.83,-1833.13 1066.33,-1830.86 1066.33,-1835.41"/>
+<path fill="none" stroke="#64748b" d="M884.5,-1988.13C884.5,-1988.13 1066.33,-1988.13 1066.33,-1988.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="1066.33,-1990.41 1072.83,-1988.13 1066.33,-1985.86 1066.33,-1990.41"/>
 </a>
 </g>
 </g>
@@ -168,8 +168,8 @@
 <g id="fk_chat_drafts_saved_recipe" class="edge">
 <title>chat_drafts:header&#45;&gt;recipes:header</title>
 <g id="a_fk_chat_drafts_saved_recipe"><a xlink:title="chat_drafts (saved_recipe_id) &#45;&gt; recipes (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M884.54,-1824.07C911.69,-1824.07 944.49,-1824.07 944.49,-1824.07 944.49,-1824.07 944.49,-1625.13 944.49,-1625.13 944.49,-1625.13 1098.48,-1625.13 1098.48,-1625.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="1098.48,-1627.41 1104.98,-1625.13 1098.48,-1622.86 1098.48,-1627.41"/>
+<path fill="none" stroke="#64748b" d="M884.45,-1979.07C912.33,-1979.07 946.49,-1979.07 946.49,-1979.07 946.49,-1979.07 946.49,-1628.83 946.49,-1628.83 946.49,-1628.83 1098.75,-1628.83 1098.75,-1628.83"/>
+<polygon fill="#64748b" stroke="#64748b" points="1098.75,-1631.11 1105.25,-1628.83 1098.75,-1626.56 1098.75,-1631.11"/>
 </a>
 </g>
 </g>
@@ -177,8 +177,8 @@
 <g id="fk_chat_generations_message" class="edge">
 <title>chat_generations:header&#45;&gt;chat_messages:header</title>
 <g id="a_fk_chat_generations_message"><a xlink:title="chat_generations (message_id) &#45;&gt; chat_messages (id); 0..1 child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M398.1,-1980.07C422.11,-1980.07 445.49,-1980.07 445.49,-1980.07 445.49,-1980.07 445.49,-1885.13 445.49,-1885.13 445.49,-1885.13 523.53,-1885.13 523.53,-1885.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="523.53,-1887.41 530.03,-1885.13 523.53,-1882.86 523.53,-1887.41"/>
+<path fill="none" stroke="#64748b" d="M398.1,-1899.7C466.4,-1899.7 578.49,-1899.7 578.49,-1899.7 578.49,-1899.7 578.49,-1989.41 578.49,-1989.41"/>
+<polygon fill="#64748b" stroke="#64748b" points="576.21,-1989.41 578.49,-1995.91 580.76,-1989.41 576.21,-1989.41"/>
 </a>
 </g>
 </g>
@@ -186,8 +186,8 @@
 <g id="fk_chat_generations_usage_event" class="edge">
 <title>chat_generations:header&#45;&gt;chatbot_usage_events:header</title>
 <g id="a_fk_chat_generations_usage_event"><a xlink:title="chat_generations (usage_event_id) &#45;&gt; chatbot_usage_events (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M397.91,-1989.13C433.47,-1989.13 474.49,-1989.13 474.49,-1989.13 474.49,-1989.13 474.49,-2036.6 474.49,-2036.6 474.49,-2036.6 505.17,-2036.6 505.17,-2036.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="505.17,-2038.88 511.67,-2036.6 505.17,-2034.33 505.17,-2038.88"/>
+<path fill="none" stroke="#64748b" d="M393.49,-1880.07C393.49,-1861.18 393.49,-1827.6 393.49,-1827.6 393.49,-1827.6 505.2,-1827.6 505.2,-1827.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="505.2,-1829.88 511.7,-1827.6 505.2,-1825.33 505.2,-1829.88"/>
 </a>
 </g>
 </g>
@@ -195,8 +195,8 @@
 <g id="fk_chat_message_contexts_message" class="edge">
 <title>chat_message_contexts:header&#45;&gt;chat_messages:header</title>
 <g id="a_fk_chat_message_contexts_message"><a xlink:title="chat_message_contexts (message_id) &#45;&gt; chat_messages (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M416.19,-1876.07C416.19,-1876.07 523.65,-1876.07 523.65,-1876.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="523.65,-1878.34 530.15,-1876.07 523.65,-1873.79 523.65,-1878.34"/>
+<path fill="none" stroke="#64748b" d="M416.19,-2009.6C416.19,-2009.6 523.65,-2009.6 523.65,-2009.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="523.65,-2011.88 530.15,-2009.6 523.65,-2007.33 523.65,-2011.88"/>
 </a>
 </g>
 </g>
@@ -204,8 +204,8 @@
 <g id="fk_chat_messages_conversation" class="edge">
 <title>chat_messages:header&#45;&gt;chat_conversations:header</title>
 <g id="a_fk_chat_messages_conversation"><a xlink:title="chat_messages (conversation_id) &#45;&gt; chat_conversations (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M625.01,-1880.6C749.15,-1880.6 1078.49,-1880.6 1078.49,-1880.6 1078.49,-1880.6 1078.49,-1849.2 1078.49,-1849.2"/>
-<polygon fill="#64748b" stroke="#64748b" points="1080.76,-1849.2 1078.49,-1842.7 1076.21,-1849.2 1080.76,-1849.2"/>
+<path fill="none" stroke="#64748b" d="M625.01,-2014.53C749.15,-2014.53 1078.49,-2014.53 1078.49,-2014.53 1078.49,-2014.53 1078.49,-2004.2 1078.49,-2004.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="1080.76,-2004.2 1078.49,-1997.7 1076.21,-2004.2 1080.76,-2004.2"/>
 </a>
 </g>
 </g>
@@ -213,8 +213,26 @@
 <g id="fk_chat_messages_draft" class="edge">
 <title>chat_messages:header&#45;&gt;chat_drafts:header</title>
 <g id="a_fk_chat_messages_draft"><a xlink:title="chat_messages (draft_id) &#45;&gt; chat_drafts (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M613.49,-1868.33C613.49,-1855.04 613.49,-1835.7 613.49,-1835.7 613.49,-1835.7 805.45,-1835.7 805.45,-1835.7"/>
-<polygon fill="#64748b" stroke="#64748b" points="805.45,-1837.98 811.95,-1835.7 805.45,-1833.43 805.45,-1837.98"/>
+<path fill="none" stroke="#64748b" d="M625.14,-2005.87C702.44,-2005.87 848.49,-2005.87 848.49,-2005.87 848.49,-2005.87 848.49,-2004.05 848.49,-2004.05"/>
+<polygon fill="#64748b" stroke="#64748b" points="850.76,-2004.05 848.49,-1997.55 846.21,-2004.05 850.76,-2004.05"/>
+</a>
+</g>
+</g>
+<!-- chat_photos&#45;&gt;chat_messages -->
+<g id="fk_chat_photos_message" class="edge">
+<title>chat_photos:header&#45;&gt;chat_messages:header</title>
+<g id="a_fk_chat_photos_message"><a xlink:title="chat_photos (message_id) &#45;&gt; chat_messages (id); 0..1 child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M385.2,-2069.07C451.12,-2069.07 578.49,-2069.07 578.49,-2069.07 578.49,-2069.07 578.49,-2029.94 578.49,-2029.94"/>
+<polygon fill="#64748b" stroke="#64748b" points="580.76,-2029.94 578.49,-2023.44 576.21,-2029.94 580.76,-2029.94"/>
+</a>
+</g>
+</g>
+<!-- chat_photos&#45;&gt;users -->
+<g id="fk_chat_photos_user" class="edge">
+<title>chat_photos:header&#45;&gt;users:header</title>
+<g id="a_fk_chat_photos_user"><a xlink:title="chat_photos (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: NoAction; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M385.31,-2078.13C568.5,-2078.13 1340.49,-2078.13 1340.49,-2078.13 1340.49,-2078.13 1340.49,-967.92 1340.49,-967.92"/>
+<polygon fill="#64748b" stroke="#64748b" points="1342.76,-967.92 1340.49,-961.42 1338.21,-967.92 1342.76,-967.92"/>
 </a>
 </g>
 </g>
@@ -222,8 +240,8 @@
 <g id="fk_chatbot_usage_events_photo_pricing_version" class="edge">
 <title>chatbot_usage_events:header&#45;&gt;credit_pricing_versions:header</title>
 <g id="a_fk_chatbot_usage_events_photo_pricing_version"><a xlink:title="chatbot_usage_events (photo_pricing_version_id) &#45;&gt; credit_pricing_versions (id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M643.56,-2041.13C643.56,-2041.13 773.07,-2041.13 773.07,-2041.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="773.07,-2043.41 779.57,-2041.13 773.07,-2038.86 773.07,-2043.41"/>
+<path fill="none" stroke="#64748b" d="M643.56,-1823.07C643.56,-1823.07 773.07,-1823.07 773.07,-1823.07"/>
+<polygon fill="#64748b" stroke="#64748b" points="773.07,-1825.34 779.57,-1823.07 773.07,-1820.79 773.07,-1825.34"/>
 </a>
 </g>
 </g>
@@ -231,8 +249,8 @@
 <g id="fk_comments_parent" class="edge">
 <title>comments:header&#45;&gt;comments:header</title>
 <g id="a_fk_comments_parent"><a xlink:title="comments (parent_id) &#45;&gt; comments (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M815.65,-1516.6C811.95,-1516.6 809.49,-1516.6 809.49,-1516.6 809.49,-1516.6 809.49,-1490.6 809.49,-1490.6 809.49,-1490.6 888.49,-1490.6 888.49,-1490.6 888.49,-1490.6 888.49,-1523.4 888.49,-1523.4 888.49,-1523.4 887.87,-1523.4 887.87,-1523.4"/>
-<polygon fill="#64748b" stroke="#64748b" points="890.32,-1521.13 883.82,-1523.4 890.32,-1525.68 890.32,-1521.13"/>
+<path fill="none" stroke="#64748b" d="M815.65,-1516.6C811.95,-1516.6 809.49,-1516.6 809.49,-1516.6 809.49,-1516.6 809.49,-1542.6 809.49,-1542.6 809.49,-1542.6 886.49,-1542.6 886.49,-1542.6 886.49,-1542.6 886.49,-1523.4 886.49,-1523.4 886.49,-1523.4 886.08,-1523.4 886.08,-1523.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="890.48,-1521.13 883.98,-1523.4 890.48,-1525.68 890.48,-1521.13"/>
 </a>
 </g>
 </g>
@@ -240,8 +258,8 @@
 <g id="fk_comments_recipe" class="edge">
 <title>comments:header&#45;&gt;recipes:header</title>
 <g id="a_fk_comments_recipe"><a xlink:title="comments (recipe_id) &#45;&gt; recipes (id); 0..N child / 1 parent; delete: Cascade; update: NoAction">
-<path fill="none" stroke="#64748b" d="M882.21,-1516.6C956.89,-1516.6 1131.49,-1516.6 1131.49,-1516.6 1131.49,-1516.6 1131.49,-1600.25 1131.49,-1600.25"/>
-<polygon fill="#64748b" stroke="#64748b" points="1129.21,-1600.25 1131.49,-1606.75 1133.76,-1600.25 1129.21,-1600.25"/>
+<path fill="none" stroke="#64748b" d="M882.41,-1516.6C958.98,-1516.6 1140.49,-1516.6 1140.49,-1516.6 1140.49,-1516.6 1140.49,-1599.37 1140.49,-1599.37"/>
+<polygon fill="#64748b" stroke="#64748b" points="1138.21,-1599.37 1140.49,-1605.87 1142.76,-1599.37 1138.21,-1599.37"/>
 </a>
 </g>
 </g>
@@ -249,8 +267,8 @@
 <g id="fk_comments_author" class="edge">
 <title>comments:header&#45;&gt;users:header</title>
 <g id="a_fk_comments_author"><a xlink:title="comments (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: NoAction">
-<path fill="none" stroke="#64748b" d="M882.41,-1509.8C990.64,-1509.8 1324.49,-1509.8 1324.49,-1509.8 1324.49,-1509.8 1324.49,-942.17 1324.49,-942.17"/>
-<polygon fill="#64748b" stroke="#64748b" points="1326.76,-942.17 1324.49,-935.67 1322.21,-942.17 1326.76,-942.17"/>
+<path fill="none" stroke="#64748b" d="M882.27,-1509.8C990.05,-1509.8 1322.49,-1509.8 1322.49,-1509.8 1322.49,-1509.8 1322.49,-968.14 1322.49,-968.14"/>
+<polygon fill="#64748b" stroke="#64748b" points="1324.76,-968.14 1322.49,-961.64 1320.21,-968.14 1324.76,-968.14"/>
 </a>
 </g>
 </g>
@@ -258,8 +276,8 @@
 <g id="fk_credit_accounts_user" class="edge">
 <title>credit_accounts:header&#45;&gt;users:header</title>
 <g id="a_fk_credit_accounts_user"><a xlink:title="credit_accounts (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M894.49,-1920.26C894.49,-1866.28 894.49,-1653.7 894.49,-1653.7 894.49,-1653.7 1334.49,-1653.7 1334.49,-1653.7 1334.49,-1653.7 1334.49,-942.01 1334.49,-942.01"/>
-<polygon fill="#64748b" stroke="#64748b" points="1336.76,-942.01 1334.49,-935.51 1332.21,-942.01 1336.76,-942.01"/>
+<path fill="none" stroke="#64748b" d="M896.95,-1931.6C1019.69,-1931.6 1335.49,-1931.6 1335.49,-1931.6 1335.49,-1931.6 1335.49,-968.05 1335.49,-968.05"/>
+<polygon fill="#64748b" stroke="#64748b" points="1337.76,-968.05 1335.49,-961.55 1333.21,-968.05 1337.76,-968.05"/>
 </a>
 </g>
 </g>
@@ -267,8 +285,8 @@
 <g id="fk_credit_checkout_sessions_user" class="edge">
 <title>credit_checkout_sessions:header&#45;&gt;users:header</title>
 <g id="a_fk_credit_checkout_sessions_user"><a xlink:title="credit_checkout_sessions (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1206.51,-1154.6C1255.49,-1154.6 1310.49,-1154.6 1310.49,-1154.6 1310.49,-1154.6 1310.49,-942.14 1310.49,-942.14"/>
-<polygon fill="#64748b" stroke="#64748b" points="1312.76,-942.14 1310.49,-935.64 1308.21,-942.14 1312.76,-942.14"/>
+<path fill="none" stroke="#64748b" d="M1206.51,-1154.6C1255.49,-1154.6 1310.49,-1154.6 1310.49,-1154.6 1310.49,-1154.6 1310.49,-967.94 1310.49,-967.94"/>
+<polygon fill="#64748b" stroke="#64748b" points="1312.76,-967.94 1310.49,-961.44 1308.21,-967.94 1312.76,-967.94"/>
 </a>
 </g>
 </g>
@@ -276,8 +294,8 @@
 <g id="fk_credit_ledger_entries_account" class="edge">
 <title>credit_ledger_entries:header&#45;&gt;credit_accounts:header</title>
 <g id="a_fk_credit_ledger_entries_account"><a xlink:title="credit_ledger_entries (account_id) &#45;&gt; credit_accounts (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M636.49,-1972.17C636.49,-1958.7 636.49,-1939.1 636.49,-1939.1 636.49,-1939.1 793.01,-1939.1 793.01,-1939.1"/>
-<polygon fill="#64748b" stroke="#64748b" points="793.01,-1941.38 799.51,-1939.1 793.01,-1936.83 793.01,-1941.38"/>
+<path fill="none" stroke="#64748b" d="M633.49,-1892.19C633.49,-1907.58 633.49,-1931.6 633.49,-1931.6 633.49,-1931.6 792.87,-1931.6 792.87,-1931.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="792.87,-1933.88 799.37,-1931.6 792.87,-1929.33 792.87,-1933.88"/>
 </a>
 </g>
 </g>
@@ -285,8 +303,8 @@
 <g id="fk_credit_ledger_entries_fee_policy_version" class="edge">
 <title>credit_ledger_entries:header&#45;&gt;credit_fee_policy_versions:header</title>
 <g id="a_fk_credit_ledger_entries_fee_policy_version"><a xlink:title="credit_ledger_entries (fee_policy_version_id) &#45;&gt; credit_fee_policy_versions (id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M639.8,-1980.07C639.8,-1980.07 764.82,-1980.07 764.82,-1980.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="764.82,-1982.34 771.32,-1980.07 764.82,-1977.79 764.82,-1982.34"/>
+<path fill="none" stroke="#64748b" d="M639.8,-1884.13C639.8,-1884.13 764.82,-1884.13 764.82,-1884.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="764.82,-1886.41 771.32,-1884.13 764.82,-1881.86 764.82,-1886.41"/>
 </a>
 </g>
 </g>
@@ -294,8 +312,8 @@
 <g id="fk_credit_ledger_entries_pricing_version" class="edge">
 <title>credit_ledger_entries:header&#45;&gt;credit_pricing_versions:header</title>
 <g id="a_fk_credit_ledger_entries_pricing_version"><a xlink:title="credit_ledger_entries (pricing_version_id) &#45;&gt; credit_pricing_versions (id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M639.9,-1989.13C680.97,-1989.13 727.49,-1989.13 727.49,-1989.13 727.49,-1989.13 727.49,-2032.07 727.49,-2032.07 727.49,-2032.07 773.11,-2032.07 773.11,-2032.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="773.11,-2034.34 779.61,-2032.07 773.11,-2029.79 773.11,-2034.34"/>
+<path fill="none" stroke="#64748b" d="M639.9,-1875.07C680.97,-1875.07 727.49,-1875.07 727.49,-1875.07 727.49,-1875.07 727.49,-1832.13 727.49,-1832.13 727.49,-1832.13 773.11,-1832.13 773.11,-1832.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="773.11,-1834.41 779.61,-1832.13 773.11,-1829.86 773.11,-1834.41"/>
 </a>
 </g>
 </g>
@@ -303,8 +321,8 @@
 <g id="fk_credit_payment_recoveries_checkout" class="edge">
 <title>credit_payment_recoveries:header&#45;&gt;credit_checkout_sessions:header</title>
 <g id="a_fk_credit_payment_recoveries_checkout"><a xlink:title="credit_payment_recoveries (checkout_id) &#45;&gt; credit_checkout_sessions (id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M925.87,-1161.4C925.87,-1161.4 1049.3,-1161.4 1049.3,-1161.4"/>
-<polygon fill="#64748b" stroke="#64748b" points="1049.3,-1163.68 1055.8,-1161.4 1049.3,-1159.13 1049.3,-1163.68"/>
+<path fill="none" stroke="#64748b" d="M925.87,-1161.65C925.87,-1161.65 1049.3,-1161.65 1049.3,-1161.65"/>
+<polygon fill="#64748b" stroke="#64748b" points="1049.3,-1163.93 1055.8,-1161.65 1049.3,-1159.38 1049.3,-1163.93"/>
 </a>
 </g>
 </g>
@@ -312,8 +330,8 @@
 <g id="fk_credit_payment_recoveries_premium_invoice" class="edge">
 <title>credit_payment_recoveries:header&#45;&gt;premium_stripe_invoices:header</title>
 <g id="a_fk_credit_payment_recoveries_premium_invoice"><a xlink:title="credit_payment_recoveries (premium_invoice_id) &#45;&gt; premium_stripe_invoices (invoice_id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M926.14,-1154.6C940.71,-1154.6 951.49,-1154.6 951.49,-1154.6 951.49,-1154.6 951.49,-1055.13 951.49,-1055.13 951.49,-1055.13 1051.45,-1055.13 1051.45,-1055.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="1051.45,-1057.41 1057.95,-1055.13 1051.45,-1052.86 1051.45,-1057.41"/>
+<path fill="none" stroke="#64748b" d="M926.1,-1155.1C941.21,-1155.1 952.49,-1155.1 952.49,-1155.1 952.49,-1155.1 952.49,-1055.47 952.49,-1055.47 952.49,-1055.47 1051.6,-1055.47 1051.6,-1055.47"/>
+<polygon fill="#64748b" stroke="#64748b" points="1051.6,-1057.74 1058.1,-1055.47 1051.6,-1053.19 1051.6,-1057.74"/>
 </a>
 </g>
 </g>
@@ -321,8 +339,8 @@
 <g id="fk_credit_payment_recoveries_resolved_by_user" class="edge">
 <title>credit_payment_recoveries:header&#45;&gt;users:header</title>
 <g id="a_fk_credit_payment_recoveries_resolved_by_user"><a xlink:title="credit_payment_recoveries (resolved_by_user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M926.1,-1147.8C932.45,-1147.8 936.49,-1147.8 936.49,-1147.8 936.49,-1147.8 936.49,-926.53 936.49,-926.53 936.49,-926.53 1298.36,-926.53 1298.36,-926.53"/>
-<polygon fill="#64748b" stroke="#64748b" points="1298.36,-928.81 1304.86,-926.53 1298.36,-924.26 1298.36,-928.81"/>
+<path fill="none" stroke="#64748b" d="M925.9,-1148.55C931.78,-1148.55 935.49,-1148.55 935.49,-1148.55 935.49,-1148.55 935.49,-947.6 935.49,-947.6 935.49,-947.6 1298.31,-947.6 1298.31,-947.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="1298.31,-949.88 1304.81,-947.6 1298.31,-945.33 1298.31,-949.88"/>
 </a>
 </g>
 </g>
@@ -330,8 +348,8 @@
 <g id="fk_devices_brews" class="edge">
 <title>devices:header&#45;&gt;brews:header</title>
 <g id="a_fk_devices_brews"><a xlink:title="devices (brew_id) &#45;&gt; brews (id); 0..N child / 0..1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M372.78,-1581.4C434.93,-1581.4 586.49,-1581.4 586.49,-1581.4 586.49,-1581.4 586.49,-1626.02 586.49,-1626.02"/>
-<polygon fill="#64748b" stroke="#64748b" points="584.21,-1626.02 586.49,-1632.52 588.76,-1626.02 584.21,-1626.02"/>
+<path fill="none" stroke="#64748b" d="M372.8,-1575.4C433.43,-1575.4 578.49,-1575.4 578.49,-1575.4 578.49,-1575.4 578.49,-1600.24 578.49,-1600.24"/>
+<polygon fill="#64748b" stroke="#64748b" points="576.21,-1600.24 578.49,-1606.74 580.76,-1600.24 576.21,-1600.24"/>
 </a>
 </g>
 </g>
@@ -339,8 +357,8 @@
 <g id="fk_devices_recipes" class="edge">
 <title>devices:header&#45;&gt;recipes:header</title>
 <g id="a_fk_devices_recipes"><a xlink:title="devices (recipe_id) &#45;&gt; recipes (id); 0..N child / 0..1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M372.78,-1574.6C507.6,-1574.6 1118.49,-1574.6 1118.49,-1574.6 1118.49,-1574.6 1118.49,-1600.02 1118.49,-1600.02"/>
-<polygon fill="#64748b" stroke="#64748b" points="1116.21,-1600.02 1118.49,-1606.52 1120.76,-1600.02 1116.21,-1600.02"/>
+<path fill="none" stroke="#64748b" d="M372.5,-1568.6C507.29,-1568.6 1123.49,-1568.6 1123.49,-1568.6 1123.49,-1568.6 1123.49,-1599.24 1123.49,-1599.24"/>
+<polygon fill="#64748b" stroke="#64748b" points="1121.21,-1599.24 1123.49,-1605.74 1125.76,-1599.24 1121.21,-1599.24"/>
 </a>
 </g>
 </g>
@@ -348,8 +366,8 @@
 <g id="fk_devices_users" class="edge">
 <title>devices:header&#45;&gt;users:header</title>
 <g id="a_fk_devices_users"><a xlink:title="devices (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M372.36,-1567.8C526.95,-1567.8 1326.49,-1567.8 1326.49,-1567.8 1326.49,-1567.8 1326.49,-941.95 1326.49,-941.95"/>
-<polygon fill="#64748b" stroke="#64748b" points="1328.76,-941.95 1326.49,-935.45 1324.21,-941.95 1328.76,-941.95"/>
+<path fill="none" stroke="#64748b" d="M372.83,-1561.8C528.5,-1561.8 1325.49,-1561.8 1325.49,-1561.8 1325.49,-1561.8 1325.49,-968.16 1325.49,-968.16"/>
+<polygon fill="#64748b" stroke="#64748b" points="1327.76,-968.16 1325.49,-961.66 1323.21,-968.16 1327.76,-968.16"/>
 </a>
 </g>
 </g>
@@ -357,8 +375,8 @@
 <g id="fk_equipment_brew" class="edge">
 <title>equipment:header&#45;&gt;brews:header</title>
 <g id="a_fk_equipment_brew"><a xlink:title="equipment (current_brew_id, user_id) &#45;&gt; brews (id, user_id); 0..N child / 0..1 parent; delete: NoAction; update: Restrict">
-<path fill="none" stroke="#64748b" d="M376.49,-1432.2C376.49,-1479.26 376.49,-1642.07 376.49,-1642.07 376.49,-1642.07 548.79,-1642.07 548.79,-1642.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="548.79,-1644.34 555.29,-1642.07 548.79,-1639.79 548.79,-1644.34"/>
+<path fill="none" stroke="#64748b" d="M377.49,-1426.18C377.49,-1470.21 377.49,-1614.7 377.49,-1614.7 377.49,-1614.7 548.51,-1614.7 548.51,-1614.7"/>
+<polygon fill="#64748b" stroke="#64748b" points="548.51,-1616.98 555.01,-1614.7 548.51,-1612.43 548.51,-1616.98"/>
 </a>
 </g>
 </g>
@@ -366,8 +384,8 @@
 <g id="fk_equipment_user" class="edge">
 <title>equipment:header&#45;&gt;users:header</title>
 <g id="a_fk_equipment_user"><a xlink:title="equipment (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M380.39,-1419.6C551.84,-1419.6 1318.49,-1419.6 1318.49,-1419.6 1318.49,-1419.6 1318.49,-942.17 1318.49,-942.17"/>
-<polygon fill="#64748b" stroke="#64748b" points="1320.76,-942.17 1318.49,-935.67 1316.21,-942.17 1320.76,-942.17"/>
+<path fill="none" stroke="#64748b" d="M380.35,-1413.6C551.62,-1413.6 1317.49,-1413.6 1317.49,-1413.6 1317.49,-1413.6 1317.49,-968.08 1317.49,-968.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="1319.76,-968.08 1317.49,-961.58 1315.21,-968.08 1319.76,-968.08"/>
 </a>
 </g>
 </g>
@@ -375,8 +393,8 @@
 <g id="fk_equipment_assignment_events_equipment" class="edge">
 <title>equipment_assignment_events:header&#45;&gt;equipment:header</title>
 <g id="a_fk_equipment_assignment_events_equipment"><a xlink:title="equipment_assignment_events (equipment_id, user_id) &#45;&gt; equipment (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M182.68,-1419.6C182.68,-1419.6 304.97,-1419.6 304.97,-1419.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="304.97,-1421.88 311.47,-1419.6 304.97,-1417.33 304.97,-1421.88"/>
+<path fill="none" stroke="#64748b" d="M182.68,-1413.6C182.68,-1413.6 304.97,-1413.6 304.97,-1413.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="304.97,-1415.88 311.47,-1413.6 304.97,-1411.33 304.97,-1415.88"/>
 </a>
 </g>
 </g>
@@ -384,8 +402,8 @@
 <g id="fk_inventory_adjustments_bottling" class="edge">
 <title>inventory_adjustments:header&#45;&gt;inventory_bottlings:header</title>
 <g id="a_fk_inventory_adjustments_bottling"><a xlink:title="inventory_adjustments (bottling_id, user_id) &#45;&gt; inventory_bottlings (id, user_id); 0..N child / 0..1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M412.58,-822.5C536.88,-822.5 793.49,-822.5 793.49,-822.5 793.49,-822.5 793.49,-874.03 793.49,-874.03"/>
-<polygon fill="#64748b" stroke="#64748b" points="791.21,-874.03 793.49,-880.53 795.76,-874.03 791.21,-874.03"/>
+<path fill="none" stroke="#64748b" d="M412.58,-875.8C536.88,-875.8 793.49,-875.8 793.49,-875.8 793.49,-875.8 793.49,-927.08 793.49,-927.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="791.21,-927.08 793.49,-933.58 795.76,-927.08 791.21,-927.08"/>
 </a>
 </g>
 </g>
@@ -393,8 +411,8 @@
 <g id="fk_inventory_adjustments_consumption" class="edge">
 <title>inventory_adjustments:header&#45;&gt;inventory_consumptions:header</title>
 <g id="a_fk_inventory_adjustments_consumption"><a xlink:title="inventory_adjustments (consumption_id, user_id) &#45;&gt; inventory_consumptions (id, user_id); 0..N child / 0..1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M400.49,-828.97C400.49,-835.91 400.49,-843.2 400.49,-843.2 400.49,-843.2 499.05,-843.2 499.05,-843.2"/>
-<polygon fill="#64748b" stroke="#64748b" points="499.05,-845.48 505.55,-843.2 499.05,-840.93 499.05,-845.48"/>
+<path fill="none" stroke="#64748b" d="M389.49,-857.13C389.49,-852.22 389.49,-847.73 389.49,-847.73 389.49,-847.73 499.24,-847.73 499.24,-847.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="499.24,-850.01 505.74,-847.73 499.24,-845.46 499.24,-850.01"/>
 </a>
 </g>
 </g>
@@ -402,8 +420,8 @@
 <g id="fk_inventory_adjustments_operation" class="edge">
 <title>inventory_adjustments:header&#45;&gt;inventory_operations:header</title>
 <g id="a_fk_inventory_adjustments_operation"><a xlink:title="inventory_adjustments (operation_id, user_id) &#45;&gt; inventory_operations (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M412.69,-809.5C537.91,-809.5 797.49,-809.5 797.49,-809.5 797.49,-809.5 797.49,-732.89 797.49,-732.89"/>
-<polygon fill="#64748b" stroke="#64748b" points="799.76,-732.89 797.49,-726.39 795.21,-732.89 799.76,-732.89"/>
+<path fill="none" stroke="#64748b" d="M412.69,-863.4C537.91,-863.4 797.49,-863.4 797.49,-863.4 797.49,-863.4 797.49,-786 797.49,-786"/>
+<polygon fill="#64748b" stroke="#64748b" points="799.76,-786 797.49,-779.5 795.21,-786 799.76,-786"/>
 </a>
 </g>
 </g>
@@ -411,8 +429,8 @@
 <g id="fk_inventory_adjustments_stock" class="edge">
 <title>inventory_adjustments:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_adjustments_stock"><a xlink:title="inventory_adjustments (stock_id, user_id, unit) &#45;&gt; inventory_stock (id, user_id, unit); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M412.68,-816C545.52,-816 832.49,-816 832.49,-816 832.49,-816 832.49,-822.22 832.49,-822.22"/>
-<polygon fill="#64748b" stroke="#64748b" points="830.21,-822.22 832.49,-828.72 834.76,-822.22 830.21,-822.22"/>
+<path fill="none" stroke="#64748b" d="M412.68,-869.6C545.52,-869.6 832.49,-869.6 832.49,-869.6 832.49,-869.6 832.49,-864 832.49,-864"/>
+<polygon fill="#64748b" stroke="#64748b" points="834.76,-864 832.49,-857.5 830.21,-864 834.76,-864"/>
 </a>
 </g>
 </g>
@@ -420,8 +438,8 @@
 <g id="fk_inventory_allocations_location" class="edge">
 <title>inventory_allocations:header&#45;&gt;inventory_locations:header</title>
 <g id="a_fk_inventory_allocations_location"><a xlink:title="inventory_allocations (location_id, user_id) &#45;&gt; inventory_locations (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M640.71,-577.75C720.47,-577.75 848.49,-577.75 848.49,-577.75 848.49,-577.75 848.49,-588.04 848.49,-588.04"/>
-<polygon fill="#64748b" stroke="#64748b" points="846.21,-588.04 848.49,-594.54 850.76,-588.04 846.21,-588.04"/>
+<path fill="none" stroke="#64748b" d="M640.71,-632C720.47,-632 848.49,-632 848.49,-632 848.49,-632 848.49,-641.2 848.49,-641.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="846.21,-641.2 848.49,-647.7 850.76,-641.2 846.21,-641.2"/>
 </a>
 </g>
 </g>
@@ -429,8 +447,8 @@
 <g id="fk_inventory_allocations_stock" class="edge">
 <title>inventory_allocations:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_allocations_stock"><a xlink:title="inventory_allocations (stock_id, user_id, unit) &#45;&gt; inventory_stock (id, user_id, unit); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M640.94,-583.5C661.17,-583.5 678.49,-583.5 678.49,-583.5 678.49,-583.5 678.49,-833.53 678.49,-833.53 678.49,-833.53 793.01,-833.53 793.01,-833.53"/>
-<polygon fill="#64748b" stroke="#64748b" points="793.01,-835.81 799.51,-833.53 793.01,-831.26 793.01,-835.81"/>
+<path fill="none" stroke="#64748b" d="M640.93,-640C677.08,-640 715.49,-640 715.49,-640 715.49,-640 715.49,-834.53 715.49,-834.53 715.49,-834.53 793.14,-834.53 793.14,-834.53"/>
+<polygon fill="#64748b" stroke="#64748b" points="793.14,-836.81 799.64,-834.53 793.14,-832.26 793.14,-836.81"/>
 </a>
 </g>
 </g>
@@ -438,8 +456,8 @@
 <g id="fk_inventory_bottlings_user" class="edge">
 <title>inventory_bottlings:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_bottlings_user"><a xlink:title="inventory_bottlings (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M903.49,-907.05C903.49,-912.58 903.49,-917.87 903.49,-917.87 903.49,-917.87 1298.38,-917.87 1298.38,-917.87"/>
-<polygon fill="#64748b" stroke="#64748b" points="1298.38,-920.14 1304.88,-917.87 1298.38,-915.59 1298.38,-920.14"/>
+<path fill="none" stroke="#64748b" d="M905.66,-943.07C905.66,-943.07 1298.51,-943.07 1298.51,-943.07"/>
+<polygon fill="#64748b" stroke="#64748b" points="1298.51,-945.34 1305.01,-943.07 1298.51,-940.79 1298.51,-945.34"/>
 </a>
 </g>
 </g>
@@ -447,8 +465,8 @@
 <g id="fk_inventory_consumptions_stock" class="edge">
 <title>inventory_consumptions:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_consumptions_stock"><a xlink:title="inventory_consumptions (stock_id, user_id, unit) &#45;&gt; inventory_stock (id, user_id, unit); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M649.5,-842.6C649.5,-842.6 792.92,-842.6 792.92,-842.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="792.92,-844.88 799.42,-842.6 792.92,-840.33 792.92,-844.88"/>
+<path fill="none" stroke="#64748b" d="M649.5,-843.6C649.5,-843.6 792.92,-843.6 792.92,-843.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="792.92,-845.88 799.42,-843.6 792.92,-841.33 792.92,-845.88"/>
 </a>
 </g>
 </g>
@@ -456,8 +474,8 @@
 <g id="fk_inventory_cost_events_operation" class="edge">
 <title>inventory_cost_events:header&#45;&gt;inventory_operations:header</title>
 <g id="a_fk_inventory_cost_events_operation"><a xlink:title="inventory_cost_events (operation_id, user_id) &#45;&gt; inventory_operations (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M643.83,-734.87C707.75,-734.87 795.49,-734.87 795.49,-734.87 795.49,-734.87 795.49,-733.05 795.49,-733.05"/>
-<polygon fill="#64748b" stroke="#64748b" points="797.76,-733.05 795.49,-726.55 793.21,-733.05 797.76,-733.05"/>
+<path fill="none" stroke="#64748b" d="M643.83,-787.87C707.75,-787.87 795.49,-787.87 795.49,-787.87 795.49,-787.87 795.49,-786.05 795.49,-786.05"/>
+<polygon fill="#64748b" stroke="#64748b" points="797.76,-786.05 795.49,-779.55 793.21,-786.05 797.76,-786.05"/>
 </a>
 </g>
 </g>
@@ -465,8 +483,8 @@
 <g id="fk_inventory_cost_events_stock" class="edge">
 <title>inventory_cost_events:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_cost_events_stock"><a xlink:title="inventory_cost_events (stock_id, user_id, unit) &#45;&gt; inventory_stock (id, user_id, unit); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M643.91,-743.53C728.64,-743.53 865.49,-743.53 865.49,-743.53 865.49,-743.53 865.49,-822.04 865.49,-822.04"/>
-<polygon fill="#64748b" stroke="#64748b" points="863.21,-822.04 865.49,-828.54 867.76,-822.04 863.21,-822.04"/>
+<path fill="none" stroke="#64748b" d="M643.79,-796.53C723.72,-796.53 848.49,-796.53 848.49,-796.53 848.49,-796.53 848.49,-823.22 848.49,-823.22"/>
+<polygon fill="#64748b" stroke="#64748b" points="846.21,-823.22 848.49,-829.72 850.76,-823.22 846.21,-823.22"/>
 </a>
 </g>
 </g>
@@ -474,8 +492,8 @@
 <g id="fk_inventory_cost_exclusions_user" class="edge">
 <title>inventory_cost_exclusions:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_cost_exclusions_user"><a xlink:title="inventory_cost_exclusions (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1191.49,-701.96C1191.49,-748.9 1191.49,-913.53 1191.49,-913.53 1191.49,-913.53 1298.24,-913.53 1298.24,-913.53"/>
-<polygon fill="#64748b" stroke="#64748b" points="1298.24,-915.81 1304.74,-913.53 1298.24,-911.26 1298.24,-915.81"/>
+<path fill="none" stroke="#64748b" d="M1191.49,-701.94C1191.49,-752.17 1191.49,-938.53 1191.49,-938.53 1191.49,-938.53 1298.24,-938.53 1298.24,-938.53"/>
+<polygon fill="#64748b" stroke="#64748b" points="1298.24,-940.81 1304.74,-938.53 1298.24,-936.26 1298.24,-940.81"/>
 </a>
 </g>
 </g>
@@ -483,8 +501,8 @@
 <g id="fk_inventory_label_links_label" class="edge">
 <title>inventory_label_links:header&#45;&gt;inventory_labels:header</title>
 <g id="a_fk_inventory_label_links_label"><a xlink:title="inventory_label_links (label_id, user_id) &#45;&gt; inventory_labels (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M640.14,-1003.13C640.14,-1003.13 791.67,-1003.13 791.67,-1003.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="791.67,-1005.41 798.17,-1003.13 791.67,-1000.86 791.67,-1005.41"/>
+<path fill="none" stroke="#64748b" d="M640.14,-1006.4C640.14,-1006.4 791.67,-1006.4 791.67,-1006.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="791.67,-1008.68 798.17,-1006.4 791.67,-1004.13 791.67,-1008.68"/>
 </a>
 </g>
 </g>
@@ -492,8 +510,8 @@
 <g id="fk_inventory_label_links_mead" class="edge">
 <title>inventory_label_links:header&#45;&gt;inventory_meads:header</title>
 <g id="a_fk_inventory_label_links_mead"><a xlink:title="inventory_label_links (mead_id, user_id) &#45;&gt; inventory_meads (id, user_id); 0..N child / 0..1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M631.49,-1010.99C631.49,-1017.69 631.49,-1024.6 631.49,-1024.6 631.49,-1024.6 1131.49,-1024.6 1131.49,-1024.6 1131.49,-1024.6 1131.49,-915.98 1131.49,-915.98"/>
-<polygon fill="#64748b" stroke="#64748b" points="1133.76,-915.98 1131.49,-909.48 1129.21,-915.98 1133.76,-915.98"/>
+<path fill="none" stroke="#64748b" d="M640.35,-999.6C666.27,-999.6 690.49,-999.6 690.49,-999.6 690.49,-999.6 690.49,-900.53 690.49,-900.53 690.49,-900.53 1072.69,-900.53 1072.69,-900.53"/>
+<polygon fill="#64748b" stroke="#64748b" points="1072.69,-902.81 1079.19,-900.53 1072.69,-898.26 1072.69,-902.81"/>
 </a>
 </g>
 </g>
@@ -501,8 +519,8 @@
 <g id="fk_inventory_label_links_stock" class="edge">
 <title>inventory_label_links:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_label_links_stock"><a xlink:title="inventory_label_links (stock_id, user_id) &#45;&gt; inventory_stock (id, user_id); 0..N child / 0..1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M640.08,-994.07C671.22,-994.07 702.49,-994.07 702.49,-994.07 702.49,-994.07 702.49,-851.67 702.49,-851.67 702.49,-851.67 792.99,-851.67 792.99,-851.67"/>
-<polygon fill="#64748b" stroke="#64748b" points="792.99,-853.94 799.49,-851.67 792.99,-849.39 792.99,-853.94"/>
+<path fill="none" stroke="#64748b" d="M640.08,-992.8C660.67,-992.8 678.49,-992.8 678.49,-992.8 678.49,-992.8 678.49,-852.67 678.49,-852.67 678.49,-852.67 793.01,-852.67 793.01,-852.67"/>
+<polygon fill="#64748b" stroke="#64748b" points="793.01,-854.94 799.51,-852.67 793.01,-850.39 793.01,-854.94"/>
 </a>
 </g>
 </g>
@@ -510,8 +528,8 @@
 <g id="fk_inventory_labels_user" class="edge">
 <title>inventory_labels:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_labels_user"><a xlink:title="inventory_labels (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M898.04,-998.6C1016.32,-998.6 1307.49,-998.6 1307.49,-998.6 1307.49,-998.6 1307.49,-941.98 1307.49,-941.98"/>
-<polygon fill="#64748b" stroke="#64748b" points="1309.76,-941.98 1307.49,-935.48 1305.21,-941.98 1309.76,-941.98"/>
+<path fill="none" stroke="#64748b" d="M898.04,-999.6C1016.32,-999.6 1307.49,-999.6 1307.49,-999.6 1307.49,-999.6 1307.49,-968.2 1307.49,-968.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="1309.76,-968.2 1307.49,-961.7 1305.21,-968.2 1309.76,-968.2"/>
 </a>
 </g>
 </g>
@@ -519,8 +537,8 @@
 <g id="fk_inventory_locations_parent" class="edge">
 <title>inventory_locations:header&#45;&gt;inventory_locations:header</title>
 <g id="a_fk_inventory_locations_parent"><a xlink:title="inventory_locations (parent_id, user_id) &#45;&gt; inventory_locations (id, user_id); 0..N child / 0..1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M791.27,-609.2C784.24,-609.2 779.49,-609.2 779.49,-609.2 779.49,-609.2 779.49,-589.25 779.49,-589.25 779.49,-589.25 918.49,-589.25 918.49,-589.25 918.49,-589.25 918.49,-606.87 918.49,-606.87 918.49,-606.87 914.71,-606.87 914.71,-606.87"/>
-<polygon fill="#64748b" stroke="#64748b" points="914.71,-604.59 908.21,-606.87 914.71,-609.14 914.71,-604.59"/>
+<path fill="none" stroke="#64748b" d="M791.27,-662.2C784.24,-662.2 779.49,-662.2 779.49,-662.2 779.49,-662.2 779.49,-689.6 779.49,-689.6 779.49,-689.6 918.49,-689.6 918.49,-689.6 918.49,-689.6 918.49,-667.2 918.49,-667.2 918.49,-667.2 914.71,-667.2 914.71,-667.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="914.71,-664.93 908.21,-667.2 914.71,-669.48 914.71,-664.93"/>
 </a>
 </g>
 </g>
@@ -528,8 +546,8 @@
 <g id="fk_inventory_locations_user" class="edge">
 <title>inventory_locations:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_locations_user"><a xlink:title="inventory_locations (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M906.52,-614.53C1031.07,-614.53 1314.49,-614.53 1314.49,-614.53 1314.49,-614.53 1314.49,-901.17 1314.49,-901.17"/>
-<polygon fill="#64748b" stroke="#64748b" points="1312.21,-901.17 1314.49,-907.67 1316.76,-901.17 1312.21,-901.17"/>
+<path fill="none" stroke="#64748b" d="M906.52,-659.2C1031.07,-659.2 1314.49,-659.2 1314.49,-659.2 1314.49,-659.2 1314.49,-927.19 1314.49,-927.19"/>
+<polygon fill="#64748b" stroke="#64748b" points="1312.21,-927.19 1314.49,-933.69 1316.76,-927.19 1312.21,-927.19"/>
 </a>
 </g>
 </g>
@@ -537,8 +555,8 @@
 <g id="fk_inventory_meads_user" class="edge">
 <title>inventory_meads:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_meads_user"><a xlink:title="inventory_meads (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1182.91,-895C1246.43,-895 1346.49,-895 1346.49,-895 1346.49,-895 1346.49,-901.22 1346.49,-901.22"/>
-<polygon fill="#64748b" stroke="#64748b" points="1344.21,-901.22 1346.49,-907.72 1348.76,-901.22 1344.21,-901.22"/>
+<path fill="none" stroke="#64748b" d="M1182.58,-895.6C1234.48,-895.6 1307.49,-895.6 1307.49,-895.6 1307.49,-895.6 1307.49,-927 1307.49,-927"/>
+<polygon fill="#64748b" stroke="#64748b" points="1305.21,-927 1307.49,-933.5 1309.76,-927 1305.21,-927"/>
 </a>
 </g>
 </g>
@@ -546,8 +564,8 @@
 <g id="fk_inventory_operations_user" class="edge">
 <title>inventory_operations:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_operations_user"><a xlink:title="inventory_operations (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M910.6,-714.7C1036.09,-714.7 1309.49,-714.7 1309.49,-714.7 1309.49,-714.7 1309.49,-901.26 1309.49,-901.26"/>
-<polygon fill="#64748b" stroke="#64748b" points="1307.21,-901.26 1309.49,-907.76 1311.76,-901.26 1307.21,-901.26"/>
+<path fill="none" stroke="#64748b" d="M910.87,-765.6C1036.9,-765.6 1311.49,-765.6 1311.49,-765.6 1311.49,-765.6 1311.49,-927.08 1311.49,-927.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="1309.21,-927.08 1311.49,-933.58 1313.76,-927.08 1309.21,-927.08"/>
 </a>
 </g>
 </g>
@@ -555,8 +573,8 @@
 <g id="fk_inventory_productions_bottling" class="edge">
 <title>inventory_productions:header&#45;&gt;inventory_bottlings:header</title>
 <g id="a_fk_inventory_productions_bottling"><a xlink:title="inventory_productions (bottling_id, user_id) &#45;&gt; inventory_bottlings (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M643.9,-899.13C643.9,-899.13 784.31,-899.13 784.31,-899.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="784.31,-901.41 790.81,-899.13 784.31,-896.86 784.31,-901.41"/>
+<path fill="none" stroke="#64748b" d="M643.9,-952.13C643.9,-952.13 784.31,-952.13 784.31,-952.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="784.31,-954.41 790.81,-952.13 784.31,-949.86 784.31,-954.41"/>
 </a>
 </g>
 </g>
@@ -564,8 +582,8 @@
 <g id="fk_inventory_productions_stock" class="edge">
 <title>inventory_productions:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_productions_stock"><a xlink:title="inventory_productions (stock_id, user_id) &#45;&gt; inventory_stock (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M643.93,-890.07C668.45,-890.07 690.49,-890.07 690.49,-890.07 690.49,-890.07 690.49,-847.13 690.49,-847.13 690.49,-847.13 792.98,-847.13 792.98,-847.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="792.98,-849.41 799.48,-847.13 792.98,-844.86 792.98,-849.41"/>
+<path fill="none" stroke="#64748b" d="M643.96,-943.07C656.33,-943.07 665.49,-943.07 665.49,-943.07 665.49,-943.07 665.49,-848.13 665.49,-848.13 665.49,-848.13 793.23,-848.13 793.23,-848.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="793.23,-850.41 799.73,-848.13 793.23,-845.86 793.23,-850.41"/>
 </a>
 </g>
 </g>
@@ -573,8 +591,8 @@
 <g id="fk_inventory_stock_mead" class="edge">
 <title>inventory_stock:header&#45;&gt;inventory_meads:header</title>
 <g id="a_fk_inventory_stock_mead"><a xlink:title="inventory_stock (mead_id, user_id) &#45;&gt; inventory_meads (id, user_id); 0..N child / 0..1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M896.9,-847.13C977.5,-847.13 1131.49,-847.13 1131.49,-847.13 1131.49,-847.13 1131.49,-875.11 1131.49,-875.11"/>
-<polygon fill="#64748b" stroke="#64748b" points="1129.21,-875.11 1131.49,-881.61 1133.76,-875.11 1129.21,-875.11"/>
+<path fill="none" stroke="#64748b" d="M865.49,-856.03C865.49,-870.33 865.49,-891.87 865.49,-891.87 865.49,-891.87 1072.71,-891.87 1072.71,-891.87"/>
+<polygon fill="#64748b" stroke="#64748b" points="1072.71,-894.14 1079.21,-891.87 1072.71,-889.59 1072.71,-894.14"/>
 </a>
 </g>
 </g>
@@ -582,8 +600,8 @@
 <g id="fk_inventory_stock_user" class="edge">
 <title>inventory_stock:header&#45;&gt;users:header</title>
 <g id="a_fk_inventory_stock_user"><a xlink:title="inventory_stock (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M896.74,-838.07C1014.18,-838.07 1307.49,-838.07 1307.49,-838.07 1307.49,-838.07 1307.49,-901.26 1307.49,-901.26"/>
-<polygon fill="#64748b" stroke="#64748b" points="1305.21,-901.26 1307.49,-907.76 1309.76,-901.26 1305.21,-901.26"/>
+<path fill="none" stroke="#64748b" d="M896.95,-843.6C1014.9,-843.6 1309.49,-843.6 1309.49,-843.6 1309.49,-843.6 1309.49,-927.25 1309.49,-927.25"/>
+<polygon fill="#64748b" stroke="#64748b" points="1307.21,-927.25 1309.49,-933.75 1311.76,-927.25 1307.21,-927.25"/>
 </a>
 </g>
 </g>
@@ -591,8 +609,8 @@
 <g id="fk_inventory_storage_events_operation" class="edge">
 <title>inventory_storage_events:header&#45;&gt;inventory_operations:header</title>
 <g id="a_fk_inventory_storage_events_operation"><a xlink:title="inventory_storage_events (operation_id, user_id) &#45;&gt; inventory_operations (id, user_id); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M652.57,-691.33C732.52,-691.33 848.49,-691.33 848.49,-691.33 848.49,-691.33 848.49,-692.46 848.49,-692.46"/>
-<polygon fill="#64748b" stroke="#64748b" points="846.21,-692.46 848.49,-698.96 850.76,-692.46 846.21,-692.46"/>
+<path fill="none" stroke="#64748b" d="M652.57,-743.33C732.52,-743.33 848.49,-743.33 848.49,-743.33 848.49,-743.33 848.49,-745.15 848.49,-745.15"/>
+<polygon fill="#64748b" stroke="#64748b" points="846.21,-745.15 848.49,-751.65 850.76,-745.15 846.21,-745.15"/>
 </a>
 </g>
 </g>
@@ -600,8 +618,8 @@
 <g id="fk_inventory_storage_events_stock" class="edge">
 <title>inventory_storage_events:header&#45;&gt;inventory_stock:header</title>
 <g id="a_fk_inventory_storage_events_stock"><a xlink:title="inventory_storage_events (stock_id, user_id, unit) &#45;&gt; inventory_stock (id, user_id, unit); 0..N child / 1 parent; delete: Restrict; update: Restrict">
-<path fill="none" stroke="#64748b" d="M652.26,-683.67C660.21,-683.67 665.49,-683.67 665.49,-683.67 665.49,-683.67 665.49,-838.07 665.49,-838.07 665.49,-838.07 793.23,-838.07 793.23,-838.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="793.23,-840.34 799.73,-838.07 793.23,-835.79 793.23,-840.34"/>
+<path fill="none" stroke="#64748b" d="M652.38,-734.67C678.95,-734.67 702.49,-734.67 702.49,-734.67 702.49,-734.67 702.49,-839.07 702.49,-839.07 702.49,-839.07 792.99,-839.07 792.99,-839.07"/>
+<polygon fill="#64748b" stroke="#64748b" points="792.99,-841.34 799.49,-839.07 792.99,-836.79 792.99,-841.34"/>
 </a>
 </g>
 </g>
@@ -609,8 +627,8 @@
 <g id="fk_logs_brews" class="edge">
 <title>logs:header&#45;&gt;brews:header</title>
 <g id="a_fk_logs_brews"><a xlink:title="logs (brew_id) &#45;&gt; brews (id); 0..N child / 0..1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M112.23,-1612.6C197.47,-1612.6 570.49,-1612.6 570.49,-1612.6 570.49,-1612.6 570.49,-1626.31 570.49,-1626.31"/>
-<polygon fill="#64748b" stroke="#64748b" points="568.21,-1626.31 570.49,-1632.81 572.76,-1626.31 568.21,-1626.31"/>
+<path fill="none" stroke="#64748b" d="M95.49,-1606.97C95.49,-1613.91 95.49,-1621.2 95.49,-1621.2 95.49,-1621.2 548.71,-1621.2 548.71,-1621.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="548.71,-1623.48 555.21,-1621.2 548.71,-1618.93 548.71,-1623.48"/>
 </a>
 </g>
 </g>
@@ -618,8 +636,8 @@
 <g id="fk_logs_devices" class="edge">
 <title>logs:header&#45;&gt;devices:header</title>
 <g id="a_fk_logs_devices"><a xlink:title="logs (device_id) &#45;&gt; devices (id); 0..N child / 0..1 parent; delete: NoAction; update: NoAction">
-<path fill="none" stroke="#64748b" d="M95.49,-1592.05C95.49,-1583.83 95.49,-1574.6 95.49,-1574.6 95.49,-1574.6 312.71,-1574.6 312.71,-1574.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="312.71,-1576.88 319.21,-1574.6 312.71,-1572.33 312.71,-1576.88"/>
+<path fill="none" stroke="#64748b" d="M95.49,-1582.23C95.49,-1575.29 95.49,-1568 95.49,-1568 95.49,-1568 312.71,-1568 312.71,-1568"/>
+<polygon fill="#64748b" stroke="#64748b" points="312.71,-1570.28 319.21,-1568 312.71,-1565.73 312.71,-1570.28"/>
 </a>
 </g>
 </g>
@@ -627,8 +645,8 @@
 <g id="fk_mcp_access_tokens_user" class="edge">
 <title>mcp_access_tokens:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_access_tokens_user"><a xlink:title="mcp_access_tokens (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1191.1,-637.6C1243.45,-637.6 1311.49,-637.6 1311.49,-637.6 1311.49,-637.6 1311.49,-901.02 1311.49,-901.02"/>
-<polygon fill="#64748b" stroke="#64748b" points="1309.21,-901.02 1311.49,-907.52 1313.76,-901.02 1309.21,-901.02"/>
+<path fill="none" stroke="#64748b" d="M1191.22,-637.6C1245.22,-637.6 1316.49,-637.6 1316.49,-637.6 1316.49,-637.6 1316.49,-927.05 1316.49,-927.05"/>
+<polygon fill="#64748b" stroke="#64748b" points="1314.21,-927.05 1316.49,-933.55 1318.76,-927.05 1314.21,-927.05"/>
 </a>
 </g>
 </g>
@@ -636,8 +654,8 @@
 <g id="fk_mcp_draft_handoffs_user" class="edge">
 <title>mcp_draft_handoffs:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_draft_handoffs_user"><a xlink:title="mcp_draft_handoffs (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1190.45,-585.6C1244.55,-585.6 1316.49,-585.6 1316.49,-585.6 1316.49,-585.6 1316.49,-901.23 1316.49,-901.23"/>
-<polygon fill="#64748b" stroke="#64748b" points="1314.21,-901.23 1316.49,-907.73 1318.76,-901.23 1314.21,-901.23"/>
+<path fill="none" stroke="#64748b" d="M1190.58,-585.6C1245.31,-585.6 1318.49,-585.6 1318.49,-585.6 1318.49,-585.6 1318.49,-927.13 1318.49,-927.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="1316.21,-927.13 1318.49,-933.63 1320.76,-927.13 1316.21,-927.13"/>
 </a>
 </g>
 </g>
@@ -645,8 +663,8 @@
 <g id="fk_mcp_oauth_codes_user" class="edge">
 <title>mcp_oauth_codes:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_oauth_codes_user"><a xlink:title="mcp_oauth_codes (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1186.01,-533.6C1241.15,-533.6 1318.49,-533.6 1318.49,-533.6 1318.49,-533.6 1318.49,-901.12 1318.49,-901.12"/>
-<polygon fill="#64748b" stroke="#64748b" points="1316.21,-901.12 1318.49,-907.62 1320.76,-901.12 1316.21,-901.12"/>
+<path fill="none" stroke="#64748b" d="M1185.87,-533.6C1241.95,-533.6 1321.49,-533.6 1321.49,-533.6 1321.49,-533.6 1321.49,-927.2 1321.49,-927.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="1319.21,-927.2 1321.49,-933.7 1323.76,-927.2 1319.21,-927.2"/>
 </a>
 </g>
 </g>
@@ -663,8 +681,8 @@
 <g id="fk_mcp_oauth_sessions_user" class="edge">
 <title>mcp_oauth_sessions:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_oauth_sessions_user"><a xlink:title="mcp_oauth_sessions (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1193.61,-481.6C1248.98,-481.6 1321.49,-481.6 1321.49,-481.6 1321.49,-481.6 1321.49,-901.36 1321.49,-901.36"/>
-<polygon fill="#64748b" stroke="#64748b" points="1319.21,-901.36 1321.49,-907.86 1323.76,-901.36 1319.21,-901.36"/>
+<path fill="none" stroke="#64748b" d="M1193.47,-481.6C1249.52,-481.6 1323.49,-481.6 1323.49,-481.6 1323.49,-481.6 1323.49,-927.12 1323.49,-927.12"/>
+<polygon fill="#64748b" stroke="#64748b" points="1321.21,-927.12 1323.49,-933.62 1325.76,-927.12 1321.21,-927.12"/>
 </a>
 </g>
 </g>
@@ -672,8 +690,8 @@
 <g id="fk_mcp_rate_buckets_user" class="edge">
 <title>mcp_rate_buckets:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_rate_buckets_user"><a xlink:title="mcp_rate_buckets (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1185.92,-429.6C1242.62,-429.6 1323.49,-429.6 1323.49,-429.6 1323.49,-429.6 1323.49,-901.18 1323.49,-901.18"/>
-<polygon fill="#64748b" stroke="#64748b" points="1321.21,-901.18 1323.49,-907.68 1325.76,-901.18 1321.21,-901.18"/>
+<path fill="none" stroke="#64748b" d="M1185.97,-429.6C1243.29,-429.6 1325.49,-429.6 1325.49,-429.6 1325.49,-429.6 1325.49,-927.04 1325.49,-927.04"/>
+<polygon fill="#64748b" stroke="#64748b" points="1323.21,-927.04 1325.49,-933.54 1327.76,-927.04 1323.21,-927.04"/>
 </a>
 </g>
 </g>
@@ -681,8 +699,8 @@
 <g id="fk_mcp_tool_leases_user" class="edge">
 <title>mcp_tool_leases:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_tool_leases_user"><a xlink:title="mcp_tool_leases (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1181.89,-377.6C1239.3,-377.6 1325.49,-377.6 1325.49,-377.6 1325.49,-377.6 1325.49,-901.2 1325.49,-901.2"/>
-<polygon fill="#64748b" stroke="#64748b" points="1323.21,-901.2 1325.49,-907.7 1327.76,-901.2 1323.21,-901.2"/>
+<path fill="none" stroke="#64748b" d="M1181.9,-377.6C1239.9,-377.6 1327.49,-377.6 1327.49,-377.6 1327.49,-377.6 1327.49,-927.15 1327.49,-927.15"/>
+<polygon fill="#64748b" stroke="#64748b" points="1325.21,-927.15 1327.49,-933.65 1329.76,-927.15 1325.21,-927.15"/>
 </a>
 </g>
 </g>
@@ -690,8 +708,8 @@
 <g id="fk_mcp_tool_usage_user" class="edge">
 <title>mcp_tool_usage:header&#45;&gt;users:header</title>
 <g id="a_fk_mcp_tool_usage_user"><a xlink:title="mcp_tool_usage (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1181.14,-325.6C1239.13,-325.6 1327.49,-325.6 1327.49,-325.6 1327.49,-325.6 1327.49,-901.14 1327.49,-901.14"/>
-<polygon fill="#64748b" stroke="#64748b" points="1325.21,-901.14 1327.49,-907.64 1329.76,-901.14 1325.21,-901.14"/>
+<path fill="none" stroke="#64748b" d="M1181.13,-325.6C1239.99,-325.6 1330.49,-325.6 1330.49,-325.6 1330.49,-325.6 1330.49,-927.16 1330.49,-927.16"/>
+<polygon fill="#64748b" stroke="#64748b" points="1328.21,-927.16 1330.49,-933.66 1332.76,-927.16 1328.21,-927.16"/>
 </a>
 </g>
 </g>
@@ -699,8 +717,8 @@
 <g id="fk_premium_kofi_link_challenges_user" class="edge">
 <title>premium_kofi_link_challenges:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_kofi_link_challenges_user"><a xlink:title="premium_kofi_link_challenges (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1217.76,-273.6C1271.47,-273.6 1330.49,-273.6 1330.49,-273.6 1330.49,-273.6 1330.49,-901.22 1330.49,-901.22"/>
-<polygon fill="#64748b" stroke="#64748b" points="1328.21,-901.22 1330.49,-907.72 1332.76,-901.22 1328.21,-901.22"/>
+<path fill="none" stroke="#64748b" d="M1217.75,-273.6C1272.24,-273.6 1332.49,-273.6 1332.49,-273.6 1332.49,-273.6 1332.49,-927.02 1332.49,-927.02"/>
+<polygon fill="#64748b" stroke="#64748b" points="1330.21,-927.02 1332.49,-933.52 1334.76,-927.02 1330.21,-927.02"/>
 </a>
 </g>
 </g>
@@ -708,8 +726,8 @@
 <g id="fk_premium_kofi_links_user" class="edge">
 <title>premium_kofi_links:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_kofi_links_user"><a xlink:title="premium_kofi_links (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1189.27,-221.6C1248.59,-221.6 1332.49,-221.6 1332.49,-221.6 1332.49,-221.6 1332.49,-901.14 1332.49,-901.14"/>
-<polygon fill="#64748b" stroke="#64748b" points="1330.21,-901.14 1332.49,-907.64 1334.76,-901.14 1330.21,-901.14"/>
+<path fill="none" stroke="#64748b" d="M1189.3,-221.6C1249.24,-221.6 1334.49,-221.6 1334.49,-221.6 1334.49,-221.6 1334.49,-927.29 1334.49,-927.29"/>
+<polygon fill="#64748b" stroke="#64748b" points="1332.21,-927.29 1334.49,-933.79 1336.76,-927.29 1332.21,-927.29"/>
 </a>
 </g>
 </g>
@@ -717,8 +735,8 @@
 <g id="fk_premium_manual_changes_actor" class="edge">
 <title>premium_manual_changes:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_manual_changes_actor"><a xlink:title="premium_manual_changes (actor_user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1208.65,-165.07C1267.09,-165.07 1337.49,-165.07 1337.49,-165.07 1337.49,-165.07 1337.49,-901.09 1337.49,-901.09"/>
-<polygon fill="#64748b" stroke="#64748b" points="1335.21,-901.09 1337.49,-907.59 1339.76,-901.09 1335.21,-901.09"/>
+<path fill="none" stroke="#64748b" d="M1208.65,-174.13C1267.09,-174.13 1337.49,-174.13 1337.49,-174.13 1337.49,-174.13 1337.49,-927.12 1337.49,-927.12"/>
+<polygon fill="#64748b" stroke="#64748b" points="1335.21,-927.12 1337.49,-933.62 1339.76,-927.12 1335.21,-927.12"/>
 </a>
 </g>
 </g>
@@ -726,8 +744,8 @@
 <g id="fk_premium_manual_changes_user" class="edge">
 <title>premium_manual_changes:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_manual_changes_user"><a xlink:title="premium_manual_changes (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1208.39,-174.13C1265.81,-174.13 1334.49,-174.13 1334.49,-174.13 1334.49,-174.13 1334.49,-901.24 1334.49,-901.24"/>
-<polygon fill="#64748b" stroke="#64748b" points="1332.21,-901.24 1334.49,-907.74 1336.76,-901.24 1332.21,-901.24"/>
+<path fill="none" stroke="#64748b" d="M1208.51,-165.07C1267.69,-165.07 1339.49,-165.07 1339.49,-165.07 1339.49,-165.07 1339.49,-927.29 1339.49,-927.29"/>
+<polygon fill="#64748b" stroke="#64748b" points="1337.21,-927.29 1339.49,-933.79 1341.76,-927.29 1337.21,-927.29"/>
 </a>
 </g>
 </g>
@@ -735,8 +753,8 @@
 <g id="fk_premium_memberships_user" class="edge">
 <title>premium_memberships:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_memberships_user"><a xlink:title="premium_memberships (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1199.77,-117.6C1260.35,-117.6 1339.49,-117.6 1339.49,-117.6 1339.49,-117.6 1339.49,-901.28 1339.49,-901.28"/>
-<polygon fill="#64748b" stroke="#64748b" points="1337.21,-901.28 1339.49,-907.78 1341.76,-901.28 1337.21,-901.28"/>
+<path fill="none" stroke="#64748b" d="M1199.55,-117.6C1260.83,-117.6 1341.49,-117.6 1341.49,-117.6 1341.49,-117.6 1341.49,-927.21 1341.49,-927.21"/>
+<polygon fill="#64748b" stroke="#64748b" points="1339.21,-927.21 1341.49,-933.71 1343.76,-927.21 1339.21,-927.21"/>
 </a>
 </g>
 </g>
@@ -744,8 +762,8 @@
 <g id="fk_premium_stripe_allowances_invoice" class="edge">
 <title>premium_stripe_allowances:header&#45;&gt;premium_stripe_invoices:header</title>
 <g id="a_fk_premium_stripe_allowances_invoice"><a xlink:title="premium_stripe_allowances (invoice_id) &#45;&gt; premium_stripe_invoices (invoice_id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M928.42,-1102.6C1011.98,-1102.6 1131.49,-1102.6 1131.49,-1102.6 1131.49,-1102.6 1131.49,-1071.2 1131.49,-1071.2"/>
-<polygon fill="#64748b" stroke="#64748b" points="1133.76,-1071.2 1131.49,-1064.7 1129.21,-1071.2 1133.76,-1071.2"/>
+<path fill="none" stroke="#64748b" d="M928.42,-1103.6C1011.98,-1103.6 1131.49,-1103.6 1131.49,-1103.6 1131.49,-1103.6 1131.49,-1071.17 1131.49,-1071.17"/>
+<polygon fill="#64748b" stroke="#64748b" points="1133.76,-1071.17 1131.49,-1064.67 1129.21,-1071.17 1133.76,-1071.17"/>
 </a>
 </g>
 </g>
@@ -753,8 +771,8 @@
 <g id="fk_premium_stripe_checkouts_user" class="edge">
 <title>premium_stripe_checkouts:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_stripe_checkouts_user"><a xlink:title="premium_stripe_checkouts (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1209.25,-65.6C1269,-65.6 1341.49,-65.6 1341.49,-65.6 1341.49,-65.6 1341.49,-901.16 1341.49,-901.16"/>
-<polygon fill="#64748b" stroke="#64748b" points="1339.21,-901.16 1341.49,-907.66 1343.76,-901.16 1339.21,-901.16"/>
+<path fill="none" stroke="#64748b" d="M1209.09,-65.6C1269.57,-65.6 1343.49,-65.6 1343.49,-65.6 1343.49,-65.6 1343.49,-927.12 1343.49,-927.12"/>
+<polygon fill="#64748b" stroke="#64748b" points="1341.21,-927.12 1343.49,-933.62 1345.76,-927.12 1341.21,-927.12"/>
 </a>
 </g>
 </g>
@@ -762,8 +780,8 @@
 <g id="fk_premium_stripe_invoices_user" class="edge">
 <title>premium_stripe_invoices:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_stripe_invoices_user"><a xlink:title="premium_stripe_invoices (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1198.49,-1038.24C1198.49,-1007.65 1198.49,-930.87 1198.49,-930.87 1198.49,-930.87 1298.18,-930.87 1298.18,-930.87"/>
-<polygon fill="#64748b" stroke="#64748b" points="1298.18,-933.14 1304.68,-930.87 1298.18,-928.59 1298.18,-933.14"/>
+<path fill="none" stroke="#64748b" d="M1198.49,-1038.32C1198.49,-1012.86 1198.49,-956.67 1198.49,-956.67 1198.49,-956.67 1298.18,-956.67 1298.18,-956.67"/>
+<polygon fill="#64748b" stroke="#64748b" points="1298.18,-958.94 1304.68,-956.67 1298.18,-954.39 1298.18,-958.94"/>
 </a>
 </g>
 </g>
@@ -771,8 +789,8 @@
 <g id="fk_premium_stripe_payments_invoice" class="edge">
 <title>premium_stripe_payments:header&#45;&gt;premium_stripe_invoices:header</title>
 <g id="a_fk_premium_stripe_payments_invoice"><a xlink:title="premium_stripe_payments (invoice_id) &#45;&gt; premium_stripe_invoices (invoice_id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M924.75,-1046.07C924.75,-1046.07 1051.65,-1046.07 1051.65,-1046.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="1051.65,-1048.34 1058.15,-1046.07 1051.65,-1043.79 1051.65,-1048.34"/>
+<path fill="none" stroke="#64748b" d="M924.75,-1046.73C924.75,-1046.73 1051.65,-1046.73 1051.65,-1046.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="1051.65,-1049.01 1058.15,-1046.73 1051.65,-1044.46 1051.65,-1049.01"/>
 </a>
 </g>
 </g>
@@ -780,8 +798,8 @@
 <g id="fk_premium_stripe_subscriptions_user" class="edge">
 <title>premium_stripe_subscriptions:header&#45;&gt;users:header</title>
 <g id="a_fk_premium_stripe_subscriptions_user"><a xlink:title="premium_stripe_subscriptions (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1217.87,-13.6C1276.49,-13.6 1343.49,-13.6 1343.49,-13.6 1343.49,-13.6 1343.49,-901.1 1343.49,-901.1"/>
-<polygon fill="#64748b" stroke="#64748b" points="1341.21,-901.1 1343.49,-907.6 1345.76,-901.1 1341.21,-901.1"/>
+<path fill="none" stroke="#64748b" d="M1217.85,-13.6C1277.59,-13.6 1346.49,-13.6 1346.49,-13.6 1346.49,-13.6 1346.49,-927.09 1346.49,-927.09"/>
+<polygon fill="#64748b" stroke="#64748b" points="1344.21,-927.09 1346.49,-933.59 1348.76,-927.09 1344.21,-927.09"/>
 </a>
 </g>
 </g>
@@ -789,8 +807,8 @@
 <g id="fk_recipe_daily_activity_recipe" class="edge">
 <title>recipe_daily_activity:header&#45;&gt;recipes:header</title>
 <g id="a_fk_recipe_daily_activity_recipe"><a xlink:title="recipe_daily_activity (recipe_id) &#45;&gt; recipes (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M908.59,-1616.07C908.59,-1616.07 1098.82,-1616.07 1098.82,-1616.07"/>
-<polygon fill="#64748b" stroke="#64748b" points="1098.82,-1618.34 1105.32,-1616.07 1098.82,-1613.79 1098.82,-1618.34"/>
+<path fill="none" stroke="#64748b" d="M901.49,-1659.22C901.49,-1645.25 901.49,-1624.47 901.49,-1624.47 901.49,-1624.47 1098.65,-1624.47 1098.65,-1624.47"/>
+<polygon fill="#64748b" stroke="#64748b" points="1098.65,-1626.74 1105.15,-1624.47 1098.65,-1622.19 1098.65,-1626.74"/>
 </a>
 </g>
 </g>
@@ -798,8 +816,8 @@
 <g id="fk_recipe_ratings_recipe" class="edge">
 <title>recipe_ratings:header&#45;&gt;recipes:header</title>
 <g id="a_fk_recipe_ratings_recipe"><a xlink:title="recipe_ratings (recipe_id) &#45;&gt; recipes (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M892.26,-1469.13C974.34,-1469.13 1144.49,-1469.13 1144.49,-1469.13 1144.49,-1469.13 1144.49,-1600.19 1144.49,-1600.19"/>
-<polygon fill="#64748b" stroke="#64748b" points="1142.21,-1600.19 1144.49,-1606.69 1146.76,-1600.19 1142.21,-1600.19"/>
+<path fill="none" stroke="#64748b" d="M890.49,-1476.97C890.49,-1513.06 890.49,-1615.73 890.49,-1615.73 890.49,-1615.73 1098.82,-1615.73 1098.82,-1615.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="1098.82,-1618.01 1105.32,-1615.73 1098.82,-1613.46 1098.82,-1618.01"/>
 </a>
 </g>
 </g>
@@ -807,8 +825,8 @@
 <g id="fk_recipe_ratings_user" class="edge">
 <title>recipe_ratings:header&#45;&gt;users:header</title>
 <g id="a_fk_recipe_ratings_user"><a xlink:title="recipe_ratings (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M892.16,-1460.07C1008.8,-1460.07 1321.49,-1460.07 1321.49,-1460.07 1321.49,-1460.07 1321.49,-942.13 1321.49,-942.13"/>
-<polygon fill="#64748b" stroke="#64748b" points="1323.76,-942.13 1321.49,-935.63 1319.21,-942.13 1323.76,-942.13"/>
+<path fill="none" stroke="#64748b" d="M892.48,-1464.6C1009.21,-1464.6 1320.49,-1464.6 1320.49,-1464.6 1320.49,-1464.6 1320.49,-968.14 1320.49,-968.14"/>
+<polygon fill="#64748b" stroke="#64748b" points="1322.76,-968.14 1320.49,-961.64 1318.21,-968.14 1322.76,-968.14"/>
 </a>
 </g>
 </g>
@@ -816,8 +834,8 @@
 <g id="fk_recipes_cover_image" class="edge">
 <title>recipes:header&#45;&gt;brew_images:header</title>
 <g id="a_fk_recipes_cover_image"><a xlink:title="recipes (cover_image_id) &#45;&gt; brew_images (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1131.49,-1632.91C1131.49,-1659.07 1131.49,-1717.8 1131.49,-1717.8 1131.49,-1717.8 897.76,-1717.8 897.76,-1717.8"/>
-<polygon fill="#64748b" stroke="#64748b" points="897.76,-1715.53 891.26,-1717.8 897.76,-1720.08 897.76,-1715.53"/>
+<path fill="none" stroke="#64748b" d="M1123.49,-1631.91C1123.49,-1658.07 1123.49,-1716.8 1123.49,-1716.8 1123.49,-1716.8 897.79,-1716.8 897.79,-1716.8"/>
+<polygon fill="#64748b" stroke="#64748b" points="897.79,-1714.53 891.29,-1716.8 897.78,-1719.08 897.79,-1714.53"/>
 </a>
 </g>
 </g>
@@ -825,8 +843,8 @@
 <g id="fk_recipes_users" class="edge">
 <title>recipes:header&#45;&gt;users:header</title>
 <g id="a_fk_recipes_users"><a xlink:title="recipes (user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: SetNull (Prisma default); update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1156.79,-1620.6C1210,-1620.6 1329.49,-1620.6 1329.49,-1620.6 1329.49,-1620.6 1329.49,-942.04 1329.49,-942.04"/>
-<polygon fill="#64748b" stroke="#64748b" points="1331.76,-942.04 1329.49,-935.54 1327.21,-942.04 1331.76,-942.04"/>
+<path fill="none" stroke="#64748b" d="M1156.67,-1619.6C1209.6,-1619.6 1328.49,-1619.6 1328.49,-1619.6 1328.49,-1619.6 1328.49,-968.14 1328.49,-968.14"/>
+<polygon fill="#64748b" stroke="#64748b" points="1330.76,-968.14 1328.49,-961.64 1326.21,-968.14 1330.76,-968.14"/>
 </a>
 </g>
 </g>
@@ -834,8 +852,8 @@
 <g id="fk_Session_user" class="edge">
 <title>Session:header&#45;&gt;User:header</title>
 <g id="a_fk_Session_user"><a xlink:title="Session (userId) &#45;&gt; User (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M121.94,-738C186.81,-738 346.49,-738 346.49,-738 346.49,-738 346.49,-744.22 346.49,-744.22"/>
-<polygon fill="#64748b" stroke="#64748b" points="344.21,-744.22 346.49,-750.72 348.76,-744.22 344.21,-744.22"/>
+<path fill="none" stroke="#64748b" d="M121.94,-791C186.81,-791 346.49,-791 346.49,-791 346.49,-791 346.49,-797.22 346.49,-797.22"/>
+<polygon fill="#64748b" stroke="#64748b" points="344.21,-797.22 346.49,-803.72 348.76,-797.22 344.21,-797.22"/>
 </a>
 </g>
 </g>
@@ -843,10 +861,10 @@
 <g id="table_Account" class="node">
 <title>Account</title>
 <g id="a_table_Account"><a xlink:title="Account — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="66.03,-777 66.03,-804.2 124.03,-804.2 124.03,-777 66.03,-777"/>
-<polygon fill="none" stroke="#94a3b8" points="66.03,-777 66.03,-804.2 124.03,-804.2 124.03,-777 66.03,-777"/>
-<polygon fill="#ffe4e6" stroke="none" points="67.03,-778 67.03,-803.2 123.03,-803.2 123.03,-778 67.03,-778"/>
-<text xml:space="preserve" text-anchor="start" x="73.03" y="-788.3" font-family="Arial" font-weight="bold" font-size="11.00">Account</text>
+<polygon fill="white" stroke="none" points="66.03,-830 66.03,-857.2 124.03,-857.2 124.03,-830 66.03,-830"/>
+<polygon fill="none" stroke="#94a3b8" points="66.03,-830 66.03,-857.2 124.03,-857.2 124.03,-830 66.03,-830"/>
+<polygon fill="#ffe4e6" stroke="none" points="67.03,-831 67.03,-856.2 123.03,-856.2 123.03,-831 67.03,-831"/>
+<text xml:space="preserve" text-anchor="start" x="73.03" y="-841.3" font-family="Arial" font-weight="bold" font-size="11.00">Account</text>
 </a>
 </g>
 </g>
@@ -854,10 +872,10 @@
 <g id="table_account_deletion_requests" class="node">
 <title>account_deletion_requests</title>
 <g id="a_table_account_deletion_requests"><a xlink:title="account_deletion_requests — Other tables">
-<polygon fill="white" stroke="none" points="1053.53,-1971 1053.53,-1998.2 1209.96,-1998.2 1209.96,-1971 1053.53,-1971"/>
-<polygon fill="none" stroke="#94a3b8" points="1053.53,-1971 1053.53,-1998.2 1209.96,-1998.2 1209.96,-1971 1053.53,-1971"/>
-<polygon fill="#e2e8f0" stroke="none" points="1054.53,-1972 1054.53,-1997.2 1208.96,-1997.2 1208.96,-1972 1054.53,-1972"/>
-<text xml:space="preserve" text-anchor="start" x="1060.53" y="-1982.3" font-family="Arial" font-weight="bold" font-size="11.00">account_deletion_requests</text>
+<polygon fill="white" stroke="none" points="1053.53,-2177 1053.53,-2204.2 1209.96,-2204.2 1209.96,-2177 1053.53,-2177"/>
+<polygon fill="none" stroke="#94a3b8" points="1053.53,-2177 1053.53,-2204.2 1209.96,-2204.2 1209.96,-2177 1053.53,-2177"/>
+<polygon fill="#e2e8f0" stroke="none" points="1054.53,-2178 1054.53,-2203.2 1208.96,-2203.2 1208.96,-2178 1054.53,-2178"/>
+<text xml:space="preserve" text-anchor="start" x="1060.53" y="-2188.3" font-family="Arial" font-weight="bold" font-size="11.00">account_deletion_requests</text>
 </a>
 </g>
 </g>
@@ -865,10 +883,10 @@
 <g id="table_additives" class="node">
 <title>additives</title>
 <g id="a_table_additives"><a xlink:title="additives — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="64.19,-1802 64.19,-1829.2 125.87,-1829.2 125.87,-1802 64.19,-1802"/>
-<polygon fill="none" stroke="#94a3b8" points="64.19,-1802 64.19,-1829.2 125.87,-1829.2 125.87,-1802 64.19,-1802"/>
-<polygon fill="#ffedd5" stroke="none" points="65.19,-1803 65.19,-1828.2 124.87,-1828.2 124.87,-1803 65.19,-1803"/>
-<text xml:space="preserve" text-anchor="start" x="71.19" y="-1813.3" font-family="Arial" font-weight="bold" font-size="11.00">additives</text>
+<polygon fill="white" stroke="none" points="64.19,-1717 64.19,-1744.2 125.87,-1744.2 125.87,-1717 64.19,-1717"/>
+<polygon fill="none" stroke="#94a3b8" points="64.19,-1717 64.19,-1744.2 125.87,-1744.2 125.87,-1717 64.19,-1717"/>
+<polygon fill="#ffedd5" stroke="none" points="65.19,-1718 65.19,-1743.2 124.87,-1743.2 124.87,-1718 65.19,-1718"/>
+<text xml:space="preserve" text-anchor="start" x="71.19" y="-1728.3" font-family="Arial" font-weight="bold" font-size="11.00">additives</text>
 </a>
 </g>
 </g>
@@ -876,10 +894,10 @@
 <g id="table_apple_accounts" class="node">
 <title>apple_accounts</title>
 <g id="a_table_apple_accounts"><a xlink:title="apple_accounts — Other tables">
-<polygon fill="white" stroke="none" points="1083.18,-1919 1083.18,-1946.2 1180.32,-1946.2 1180.32,-1919 1083.18,-1919"/>
-<polygon fill="none" stroke="#94a3b8" points="1083.18,-1919 1083.18,-1946.2 1180.32,-1946.2 1180.32,-1919 1083.18,-1919"/>
-<polygon fill="#e2e8f0" stroke="none" points="1084.18,-1920 1084.18,-1945.2 1179.32,-1945.2 1179.32,-1920 1084.18,-1920"/>
-<text xml:space="preserve" text-anchor="start" x="1090.18" y="-1930.3" font-family="Arial" font-weight="bold" font-size="11.00">apple_accounts</text>
+<polygon fill="white" stroke="none" points="1083.18,-2125 1083.18,-2152.2 1180.32,-2152.2 1180.32,-2125 1083.18,-2125"/>
+<polygon fill="none" stroke="#94a3b8" points="1083.18,-2125 1083.18,-2152.2 1180.32,-2152.2 1180.32,-2125 1083.18,-2125"/>
+<polygon fill="#e2e8f0" stroke="none" points="1084.18,-2126 1084.18,-2151.2 1179.32,-2151.2 1179.32,-2126 1084.18,-2126"/>
+<text xml:space="preserve" text-anchor="start" x="1090.18" y="-2136.3" font-family="Arial" font-weight="bold" font-size="11.00">apple_accounts</text>
 </a>
 </g>
 </g>
@@ -887,10 +905,10 @@
 <g id="table_BjcpChatControl" class="node">
 <title>BjcpChatControl</title>
 <g id="a_table_BjcpChatControl"><a xlink:title="bjcp_chat_control — Other tables">
-<polygon fill="white" stroke="none" points="40.66,-1932 40.66,-1959.2 149.4,-1959.2 149.4,-1932 40.66,-1932"/>
-<polygon fill="none" stroke="#94a3b8" points="40.66,-1932 40.66,-1959.2 149.4,-1959.2 149.4,-1932 40.66,-1932"/>
-<polygon fill="#e2e8f0" stroke="none" points="41.66,-1933 41.66,-1958.2 148.4,-1958.2 148.4,-1933 41.66,-1933"/>
-<text xml:space="preserve" text-anchor="start" x="47.66" y="-1943.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_chat_control</text>
+<polygon fill="white" stroke="none" points="40.66,-1963 40.66,-1990.2 149.4,-1990.2 149.4,-1963 40.66,-1963"/>
+<polygon fill="none" stroke="#94a3b8" points="40.66,-1963 40.66,-1990.2 149.4,-1990.2 149.4,-1963 40.66,-1963"/>
+<polygon fill="#e2e8f0" stroke="none" points="41.66,-1964 41.66,-1989.2 148.4,-1989.2 148.4,-1964 41.66,-1964"/>
+<text xml:space="preserve" text-anchor="start" x="47.66" y="-1974.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_chat_control</text>
 </a>
 </g>
 </g>
@@ -898,10 +916,10 @@
 <g id="table_BjcpChatSession" class="node">
 <title>BjcpChatSession</title>
 <g id="a_table_BjcpChatSession"><a xlink:title="bjcp_chat_sessions — Other tables">
-<polygon fill="white" stroke="none" points="287.38,-2023 287.38,-2050.2 405.93,-2050.2 405.93,-2023 287.38,-2023"/>
-<polygon fill="none" stroke="#94a3b8" points="287.38,-2023 287.38,-2050.2 405.93,-2050.2 405.93,-2023 287.38,-2023"/>
-<polygon fill="#e2e8f0" stroke="none" points="288.38,-2024 288.38,-2049.2 404.93,-2049.2 404.93,-2024 288.38,-2024"/>
-<text xml:space="preserve" text-anchor="start" x="294.38" y="-2034.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_chat_sessions</text>
+<polygon fill="white" stroke="none" points="287.38,-2112 287.38,-2139.2 405.93,-2139.2 405.93,-2112 287.38,-2112"/>
+<polygon fill="none" stroke="#94a3b8" points="287.38,-2112 287.38,-2139.2 405.93,-2139.2 405.93,-2112 287.38,-2112"/>
+<polygon fill="#e2e8f0" stroke="none" points="288.38,-2113 288.38,-2138.2 404.93,-2138.2 404.93,-2113 288.38,-2113"/>
+<text xml:space="preserve" text-anchor="start" x="294.38" y="-2123.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_chat_sessions</text>
 </a>
 </g>
 </g>
@@ -909,10 +927,10 @@
 <g id="table_BjcpChatTurn" class="node">
 <title>BjcpChatTurn</title>
 <g id="a_table_BjcpChatTurn"><a xlink:title="bjcp_chat_turns — Other tables">
-<polygon fill="white" stroke="none" points="45.55,-2023 45.55,-2050.2 144.51,-2050.2 144.51,-2023 45.55,-2023"/>
-<polygon fill="none" stroke="#94a3b8" points="45.55,-2023 45.55,-2050.2 144.51,-2050.2 144.51,-2023 45.55,-2023"/>
-<polygon fill="#e2e8f0" stroke="none" points="46.55,-2024 46.55,-2049.2 143.51,-2049.2 143.51,-2024 46.55,-2024"/>
-<text xml:space="preserve" text-anchor="start" x="52.55" y="-2034.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_chat_turns</text>
+<polygon fill="white" stroke="none" points="45.55,-2112 45.55,-2139.2 144.51,-2139.2 144.51,-2112 45.55,-2112"/>
+<polygon fill="none" stroke="#94a3b8" points="45.55,-2112 45.55,-2139.2 144.51,-2139.2 144.51,-2112 45.55,-2112"/>
+<polygon fill="#e2e8f0" stroke="none" points="46.55,-2113 46.55,-2138.2 143.51,-2138.2 143.51,-2113 46.55,-2113"/>
+<text xml:space="preserve" text-anchor="start" x="52.55" y="-2123.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_chat_turns</text>
 </a>
 </g>
 </g>
@@ -920,10 +938,10 @@
 <g id="table_BjcpIngredient" class="node">
 <title>BjcpIngredient</title>
 <g id="a_table_BjcpIngredient"><a xlink:title="bjcp&#45;ingredients — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="296.87,-2075 296.87,-2102.2 396.43,-2102.2 396.43,-2075 296.87,-2075"/>
-<polygon fill="none" stroke="#94a3b8" points="296.87,-2075 296.87,-2102.2 396.43,-2102.2 396.43,-2075 296.87,-2075"/>
-<polygon fill="#ffedd5" stroke="none" points="297.87,-2076 297.87,-2101.2 395.43,-2101.2 395.43,-2076 297.87,-2076"/>
-<text xml:space="preserve" text-anchor="start" x="303.87" y="-2086.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp&#45;ingredients</text>
+<polygon fill="white" stroke="none" points="296.87,-2164 296.87,-2191.2 396.43,-2191.2 396.43,-2164 296.87,-2164"/>
+<polygon fill="none" stroke="#94a3b8" points="296.87,-2164 296.87,-2191.2 396.43,-2191.2 396.43,-2164 296.87,-2164"/>
+<polygon fill="#ffedd5" stroke="none" points="297.87,-2165 297.87,-2190.2 395.43,-2190.2 395.43,-2165 297.87,-2165"/>
+<text xml:space="preserve" text-anchor="start" x="303.87" y="-2175.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp&#45;ingredients</text>
 </a>
 </g>
 </g>
@@ -931,10 +949,10 @@
 <g id="table_BjcpIngredientClassification" class="node">
 <title>BjcpIngredientClassification</title>
 <g id="a_table_BjcpIngredientClassification"><a xlink:title="bjcp_ingredient_classifications — Other tables">
-<polygon fill="white" stroke="none" points="6.12,-2075 6.12,-2102.2 183.95,-2102.2 183.95,-2075 6.12,-2075"/>
-<polygon fill="none" stroke="#94a3b8" points="6.12,-2075 6.12,-2102.2 183.95,-2102.2 183.95,-2075 6.12,-2075"/>
-<polygon fill="#e2e8f0" stroke="none" points="7.12,-2076 7.12,-2101.2 182.95,-2101.2 182.95,-2076 7.12,-2076"/>
-<text xml:space="preserve" text-anchor="start" x="13.12" y="-2086.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_ingredient_classifications</text>
+<polygon fill="white" stroke="none" points="6.12,-2164 6.12,-2191.2 183.95,-2191.2 183.95,-2164 6.12,-2164"/>
+<polygon fill="none" stroke="#94a3b8" points="6.12,-2164 6.12,-2191.2 183.95,-2191.2 183.95,-2164 6.12,-2164"/>
+<polygon fill="#e2e8f0" stroke="none" points="7.12,-2165 7.12,-2190.2 182.95,-2190.2 182.95,-2165 7.12,-2165"/>
+<text xml:space="preserve" text-anchor="start" x="13.12" y="-2175.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_ingredient_classifications</text>
 </a>
 </g>
 </g>
@@ -942,10 +960,10 @@
 <g id="table_BjcpRateBucket" class="node">
 <title>BjcpRateBucket</title>
 <g id="a_table_BjcpRateBucket"><a xlink:title="bjcp_rate_buckets — Other tables">
-<polygon fill="white" stroke="none" points="39.73,-2127 39.73,-2154.2 150.33,-2154.2 150.33,-2127 39.73,-2127"/>
-<polygon fill="none" stroke="#94a3b8" points="39.73,-2127 39.73,-2154.2 150.33,-2154.2 150.33,-2127 39.73,-2127"/>
-<polygon fill="#e2e8f0" stroke="none" points="40.73,-2128 40.73,-2153.2 149.33,-2153.2 149.33,-2128 40.73,-2128"/>
-<text xml:space="preserve" text-anchor="start" x="46.73" y="-2138.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_rate_buckets</text>
+<polygon fill="white" stroke="none" points="39.73,-2216 39.73,-2243.2 150.33,-2243.2 150.33,-2216 39.73,-2216"/>
+<polygon fill="none" stroke="#94a3b8" points="39.73,-2216 39.73,-2243.2 150.33,-2243.2 150.33,-2216 39.73,-2216"/>
+<polygon fill="#e2e8f0" stroke="none" points="40.73,-2217 40.73,-2242.2 149.33,-2242.2 149.33,-2217 40.73,-2217"/>
+<text xml:space="preserve" text-anchor="start" x="46.73" y="-2227.3" font-family="Arial" font-weight="bold" font-size="11.00">bjcp_rate_buckets</text>
 </a>
 </g>
 </g>
@@ -953,10 +971,10 @@
 <g id="table_brew_entries" class="node">
 <title>brew_entries</title>
 <g id="a_table_brew_entries"><a xlink:title="brew_entries — Brewing &amp; hydrometers">
-<polygon fill="white" stroke="none" points="305.72,-1711 305.72,-1738.2 387.58,-1738.2 387.58,-1711 305.72,-1711"/>
-<polygon fill="none" stroke="#94a3b8" points="305.72,-1711 305.72,-1738.2 387.58,-1738.2 387.58,-1711 305.72,-1711"/>
-<polygon fill="#e0f2fe" stroke="none" points="306.72,-1712 306.72,-1737.2 386.58,-1737.2 386.58,-1712 306.72,-1712"/>
-<text xml:space="preserve" text-anchor="start" x="312.72" y="-1722.3" font-family="Arial" font-weight="bold" font-size="11.00">brew_entries</text>
+<polygon fill="white" stroke="none" points="305.72,-1710 305.72,-1737.2 387.58,-1737.2 387.58,-1710 305.72,-1710"/>
+<polygon fill="none" stroke="#94a3b8" points="305.72,-1710 305.72,-1737.2 387.58,-1737.2 387.58,-1710 305.72,-1710"/>
+<polygon fill="#e0f2fe" stroke="none" points="306.72,-1711 306.72,-1736.2 386.58,-1736.2 386.58,-1711 306.72,-1711"/>
+<text xml:space="preserve" text-anchor="start" x="312.72" y="-1721.3" font-family="Arial" font-weight="bold" font-size="11.00">brew_entries</text>
 </a>
 </g>
 </g>
@@ -964,10 +982,10 @@
 <g id="table_brew_images" class="node">
 <title>brew_images</title>
 <g id="a_table_brew_images"><a xlink:title="brew_images — Brewing &amp; hydrometers">
-<polygon fill="white" stroke="none" points="807.12,-1711 807.12,-1738.2 890.82,-1738.2 890.82,-1711 807.12,-1711"/>
-<polygon fill="none" stroke="#94a3b8" points="807.12,-1711 807.12,-1738.2 890.82,-1738.2 890.82,-1711 807.12,-1711"/>
-<polygon fill="#e0f2fe" stroke="none" points="808.12,-1712 808.12,-1737.2 889.82,-1737.2 889.82,-1712 808.12,-1712"/>
-<text xml:space="preserve" text-anchor="start" x="814.12" y="-1722.3" font-family="Arial" font-weight="bold" font-size="11.00">brew_images</text>
+<polygon fill="white" stroke="none" points="807.12,-1710 807.12,-1737.2 890.82,-1737.2 890.82,-1710 807.12,-1710"/>
+<polygon fill="none" stroke="#94a3b8" points="807.12,-1710 807.12,-1737.2 890.82,-1737.2 890.82,-1710 807.12,-1710"/>
+<polygon fill="#e0f2fe" stroke="none" points="808.12,-1711 808.12,-1736.2 889.82,-1736.2 889.82,-1711 808.12,-1711"/>
+<text xml:space="preserve" text-anchor="start" x="814.12" y="-1721.3" font-family="Arial" font-weight="bold" font-size="11.00">brew_images</text>
 </a>
 </g>
 </g>
@@ -975,10 +993,10 @@
 <g id="table_brews" class="node">
 <title>brews</title>
 <g id="a_table_brews"><a xlink:title="brews — Brewing &amp; hydrometers">
-<polygon fill="white" stroke="none" points="555.51,-1633 555.51,-1660.2 601.3,-1660.2 601.3,-1633 555.51,-1633"/>
-<polygon fill="none" stroke="#94a3b8" points="555.51,-1633 555.51,-1660.2 601.3,-1660.2 601.3,-1633 555.51,-1633"/>
-<polygon fill="#e0f2fe" stroke="none" points="556.51,-1634 556.51,-1659.2 600.3,-1659.2 600.3,-1634 556.51,-1634"/>
-<text xml:space="preserve" text-anchor="start" x="562.51" y="-1644.3" font-family="Arial" font-weight="bold" font-size="11.00">brews</text>
+<polygon fill="white" stroke="none" points="555.51,-1607 555.51,-1634.2 601.3,-1634.2 601.3,-1607 555.51,-1607"/>
+<polygon fill="none" stroke="#94a3b8" points="555.51,-1607 555.51,-1634.2 601.3,-1634.2 601.3,-1607 555.51,-1607"/>
+<polygon fill="#e0f2fe" stroke="none" points="556.51,-1608 556.51,-1633.2 600.3,-1633.2 600.3,-1608 556.51,-1608"/>
+<text xml:space="preserve" text-anchor="start" x="562.51" y="-1618.3" font-family="Arial" font-weight="bold" font-size="11.00">brews</text>
 </a>
 </g>
 </g>
@@ -1008,10 +1026,10 @@
 <g id="table_chat_conversations" class="node">
 <title>chat_conversations</title>
 <g id="a_table_chat_conversations"><a xlink:title="chat_conversations — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="1073.09,-1815 1073.09,-1842.2 1190.41,-1842.2 1190.41,-1815 1073.09,-1815"/>
-<polygon fill="none" stroke="#94a3b8" points="1073.09,-1815 1073.09,-1842.2 1190.41,-1842.2 1190.41,-1815 1073.09,-1815"/>
-<polygon fill="#f3e8ff" stroke="none" points="1074.09,-1816 1074.09,-1841.2 1189.41,-1841.2 1189.41,-1816 1074.09,-1816"/>
-<text xml:space="preserve" text-anchor="start" x="1080.09" y="-1826.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_conversations</text>
+<polygon fill="white" stroke="none" points="1073.09,-1970 1073.09,-1997.2 1190.41,-1997.2 1190.41,-1970 1073.09,-1970"/>
+<polygon fill="none" stroke="#94a3b8" points="1073.09,-1970 1073.09,-1997.2 1190.41,-1997.2 1190.41,-1970 1073.09,-1970"/>
+<polygon fill="#f3e8ff" stroke="none" points="1074.09,-1971 1074.09,-1996.2 1189.41,-1996.2 1189.41,-1971 1074.09,-1971"/>
+<text xml:space="preserve" text-anchor="start" x="1080.09" y="-1981.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_conversations</text>
 </a>
 </g>
 </g>
@@ -1019,10 +1037,10 @@
 <g id="table_chat_drafts" class="node">
 <title>chat_drafts</title>
 <g id="a_table_chat_drafts"><a xlink:title="chat_drafts — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="812.32,-1815 812.32,-1842.2 885.62,-1842.2 885.62,-1815 812.32,-1815"/>
-<polygon fill="none" stroke="#94a3b8" points="812.32,-1815 812.32,-1842.2 885.62,-1842.2 885.62,-1815 812.32,-1815"/>
-<polygon fill="#f3e8ff" stroke="none" points="813.32,-1816 813.32,-1841.2 884.62,-1841.2 884.62,-1816 813.32,-1816"/>
-<text xml:space="preserve" text-anchor="start" x="819.32" y="-1826.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_drafts</text>
+<polygon fill="white" stroke="none" points="812.32,-1970 812.32,-1997.2 885.62,-1997.2 885.62,-1970 812.32,-1970"/>
+<polygon fill="none" stroke="#94a3b8" points="812.32,-1970 812.32,-1997.2 885.62,-1997.2 885.62,-1970 812.32,-1970"/>
+<polygon fill="#f3e8ff" stroke="none" points="813.32,-1971 813.32,-1996.2 884.62,-1996.2 884.62,-1971 813.32,-1971"/>
+<text xml:space="preserve" text-anchor="start" x="819.32" y="-1981.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_drafts</text>
 </a>
 </g>
 </g>
@@ -1030,10 +1048,10 @@
 <g id="table_chat_generations" class="node">
 <title>chat_generations</title>
 <g id="a_table_chat_generations"><a xlink:title="chat_generations — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="294.11,-1971 294.11,-1998.2 399.19,-1998.2 399.19,-1971 294.11,-1971"/>
-<polygon fill="none" stroke="#94a3b8" points="294.11,-1971 294.11,-1998.2 399.19,-1998.2 399.19,-1971 294.11,-1971"/>
-<polygon fill="#f3e8ff" stroke="none" points="295.11,-1972 295.11,-1997.2 398.19,-1997.2 398.19,-1972 295.11,-1972"/>
-<text xml:space="preserve" text-anchor="start" x="301.11" y="-1982.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_generations</text>
+<polygon fill="white" stroke="none" points="294.11,-1879 294.11,-1906.2 399.19,-1906.2 399.19,-1879 294.11,-1879"/>
+<polygon fill="none" stroke="#94a3b8" points="294.11,-1879 294.11,-1906.2 399.19,-1906.2 399.19,-1879 294.11,-1879"/>
+<polygon fill="#f3e8ff" stroke="none" points="295.11,-1880 295.11,-1905.2 398.19,-1905.2 398.19,-1880 295.11,-1880"/>
+<text xml:space="preserve" text-anchor="start" x="301.11" y="-1890.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_generations</text>
 </a>
 </g>
 </g>
@@ -1041,10 +1059,10 @@
 <g id="table_chat_message_contexts" class="node">
 <title>chat_message_contexts</title>
 <g id="a_table_chat_message_contexts"><a xlink:title="chat_message_contexts — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="276.06,-1867 276.06,-1894.2 417.24,-1894.2 417.24,-1867 276.06,-1867"/>
-<polygon fill="none" stroke="#94a3b8" points="276.06,-1867 276.06,-1894.2 417.24,-1894.2 417.24,-1867 276.06,-1867"/>
-<polygon fill="#f3e8ff" stroke="none" points="277.06,-1868 277.06,-1893.2 416.24,-1893.2 416.24,-1868 277.06,-1868"/>
-<text xml:space="preserve" text-anchor="start" x="283.06" y="-1878.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_message_contexts</text>
+<polygon fill="white" stroke="none" points="276.06,-1996 276.06,-2023.2 417.24,-2023.2 417.24,-1996 276.06,-1996"/>
+<polygon fill="none" stroke="#94a3b8" points="276.06,-1996 276.06,-2023.2 417.24,-2023.2 417.24,-1996 276.06,-1996"/>
+<polygon fill="#f3e8ff" stroke="none" points="277.06,-1997 277.06,-2022.2 416.24,-2022.2 416.24,-1997 277.06,-1997"/>
+<text xml:space="preserve" text-anchor="start" x="283.06" y="-2007.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_message_contexts</text>
 </a>
 </g>
 </g>
@@ -1052,10 +1070,21 @@
 <g id="table_chat_messages" class="node">
 <title>chat_messages</title>
 <g id="a_table_chat_messages"><a xlink:title="chat_messages — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="530.44,-1867 530.44,-1894.2 626.38,-1894.2 626.38,-1867 530.44,-1867"/>
-<polygon fill="none" stroke="#94a3b8" points="530.44,-1867 530.44,-1894.2 626.38,-1894.2 626.38,-1867 530.44,-1867"/>
-<polygon fill="#f3e8ff" stroke="none" points="531.44,-1868 531.44,-1893.2 625.38,-1893.2 625.38,-1868 531.44,-1868"/>
-<text xml:space="preserve" text-anchor="start" x="537.44" y="-1878.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_messages</text>
+<polygon fill="white" stroke="none" points="530.44,-1996 530.44,-2023.2 626.38,-2023.2 626.38,-1996 530.44,-1996"/>
+<polygon fill="none" stroke="#94a3b8" points="530.44,-1996 530.44,-2023.2 626.38,-2023.2 626.38,-1996 530.44,-1996"/>
+<polygon fill="#f3e8ff" stroke="none" points="531.44,-1997 531.44,-2022.2 625.38,-2022.2 625.38,-1997 531.44,-1997"/>
+<text xml:space="preserve" text-anchor="start" x="537.44" y="-2007.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_messages</text>
+</a>
+</g>
+</g>
+<!-- chat_photos -->
+<g id="table_chat_photos" class="node">
+<title>chat_photos</title>
+<g id="a_table_chat_photos"><a xlink:title="chat_photos — Chat &amp; model usage">
+<polygon fill="white" stroke="none" points="306.96,-2060 306.96,-2087.2 386.35,-2087.2 386.35,-2060 306.96,-2060"/>
+<polygon fill="none" stroke="#94a3b8" points="306.96,-2060 306.96,-2087.2 386.35,-2087.2 386.35,-2060 306.96,-2060"/>
+<polygon fill="#f3e8ff" stroke="none" points="307.96,-2061 307.96,-2086.2 385.35,-2086.2 385.35,-2061 307.96,-2061"/>
+<text xml:space="preserve" text-anchor="start" x="313.96" y="-2071.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_photos</text>
 </a>
 </g>
 </g>
@@ -1063,10 +1092,10 @@
 <g id="table_chatbot_usage_events" class="node">
 <title>chatbot_usage_events</title>
 <g id="a_table_chatbot_usage_events"><a xlink:title="chatbot_usage_events — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="512.11,-2023 512.11,-2050.2 644.71,-2050.2 644.71,-2023 512.11,-2023"/>
-<polygon fill="none" stroke="#94a3b8" points="512.11,-2023 512.11,-2050.2 644.71,-2050.2 644.71,-2023 512.11,-2023"/>
-<polygon fill="#f3e8ff" stroke="none" points="513.11,-2024 513.11,-2049.2 643.71,-2049.2 643.71,-2024 513.11,-2024"/>
-<text xml:space="preserve" text-anchor="start" x="519.11" y="-2034.3" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_events</text>
+<polygon fill="white" stroke="none" points="512.11,-1814 512.11,-1841.2 644.71,-1841.2 644.71,-1814 512.11,-1814"/>
+<polygon fill="none" stroke="#94a3b8" points="512.11,-1814 512.11,-1841.2 644.71,-1841.2 644.71,-1814 512.11,-1814"/>
+<polygon fill="#f3e8ff" stroke="none" points="513.11,-1815 513.11,-1840.2 643.71,-1840.2 643.71,-1815 513.11,-1815"/>
+<text xml:space="preserve" text-anchor="start" x="519.11" y="-1825.3" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_events</text>
 </a>
 </g>
 </g>
@@ -1074,10 +1103,10 @@
 <g id="table_chatbot_usage_windows" class="node">
 <title>chatbot_usage_windows</title>
 <g id="a_table_chatbot_usage_windows"><a xlink:title="chatbot_usage_windows — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="22.94,-2179 22.94,-2206.2 167.13,-2206.2 167.13,-2179 22.94,-2179"/>
-<polygon fill="none" stroke="#94a3b8" points="22.94,-2179 22.94,-2206.2 167.13,-2206.2 167.13,-2179 22.94,-2179"/>
-<polygon fill="#f3e8ff" stroke="none" points="23.94,-2180 23.94,-2205.2 166.13,-2205.2 166.13,-2180 23.94,-2180"/>
-<text xml:space="preserve" text-anchor="start" x="29.94" y="-2190.3" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_windows</text>
+<polygon fill="white" stroke="none" points="22.94,-2268 22.94,-2295.2 167.13,-2295.2 167.13,-2268 22.94,-2268"/>
+<polygon fill="none" stroke="#94a3b8" points="22.94,-2268 22.94,-2295.2 167.13,-2295.2 167.13,-2268 22.94,-2268"/>
+<polygon fill="#f3e8ff" stroke="none" points="23.94,-2269 23.94,-2294.2 166.13,-2294.2 166.13,-2269 23.94,-2269"/>
+<text xml:space="preserve" text-anchor="start" x="29.94" y="-2279.3" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_windows</text>
 </a>
 </g>
 </g>
@@ -1096,10 +1125,10 @@
 <g id="table_credit_accounts" class="node">
 <title>credit_accounts</title>
 <g id="a_table_credit_accounts"><a xlink:title="credit_accounts — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="799.79,-1919 799.79,-1946.2 898.15,-1946.2 898.15,-1919 799.79,-1919"/>
-<polygon fill="none" stroke="#94a3b8" points="799.79,-1919 799.79,-1946.2 898.15,-1946.2 898.15,-1919 799.79,-1919"/>
-<polygon fill="#fef3c7" stroke="none" points="800.79,-1920 800.79,-1945.2 897.15,-1945.2 897.15,-1920 800.79,-1920"/>
-<text xml:space="preserve" text-anchor="start" x="806.79" y="-1930.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_accounts</text>
+<polygon fill="white" stroke="none" points="799.79,-1918 799.79,-1945.2 898.15,-1945.2 898.15,-1918 799.79,-1918"/>
+<polygon fill="none" stroke="#94a3b8" points="799.79,-1918 799.79,-1945.2 898.15,-1945.2 898.15,-1918 799.79,-1918"/>
+<polygon fill="#fef3c7" stroke="none" points="800.79,-1919 800.79,-1944.2 897.15,-1944.2 897.15,-1919 800.79,-1919"/>
+<text xml:space="preserve" text-anchor="start" x="806.79" y="-1929.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_accounts</text>
 </a>
 </g>
 </g>
@@ -1118,10 +1147,10 @@
 <g id="table_credit_fee_policy_versions" class="node">
 <title>credit_fee_policy_versions</title>
 <g id="a_table_credit_fee_policy_versions"><a xlink:title="credit_fee_policy_versions — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="771.35,-1971 771.35,-1998.2 926.59,-1998.2 926.59,-1971 771.35,-1971"/>
-<polygon fill="none" stroke="#94a3b8" points="771.35,-1971 771.35,-1998.2 926.59,-1998.2 926.59,-1971 771.35,-1971"/>
-<polygon fill="#fef3c7" stroke="none" points="772.35,-1972 772.35,-1997.2 925.59,-1997.2 925.59,-1972 772.35,-1972"/>
-<text xml:space="preserve" text-anchor="start" x="778.35" y="-1982.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_fee_policy_versions</text>
+<polygon fill="white" stroke="none" points="771.35,-1866 771.35,-1893.2 926.59,-1893.2 926.59,-1866 771.35,-1866"/>
+<polygon fill="none" stroke="#94a3b8" points="771.35,-1866 771.35,-1893.2 926.59,-1893.2 926.59,-1866 771.35,-1866"/>
+<polygon fill="#fef3c7" stroke="none" points="772.35,-1867 772.35,-1892.2 925.59,-1892.2 925.59,-1867 772.35,-1867"/>
+<text xml:space="preserve" text-anchor="start" x="778.35" y="-1877.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_fee_policy_versions</text>
 </a>
 </g>
 </g>
@@ -1129,10 +1158,10 @@
 <g id="table_credit_ledger_entries" class="node">
 <title>credit_ledger_entries</title>
 <g id="a_table_credit_ledger_entries"><a xlink:title="credit_ledger_entries — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="515.77,-1971 515.77,-1998.2 641.04,-1998.2 641.04,-1971 515.77,-1971"/>
-<polygon fill="none" stroke="#94a3b8" points="515.77,-1971 515.77,-1998.2 641.04,-1998.2 641.04,-1971 515.77,-1971"/>
-<polygon fill="#fef3c7" stroke="none" points="516.77,-1972 516.77,-1997.2 640.04,-1997.2 640.04,-1972 516.77,-1972"/>
-<text xml:space="preserve" text-anchor="start" x="522.77" y="-1982.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_ledger_entries</text>
+<polygon fill="white" stroke="none" points="515.77,-1866 515.77,-1893.2 641.04,-1893.2 641.04,-1866 515.77,-1866"/>
+<polygon fill="none" stroke="#94a3b8" points="515.77,-1866 515.77,-1893.2 641.04,-1893.2 641.04,-1866 515.77,-1866"/>
+<polygon fill="#fef3c7" stroke="none" points="516.77,-1867 516.77,-1892.2 640.04,-1892.2 640.04,-1867 516.77,-1867"/>
+<text xml:space="preserve" text-anchor="start" x="522.77" y="-1877.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_ledger_entries</text>
 </a>
 </g>
 </g>
@@ -1140,10 +1169,10 @@
 <g id="table_credit_payment_recoveries" class="node">
 <title>credit_payment_recoveries</title>
 <g id="a_table_credit_payment_recoveries"><a xlink:title="credit_payment_recoveries — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="770.74,-1141 770.74,-1168.2 927.2,-1168.2 927.2,-1141 770.74,-1141"/>
-<polygon fill="none" stroke="#94a3b8" points="770.74,-1141 770.74,-1168.2 927.2,-1168.2 927.2,-1141 770.74,-1141"/>
-<polygon fill="#fef3c7" stroke="none" points="771.74,-1142 771.74,-1167.2 926.2,-1167.2 926.2,-1142 771.74,-1142"/>
-<text xml:space="preserve" text-anchor="start" x="777.74" y="-1152.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_recoveries</text>
+<polygon fill="white" stroke="none" points="770.74,-1142 770.74,-1169.2 927.2,-1169.2 927.2,-1142 770.74,-1142"/>
+<polygon fill="none" stroke="#94a3b8" points="770.74,-1142 770.74,-1169.2 927.2,-1169.2 927.2,-1142 770.74,-1142"/>
+<polygon fill="#fef3c7" stroke="none" points="771.74,-1143 771.74,-1168.2 926.2,-1168.2 926.2,-1143 771.74,-1143"/>
+<text xml:space="preserve" text-anchor="start" x="777.74" y="-1153.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_recoveries</text>
 </a>
 </g>
 </g>
@@ -1151,10 +1180,10 @@
 <g id="table_credit_payment_webhook_events" class="node">
 <title>credit_payment_webhook_events</title>
 <g id="a_table_credit_payment_webhook_events"><a xlink:title="credit_payment_webhook_events — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="0,-2231 0,-2258.2 190.06,-2258.2 190.06,-2231 0,-2231"/>
-<polygon fill="none" stroke="#94a3b8" points="0,-2231 0,-2258.2 190.06,-2258.2 190.06,-2231 0,-2231"/>
-<polygon fill="#fef3c7" stroke="none" points="1,-2232 1,-2257.2 189.06,-2257.2 189.06,-2232 1,-2232"/>
-<text xml:space="preserve" text-anchor="start" x="7" y="-2242.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_webhook_events</text>
+<polygon fill="white" stroke="none" points="0,-2320 0,-2347.2 190.06,-2347.2 190.06,-2320 0,-2320"/>
+<polygon fill="none" stroke="#94a3b8" points="0,-2320 0,-2347.2 190.06,-2347.2 190.06,-2320 0,-2320"/>
+<polygon fill="#fef3c7" stroke="none" points="1,-2321 1,-2346.2 189.06,-2346.2 189.06,-2321 1,-2321"/>
+<text xml:space="preserve" text-anchor="start" x="7" y="-2331.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_payment_webhook_events</text>
 </a>
 </g>
 </g>
@@ -1162,10 +1191,10 @@
 <g id="table_credit_pricing_versions" class="node">
 <title>credit_pricing_versions</title>
 <g id="a_table_credit_pricing_versions"><a xlink:title="credit_pricing_versions — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="779.92,-2023 779.92,-2050.2 918.02,-2050.2 918.02,-2023 779.92,-2023"/>
-<polygon fill="none" stroke="#94a3b8" points="779.92,-2023 779.92,-2050.2 918.02,-2050.2 918.02,-2023 779.92,-2023"/>
-<polygon fill="#fef3c7" stroke="none" points="780.92,-2024 780.92,-2049.2 917.02,-2049.2 917.02,-2024 780.92,-2024"/>
-<text xml:space="preserve" text-anchor="start" x="786.92" y="-2034.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_pricing_versions</text>
+<polygon fill="white" stroke="none" points="779.92,-1814 779.92,-1841.2 918.02,-1841.2 918.02,-1814 779.92,-1814"/>
+<polygon fill="none" stroke="#94a3b8" points="779.92,-1814 779.92,-1841.2 918.02,-1841.2 918.02,-1814 779.92,-1814"/>
+<polygon fill="#fef3c7" stroke="none" points="780.92,-1815 780.92,-1840.2 917.02,-1840.2 917.02,-1815 780.92,-1815"/>
+<text xml:space="preserve" text-anchor="start" x="786.92" y="-1825.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_pricing_versions</text>
 </a>
 </g>
 </g>
@@ -1173,10 +1202,10 @@
 <g id="table_credit_stripe_dispute_events" class="node">
 <title>credit_stripe_dispute_events</title>
 <g id="a_table_credit_stripe_dispute_events"><a xlink:title="credit_stripe_dispute_events — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="11.92,-2283 11.92,-2310.2 178.15,-2310.2 178.15,-2283 11.92,-2283"/>
-<polygon fill="none" stroke="#94a3b8" points="11.92,-2283 11.92,-2310.2 178.15,-2310.2 178.15,-2283 11.92,-2283"/>
-<polygon fill="#fef3c7" stroke="none" points="12.92,-2284 12.92,-2309.2 177.15,-2309.2 177.15,-2284 12.92,-2284"/>
-<text xml:space="preserve" text-anchor="start" x="18.92" y="-2294.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_dispute_events</text>
+<polygon fill="white" stroke="none" points="11.92,-2372 11.92,-2399.2 178.15,-2399.2 178.15,-2372 11.92,-2372"/>
+<polygon fill="none" stroke="#94a3b8" points="11.92,-2372 11.92,-2399.2 178.15,-2399.2 178.15,-2372 11.92,-2372"/>
+<polygon fill="#fef3c7" stroke="none" points="12.92,-2373 12.92,-2398.2 177.15,-2398.2 177.15,-2373 12.92,-2373"/>
+<text xml:space="preserve" text-anchor="start" x="18.92" y="-2383.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_dispute_events</text>
 </a>
 </g>
 </g>
@@ -1184,10 +1213,10 @@
 <g id="table_credit_stripe_refund_events" class="node">
 <title>credit_stripe_refund_events</title>
 <g id="a_table_credit_stripe_refund_events"><a xlink:title="credit_stripe_refund_events — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="14.36,-2335 14.36,-2362.2 175.7,-2362.2 175.7,-2335 14.36,-2335"/>
-<polygon fill="none" stroke="#94a3b8" points="14.36,-2335 14.36,-2362.2 175.7,-2362.2 175.7,-2335 14.36,-2335"/>
-<polygon fill="#fef3c7" stroke="none" points="15.36,-2336 15.36,-2361.2 174.7,-2361.2 174.7,-2336 15.36,-2336"/>
-<text xml:space="preserve" text-anchor="start" x="21.36" y="-2346.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_refund_events</text>
+<polygon fill="white" stroke="none" points="14.36,-2424 14.36,-2451.2 175.7,-2451.2 175.7,-2424 14.36,-2424"/>
+<polygon fill="none" stroke="#94a3b8" points="14.36,-2424 14.36,-2451.2 175.7,-2451.2 175.7,-2424 14.36,-2424"/>
+<polygon fill="#fef3c7" stroke="none" points="15.36,-2425 15.36,-2450.2 174.7,-2450.2 174.7,-2425 15.36,-2425"/>
+<text xml:space="preserve" text-anchor="start" x="21.36" y="-2435.3" font-family="Arial" font-weight="bold" font-size="11.00">credit_stripe_refund_events</text>
 </a>
 </g>
 </g>
@@ -1195,10 +1224,10 @@
 <g id="table_devices" class="node">
 <title>devices</title>
 <g id="a_table_devices"><a xlink:title="devices — Brewing &amp; hydrometers">
-<polygon fill="white" stroke="none" points="319.47,-1561 319.47,-1588.2 373.83,-1588.2 373.83,-1561 319.47,-1561"/>
-<polygon fill="none" stroke="#94a3b8" points="319.47,-1561 319.47,-1588.2 373.83,-1588.2 373.83,-1561 319.47,-1561"/>
-<polygon fill="#e0f2fe" stroke="none" points="320.47,-1562 320.47,-1587.2 372.83,-1587.2 372.83,-1562 320.47,-1562"/>
-<text xml:space="preserve" text-anchor="start" x="326.47" y="-1572.3" font-family="Arial" font-weight="bold" font-size="11.00">devices</text>
+<polygon fill="white" stroke="none" points="319.47,-1555 319.47,-1582.2 373.83,-1582.2 373.83,-1555 319.47,-1555"/>
+<polygon fill="none" stroke="#94a3b8" points="319.47,-1555 319.47,-1582.2 373.83,-1582.2 373.83,-1555 319.47,-1555"/>
+<polygon fill="#e0f2fe" stroke="none" points="320.47,-1556 320.47,-1581.2 372.83,-1581.2 372.83,-1556 320.47,-1556"/>
+<text xml:space="preserve" text-anchor="start" x="326.47" y="-1566.3" font-family="Arial" font-weight="bold" font-size="11.00">devices</text>
 </a>
 </g>
 </g>
@@ -1206,10 +1235,10 @@
 <g id="table_equipment" class="node">
 <title>equipment</title>
 <g id="a_table_equipment"><a xlink:title="equipment — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="311.85,-1406 311.85,-1433.2 381.46,-1433.2 381.46,-1406 311.85,-1406"/>
-<polygon fill="none" stroke="#94a3b8" points="311.85,-1406 311.85,-1433.2 381.46,-1433.2 381.46,-1406 311.85,-1406"/>
-<polygon fill="#dcfce7" stroke="none" points="312.85,-1407 312.85,-1432.2 380.46,-1432.2 380.46,-1407 312.85,-1407"/>
-<text xml:space="preserve" text-anchor="start" x="318.85" y="-1417.3" font-family="Arial" font-weight="bold" font-size="11.00">equipment</text>
+<polygon fill="white" stroke="none" points="311.85,-1400 311.85,-1427.2 381.46,-1427.2 381.46,-1400 311.85,-1400"/>
+<polygon fill="none" stroke="#94a3b8" points="311.85,-1400 311.85,-1427.2 381.46,-1427.2 381.46,-1400 311.85,-1400"/>
+<polygon fill="#dcfce7" stroke="none" points="312.85,-1401 312.85,-1426.2 380.46,-1426.2 380.46,-1401 312.85,-1401"/>
+<text xml:space="preserve" text-anchor="start" x="318.85" y="-1411.3" font-family="Arial" font-weight="bold" font-size="11.00">equipment</text>
 </a>
 </g>
 </g>
@@ -1217,10 +1246,10 @@
 <g id="table_equipment_assignment_events" class="node">
 <title>equipment_assignment_events</title>
 <g id="a_table_equipment_assignment_events"><a xlink:title="equipment_assignment_events — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="6.12,-1406 6.12,-1433.2 183.95,-1433.2 183.95,-1406 6.12,-1406"/>
-<polygon fill="none" stroke="#94a3b8" points="6.12,-1406 6.12,-1433.2 183.95,-1433.2 183.95,-1406 6.12,-1406"/>
-<polygon fill="#dcfce7" stroke="none" points="7.12,-1407 7.12,-1432.2 182.95,-1432.2 182.95,-1407 7.12,-1407"/>
-<text xml:space="preserve" text-anchor="start" x="13.12" y="-1417.3" font-family="Arial" font-weight="bold" font-size="11.00">equipment_assignment_events</text>
+<polygon fill="white" stroke="none" points="6.12,-1400 6.12,-1427.2 183.95,-1427.2 183.95,-1400 6.12,-1400"/>
+<polygon fill="none" stroke="#94a3b8" points="6.12,-1400 6.12,-1427.2 183.95,-1427.2 183.95,-1400 6.12,-1400"/>
+<polygon fill="#dcfce7" stroke="none" points="7.12,-1401 7.12,-1426.2 182.95,-1426.2 182.95,-1401 7.12,-1401"/>
+<text xml:space="preserve" text-anchor="start" x="13.12" y="-1411.3" font-family="Arial" font-weight="bold" font-size="11.00">equipment_assignment_events</text>
 </a>
 </g>
 </g>
@@ -1228,10 +1257,10 @@
 <g id="table_ingredients" class="node">
 <title>ingredients</title>
 <g id="a_table_ingredients"><a xlink:title="ingredients — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="58.39,-2387 58.39,-2414.2 131.68,-2414.2 131.68,-2387 58.39,-2387"/>
-<polygon fill="none" stroke="#94a3b8" points="58.39,-2387 58.39,-2414.2 131.68,-2414.2 131.68,-2387 58.39,-2387"/>
-<polygon fill="#ffedd5" stroke="none" points="59.39,-2388 59.39,-2413.2 130.68,-2413.2 130.68,-2388 59.39,-2388"/>
-<text xml:space="preserve" text-anchor="start" x="65.39" y="-2398.3" font-family="Arial" font-weight="bold" font-size="11.00">ingredients</text>
+<polygon fill="white" stroke="none" points="58.39,-2476 58.39,-2503.2 131.68,-2503.2 131.68,-2476 58.39,-2476"/>
+<polygon fill="none" stroke="#94a3b8" points="58.39,-2476 58.39,-2503.2 131.68,-2503.2 131.68,-2476 58.39,-2476"/>
+<polygon fill="#ffedd5" stroke="none" points="59.39,-2477 59.39,-2502.2 130.68,-2502.2 130.68,-2477 59.39,-2477"/>
+<text xml:space="preserve" text-anchor="start" x="65.39" y="-2487.3" font-family="Arial" font-weight="bold" font-size="11.00">ingredients</text>
 </a>
 </g>
 </g>
@@ -1239,10 +1268,10 @@
 <g id="table_inventory_adjustments" class="node">
 <title>inventory_adjustments</title>
 <g id="a_table_inventory_adjustments"><a xlink:title="inventory_adjustments — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="279.44,-803 279.44,-830.2 413.86,-830.2 413.86,-803 279.44,-803"/>
-<polygon fill="none" stroke="#94a3b8" points="279.44,-803 279.44,-830.2 413.86,-830.2 413.86,-803 279.44,-803"/>
-<polygon fill="#dcfce7" stroke="none" points="280.44,-804 280.44,-829.2 412.86,-829.2 412.86,-804 280.44,-804"/>
-<text xml:space="preserve" text-anchor="start" x="286.44" y="-814.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_adjustments</text>
+<polygon fill="white" stroke="none" points="279.44,-856 279.44,-883.2 413.86,-883.2 413.86,-856 279.44,-856"/>
+<polygon fill="none" stroke="#94a3b8" points="279.44,-856 279.44,-883.2 413.86,-883.2 413.86,-856 279.44,-856"/>
+<polygon fill="#dcfce7" stroke="none" points="280.44,-857 280.44,-882.2 412.86,-882.2 412.86,-857 280.44,-857"/>
+<text xml:space="preserve" text-anchor="start" x="286.44" y="-867.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_adjustments</text>
 </a>
 </g>
 </g>
@@ -1250,10 +1279,10 @@
 <g id="table_inventory_allocations" class="node">
 <title>inventory_allocations</title>
 <g id="a_table_inventory_allocations"><a xlink:title="inventory_allocations — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="514.86,-569 514.86,-596.2 641.95,-596.2 641.95,-569 514.86,-569"/>
-<polygon fill="none" stroke="#94a3b8" points="514.86,-569 514.86,-596.2 641.95,-596.2 641.95,-569 514.86,-569"/>
-<polygon fill="#dcfce7" stroke="none" points="515.86,-570 515.86,-595.2 640.95,-595.2 640.95,-570 515.86,-570"/>
-<text xml:space="preserve" text-anchor="start" x="521.86" y="-580.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_allocations</text>
+<polygon fill="white" stroke="none" points="514.86,-622 514.86,-649.2 641.95,-649.2 641.95,-622 514.86,-622"/>
+<polygon fill="none" stroke="#94a3b8" points="514.86,-622 514.86,-649.2 641.95,-649.2 641.95,-622 514.86,-622"/>
+<polygon fill="#dcfce7" stroke="none" points="515.86,-623 515.86,-648.2 640.95,-648.2 640.95,-623 515.86,-623"/>
+<text xml:space="preserve" text-anchor="start" x="521.86" y="-633.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_allocations</text>
 </a>
 </g>
 </g>
@@ -1261,10 +1290,10 @@
 <g id="table_inventory_bottlings" class="node">
 <title>inventory_bottlings</title>
 <g id="a_table_inventory_bottlings"><a xlink:title="inventory_bottlings — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="790.94,-881 790.94,-908.2 907,-908.2 907,-881 790.94,-881"/>
-<polygon fill="none" stroke="#94a3b8" points="790.94,-881 790.94,-908.2 907,-908.2 907,-881 790.94,-881"/>
-<polygon fill="#dcfce7" stroke="none" points="791.94,-882 791.94,-907.2 906,-907.2 906,-882 791.94,-882"/>
-<text xml:space="preserve" text-anchor="start" x="797.94" y="-892.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_bottlings</text>
+<polygon fill="white" stroke="none" points="790.94,-934 790.94,-961.2 907,-961.2 907,-934 790.94,-934"/>
+<polygon fill="none" stroke="#94a3b8" points="790.94,-934 790.94,-961.2 907,-961.2 907,-934 790.94,-934"/>
+<polygon fill="#dcfce7" stroke="none" points="791.94,-935 791.94,-960.2 906,-960.2 906,-935 791.94,-935"/>
+<text xml:space="preserve" text-anchor="start" x="797.94" y="-945.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_bottlings</text>
 </a>
 </g>
 </g>
@@ -1272,10 +1301,10 @@
 <g id="table_inventory_consumptions" class="node">
 <title>inventory_consumptions</title>
 <g id="a_table_inventory_consumptions"><a xlink:title="inventory_consumptions — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="506.01,-829 506.01,-856.2 650.81,-856.2 650.81,-829 506.01,-829"/>
-<polygon fill="none" stroke="#94a3b8" points="506.01,-829 506.01,-856.2 650.81,-856.2 650.81,-829 506.01,-829"/>
-<polygon fill="#dcfce7" stroke="none" points="507.01,-830 507.01,-855.2 649.81,-855.2 649.81,-830 507.01,-830"/>
-<text xml:space="preserve" text-anchor="start" x="513.01" y="-840.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_consumptions</text>
+<polygon fill="white" stroke="none" points="506.01,-830 506.01,-857.2 650.81,-857.2 650.81,-830 506.01,-830"/>
+<polygon fill="none" stroke="#94a3b8" points="506.01,-830 506.01,-857.2 650.81,-857.2 650.81,-830 506.01,-830"/>
+<polygon fill="#dcfce7" stroke="none" points="507.01,-831 507.01,-856.2 649.81,-856.2 649.81,-831 507.01,-831"/>
+<text xml:space="preserve" text-anchor="start" x="513.01" y="-841.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_consumptions</text>
 </a>
 </g>
 </g>
@@ -1283,10 +1312,10 @@
 <g id="table_inventory_cost_events" class="node">
 <title>inventory_cost_events</title>
 <g id="a_table_inventory_cost_events"><a xlink:title="inventory_cost_events — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="511.8,-725 511.8,-752.2 645.02,-752.2 645.02,-725 511.8,-725"/>
-<polygon fill="none" stroke="#94a3b8" points="511.8,-725 511.8,-752.2 645.02,-752.2 645.02,-725 511.8,-725"/>
-<polygon fill="#dcfce7" stroke="none" points="512.8,-726 512.8,-751.2 644.02,-751.2 644.02,-726 512.8,-726"/>
-<text xml:space="preserve" text-anchor="start" x="518.8" y="-736.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_cost_events</text>
+<polygon fill="white" stroke="none" points="511.8,-778 511.8,-805.2 645.02,-805.2 645.02,-778 511.8,-778"/>
+<polygon fill="none" stroke="#94a3b8" points="511.8,-778 511.8,-805.2 645.02,-805.2 645.02,-778 511.8,-778"/>
+<polygon fill="#dcfce7" stroke="none" points="512.8,-779 512.8,-804.2 644.02,-804.2 644.02,-779 512.8,-779"/>
+<text xml:space="preserve" text-anchor="start" x="518.8" y="-789.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_cost_events</text>
 </a>
 </g>
 </g>
@@ -1305,10 +1334,10 @@
 <g id="table_inventory_label_links" class="node">
 <title>inventory_label_links</title>
 <g id="a_table_inventory_label_links"><a xlink:title="inventory_label_links — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="515.47,-985 515.47,-1012.2 641.35,-1012.2 641.35,-985 515.47,-985"/>
-<polygon fill="none" stroke="#94a3b8" points="515.47,-985 515.47,-1012.2 641.35,-1012.2 641.35,-985 515.47,-985"/>
-<polygon fill="#dcfce7" stroke="none" points="516.47,-986 516.47,-1011.2 640.35,-1011.2 640.35,-986 516.47,-986"/>
-<text xml:space="preserve" text-anchor="start" x="522.47" y="-996.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_label_links</text>
+<polygon fill="white" stroke="none" points="515.47,-986 515.47,-1013.2 641.35,-1013.2 641.35,-986 515.47,-986"/>
+<polygon fill="none" stroke="#94a3b8" points="515.47,-986 515.47,-1013.2 641.35,-1013.2 641.35,-986 515.47,-986"/>
+<polygon fill="#dcfce7" stroke="none" points="516.47,-987 516.47,-1012.2 640.35,-1012.2 640.35,-987 516.47,-987"/>
+<text xml:space="preserve" text-anchor="start" x="522.47" y="-997.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_label_links</text>
 </a>
 </g>
 </g>
@@ -1316,10 +1345,10 @@
 <g id="table_inventory_labels" class="node">
 <title>inventory_labels</title>
 <g id="a_table_inventory_labels"><a xlink:title="inventory_labels — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="798.56,-985 798.56,-1012.2 899.38,-1012.2 899.38,-985 798.56,-985"/>
-<polygon fill="none" stroke="#94a3b8" points="798.56,-985 798.56,-1012.2 899.38,-1012.2 899.38,-985 798.56,-985"/>
-<polygon fill="#dcfce7" stroke="none" points="799.56,-986 799.56,-1011.2 898.38,-1011.2 898.38,-986 799.56,-986"/>
-<text xml:space="preserve" text-anchor="start" x="805.56" y="-996.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_labels</text>
+<polygon fill="white" stroke="none" points="798.56,-986 798.56,-1013.2 899.38,-1013.2 899.38,-986 798.56,-986"/>
+<polygon fill="none" stroke="#94a3b8" points="798.56,-986 798.56,-1013.2 899.38,-1013.2 899.38,-986 798.56,-986"/>
+<polygon fill="#dcfce7" stroke="none" points="799.56,-987 799.56,-1012.2 898.38,-1012.2 898.38,-987 799.56,-987"/>
+<text xml:space="preserve" text-anchor="start" x="805.56" y="-997.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_labels</text>
 </a>
 </g>
 </g>
@@ -1327,10 +1356,10 @@
 <g id="table_inventory_locations" class="node">
 <title>inventory_locations</title>
 <g id="a_table_inventory_locations"><a xlink:title="inventory_locations — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="790.01,-595 790.01,-622.2 907.93,-622.2 907.93,-595 790.01,-595"/>
-<polygon fill="none" stroke="#94a3b8" points="790.01,-595 790.01,-622.2 907.93,-622.2 907.93,-595 790.01,-595"/>
-<polygon fill="#dcfce7" stroke="none" points="791.01,-596 791.01,-621.2 906.93,-621.2 906.93,-596 791.01,-596"/>
-<text xml:space="preserve" text-anchor="start" x="797.01" y="-606.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_locations</text>
+<polygon fill="white" stroke="none" points="790.01,-648 790.01,-675.2 907.93,-675.2 907.93,-648 790.01,-648"/>
+<polygon fill="none" stroke="#94a3b8" points="790.01,-648 790.01,-675.2 907.93,-675.2 907.93,-648 790.01,-648"/>
+<polygon fill="#dcfce7" stroke="none" points="791.01,-649 791.01,-674.2 906.93,-674.2 906.93,-649 791.01,-649"/>
+<text xml:space="preserve" text-anchor="start" x="797.01" y="-659.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_locations</text>
 </a>
 </g>
 </g>
@@ -1349,10 +1378,10 @@
 <g id="table_inventory_operations" class="node">
 <title>inventory_operations</title>
 <g id="a_table_inventory_operations"><a xlink:title="inventory_operations — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="786.04,-699 786.04,-726.2 911.9,-726.2 911.9,-699 786.04,-699"/>
-<polygon fill="none" stroke="#94a3b8" points="786.04,-699 786.04,-726.2 911.9,-726.2 911.9,-699 786.04,-699"/>
-<polygon fill="#dcfce7" stroke="none" points="787.04,-700 787.04,-725.2 910.9,-725.2 910.9,-700 787.04,-700"/>
-<text xml:space="preserve" text-anchor="start" x="793.04" y="-710.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_operations</text>
+<polygon fill="white" stroke="none" points="786.04,-752 786.04,-779.2 911.9,-779.2 911.9,-752 786.04,-752"/>
+<polygon fill="none" stroke="#94a3b8" points="786.04,-752 786.04,-779.2 911.9,-779.2 911.9,-752 786.04,-752"/>
+<polygon fill="#dcfce7" stroke="none" points="787.04,-753 787.04,-778.2 910.9,-778.2 910.9,-753 787.04,-753"/>
+<text xml:space="preserve" text-anchor="start" x="793.04" y="-763.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_operations</text>
 </a>
 </g>
 </g>
@@ -1360,10 +1389,10 @@
 <g id="table_inventory_productions" class="node">
 <title>inventory_productions</title>
 <g id="a_table_inventory_productions"><a xlink:title="inventory_productions — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="511.82,-881 511.82,-908.2 645,-908.2 645,-881 511.82,-881"/>
-<polygon fill="none" stroke="#94a3b8" points="511.82,-881 511.82,-908.2 645,-908.2 645,-881 511.82,-881"/>
-<polygon fill="#dcfce7" stroke="none" points="512.82,-882 512.82,-907.2 644,-907.2 644,-882 512.82,-882"/>
-<text xml:space="preserve" text-anchor="start" x="518.82" y="-892.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_productions</text>
+<polygon fill="white" stroke="none" points="511.82,-934 511.82,-961.2 645,-961.2 645,-934 511.82,-934"/>
+<polygon fill="none" stroke="#94a3b8" points="511.82,-934 511.82,-961.2 645,-961.2 645,-934 511.82,-934"/>
+<polygon fill="#dcfce7" stroke="none" points="512.82,-935 512.82,-960.2 644,-960.2 644,-935 512.82,-935"/>
+<text xml:space="preserve" text-anchor="start" x="518.82" y="-945.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_productions</text>
 </a>
 </g>
 </g>
@@ -1371,10 +1400,10 @@
 <g id="table_inventory_stock" class="node">
 <title>inventory_stock</title>
 <g id="a_table_inventory_stock"><a xlink:title="inventory_stock — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="799.79,-829 799.79,-856.2 898.15,-856.2 898.15,-829 799.79,-829"/>
-<polygon fill="none" stroke="#94a3b8" points="799.79,-829 799.79,-856.2 898.15,-856.2 898.15,-829 799.79,-829"/>
-<polygon fill="#dcfce7" stroke="none" points="800.79,-830 800.79,-855.2 897.15,-855.2 897.15,-830 800.79,-830"/>
-<text xml:space="preserve" text-anchor="start" x="806.79" y="-840.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_stock</text>
+<polygon fill="white" stroke="none" points="799.79,-830 799.79,-857.2 898.15,-857.2 898.15,-830 799.79,-830"/>
+<polygon fill="none" stroke="#94a3b8" points="799.79,-830 799.79,-857.2 898.15,-857.2 898.15,-830 799.79,-830"/>
+<polygon fill="#dcfce7" stroke="none" points="800.79,-831 800.79,-856.2 897.15,-856.2 897.15,-831 800.79,-831"/>
+<text xml:space="preserve" text-anchor="start" x="806.79" y="-841.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_stock</text>
 </a>
 </g>
 </g>
@@ -1382,10 +1411,10 @@
 <g id="table_inventory_storage_events" class="node">
 <title>inventory_storage_events</title>
 <g id="a_table_inventory_storage_events"><a xlink:title="inventory_storage_events — Inventory &amp; equipment">
-<polygon fill="white" stroke="none" points="503.24,-673 503.24,-700.2 653.58,-700.2 653.58,-673 503.24,-673"/>
-<polygon fill="none" stroke="#94a3b8" points="503.24,-673 503.24,-700.2 653.58,-700.2 653.58,-673 503.24,-673"/>
-<polygon fill="#dcfce7" stroke="none" points="504.24,-674 504.24,-699.2 652.58,-699.2 652.58,-674 504.24,-674"/>
-<text xml:space="preserve" text-anchor="start" x="510.24" y="-684.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_storage_events</text>
+<polygon fill="white" stroke="none" points="503.24,-726 503.24,-753.2 653.58,-753.2 653.58,-726 503.24,-726"/>
+<polygon fill="none" stroke="#94a3b8" points="503.24,-726 503.24,-753.2 653.58,-753.2 653.58,-726 503.24,-726"/>
+<polygon fill="#dcfce7" stroke="none" points="504.24,-727 504.24,-752.2 652.58,-752.2 652.58,-727 504.24,-727"/>
+<text xml:space="preserve" text-anchor="start" x="510.24" y="-737.3" font-family="Arial" font-weight="bold" font-size="11.00">inventory_storage_events</text>
 </a>
 </g>
 </g>
@@ -1393,10 +1422,10 @@
 <g id="table_logs" class="node">
 <title>logs</title>
 <g id="a_table_logs"><a xlink:title="logs — Brewing &amp; hydrometers">
-<polygon fill="white" stroke="none" points="76.73,-1591 76.73,-1618.2 113.34,-1618.2 113.34,-1591 76.73,-1591"/>
-<polygon fill="none" stroke="#94a3b8" points="76.73,-1591 76.73,-1618.2 113.34,-1618.2 113.34,-1591 76.73,-1591"/>
-<polygon fill="#e0f2fe" stroke="none" points="77.73,-1592 77.73,-1617.2 112.34,-1617.2 112.34,-1592 77.73,-1592"/>
-<text xml:space="preserve" text-anchor="start" x="83.73" y="-1602.3" font-family="Arial" font-weight="bold" font-size="11.00">logs</text>
+<polygon fill="white" stroke="none" points="76.73,-1581 76.73,-1608.2 113.34,-1608.2 113.34,-1581 76.73,-1581"/>
+<polygon fill="none" stroke="#94a3b8" points="76.73,-1581 76.73,-1608.2 113.34,-1608.2 113.34,-1581 76.73,-1581"/>
+<polygon fill="#e0f2fe" stroke="none" points="77.73,-1582 77.73,-1607.2 112.34,-1607.2 112.34,-1582 77.73,-1582"/>
+<text xml:space="preserve" text-anchor="start" x="83.73" y="-1592.3" font-family="Arial" font-weight="bold" font-size="11.00">logs</text>
 </a>
 </g>
 </g>
@@ -1426,10 +1455,10 @@
 <g id="table_mcp_oauth_clients" class="node">
 <title>mcp_oauth_clients</title>
 <g id="a_table_mcp_oauth_clients"><a xlink:title="mcp_oauth_clients — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="38.21,-2439 38.21,-2466.2 151.85,-2466.2 151.85,-2439 38.21,-2439"/>
-<polygon fill="none" stroke="#94a3b8" points="38.21,-2439 38.21,-2466.2 151.85,-2466.2 151.85,-2439 38.21,-2439"/>
-<polygon fill="#ffe4e6" stroke="none" points="39.21,-2440 39.21,-2465.2 150.85,-2465.2 150.85,-2440 39.21,-2440"/>
-<text xml:space="preserve" text-anchor="start" x="45.21" y="-2450.3" font-family="Arial" font-weight="bold" font-size="11.00">mcp_oauth_clients</text>
+<polygon fill="white" stroke="none" points="38.21,-2528 38.21,-2555.2 151.85,-2555.2 151.85,-2528 38.21,-2528"/>
+<polygon fill="none" stroke="#94a3b8" points="38.21,-2528 38.21,-2555.2 151.85,-2555.2 151.85,-2528 38.21,-2528"/>
+<polygon fill="#ffe4e6" stroke="none" points="39.21,-2529 39.21,-2554.2 150.85,-2554.2 150.85,-2529 39.21,-2529"/>
+<text xml:space="preserve" text-anchor="start" x="45.21" y="-2539.3" font-family="Arial" font-weight="bold" font-size="11.00">mcp_oauth_clients</text>
 </a>
 </g>
 </g>
@@ -1481,10 +1510,10 @@
 <g id="table_mcp_registration_budget" class="node">
 <title>mcp_registration_budget</title>
 <g id="a_table_mcp_registration_budget"><a xlink:title="mcp_registration_budget — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="22.02,-2491 22.02,-2518.2 168.04,-2518.2 168.04,-2491 22.02,-2491"/>
-<polygon fill="none" stroke="#94a3b8" points="22.02,-2491 22.02,-2518.2 168.04,-2518.2 168.04,-2491 22.02,-2491"/>
-<polygon fill="#ffe4e6" stroke="none" points="23.02,-2492 23.02,-2517.2 167.04,-2517.2 167.04,-2492 23.02,-2492"/>
-<text xml:space="preserve" text-anchor="start" x="29.02" y="-2502.3" font-family="Arial" font-weight="bold" font-size="11.00">mcp_registration_budget</text>
+<polygon fill="white" stroke="none" points="22.02,-2580 22.02,-2607.2 168.04,-2607.2 168.04,-2580 22.02,-2580"/>
+<polygon fill="none" stroke="#94a3b8" points="22.02,-2580 22.02,-2607.2 168.04,-2607.2 168.04,-2580 22.02,-2580"/>
+<polygon fill="#ffe4e6" stroke="none" points="23.02,-2581 23.02,-2606.2 167.04,-2606.2 167.04,-2581 23.02,-2581"/>
+<text xml:space="preserve" text-anchor="start" x="29.02" y="-2591.3" font-family="Arial" font-weight="bold" font-size="11.00">mcp_registration_budget</text>
 </a>
 </g>
 </g>
@@ -1514,10 +1543,10 @@
 <g id="table_nutrient_presets" class="node">
 <title>nutrient_presets</title>
 <g id="a_table_nutrient_presets"><a xlink:title="nutrient_presets — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="44.94,-2543 44.94,-2570.2 145.13,-2570.2 145.13,-2543 44.94,-2543"/>
-<polygon fill="none" stroke="#94a3b8" points="44.94,-2543 44.94,-2570.2 145.13,-2570.2 145.13,-2543 44.94,-2543"/>
-<polygon fill="#ffedd5" stroke="none" points="45.94,-2544 45.94,-2569.2 144.13,-2569.2 144.13,-2544 45.94,-2544"/>
-<text xml:space="preserve" text-anchor="start" x="51.94" y="-2554.3" font-family="Arial" font-weight="bold" font-size="11.00">nutrient_presets</text>
+<polygon fill="white" stroke="none" points="44.94,-2632 44.94,-2659.2 145.13,-2659.2 145.13,-2632 44.94,-2632"/>
+<polygon fill="none" stroke="#94a3b8" points="44.94,-2632 44.94,-2659.2 145.13,-2659.2 145.13,-2632 44.94,-2632"/>
+<polygon fill="#ffedd5" stroke="none" points="45.94,-2633 45.94,-2658.2 144.13,-2658.2 144.13,-2633 45.94,-2633"/>
+<text xml:space="preserve" text-anchor="start" x="51.94" y="-2643.3" font-family="Arial" font-weight="bold" font-size="11.00">nutrient_presets</text>
 </a>
 </g>
 </g>
@@ -1547,10 +1576,10 @@
 <g id="table_premium_kofi_payments" class="node">
 <title>premium_kofi_payments</title>
 <g id="a_table_premium_kofi_payments"><a xlink:title="premium_kofi_payments — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="23.23,-2595 23.23,-2622.2 166.83,-2622.2 166.83,-2595 23.23,-2595"/>
-<polygon fill="none" stroke="#94a3b8" points="23.23,-2595 23.23,-2622.2 166.83,-2622.2 166.83,-2595 23.23,-2595"/>
-<polygon fill="#fef3c7" stroke="none" points="24.23,-2596 24.23,-2621.2 165.83,-2621.2 165.83,-2596 24.23,-2596"/>
-<text xml:space="preserve" text-anchor="start" x="30.23" y="-2606.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_payments</text>
+<polygon fill="white" stroke="none" points="23.23,-2684 23.23,-2711.2 166.83,-2711.2 166.83,-2684 23.23,-2684"/>
+<polygon fill="none" stroke="#94a3b8" points="23.23,-2684 23.23,-2711.2 166.83,-2711.2 166.83,-2684 23.23,-2684"/>
+<polygon fill="#fef3c7" stroke="none" points="24.23,-2685 24.23,-2710.2 165.83,-2710.2 165.83,-2685 24.23,-2685"/>
+<text xml:space="preserve" text-anchor="start" x="30.23" y="-2695.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_kofi_payments</text>
 </a>
 </g>
 </g>
@@ -1580,10 +1609,10 @@
 <g id="table_premium_stripe_allowances" class="node">
 <title>premium_stripe_allowances</title>
 <g id="a_table_premium_stripe_allowances"><a xlink:title="premium_stripe_allowances — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="768.3,-1089 768.3,-1116.2 929.64,-1116.2 929.64,-1089 768.3,-1089"/>
-<polygon fill="none" stroke="#94a3b8" points="768.3,-1089 768.3,-1116.2 929.64,-1116.2 929.64,-1089 768.3,-1089"/>
-<polygon fill="#fef3c7" stroke="none" points="769.3,-1090 769.3,-1115.2 928.64,-1115.2 928.64,-1090 769.3,-1090"/>
-<text xml:space="preserve" text-anchor="start" x="775.3" y="-1100.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_allowances</text>
+<polygon fill="white" stroke="none" points="768.3,-1090 768.3,-1117.2 929.64,-1117.2 929.64,-1090 768.3,-1090"/>
+<polygon fill="none" stroke="#94a3b8" points="768.3,-1090 768.3,-1117.2 929.64,-1117.2 929.64,-1090 768.3,-1090"/>
+<polygon fill="#fef3c7" stroke="none" points="769.3,-1091 769.3,-1116.2 928.64,-1116.2 928.64,-1091 769.3,-1091"/>
+<text xml:space="preserve" text-anchor="start" x="775.3" y="-1101.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_allowances</text>
 </a>
 </g>
 </g>
@@ -1613,10 +1642,10 @@
 <g id="table_premium_stripe_payments" class="node">
 <title>premium_stripe_payments</title>
 <g id="a_table_premium_stripe_payments"><a xlink:title="premium_stripe_payments — Billing &amp; premium">
-<polygon fill="white" stroke="none" points="771.97,-1037 771.97,-1064.2 925.97,-1064.2 925.97,-1037 771.97,-1037"/>
-<polygon fill="none" stroke="#94a3b8" points="771.97,-1037 771.97,-1064.2 925.97,-1064.2 925.97,-1037 771.97,-1037"/>
-<polygon fill="#fef3c7" stroke="none" points="772.97,-1038 772.97,-1063.2 924.97,-1063.2 924.97,-1038 772.97,-1038"/>
-<text xml:space="preserve" text-anchor="start" x="778.97" y="-1048.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_payments</text>
+<polygon fill="white" stroke="none" points="771.97,-1038 771.97,-1065.2 925.97,-1065.2 925.97,-1038 771.97,-1038"/>
+<polygon fill="none" stroke="#94a3b8" points="771.97,-1038 771.97,-1065.2 925.97,-1065.2 925.97,-1038 771.97,-1038"/>
+<polygon fill="#fef3c7" stroke="none" points="772.97,-1039 772.97,-1064.2 924.97,-1064.2 924.97,-1039 772.97,-1039"/>
+<text xml:space="preserve" text-anchor="start" x="778.97" y="-1049.3" font-family="Arial" font-weight="bold" font-size="11.00">premium_stripe_payments</text>
 </a>
 </g>
 </g>
@@ -1635,10 +1664,10 @@
 <g id="table_recipe_daily_activity" class="node">
 <title>recipe_daily_activity</title>
 <g id="a_table_recipe_daily_activity"><a xlink:title="recipe_daily_activity — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="788.16,-1607 788.16,-1634.2 909.78,-1634.2 909.78,-1607 788.16,-1607"/>
-<polygon fill="none" stroke="#94a3b8" points="788.16,-1607 788.16,-1634.2 909.78,-1634.2 909.78,-1607 788.16,-1607"/>
-<polygon fill="#ffedd5" stroke="none" points="789.16,-1608 789.16,-1633.2 908.78,-1633.2 908.78,-1608 789.16,-1608"/>
-<text xml:space="preserve" text-anchor="start" x="795.16" y="-1618.3" font-family="Arial" font-weight="bold" font-size="11.00">recipe_daily_activity</text>
+<polygon fill="white" stroke="none" points="788.16,-1658 788.16,-1685.2 909.78,-1685.2 909.78,-1658 788.16,-1658"/>
+<polygon fill="none" stroke="#94a3b8" points="788.16,-1658 788.16,-1685.2 909.78,-1685.2 909.78,-1658 788.16,-1658"/>
+<polygon fill="#ffedd5" stroke="none" points="789.16,-1659 789.16,-1684.2 908.78,-1684.2 908.78,-1659 789.16,-1659"/>
+<text xml:space="preserve" text-anchor="start" x="795.16" y="-1669.3" font-family="Arial" font-weight="bold" font-size="11.00">recipe_daily_activity</text>
 </a>
 </g>
 </g>
@@ -1657,10 +1686,10 @@
 <g id="table_recipes" class="node">
 <title>recipes</title>
 <g id="a_table_recipes"><a xlink:title="recipes — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="1105.49,-1607 1105.49,-1634.2 1158.01,-1634.2 1158.01,-1607 1105.49,-1607"/>
-<polygon fill="none" stroke="#94a3b8" points="1105.49,-1607 1105.49,-1634.2 1158.01,-1634.2 1158.01,-1607 1105.49,-1607"/>
-<polygon fill="#ffedd5" stroke="none" points="1106.49,-1608 1106.49,-1633.2 1157.01,-1633.2 1157.01,-1608 1106.49,-1608"/>
-<text xml:space="preserve" text-anchor="start" x="1112.49" y="-1618.3" font-family="Arial" font-weight="bold" font-size="11.00">recipes</text>
+<polygon fill="white" stroke="none" points="1105.49,-1606 1105.49,-1633.2 1158.01,-1633.2 1158.01,-1606 1105.49,-1606"/>
+<polygon fill="none" stroke="#94a3b8" points="1105.49,-1606 1105.49,-1633.2 1158.01,-1633.2 1158.01,-1606 1105.49,-1606"/>
+<polygon fill="#ffedd5" stroke="none" points="1106.49,-1607 1106.49,-1632.2 1157.01,-1632.2 1157.01,-1607 1106.49,-1607"/>
+<text xml:space="preserve" text-anchor="start" x="1112.49" y="-1617.3" font-family="Arial" font-weight="bold" font-size="11.00">recipes</text>
 </a>
 </g>
 </g>
@@ -1668,10 +1697,10 @@
 <g id="table_Session" class="node">
 <title>Session</title>
 <g id="a_table_Session"><a xlink:title="Session — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="66.94,-725 66.94,-752.2 123.12,-752.2 123.12,-725 66.94,-725"/>
-<polygon fill="none" stroke="#94a3b8" points="66.94,-725 66.94,-752.2 123.12,-752.2 123.12,-725 66.94,-725"/>
-<polygon fill="#ffe4e6" stroke="none" points="67.94,-726 67.94,-751.2 122.12,-751.2 122.12,-726 67.94,-726"/>
-<text xml:space="preserve" text-anchor="start" x="73.94" y="-736.3" font-family="Arial" font-weight="bold" font-size="11.00">Session</text>
+<polygon fill="white" stroke="none" points="66.94,-778 66.94,-805.2 123.12,-805.2 123.12,-778 66.94,-778"/>
+<polygon fill="none" stroke="#94a3b8" points="66.94,-778 66.94,-805.2 123.12,-805.2 123.12,-778 66.94,-778"/>
+<polygon fill="#ffe4e6" stroke="none" points="67.94,-779 67.94,-804.2 122.12,-804.2 122.12,-779 67.94,-779"/>
+<text xml:space="preserve" text-anchor="start" x="73.94" y="-789.3" font-family="Arial" font-weight="bold" font-size="11.00">Session</text>
 </a>
 </g>
 </g>
@@ -1679,10 +1708,10 @@
 <g id="table_User" class="node">
 <title>User</title>
 <g id="a_table_User"><a xlink:title="User — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="327.42,-751 327.42,-778.2 365.88,-778.2 365.88,-751 327.42,-751"/>
-<polygon fill="none" stroke="#94a3b8" points="327.42,-751 327.42,-778.2 365.88,-778.2 365.88,-751 327.42,-751"/>
-<polygon fill="#ffe4e6" stroke="none" points="328.42,-752 328.42,-777.2 364.88,-777.2 364.88,-752 328.42,-752"/>
-<text xml:space="preserve" text-anchor="start" x="334.42" y="-762.3" font-family="Arial" font-weight="bold" font-size="11.00">User</text>
+<polygon fill="white" stroke="none" points="327.42,-804 327.42,-831.2 365.88,-831.2 365.88,-804 327.42,-804"/>
+<polygon fill="none" stroke="#94a3b8" points="327.42,-804 327.42,-831.2 365.88,-831.2 365.88,-804 327.42,-804"/>
+<polygon fill="#ffe4e6" stroke="none" points="328.42,-805 328.42,-830.2 364.88,-830.2 364.88,-805 328.42,-805"/>
+<text xml:space="preserve" text-anchor="start" x="334.42" y="-815.3" font-family="Arial" font-weight="bold" font-size="11.00">User</text>
 </a>
 </g>
 </g>
@@ -1690,10 +1719,10 @@
 <g id="table_users" class="node">
 <title>users</title>
 <g id="a_table_users"><a xlink:title="users — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="1305.13,-908 1305.13,-935.2 1348.49,-935.2 1348.49,-908 1305.13,-908"/>
-<polygon fill="none" stroke="#94a3b8" points="1305.13,-908 1305.13,-935.2 1348.49,-935.2 1348.49,-908 1305.13,-908"/>
-<polygon fill="#ffe4e6" stroke="none" points="1306.13,-909 1306.13,-934.2 1347.49,-934.2 1347.49,-909 1306.13,-909"/>
-<text xml:space="preserve" text-anchor="start" x="1312.13" y="-919.3" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
+<polygon fill="white" stroke="none" points="1305.13,-934 1305.13,-961.2 1348.49,-961.2 1348.49,-934 1305.13,-934"/>
+<polygon fill="none" stroke="#94a3b8" points="1305.13,-934 1305.13,-961.2 1348.49,-961.2 1348.49,-934 1305.13,-934"/>
+<polygon fill="#ffe4e6" stroke="none" points="1306.13,-935 1306.13,-960.2 1347.49,-960.2 1347.49,-935 1306.13,-935"/>
+<text xml:space="preserve" text-anchor="start" x="1312.13" y="-945.3" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
 </a>
 </g>
 </g>
@@ -1701,10 +1730,10 @@
 <g id="table_VerificationToken" class="node">
 <title>VerificationToken</title>
 <g id="a_table_VerificationToken"><a xlink:title="VerificationToken — Identity, authentication &amp; MCP">
-<polygon fill="white" stroke="none" points="41.88,-2647 41.88,-2674.2 148.18,-2674.2 148.18,-2647 41.88,-2647"/>
-<polygon fill="none" stroke="#94a3b8" points="41.88,-2647 41.88,-2674.2 148.18,-2674.2 148.18,-2647 41.88,-2647"/>
-<polygon fill="#ffe4e6" stroke="none" points="42.88,-2648 42.88,-2673.2 147.18,-2673.2 147.18,-2648 42.88,-2648"/>
-<text xml:space="preserve" text-anchor="start" x="48.88" y="-2658.3" font-family="Arial" font-weight="bold" font-size="11.00">VerificationToken</text>
+<polygon fill="white" stroke="none" points="41.88,-2736 41.88,-2763.2 148.18,-2763.2 148.18,-2736 41.88,-2736"/>
+<polygon fill="none" stroke="#94a3b8" points="41.88,-2736 41.88,-2763.2 148.18,-2763.2 148.18,-2736 41.88,-2736"/>
+<polygon fill="#ffe4e6" stroke="none" points="42.88,-2737 42.88,-2762.2 147.18,-2762.2 147.18,-2737 42.88,-2737"/>
+<text xml:space="preserve" text-anchor="start" x="48.88" y="-2747.3" font-family="Arial" font-weight="bold" font-size="11.00">VerificationToken</text>
 </a>
 </g>
 </g>
@@ -1712,10 +1741,10 @@
 <g id="table_yeasts" class="node">
 <title>yeasts</title>
 <g id="a_table_yeasts"><a xlink:title="yeasts — Recipes, catalog &amp; community">
-<polygon fill="white" stroke="none" points="70.91,-2699 70.91,-2726.2 119.16,-2726.2 119.16,-2699 70.91,-2699"/>
-<polygon fill="none" stroke="#94a3b8" points="70.91,-2699 70.91,-2726.2 119.16,-2726.2 119.16,-2699 70.91,-2699"/>
-<polygon fill="#ffedd5" stroke="none" points="71.91,-2700 71.91,-2725.2 118.16,-2725.2 118.16,-2700 71.91,-2700"/>
-<text xml:space="preserve" text-anchor="start" x="77.91" y="-2710.3" font-family="Arial" font-weight="bold" font-size="11.00">yeasts</text>
+<polygon fill="white" stroke="none" points="70.91,-2788 70.91,-2815.2 119.16,-2815.2 119.16,-2788 70.91,-2788"/>
+<polygon fill="none" stroke="#94a3b8" points="70.91,-2788 70.91,-2815.2 119.16,-2815.2 119.16,-2788 70.91,-2788"/>
+<polygon fill="#ffedd5" stroke="none" points="71.91,-2789 71.91,-2814.2 118.16,-2814.2 118.16,-2789 71.91,-2789"/>
+<text xml:space="preserve" text-anchor="start" x="77.91" y="-2799.3" font-family="Arial" font-weight="bold" font-size="11.00">yeasts</text>
 </a>
 </g>
 </g>

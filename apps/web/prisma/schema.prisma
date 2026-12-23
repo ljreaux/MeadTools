@@ -192,6 +192,7 @@ model users {
   comments                 comments[]
   ratings                  recipe_ratings[]
   chat_conversations       chat_conversations[]
+  chat_photos              chat_photos[]
   chat_access_grant        chat_access_grants?
   chat_access_changes      chat_access_settings[]     @relation("chat_access_settings_updated_by")
   credit_account           credit_accounts?
@@ -1133,10 +1134,33 @@ model chat_messages {
   draft        chat_drafts?            @relation("ChatDraftMessage", fields: [draft_id], references: [id], onDelete: SetNull)
   generation   chat_generations?
   contexts     chat_message_contexts[]
+  photo        chat_photos?
 
   @@unique([conversation_id, sequence])
   @@unique([conversation_id, client_message_id])
   @@index([conversation_id, created_at])
+}
+
+/// A private photo on a user's chat message. A row without a message is a
+/// photo whose stored files still need deleting.
+model chat_photos {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  message_id    String?  @unique @db.Uuid
+  user_id       Int
+  status        String   @db.VarChar(16)
+  image_key     String
+  thumbnail_key String
+  width         Int
+  height        Int
+  size_bytes    Int
+  cleanup_after DateTime @db.Timestamptz(6)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  message chat_messages? @relation(fields: [message_id], references: [id], onDelete: SetNull)
+  user    users          @relation(fields: [user_id], references: [id], onDelete: NoAction)
+
+  @@index([user_id])
+  @@index([status, cleanup_after])
 }
 
 /// Versioned, validated recipe state for a chat thread. This is not a saved

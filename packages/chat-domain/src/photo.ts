@@ -110,3 +110,49 @@ export function chatPhotoReadingAction(
   if (high - low > maximumRange + 1e-9) return "retake";
   return reading.scale_certain ? "confirm" : "ask_scale";
 }
+
+/**
+ * Chat photos have their own allowance, so chat can't use up the space for
+ * brew photos. The daily limit covers photo reads, which cost money even when
+ * the photo is turned away.
+ */
+export const CHAT_PHOTO_LIMITS = {
+  perConversation: 20,
+  readsPerDay: 30,
+  accountBytes: 100 * 1024 * 1024,
+} as const;
+
+export type ChatPhotoErrorCode =
+  | "NOT_FOUND"
+  | "ALREADY_ATTACHED"
+  | "CONVERSATION_LIMIT"
+  | "DAILY_LIMIT"
+  | "STORAGE_FULL"
+  | "STORAGE_FAILED";
+
+export class ChatPhotoError extends Error {
+  constructor(readonly code: ChatPhotoErrorCode) {
+    super(code);
+    this.name = "ChatPhotoError";
+  }
+}
+
+/**
+ * Checked before a paid read and again when the photo is stored. The daily
+ * limit only applies before the read: by the time a photo is stored, its own
+ * read has already been counted.
+ */
+export function checkChatPhotoAllowance(input: {
+  readsToday: number;
+  conversationPhotos: number;
+  storedBytes: number;
+  bytes: number;
+  beforeRead: boolean;
+}): void {
+  if (input.beforeRead && input.readsToday >= CHAT_PHOTO_LIMITS.readsPerDay)
+    throw new ChatPhotoError("DAILY_LIMIT");
+  if (input.conversationPhotos >= CHAT_PHOTO_LIMITS.perConversation)
+    throw new ChatPhotoError("CONVERSATION_LIMIT");
+  if (input.storedBytes + input.bytes > CHAT_PHOTO_LIMITS.accountBytes)
+    throw new ChatPhotoError("STORAGE_FULL");
+}

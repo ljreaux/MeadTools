@@ -35,6 +35,10 @@ Users can’t attach photos yet. The reader for them exists, but no route calls 
 
 `readChatPhoto` in `apps/web/lib/ai/photo-reader.ts` makes one call that turns a photo into structured notes. The chat model will answer from those notes and never receive the photo. The notes format, and the rules for when a reading can be offered to the user, are in `packages/chat-domain/src/photo.ts`. The instructions are in `packages/recipe-agent/src/photo-reader.ts`. MCP doesn’t use any of this.
 
+Photos are stored in the brew photo bucket under `chat-photos/`, by `apps/web/lib/db/chat-photos.ts`. They have their own limits (`CHAT_PHOTO_LIMITS`), separate from brew photos: 20 per conversation, 30 reads a day and 100 MB per account. The daily limit counts paid reads, so it includes photos that were turned away.
+
+`GET /api/chat/photos/{photoId}` gives the owner a 60-second link while the conversation exists. Deleting a message, however it happens, clears `chat_photos.message_id`. The `cleanup-brew-images` cron then deletes the files of every photo without a message, and retries failures. New code that deletes conversations doesn’t need to handle photos.
+
 If the model returns unusable notes, the result still includes its token usage, because the call was paid for.
 
 ## Conversations
@@ -47,7 +51,7 @@ Limits are in `packages/chat-domain/src/index.ts`:
 - One turn at a time per conversation. A second tab is rejected before any credits are reserved.
 - The client sends only the new message and an ID. The server loads the history itself, so a client can’t rewrite it, and a retried message ID isn’t processed twice.
 
-Tables: `chat_conversations` (the thread), `chat_messages` (visible text only, never prompts, hidden reasoning or raw tool data), `chat_drafts` (recipe drafts), `chat_generations` (usage per answer) and `chat_message_contexts` (which recipe or brew was attached). Deleting a conversation deletes all of these, but not the billing records.
+Tables: `chat_conversations` (the thread), `chat_messages` (visible text only, never prompts, hidden reasoning or raw tool data), `chat_drafts` (recipe drafts), `chat_generations` (usage per answer) `chat_message_contexts` (which recipe or brew was attached) and `chat_photos` (private photos). Deleting a conversation deletes all of these, but not the billing records. Photo files follow within about 15 minutes.
 
 Two things the model can never do alone:
 

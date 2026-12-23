@@ -30,7 +30,7 @@ Defined in `vercel.json` and authorized with `CRON_SECRET`. Times are UTC.
 | [`daily-recipe-activity`](../../apps/web/app/api/cron/daily-recipe-activity/route.ts) | 02:00 daily | Emails recipe owners about yesterday’s comments and ratings, clears old activity and deletes expired hosted chats |
 | [`reconcile-chat-reservations`](../../apps/web/app/api/cron/reconcile-chat-reservations/route.ts) | Every 5 min | Settles credit reservations left by interrupted chat turns and purges expired anonymous BJCP chat sessions |
 | [`product-updates`](../../apps/web/app/api/cron/product-updates/route.ts) | Every 5 min | Sends the [product-update email](monthly-release-emails.md), production only |
-| [`cleanup-brew-images`](../../apps/web/app/api/cron/cleanup-brew-images/route.ts) | Every 15 min | Deletes stored images for removed brew photos |
+| [`cleanup-brew-images`](../../apps/web/app/api/cron/cleanup-brew-images/route.ts) | Every 15 min | Deletes stored files for removed brew, recipe and chat photos |
 
 If a job looks stuck:
 

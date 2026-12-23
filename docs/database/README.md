@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**80 tables · 687 columns · 93 foreign keys · 19 enums.**
+**81 tables · 698 columns · 95 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `7ebbc798385164199b7e6156a14f2e34271bd0c7b795641556f0c46f0a276ba7`
+Schema SHA-256: `2be047f8496a92ca8206e5234149c1e817286b988a77927b69f091ecf5ade2dd`
 
-Migration-set SHA-256: `8a0432a7157ff4bf6e5e48f34e6afa9c1f2e3b044fc8e76c7c2dbc65d2a4d1e0`
+Migration-set SHA-256: `9a8fd835d70c7e20d1ea96bcc8dfce71ce03f1b675134944e977cef7931d8f15`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -58,6 +58,7 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 - [chat_generations](#table-chat_generations) — Chat & model usage
 - [chat_message_contexts](#table-chat_message_contexts) — Chat & model usage
 - [chat_messages](#table-chat_messages) — Chat & model usage
+- [chat_photos](#table-chat_photos) — Chat & model usage
 - [chatbot_usage_events](#table-chatbot_usage_events) — Chat & model usage
 - [chatbot_usage_windows](#table-chatbot_usage_windows) — Chat & model usage
 - [comments](#table-comments) — Recipes, catalog & community
@@ -697,6 +698,40 @@ Foreign keys:
 
 - (`conversation_id`) → `chat_conversations` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 - (`draft_id`) → `chat_drafts` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+
+<a id="table-chat_photos"></a>
+
+### chat_photos
+
+Prisma model: `chat_photos`. Area: Chat & model usage.
+
+A private photo on a user's chat message. A row without a message is a\nphoto whose stored files still need deleting.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `message_id` | `Uuid?` | FK, UK |  |
+| `user_id` | `Int` | FK |  |
+| `status` | `VarChar(16)` |  |  |
+| `image_key` | `String` |  |  |
+| `thumbnail_key` | `String` |  |  |
+| `width` | `Int` |  |  |
+| `height` | `Int` |  |  |
+| `size_bytes` | `Int` |  |  |
+| `cleanup_after` | `Timestamptz(6)` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id])`
+- `@@index([status, cleanup_after])`
+
+Foreign keys:
+
+- (`message_id`) → `chat_messages` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+- (`user_id`) → `users` (`id`); delete **NoAction**, update **Cascade (Prisma default)**.
 
 <a id="table-chatbot_usage_events"></a>
 
