@@ -1,26 +1,19 @@
 import { brew_stage, Prisma } from "@prisma/client";
 
 import prisma from "@/lib/prisma";
-import { groupEntriesByStage, type BrewEntryForApp } from "@/lib/db/brews";
+import { groupEntriesByStage } from "@meadtools/brew-domain/entry-stages";
 import type { BrewRecipeSnapshot } from "@/lib/utils/buildBrewRecipeStageData";
 import {
   projectBrewView,
   projectBrewViewListItem
 } from "@meadtools/brew-domain/projection";
-import type { BrewViewDetail, BrewViewListItem } from "@/types/brewView";
+import type {
+  AdminBrewDetailResponse,
+  AdminBrewsPageResponse,
+  AdminSummaryResponse
+} from "@meadtools/api-contract/contracts";
 
-export type AdminSummary = {
-  users: number;
-  brews: number;
-  activeBrews: number;
-  recipes: number;
-  privateRecipes: number;
-  yeasts: number;
-  ingredients: number;
-  additives: number;
-};
-
-export async function getAdminSummary(): Promise<AdminSummary> {
+export async function getAdminSummary(): Promise<AdminSummaryResponse> {
   const [
     users,
     brews,
@@ -53,14 +46,6 @@ export async function getAdminSummary(): Promise<AdminSummary> {
   };
 }
 
-export type AdminBrewsPage = {
-  brews: BrewViewListItem[];
-  totalCount: number;
-  totalPages: number;
-  page: number;
-  limit: number;
-};
-
 export async function getAdminBrewsPage({
   page = 1,
   limit = 10,
@@ -73,7 +58,7 @@ export async function getAdminBrewsPage({
   query?: string;
   stage?: string;
   status?: "active" | "complete";
-}): Promise<AdminBrewsPage> {
+}): Promise<AdminBrewsPageResponse> {
   const normalizedPage = Math.max(1, Number(page) || 1);
   const take = Math.min(Math.max(Number(limit) || 10, 1), 50);
   const search = query.trim();
@@ -156,7 +141,7 @@ export async function getAdminBrewsPage({
 
 export async function getAdminBrew(
   brewId: string
-): Promise<BrewViewDetail | null> {
+): Promise<AdminBrewDetailResponse | null> {
   const brew = await prisma.brews.findUnique({
     where: { id: brewId },
     select: {
@@ -206,13 +191,12 @@ export async function getAdminBrew(
 
   if (!brew) return null;
 
-  const entries: BrewEntryForApp[] = brew.entries.map((entry) => ({
+  const entries = brew.entries.map((entry) => ({
     ...entry,
-    data: entry.data ?? null,
-    user_id: null
+    data: entry.data as Record<string, unknown> | null
   }));
 
-  return projectBrewView<BrewRecipeSnapshot, Prisma.JsonValue>({
+  return projectBrewView<BrewRecipeSnapshot, Record<string, unknown>>({
     ...brew,
     recipe_name: brew.recipes?.name ?? null,
     entry_count: brew._count.entries,

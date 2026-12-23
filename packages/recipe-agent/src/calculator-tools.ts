@@ -15,6 +15,7 @@ import {
   sorbateAddition,
   SORBATE_MAX_ABV,
   primingSugarBase,
+  L_PER_GAL,
   PRIMING_CO2_RANGE,
   PRIMING_TEMPERATURE_RANGE,
   primingBottleSizes,
@@ -374,7 +375,7 @@ const scalarCalculatorTools = [
         throw new Error(
           "Temperature must be 32–110 F or 0–44 C, matching the web calculator."
         );
-      const gallons = i.volumeUnit === "gal" ? i.volume : i.volume / 3.78541;
+      const gallons = i.volumeUnit === "gal" ? i.volume : i.volume / L_PER_GAL;
       const base = primingSugarBase(temp, i.co2Volumes, 1);
       if (base < 0)
         throw new Error(
@@ -395,7 +396,7 @@ const scalarCalculatorTools = [
         units,
         assumptions: [
           "100% sugar-content default represents table sugar. Other ingredients require their catalog sugar-content percentage.",
-          "Uses 3.78541 L/US gal and the web priming bottle-size constants."
+          `Uses ${L_PER_GAL} L/US gal and the web priming bottle-size constants.`
         ],
         warnings: [
           "Confirm fermentation is finished and bottles are rated for the target carbonation."
@@ -424,7 +425,7 @@ const scalarCalculatorTools = [
         .max(50)
     },
     (i) => {
-      const target = i.volumeUnit === "gal" ? i.volume * 3.78541 : i.volume;
+      const target = i.volumeUnit === "gal" ? i.volume * L_PER_GAL : i.volume;
       const rows = i.rows.map((row) => {
         const sizeLiters =
           row.size === "custom" &&

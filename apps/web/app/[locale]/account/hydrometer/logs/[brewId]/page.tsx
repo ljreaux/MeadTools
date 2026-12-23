@@ -39,7 +39,7 @@ import {
 } from "@/components/ispindel/HydrometerData";
 
 import { toast } from "@/hooks/use-toast";
-import { calcABV } from "@meadtools/core/gravity";
+import { buildWirelessHydrometerChartData } from "@meadtools/brew-domain/hydrometer";
 import { qk } from "@/lib/db/queryKeys";
 
 import {
@@ -48,22 +48,7 @@ import {
   useDeleteBrew,
   useUpdateBrewName
 } from "@/hooks/reactQuery/useBrews";
-import { useBrewLogs } from "@/hooks/reactQuery/useHydrometerLogs";
-
-const transformData = (logs: any[]) => {
-  const og = logs[0]?.calculated_gravity || logs[0]?.gravity;
-  return logs.map((log) => {
-    const sg = log.calculated_gravity || log.gravity;
-    const abv = Math.round(calcABV(og, sg) * 1000) / 1000;
-    return {
-      date: log.datetime,
-      temperature: log.temperature,
-      gravity: sg,
-      battery: log.battery,
-      abv: Math.max(abv, 0)
-    };
-  });
-};
+import { useBrewLogs, type Log } from "@/hooks/reactQuery/useHydrometerLogs";
 
 function Brew() {
   const params = useParams();
@@ -192,7 +177,7 @@ function Brew() {
     );
   }
 
-  const chartData = logs.length > 0 ? transformData(logs) : [];
+  const chartData = buildWirelessHydrometerChartData(logs);
   const tableLogs = logsLoading ? [] : [...logs].reverse();
 
   return (
@@ -296,7 +281,7 @@ function Brew() {
         </div>
 
         <Switch
-          checked={brew.requested_email_alerts}
+          checked={brew.requested_email_alerts ?? false}
           disabled={isUpdatingEmail}
           onCheckedChange={async (val: boolean) => {
             try {
@@ -365,7 +350,7 @@ function Brew() {
                     removeLog={(id) => {
                       queryClient.setQueryData(
                         qk.hydrometerBrewLogs(brewId),
-                        (old: any[] | undefined) =>
+                        (old: Log[] | undefined) =>
                           (old ?? []).filter((log) => log.id !== id)
                       );
                     }}

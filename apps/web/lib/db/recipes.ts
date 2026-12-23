@@ -106,7 +106,7 @@ async function getRecipesPageBase(opts: RecipesPageOpts) {
 
   if (totalCount === 0) {
     return {
-      recipes: [] as any[],
+      recipes: [],
       totalCount: 0,
       totalPages: 0,
       page,
@@ -139,6 +139,8 @@ async function getRecipesPageBase(opts: RecipesPageOpts) {
 
     return {
       ...rec,
+      // Stored as JSON, so the database can't tell us its type
+      dataV2: rec.dataV2 as RecipeDataV2 | null,
       primaryNotes,
       secondaryNotes,
       public_username: rec.users?.active

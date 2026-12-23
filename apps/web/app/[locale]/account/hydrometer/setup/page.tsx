@@ -45,7 +45,7 @@ function Setup() {
     : "";
 
   return (
-    <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+    <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
       <div className="w-full space-y-6">
         {/* Title (ONLY centered thing) */}
         <div className="text-center">

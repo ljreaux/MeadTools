@@ -857,10 +857,8 @@ function applyEdit(
         });
       }
       // Catalog pick: overwrite unit and amount from the catalog dosage.
-      // Catalog rows may carry the dosage as a number despite the type.
-      const rawDosage: unknown = found.dosage;
       const dosage =
-        typeof rawDosage === "number" ? rawDosage : parseNumber(String(rawDosage));
+        typeof found.dosage === "number" ? found.dosage : parseNumber(found.dosage);
       const amount = dosageToAmount({
         dosage,
         totalVolumeL: selectRecipeBuilderView(state).derived.totalVolumeL

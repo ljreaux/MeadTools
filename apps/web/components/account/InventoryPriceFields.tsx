@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  capacityUnitSchema,
+  compatibleQuantityUnits,
   purchasePriceSchema,
-  quantityUnitSchema,
   type PurchasePrice,
   type QuantityUnit,
 } from "@meadtools/inventory-domain";
@@ -13,14 +12,6 @@ import SearchableInput from "@/components/ui/SearchableInput";
 import { AmountUnitField } from "@/components/ui/amount-unit-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-/** Units that convert to the stock unit; prices never infer density or packet size. */
-export function compatibleUnits(unit: QuantityUnit): QuantityUnit[] {
-  if (unit === "units") return ["units"];
-  const volume = capacityUnitSchema.safeParse(unit).success;
-  return quantityUnitSchema.options.filter((value) =>
-    value !== "units" && capacityUnitSchema.safeParse(value).success === volume);
-}
 
 export function supportedCurrencyCodes(): string[] {
   const intl = Intl as typeof Intl & { supportedValuesOf?: (key: "currency") => string[] };
@@ -97,7 +88,7 @@ export function InventoryPriceFields({ id, draft, onChange, stockUnit, accountCu
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  const units = compatibleUnits(stockUnit);
+  const units = compatibleQuantityUnits(stockUnit);
   return (
     <fieldset className="space-y-3 rounded-md border p-3">
       <legend className="px-1 text-sm font-medium">{t(required ? "inventoryCosts.priceRequired" : "inventoryCosts.priceOptional")}</legend>

@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import prisma from "../prisma";
 import { escapeHtml, sendEmail, stripMarkdown } from "./emailHelpers";
 
@@ -76,7 +77,7 @@ export async function logRecipeActivity({
     }
   });
 
-  const existingChanges = (existing?.changes as any) || { events: [] };
+  const existingChanges = (existing?.changes as { events?: Prisma.JsonValue[] } | null | undefined) ?? { events: [] };
 
   const updatedChanges = {
     ...existingChanges,

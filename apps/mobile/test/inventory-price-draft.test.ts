@@ -4,7 +4,8 @@ import test from "node:test";
 import type { PurchasePrice } from "@meadtools/inventory-domain";
 import type { InventoryStockHistoryResponse } from "@meadtools/api-contract";
 
-import { parseStockPrice, priceUnits } from "../src/inventory/price-draft";
+import { compatibleQuantityUnits } from "@meadtools/inventory-domain";
+import { parseStockPrice } from "../src/inventory/price-draft";
 import { buildStockCommand, type StockDraft } from "../src/inventory/stock-draft";
 
 const operation = "94d08cb3-c82b-4d65-b290-512dbf72502d";
@@ -29,8 +30,8 @@ test("blank price is unknown, explicit zero is priced, and a receipt defaults to
   assert.equal(parseStockPrice(entered, null, "kg", kg), "invalid");
   assert.equal(parseStockPrice({ ...entered, amount: "1.23456" }, "USD", "kg", kg), "invalid");
   assert.equal(parseStockPrice(entered, "USD", "kg", null), "invalid");
-  assert.equal(priceUnits("kg").some((unit) => unit === "L"), false);
-  assert.deepEqual(priceUnits("units"), ["units"]);
+  assert.equal(compatibleQuantityUnits("kg").some((unit) => unit === "L"), false);
+  assert.deepEqual(compatibleQuantityUnits("units"), ["units"]);
 });
 
 test("receipt includes the price with the reviewed balance and valuation leaves quantity out", () => {

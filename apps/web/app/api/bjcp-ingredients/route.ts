@@ -44,7 +44,7 @@ export async function GET() {
  * Create BJCP ingredient
  * @description Admin-only. Creates a BJCP ingredient catalog entry.
  * @body CreateBjcpIngredientRequestBody
- * @response 201:BjcpIngredientResponse
+ * @response 201:CreateBjcpIngredientResponse
  * @responseSet none
  * @add 401:AdminAuthErrorResponse
  * @add 403:AdminAuthErrorResponse

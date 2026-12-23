@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import { Dispatch, SetStateAction } from "react";
+import type { AdditiveResponse, IngredientResponse } from "@meadtools/api-contract/contracts";
 
 export const genRandomId = () => nanoid(8);
 
@@ -12,14 +13,7 @@ export type IngredientDetails = {
   category: string;
 };
 
-export type Ingredient = {
-  id: string;
-  name: string;
-  sugar_content: string;
-  water_content: string;
-  category: string;
-  translationKey?: string;
-};
+export type Ingredient = IngredientResponse;
 
 export type UnitType = {
   weight: "lbs" | "kg";
@@ -33,12 +27,7 @@ export type AdditiveType = {
   id: string;
 };
 
-export type Additive = {
-  id: string;
-  name: string;
-  dosage: string;
-  unit: string;
-};
+export type Additive = AdditiveResponse;
 
 export interface RecipeData {
   ingredients: IngredientDetails[];

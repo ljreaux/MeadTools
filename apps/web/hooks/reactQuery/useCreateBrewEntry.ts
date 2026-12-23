@@ -15,6 +15,9 @@ import type {
   BrewBottlingSelection,
   BrewInventorySelection,
   BrewInventoryOutcome,
+  CreateBrewEntryResponse,
+  DeleteBrewEntrySuccessResponse,
+  UpdateBrewEntryResponse,
 } from "@meadtools/api-contract/contracts";
 import type {
   AccountBrew,
@@ -90,10 +93,7 @@ export function useCreateBrewEntry() {
       );
       const write = async (selection?: BrewInventorySelection, bottling?: BrewBottlingSelection) => {
         attempt.selection = selection;
-        const res = await fetchWithAuth<{
-          brew: AccountBrew;
-          inventory?: BrewInventoryOutcome;
-        }>(`/api/brews/${brewId}/entries`, {
+        const res = await fetchWithAuth<CreateBrewEntryResponse>(`/api/brews/${brewId}/entries`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -154,7 +154,7 @@ export function usePatchBrewEntry() {
       const attempt = inventory.prepare({ brewId, entryId, input }, entryId);
       const write = async (selection?: BrewInventorySelection, bottling?: BrewBottlingSelection) => {
         attempt.selection = selection;
-        const res = await fetchWithAuth<{ inventory?: BrewInventoryOutcome }>(
+        const res = await fetchWithAuth<UpdateBrewEntryResponse>(
           `/api/brews/${brewId}/entries/${entryId}`,
           {
             method: "PATCH",
@@ -215,7 +215,7 @@ export function useDeleteBrewEntry() {
       );
       const write = async (selection?: BrewInventorySelection, bottling?: BrewBottlingSelection) => {
         attempt.selection = selection;
-        const res = await fetchWithAuth<{ inventory?: BrewInventoryOutcome }>(
+        const res = await fetchWithAuth<DeleteBrewEntrySuccessResponse>(
           `/api/brews/${brewId}/entries/${entryId}`,
           {
             method: "DELETE",
@@ -282,7 +282,7 @@ export function useCreateBrewEntryBatch() {
             client_entry_id: entry.client_entry_id ?? crypto.randomUUID(),
           })),
         };
-      return fetchWithAuth<{ brew: AccountBrew }>(
+      return fetchWithAuth<CreateBrewEntryResponse>(
         `/api/brews/${brewId}/entries/batch`,
         {
           method: "POST",

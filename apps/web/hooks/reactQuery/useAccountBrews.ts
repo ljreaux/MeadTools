@@ -1,11 +1,25 @@
 "use client";
-import type { BrewContainerChange, BrewInventorySelection } from "@meadtools/api-contract/contracts";
+import type {
+  AdoptLogsForBrewResponse,
+  BrewContainerChange,
+  BrewEntriesByStageResponse,
+  BrewEntryResponse,
+  BrewInventorySelection,
+  BrewLinkedDeviceResponse,
+  BrewListItemResponse,
+  BrewResponse,
+  BrewsResponse,
+  CreateBrewResponse,
+  UpdateBrewResponse,
+  UpdateHydrometerBrewResponse,
+} from "@meadtools/api-contract/contracts";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
-import type { BrewEntryType, BrewStage } from "@/lib/brewEnums";
+import type { BrewStage } from "@/lib/brewEnums";
 import { BREW_ENTRY_TYPE } from "@/lib/brewEnums";
 import type { GravityUnit, TempUnits } from "@/lib/brewEnums";
+import type { TemperatureUnit } from "@meadtools/brew-domain/projection";
 import { qk } from "@/lib/db/queryKeys";
 import type {
   BrewAdditionData,
@@ -13,82 +27,16 @@ import type {
   BrewVolumeData,
   GravityPayloadOptions,
 } from "@/lib/utils/entryPayload";
-import type { BrewRecipeSnapshot } from "@/lib/utils/buildBrewRecipeStageData";
 
-export type AccountBrewListItem = {
-  id: string;
-  name: string | null;
-  start_date: string; // ISO string from API
-  end_date: string | null;
+export type AccountBrewListItem = BrewListItemResponse;
 
-  stage: BrewStage;
-  batch_number: number | null;
-  current_volume_liters: number | null;
-  requested_email_alerts: boolean;
-  gravity_unit_preference: GravityUnit;
-  public: boolean;
+export type AccountBrewEntry = BrewEntryResponse;
 
-  recipe_id: number | null;
-  recipe_name: string | null;
-  recipe_private: boolean | null;
+export type AccountEntriesByStage = BrewEntriesByStageResponse[];
 
-  entry_count: number;
-  latest_gravity: number | null;
-  cover_image_id: string | null;
-};
+export type AccountBrewLinkedDevice = BrewLinkedDeviceResponse;
 
-export type AccountBrewEntry = {
-  id: string;
-  datetime: string; // ISO
-  type: BrewEntryType;
-  title: string | null;
-  note: string | null;
-
-  gravity: number | null;
-  temperature: number | null;
-  temp_units: string | null;
-
-  data: any | null;
-  user_id: number | null;
-};
-
-export type AccountEntriesByStage = Array<{
-  stage: BrewStage;
-  entries: AccountBrewEntry[];
-}>;
-
-export type AccountBrewLinkedDevice = {
-  id: string;
-  device_name: string | null;
-};
-
-export type AccountBrew = {
-  id: string;
-  name: string | null;
-  start_date: string;
-  end_date: string | null;
-
-  stage: BrewStage;
-  batch_number: number | null;
-  current_volume_liters: number | null;
-  requested_email_alerts: boolean;
-  gravity_unit_preference: GravityUnit;
-  public: boolean;
-
-  latest_gravity: number | null;
-  cover_image_id: string | null;
-
-  recipe_id: number | null;
-  recipe_name: string | null;
-  recipe_private: boolean | null;
-
-  recipe_snapshot: BrewRecipeSnapshot | null;
-  entry_count: number;
-
-  linked_devices: AccountBrewLinkedDevice[];
-  entries: AccountBrewEntry[];
-  entries_by_stage: AccountEntriesByStage;
-};
+export type AccountBrew = BrewResponse;
 
 type BrewEntryInputCommon = {
   inventory?: BrewInventorySelection;
@@ -107,7 +55,7 @@ export type CreateBrewEntryInput =
         | typeof BREW_ENTRY_TYPE.NOTE
         | typeof BREW_ENTRY_TYPE.TASTING
         | typeof BREW_ENTRY_TYPE.ISSUE;
-      data?: any | null;
+      data?: Record<string, unknown> | null;
     } & BrewEntryInputCommon)
   | ({
       type: typeof BREW_ENTRY_TYPE.GRAVITY;
@@ -122,12 +70,12 @@ export type CreateBrewEntryInput =
       type: typeof BREW_ENTRY_TYPE.TEMPERATURE;
       temperature: number; // required
       temp_units: TempUnits; // required
-      data?: any | null;
+      data?: Record<string, unknown> | null;
     } & BrewEntryInputCommon)
   | ({
       type: typeof BREW_ENTRY_TYPE.PH;
       // store the pH value in data for now, or add a column later
-      data: { ph: number } & Record<string, any>;
+      data: { ph: number } & Record<string, unknown>;
     } & BrewEntryInputCommon)
   | ({
       type: typeof BREW_ENTRY_TYPE.PACKAGING;
@@ -149,10 +97,20 @@ export type PatchBrewEntryInput = {
   note?: string | null;
   gravity?: number | null;
   temperature?: number | null;
-  temp_units?: TempUnits | null;
-  data?: any | null;
+  temp_units?: TemperatureUnit | null;
+  data?: Record<string, unknown> | null;
 };
 const accountBrewsQk = qk.accountBrews;
+
+/** Create and update replies can hold a null alert preference; reads send false. */
+function withAlertPreference<
+  T extends { requested_email_alerts: boolean | null },
+>(brew: T) {
+  return {
+    ...brew,
+    requested_email_alerts: brew.requested_email_alerts ?? false,
+  };
+}
 
 export function useAccountBrews() {
   const fetchWithAuth = useFetchWithAuth();
@@ -161,7 +119,7 @@ export function useAccountBrews() {
     queryKey: accountBrewsQk.list(),
     queryFn: async () => {
       // GET /api/brews -> { brews: BrewListItem[] }
-      const res = await fetchWithAuth<{ brews: AccountBrewListItem[] }>(
+      const res = await fetchWithAuth<BrewsResponse>(
         "/api/brews",
       );
       return res.brews;
@@ -203,7 +161,7 @@ export function useCreateAccountBrew() {
 
   return useMutation({
     mutationFn: async (input: CreateAccountBrewInput) => {
-      const res = await fetchWithAuth<{ brew: AccountBrewListItem }>(
+      const res = await fetchWithAuth<CreateBrewResponse>(
         "/api/brews",
         {
           method: "POST",
@@ -211,7 +169,7 @@ export function useCreateAccountBrew() {
           body: JSON.stringify(input),
         },
       );
-      return res.brew;
+      return withAlertPreference(res.brew);
     },
     onSuccess: (brew) => {
       // insert into list cache (simple + predictable)
@@ -257,7 +215,7 @@ export function usePatchAccountBrewMetadata() {
       input: PatchAccountBrewMetadataInput;
     }) => {
       // your route returns updated metadata object (not full brew)
-      return await fetchWithAuth<AccountBrewListItem>(`/api/brews/${brewId}`, {
+      return await fetchWithAuth<UpdateBrewResponse>(`/api/brews/${brewId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
@@ -267,20 +225,25 @@ export function usePatchAccountBrewMetadata() {
     onSuccess: (updated, vars) => {
       void queryClient.invalidateQueries({queryKey:["account","equipment"]});
       void queryClient.invalidateQueries({queryKey:["account","brew-inventory"]});
-      // update list cache
-      queryClient.setQueryData<AccountBrewListItem[] | undefined>(
-        accountBrewsQk.list(),
-        (old) =>
-          old
-            ? old.map((b) => (b.id === updated.id ? { ...b, ...updated } : b))
-            : old,
-      );
+      if (updated) {
+        const metadata = withAlertPreference(updated);
+        // update list cache
+        queryClient.setQueryData<AccountBrewListItem[] | undefined>(
+          accountBrewsQk.list(),
+          (old) =>
+            old
+              ? old.map((b) =>
+                  b.id === metadata.id ? { ...b, ...metadata } : b,
+                )
+              : old,
+        );
 
-      // also update detail cache if it exists (only metadata fields)
-      queryClient.setQueryData<AccountBrew | undefined>(
-        accountBrewsQk.detail(updated.id),
-        (old) => (old ? ({ ...old, ...updated } as AccountBrew) : old),
-      );
+        // also update detail cache if it exists (only metadata fields)
+        queryClient.setQueryData<AccountBrew | undefined>(
+          accountBrewsQk.detail(metadata.id),
+          (old) => (old ? { ...old, ...metadata } : old),
+        );
+      }
       queryClient.invalidateQueries({
         queryKey: accountBrewsQk.list(),
       });
@@ -342,12 +305,7 @@ export function useLinkHydrometerDeviceToAccountBrew() {
         adoptBody.from_brew_id = fromBrewId;
       }
 
-      return await fetchWithAuth<{
-        message: string;
-        adopted_count: number;
-        brew_id: string;
-        device_id: string;
-      }>(`/api/brews/${brewId}/adopt-logs`, {
+      return await fetchWithAuth<AdoptLogsForBrewResponse>(`/api/brews/${brewId}/adopt-logs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(adoptBody),
@@ -382,7 +340,7 @@ export function useUnlinkHydrometerDeviceFromAccountBrew() {
       brewId: string;
       deviceId: string;
     }) => {
-      const [brew, device] = await fetchWithAuth<[any, any]>("/api/brews", {
+      return await fetchWithAuth<UpdateHydrometerBrewResponse>("/api/brews", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -390,8 +348,6 @@ export function useUnlinkHydrometerDeviceFromAccountBrew() {
           brew_id: brewId,
         }),
       });
-
-      return { brew, device };
     },
     onSuccess: (_, { brewId, deviceId }) => {
       queryClient.invalidateQueries({ queryKey: qk.hydrometerInfo });

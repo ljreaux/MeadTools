@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { RegisterSuccessResponse } from "@meadtools/api-contract/contracts";
 import { useToast } from "@/hooks/use-toast";
 import { setStoredAccessToken } from "@/lib/auth/client-token";
 import { qk } from "@/lib/db/queryKeys";
@@ -23,7 +24,9 @@ export function useRegister() {
         body: JSON.stringify(payload)
       });
 
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as Partial<
+        RegisterSuccessResponse & { error: string }
+      >;
 
       if (!res.ok) {
         throw new Error(data.error || "Registration failed.");

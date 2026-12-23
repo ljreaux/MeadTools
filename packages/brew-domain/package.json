@@ -11,6 +11,10 @@
     "./recipe-snapshot-diff": "./src/recipe-snapshot-diff.ts",
     "./action-proposal": "./src/action-proposal.ts",
     "./entry-payload": "./src/entry-payload.ts",
+    "./entry-data": "./src/entry-data.ts",
+    "./entry-stages": "./src/entry-stages.ts",
+    "./abv-estimate": "./src/abv-estimate.ts",
+    "./gravity-reading": "./src/gravity-reading.ts",
     "./projection": "./src/projection.ts",
     "./timeline": "./src/timeline.ts",
     "./recipe-stage": "./src/recipe-stage.ts",
@@ -37,6 +41,7 @@
   "dependencies": {
     "@meadtools/api-contract": "*",
     "@meadtools/core": "*",
+    "@meadtools/schemas": "*",
     "fuse.js": "^7.5.0",
     "lodash": "^4.17.21",
     "uqr": "^0.1.3"

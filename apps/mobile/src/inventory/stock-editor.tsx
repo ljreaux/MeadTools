@@ -5,12 +5,12 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { InventoryStockHistoryResponse } from "@meadtools/api-contract";
-import { quantityUnitSchema, stockInputSchema } from "@meadtools/inventory-domain";
+import { compatibleQuantityUnits, quantityUnitSchema, stockInputSchema } from "@meadtools/inventory-domain";
 
 import { CalculatorField, Chips } from "@/components/calculator-ui";
 import { parseDecimalInput } from "@/outbox/gravity-entry-form";
 
-import { parseStockPrice, priceUnits, type PriceDraft } from "./price-draft";
+import { parseStockPrice, type PriceDraft } from "./price-draft";
 import { StockPriceFields } from "./price-fields";
 
 import { StorageSourceField } from "./storage-source-field";
@@ -90,7 +90,7 @@ export function StockEditor({
   }
 
   function resetIncompatiblePriceUnit(unit: StockDraft["unit"]) {
-    const compatible: readonly StockDraft["unit"][] = priceUnits(unit);
+    const compatible: readonly StockDraft["unit"][] = compatibleQuantityUnits(unit);
     if (!compatible.includes(priceDraft.perUnit)) {
       setPriceDraft({ ...priceDraft, perUnit: unit, perAmount: "" });
     }

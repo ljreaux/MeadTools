@@ -6,11 +6,7 @@ import type { AccountInfo } from "@/lib/api/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
-
-type DeleteRecipeResponse = {
-  message?: string;
-  [key: string]: unknown;
-};
+import type { DeleteRecipeSuccessResponse } from "@meadtools/api-contract/contracts";
 
 export function useDeleteRecipe() {
   const queryClient = useQueryClient();
@@ -23,7 +19,7 @@ export function useDeleteRecipe() {
       // `fetchWithAuth` will:
       // - attach Authorization header
       // - throw on non-2xx with a typed error
-      const data = await fetchWithAuth<DeleteRecipeResponse>(
+      const data = await fetchWithAuth<DeleteRecipeSuccessResponse>(
         `/api/recipes/${recipeId}`,
         { method: "DELETE" }
       );

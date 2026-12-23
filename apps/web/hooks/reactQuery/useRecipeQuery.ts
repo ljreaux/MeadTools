@@ -1,47 +1,20 @@
 // hooks/useRecipeQuery.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type {
+  CreateRecipeResponse,
+  GetRecipeResponse,
+  RateRecipeResponse,
+  RecipeDetailResponse,
+  UpdateRecipeResponse,
+} from "@meadtools/api-contract/contracts";
 import { qk } from "@/lib/db/queryKeys";
 import { parseRecipeData } from "@/lib/utils/parseRecipeData";
 import { useAuthToken } from "@/hooks/auth/useAuthToken";
 import { RecipeData } from "@/types/recipeData";
 
 // --- Raw API shape from /api/recipes/:id ---
-export type RecipeApiResponse = {
-  id: number;
-  name: string;
-  user_id: number | null;
-
-  // JSON-encoded blobs in DB:
-  recipeData: string;
-  nutrientData: string;
-  yanContribution: string;
-  yanFromSource: string;
-  nuteInfo: string;
-
-  private: boolean;
-
-  // from concatNotes(...)
-  primaryNotes: [string, string][];
-  secondaryNotes: [string, string][];
-
-  // new pattern
-  dataV2?: RecipeData;
-
-  // owner info
-  public_username: string | null;
-
-  // social
-  comments: any[];
-  ratings: Array<{ rating: number; user_id: number }>;
-
-  averageRating: number | null;
-  commentCount: number;
-  activityEmailsEnabled: boolean;
-  cover_image_id?: string | null;
-};
-
-type RecipeResponse = { recipe: RecipeApiResponse };
+export type RecipeApiResponse = RecipeDetailResponse;
 
 // --- Shared payload shape for create/update ---
 type BaseRecipePayload = {
@@ -70,125 +43,6 @@ export type CreateRecipePayload = BaseRecipePayload;
 export type RecipeWithParsedFields = RecipeApiResponse &
   ReturnType<typeof parseRecipeData>;
 
-export function getLastActivityEmailAt(
-  isPrivate: boolean,
-  notify?: boolean,
-): string | null {
-  if (isPrivate || !notify) return null;
-
-  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  return yesterday.toISOString();
-}
-
-type BuildRecipePayloadArgs = {
-  name: string;
-  privateRecipe: boolean;
-  emailNotifications: boolean; // 👈 instead of notify?
-
-  // recipe data
-  ingredients: any;
-  OG: any;
-  volume: any;
-  ABV: any;
-  FG: any;
-  offset: any;
-  units: any;
-  additives: any;
-  sorbate: any;
-  sulfite: any;
-  campden: any;
-  stabilizers?: any;
-  stabilizerType?: any;
-
-  // notes
-  notes: {
-    primary: Array<{ content: string[] }>;
-    secondary: Array<{ content: string[] }>;
-  };
-
-  // nutrient data
-  fullData: any;
-  yanContributions: any;
-  otherNutrientNameValue?: string;
-  providedYan: any;
-  maxGpl: any;
-};
-
-export function buildRecipePayload(
-  args: BuildRecipePayloadArgs,
-): BaseRecipePayload {
-  const {
-    name,
-    privateRecipe,
-    emailNotifications, // 👈
-    ingredients,
-    OG,
-    volume,
-    ABV,
-    FG,
-    offset,
-    units,
-    additives,
-    sorbate,
-    sulfite,
-    campden,
-    stabilizers,
-    stabilizerType,
-    notes,
-    fullData,
-    yanContributions,
-    otherNutrientNameValue,
-    providedYan,
-    maxGpl,
-  } = args;
-
-  const recipeData = JSON.stringify({
-    ingredients,
-    OG,
-    volume,
-    ABV,
-    FG,
-    offset,
-    units,
-    additives,
-    sorbate,
-    sulfite,
-    campden,
-    stabilizers,
-    stabilizerType,
-  });
-
-  const otherNutrientName =
-    otherNutrientNameValue && otherNutrientNameValue.length > 0
-      ? otherNutrientNameValue
-      : undefined;
-
-  const nutrientData = JSON.stringify({
-    ...fullData,
-    otherNutrientName,
-  });
-
-  const yanContribution = JSON.stringify(yanContributions);
-
-  const primaryNotes = notes.primary.map((note) => note.content).flat();
-  const secondaryNotes = notes.secondary.map((note) => note.content).flat();
-  const advanced = false;
-
-  return {
-    name,
-    recipeData,
-    yanFromSource: JSON.stringify(providedYan),
-    yanContribution,
-    nutrientData,
-    advanced,
-    nuteInfo: JSON.stringify(maxGpl),
-    primaryNotes,
-    secondaryNotes,
-    private: privateRecipe,
-    activityEmailsEnabled: emailNotifications, // 👈 opt-in flag
-  };
-}
-
 // Public endpoint (no auth header)
 async function fetchPublicRecipe(id: string): Promise<RecipeApiResponse> {
   const res = await fetch(`/api/recipes/${id}`);
@@ -199,7 +53,7 @@ async function fetchPublicRecipe(id: string): Promise<RecipeApiResponse> {
     throw err;
   }
 
-  const json = (await res.json()) as RecipeResponse;
+  const json = (await res.json()) as GetRecipeResponse;
   return json.recipe;
 }
 
@@ -228,7 +82,7 @@ export function useRecipeQuery(
         base = await fetchPublicRecipe(id);
       } else {
         // Logged-in user → authed endpoint with Authorization header
-        const json = await fetchWithAuth<RecipeResponse>(`/api/recipes/${id}`);
+        const json = await fetchWithAuth<GetRecipeResponse>(`/api/recipes/${id}`);
         base = json.recipe;
       }
 
@@ -267,7 +121,7 @@ export function useUpdateRecipeMutation() {
       id: string;
       body: UpdateRecipePayload;
     }) => {
-      return await fetchWithAuth<RecipeResponse>(`/api/recipes/${id}`, {
+      return await fetchWithAuth<UpdateRecipeResponse>(`/api/recipes/${id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -290,7 +144,7 @@ export function useCreateRecipeMutation() {
   return useMutation({
     mutationKey: [...qk.recipesList, "create"],
     mutationFn: async (body: CreateRecipePayload) => {
-      return await fetchWithAuth<RecipeResponse>("/api/recipes", {
+      return await fetchWithAuth<CreateRecipeResponse>("/api/recipes", {
         method: "POST",
         body: JSON.stringify(body),
         headers: {
@@ -318,9 +172,7 @@ export function useRateRecipeMutation() {
       recipeId: number;
       rating: number;
     }) => {
-      // Response shape kept loose so it still works
-      // with your existing setRatingStats(res.rating)
-      return await fetchWithAuth<{ rating: any }>(
+      return await fetchWithAuth<RateRecipeResponse>(
         `/api/recipes/${recipeId}/ratings`,
         {
           method: "POST",

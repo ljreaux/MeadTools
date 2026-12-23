@@ -170,6 +170,7 @@ export const accountRecipeResponseSchema =
     private: z.boolean(),
     lastActivityEmailAt: z.string().nullable(),
     activityEmailsEnabled: z.boolean(),
+    cover_image_id: z.string().uuid().nullable().optional(),
     users: accountRecipeOwnerResponseSchema.nullable(),
     public_username: z.string().nullable()
   });

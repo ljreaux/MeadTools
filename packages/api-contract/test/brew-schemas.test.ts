@@ -7,6 +7,7 @@ import {
   brewStageConflictErrorResponseSchema,
   brewDetailNotFoundErrorResponseSchema,
   brewRecipeSnapshotResponseSchema,
+  brewResponseSchema,
   createBrewEntryRequestBodySchema,
   brewInventoryErrorResponseSchema,
   brewInventorySelectionSchema,
@@ -149,4 +150,39 @@ test("queued stage changes accept an expected stage and document a typed conflic
   assert.equal(brewStageConflictErrorResponseSchema.safeParse(conflict).success, true);
   assert.equal(brewEntryConflictErrorResponseSchema.safeParse(conflict).success, true);
   assert.equal(brewEntryConflictErrorResponseSchema.safeParse({ error: "Entry ID is already in use" }).success, true);
+});
+
+test("brew details list linked hydrometers and still accept older servers", () => {
+  const brew = {
+    id: "brew",
+    name: null,
+    start_date: "2026-07-02T00:00:00.000Z",
+    end_date: null,
+    stage: "PRIMARY",
+    batch_number: null,
+    current_volume_liters: null,
+    requested_email_alerts: false,
+    gravity_unit_preference: "SG",
+    public: false,
+    recipe_id: null,
+    recipe_name: null,
+    recipe_private: null,
+    entry_count: 0,
+    latest_gravity: null,
+    cover_image_id: null,
+    recipe_snapshot: null,
+    entries: [],
+    entries_by_stage: []
+  };
+  const linked_devices = [{ id: "device", device_name: null }];
+
+  assert.equal(brewResponseSchema.safeParse(brew).success, true);
+  assert.deepEqual(
+    brewResponseSchema.parse({ ...brew, linked_devices }).linked_devices,
+    linked_devices
+  );
+  assert.equal(
+    brewResponseSchema.safeParse({ ...brew, linked_devices: [{ id: 1 }] }).success,
+    false
+  );
 });

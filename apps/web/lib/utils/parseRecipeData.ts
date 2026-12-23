@@ -5,8 +5,11 @@ export const parseRecipeData = (recipe: RecipeApiResponse) => {
   const nutrientData = JSON.parse(recipe.nutrientData);
   const yanContribution = JSON.parse(recipe.yanContribution);
 
-  const yanFromSource = JSON.parse(recipe.yanFromSource);
-  const nuteInfo = JSON.parse(recipe.nuteInfo);
+  // Both columns can be null; JSON.parse(null) is null.
+  const yanFromSource =
+    recipe.yanFromSource === null ? null : JSON.parse(recipe.yanFromSource);
+  const nuteInfo =
+    recipe.nuteInfo === null ? null : JSON.parse(recipe.nuteInfo);
   const privateRecipe = JSON.parse(JSON.stringify(recipe.private));
   const emailNotifications = !!JSON.parse(
     JSON.stringify(recipe.activityEmailsEnabled)

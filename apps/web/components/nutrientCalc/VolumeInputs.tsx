@@ -21,6 +21,7 @@ import {
   InputGroupAddon,
   InputGroupInput
 } from "../ui/input-group";
+import type { NutrientVolumeUnit } from "@meadtools/core/nutrients";
 import { Separator } from "../ui/separator";
 import { useNutrients } from "../providers/NutrientProvider";
 
@@ -91,7 +92,7 @@ export default function VolumeInputs(props: {
               disabled={disableUnits}
               onValueChange={(val) => {
                 if (disableUnits) return;
-                actions.setVolumeUnits(val as any);
+                actions.setVolumeUnits(val as NutrientVolumeUnit);
               }}
             >
               <SelectTrigger className="p-2 border-none mr-2 w-20">

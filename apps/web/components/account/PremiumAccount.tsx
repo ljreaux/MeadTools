@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuthToken } from "@/hooks/auth/useAuthToken";
 import { usePremiumAccess } from "@/hooks/reactQuery/usePremiumAccess";
+import type { PremiumCheckoutResponse, PremiumPortalResponse } from "@meadtools/api-contract/contracts";
 import { useToast } from "@/hooks/use-toast";
 import Header from "./header";
 import { Button } from "@/components/ui/button";
@@ -93,7 +94,9 @@ export function PremiumAccount() {
       if (!response.ok) {
         throw new Error("Stripe billing request failed");
       }
-      const result = (await response.json()) as { url: string };
+      const result = (await response.json()) as
+        | PremiumCheckoutResponse
+        | PremiumPortalResponse;
       const destination = new URL(result.url);
       if (
         destination.protocol !== "https:" ||

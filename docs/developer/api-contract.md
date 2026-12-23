@@ -58,6 +58,20 @@ The JSDoc block is what the OpenAPI generator reads. `@body`, `@response` and `@
 
 Import schemas from the area subpath, such as `@meadtools/api-contract/brews` or `@meadtools/api-contract/inventory`. The root `@meadtools/api-contract/contracts` export holds the TypeScript types.
 
+## Use the reply types in an app
+
+Type server replies with the generated types. The website uses them as types only and doesn’t check replies while it runs:
+
+```ts
+import type { BrewsResponse } from "@meadtools/api-contract/contracts";
+
+const { brews } = await fetchWithAuth<BrewsResponse>("/api/brews");
+```
+
+Don’t write a reply’s shape by hand in a hook or component. When a server reply changes, the shared type is what makes the type checker point at the code that needs updating.
+
+If the type doesn’t match what the server sends, correct the schema. Mobile checks replies against these schemas, and installed apps can meet an older server, so add new reply fields as optional and don’t make existing ones stricter.
+
 ## Keep a route out of the public reference
 
 Admin, cron, webhooks, chat, sign-in plumbing and account screens like credits and Premium are app-internal. List whole paths in `ignoreRoutes` in `apps/web/next.openapi.json`. To hide one method on a path that also has public methods, add `@ignore` to that handler’s JSDoc. Internal routes still use contract schemas for validation.

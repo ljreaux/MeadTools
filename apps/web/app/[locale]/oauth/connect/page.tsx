@@ -4,12 +4,11 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
+import type { OauthConsentResponse, OauthDecisionResponse } from "@meadtools/api-contract/contracts";
 import { useAuthToken } from "@/hooks/auth/useAuthToken";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-
-type Consent = { accountRead: boolean; clientName: string; redirectHost: string; redirectUri: string; signedRequest: string };
 
 function ConnectContent() {
   const { t } = useTranslation();
@@ -18,7 +17,7 @@ function ConnectContent() {
   const query = searchParams.toString();
   const token = useAuthToken();
   const { status } = useSession();
-  const [consent, setConsent] = useState<Consent | null>(null);
+  const [consent, setConsent] = useState<OauthConsentResponse | null>(null);
   const [accountRead, setAccountRead] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -42,7 +41,7 @@ function ConnectContent() {
           return;
         }
         if (!response.ok) throw new Error("Authorization request failed");
-        const result = await response.json() as Consent;
+        const result = await response.json() as OauthConsentResponse;
         if (!result.clientName || !result.redirectHost || !result.redirectUri || !result.signedRequest) {
           throw new Error("Invalid authorization request");
         }
@@ -75,7 +74,7 @@ function ConnectContent() {
         cache: "no-store",
       });
       if (!response.ok) throw new Error("Authorization failed");
-      const result = await response.json() as { redirectUrl?: string };
+      const result = await response.json() as OauthDecisionResponse;
       if (!result.redirectUrl) throw new Error("Missing callback");
       window.location.assign(result.redirectUrl);
     } catch {

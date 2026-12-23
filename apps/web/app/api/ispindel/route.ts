@@ -1,5 +1,5 @@
+import { gravityFromAngle } from "@meadtools/brew-domain/hydrometer";
 import {
-  calcGravity,
   createLog,
   registerDevice,
   sendEmailUpdate,
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
 
     let calculated_gravity = null;
     if (!!coefficients.length)
-      calculated_gravity = calcGravity(coefficients, body.angle);
+      calculated_gravity = gravityFromAngle(coefficients, body.angle);
     const gravity = calculated_gravity ?? body.gravity;
 
     if (!!brew_id) await updateBrewGravity(brew_id, gravity);

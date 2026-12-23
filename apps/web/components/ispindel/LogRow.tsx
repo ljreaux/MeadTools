@@ -59,6 +59,7 @@ const LogRow = ({ log, remove }: { log: Log; remove: () => void }) => {
 
   const handleDelete = async () => {
     try {
+      if (!log.device_id) throw new Error("This log has no device.");
       await deleteLogMutate({ logId: log.id, deviceId: log.device_id });
       remove();
       toast({ description: t("log.deleted") });

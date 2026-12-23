@@ -1,3 +1,4 @@
+import type { OauthConsentResponse, OauthDecisionResponse } from "@meadtools/api-contract/contracts";
 import { canReadMcpAccount } from "@meadtools/recipe-agent";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/lib/userAccessFunctions";
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
   try {
     const authorization = await validateAuthorizationRequest(request.nextUrl.searchParams, userId);
     const consent = signConsentRequest(authorization);
-    return NextResponse.json({
+    return NextResponse.json<OauthConsentResponse>({
       clientName: authorization.clientName,
       accountRead: canReadMcpAccount(authorization.scope),
       redirectHost: new URL(authorization.redirectUri).hostname,
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
     const decision = form.get("decision");
     const jsonResponse = request.headers.get("accept")?.includes("application/json");
     const finish = (url: URL) => jsonResponse
-      ? NextResponse.json({ redirectUrl: url.toString() }, { headers: { "Cache-Control": "no-store" } })
+      ? NextResponse.json<OauthDecisionResponse>({ redirectUrl: url.toString() }, { headers: { "Cache-Control": "no-store" } })
       : NextResponse.redirect(url, 302);
     if (decision === "deny") {
       return finish(oauthRedirect(authorization, { error: "access_denied" }));

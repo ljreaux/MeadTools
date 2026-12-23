@@ -29,6 +29,49 @@ function safeJsonParse<T>(input: unknown, fallback: T): T {
   }
 }
 
+/**
+ * Version 1 recipes, stored as JSON text before `dataV2`. Every field is
+ * optional because nothing checked them when they were saved.
+ */
+type LegacyRecipeData = {
+  units?: { weight?: string; volume?: string };
+  volume?: string | number;
+  FG?: string | number;
+  ingredients?: Array<{
+    name?: string;
+    category?: string;
+    brix?: string | number;
+    secondary?: boolean;
+    /** Weight, then volume. */
+    details?: Array<string | number>;
+  }>;
+  additives?: Array<{ name?: string; amount?: string | number; unit?: string }>;
+  stabilizers?: { adding?: boolean; pH?: boolean; phReading?: string | number };
+  stabilizerType?: RecipeData["stabilizers"]["type"];
+};
+
+type LegacyNutrientData = {
+  inputs?: {
+    volume?: string | number;
+    units?: string;
+    sg?: string | number;
+    offset?: string | number;
+    numberOfAdditions?: string | number;
+  };
+  selected?: {
+    yeastBrand?: string;
+    yeastStrain?: string;
+    yeastDetails?: { id?: number };
+    n2Requirement?: NutrientData["selected"]["nitrogenRequirement"];
+    schedule?: NutrientData["selected"]["schedule"];
+    selectedNutrients?: unknown;
+  };
+  outputs?: {
+    goFerm?: { type?: NutrientData["inputs"]["goFermType"] };
+    yeastAmount?: string | number | null;
+  };
+};
+
 const normalizeWeightUnit = (u: string): WeightUnit =>
   u === "lbs" ? "lb" : (u as WeightUnit);
 
@@ -96,8 +139,8 @@ function legacyMaxGplFromNuteInfo(input: unknown): null | {
 // core converter (kept compatible with your existing usage)
 // --------------------
 export function migrateLegacyRecipeToV2(recipe: RecipeApiResponse): RecipeData {
-  const legacy = safeJsonParse<any>(recipe.recipeData, {});
-  const legacyNutes = safeJsonParse<any>(recipe.nutrientData, {});
+  const legacy = safeJsonParse<LegacyRecipeData>(recipe.recipeData, {});
+  const legacyNutes = safeJsonParse<LegacyNutrientData>(recipe.nutrientData, {});
 
   const yan = safeJsonParse<string[]>(
     recipe.yanContribution ?? '["40","100","210","0"]',
@@ -111,7 +154,7 @@ export function migrateLegacyRecipeToV2(recipe: RecipeApiResponse): RecipeData {
   };
 
   const ingredients: RecipeData["ingredients"] = (legacy.ingredients ?? []).map(
-    (ing: any) => {
+    (ing) => {
       const weight = String(ing.details?.[0] ?? "");
       const volume = String(ing.details?.[1] ?? "");
       const basis = ing.category === "water" ? "volume" : "weight";
@@ -133,11 +176,11 @@ export function migrateLegacyRecipeToV2(recipe: RecipeApiResponse): RecipeData {
   );
 
   const additives: RecipeData["additives"] = (legacy.additives ?? []).map(
-    (a: any) => ({
+    (a) => ({
       lineId: genId(),
       name: String(a.name ?? ""),
       amount: String(a.amount ?? "0"),
-      unit: (a.unit ?? "g") as any, // if you have a strict unit union, swap this cast to the real type
+      unit: a.unit ?? "g",
       amountTouched: false,
       amountDim: "weight" as const
     })
@@ -168,7 +211,7 @@ export function migrateLegacyRecipeToV2(recipe: RecipeApiResponse): RecipeData {
       numberOfAdditions: String(legacyNutes?.inputs?.numberOfAdditions ?? "1"),
 
       // ✅ pull from legacy if present, otherwise fall back
-      goFermType: (legacyGoFermType ?? "Go-Ferm") as any,
+      goFermType: legacyGoFermType ?? "Go-Ferm",
 
       // ✅ preserve yeast amount and mark as touched when legacy actually had it
       yeastAmountG: hasYeastAmount ? String(yeastAmount) : "0",
@@ -211,7 +254,7 @@ export function migrateLegacyRecipeToV2(recipe: RecipeApiResponse): RecipeData {
     }));
   };
   // OPTIONAL legacy override: some recipes stored per-nutrient maxGpl in nuteInfo as a stringified array
-  const legacyOverride = legacyMaxGplFromNuteInfo((recipe as any).nuteInfo);
+  const legacyOverride = legacyMaxGplFromNuteInfo(recipe.nuteInfo);
 
   if (legacyOverride) {
     nutrientData.settings.maxGpl = legacyOverride;
@@ -225,7 +268,7 @@ export function migrateLegacyRecipeToV2(recipe: RecipeApiResponse): RecipeData {
     adding: !!legacyStabilizers.adding,
     takingPh: !!legacyStabilizers.pH, // legacy uses "pH"
     phReading: String(legacyStabilizers.phReading ?? ""),
-    type: (legacyStabilizerType ?? "kmeta") as any
+    type: legacyStabilizerType ?? "kmeta"
   };
 
   return {

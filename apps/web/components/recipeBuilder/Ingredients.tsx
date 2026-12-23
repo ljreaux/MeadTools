@@ -210,7 +210,7 @@ const IngredientLine = ({
               <Separator orientation="vertical" className="h-12" />
 
               <Select
-                value={ing.amounts.weight.unit ?? (unitDefaults.weight as any)}
+                value={ing.amounts.weight.unit ?? unitDefaults.weight}
                 onValueChange={(val) => setWeightUnit(val as WeightUnit)}
               >
                 <SelectTrigger className="p-2 border-none mr-2 w-20">
@@ -253,7 +253,7 @@ const IngredientLine = ({
               <Separator orientation="vertical" className="h-12" />
 
               <Select
-                value={ing.amounts.volume.unit ?? (unitDefaults.volume as any)}
+                value={ing.amounts.volume.unit ?? unitDefaults.volume}
                 onValueChange={(val) => setVolumeUnit(val as VolumeUnit)}
               >
                 <SelectTrigger className="p-2 border-none mr-2 w-20">

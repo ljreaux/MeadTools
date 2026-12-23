@@ -8836,6 +8836,12 @@
               }
             ]
           },
+          "linked_devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrewLinkedDeviceResponse"
+            }
+          },
           "entries": {
             "type": "array",
             "items": {
@@ -11498,196 +11504,6 @@
           "error"
         ]
       },
-      "accountUserResponseObjectSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "null"
-          },
-          "google_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "role": {
-            "type": "string",
-            "nullable": true
-          },
-          "hydro_token": {
-            "type": "string",
-            "nullable": true
-          },
-          "public_username": {
-            "type": "string",
-            "nullable": true
-          },
-          "google_avatar_url": {
-            "type": "string",
-            "nullable": true
-          },
-          "show_google_avatar": {
-            "type": "boolean"
-          },
-          "active": {
-            "type": "boolean"
-          },
-          "isGoogleUser": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "google_id",
-          "role",
-          "hydro_token",
-          "public_username",
-          "google_avatar_url",
-          "show_google_avatar",
-          "active",
-          "isGoogleUser"
-        ]
-      },
-      "recipeRecordSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "user_id": {
-            "type": "number",
-            "nullable": true
-          },
-          "name": {
-            "type": "string"
-          },
-          "recipeData": {
-            "type": "string"
-          },
-          "yanFromSource": {
-            "type": "string",
-            "nullable": true
-          },
-          "yanContribution": {
-            "type": "string"
-          },
-          "nutrientData": {
-            "type": "string"
-          },
-          "advanced": {
-            "type": "boolean"
-          },
-          "nuteInfo": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryNotes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "secondaryNotes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "dataV2": {
-            "type": "object"
-          },
-          "version": {
-            "type": "number"
-          },
-          "private": {
-            "type": "boolean"
-          },
-          "lastActivityEmailAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "activityEmailsEnabled": {
-            "type": "boolean"
-          },
-          "cover_image_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "user_id",
-          "name",
-          "recipeData",
-          "yanFromSource",
-          "yanContribution",
-          "nutrientData",
-          "advanced",
-          "nuteInfo",
-          "primaryNotes",
-          "secondaryNotes",
-          "dataV2",
-          "version",
-          "private",
-          "lastActivityEmailAt",
-          "activityEmailsEnabled",
-          "cover_image_id"
-        ]
-      },
-      "createRecipeRequestObjectSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "dataV2": {
-            "$ref": "#/components/schemas/RecipeDataV2Response"
-          },
-          "private": {
-            "type": "boolean"
-          },
-          "activityEmailsEnabled": {
-            "type": "boolean"
-          },
-          "lastActivityEmailAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "name",
-          "dataV2"
-        ]
-      },
-      "nutrientAmountsByKeyNumberSchema": {
-        "type": "object",
-        "properties": {
-          "fermO": {
-            "type": "number"
-          },
-          "fermK": {
-            "type": "number"
-          },
-          "dap": {
-            "type": "number"
-          },
-          "other": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "fermO",
-          "fermK",
-          "dap",
-          "other"
-        ]
-      },
       "jsonObjectSchema": {
         "type": "object",
         "additionalProperties": {
@@ -12130,6 +11946,196 @@
           "entry_count"
         ]
       },
+      "accountUserResponseObjectSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "null"
+          },
+          "google_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "hydro_token": {
+            "type": "string",
+            "nullable": true
+          },
+          "public_username": {
+            "type": "string",
+            "nullable": true
+          },
+          "google_avatar_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "show_google_avatar": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "isGoogleUser": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "google_id",
+          "role",
+          "hydro_token",
+          "public_username",
+          "google_avatar_url",
+          "show_google_avatar",
+          "active",
+          "isGoogleUser"
+        ]
+      },
+      "recipeRecordSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "user_id": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "recipeData": {
+            "type": "string"
+          },
+          "yanFromSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "yanContribution": {
+            "type": "string"
+          },
+          "nutrientData": {
+            "type": "string"
+          },
+          "advanced": {
+            "type": "boolean"
+          },
+          "nuteInfo": {
+            "type": "string",
+            "nullable": true
+          },
+          "primaryNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secondaryNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dataV2": {
+            "type": "object"
+          },
+          "version": {
+            "type": "number"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "lastActivityEmailAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "activityEmailsEnabled": {
+            "type": "boolean"
+          },
+          "cover_image_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "name",
+          "recipeData",
+          "yanFromSource",
+          "yanContribution",
+          "nutrientData",
+          "advanced",
+          "nuteInfo",
+          "primaryNotes",
+          "secondaryNotes",
+          "dataV2",
+          "version",
+          "private",
+          "lastActivityEmailAt",
+          "activityEmailsEnabled",
+          "cover_image_id"
+        ]
+      },
+      "createRecipeRequestObjectSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dataV2": {
+            "$ref": "#/components/schemas/RecipeDataV2Response"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "activityEmailsEnabled": {
+            "type": "boolean"
+          },
+          "lastActivityEmailAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "dataV2"
+        ]
+      },
+      "nutrientAmountsByKeyNumberSchema": {
+        "type": "object",
+        "properties": {
+          "fermO": {
+            "type": "number"
+          },
+          "fermK": {
+            "type": "number"
+          },
+          "dap": {
+            "type": "number"
+          },
+          "other": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fermO",
+          "fermK",
+          "dap",
+          "other"
+        ]
+      },
       "hydrometerDeviceObjectSchema": {
         "type": "object",
         "properties": {
@@ -12459,6 +12465,11 @@
           },
           "activityEmailsEnabled": {
             "type": "boolean"
+          },
+          "cover_image_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "users": {
             "allOf": [
@@ -13159,6 +13170,22 @@
             ],
             "additionalProperties": false
           }
+        ]
+      },
+      "BrewLinkedDeviceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "device_name"
         ]
       },
       "BrewListItemResponse": {

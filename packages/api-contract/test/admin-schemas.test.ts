@@ -10,6 +10,12 @@ import {
   adminChatUsageQueryParamsSchema,
   adminChatUsageReportResponseSchema,
   adminAuthErrorResponseSchema,
+  adminBrewDetailResponseSchema,
+  adminBrewsPageResponseSchema,
+  adminSummaryResponseSchema,
+  createBjcpIngredientResponseSchema,
+  rebuildEstimatedAbvResponseSchema,
+  adminRecipeListItemResponseSchema,
   adminRecipesQueryParamsSchema,
   adminUserResponseSchema,
   updateAdminUserRequestBodySchema,
@@ -239,4 +245,66 @@ test("chat usage reporting schemas accept settled ledger-backed operational data
     adminChatUsageQueryParamsSchema.safeParse({ status: "unknown" }).success,
     false,
   );
+});
+
+test("recipe list items keep the selected cover when the server sends one", () => {
+  const cover = adminRecipeListItemResponseSchema.pick({ cover_image_id: true });
+  const cover_image_id = "00000000-0000-4000-8000-000000000001";
+
+  assert.deepEqual(cover.parse({ cover_image_id }), { cover_image_id });
+  assert.equal(cover.safeParse({ cover_image_id: null }).success, true);
+  assert.equal(cover.safeParse({}).success, true);
+  assert.equal(cover.safeParse({ cover_image_id: "cover" }).success, false);
+});
+
+test("adding a BJCP ingredient replies with how many were added", () => {
+  assert.equal(createBjcpIngredientResponseSchema.safeParse({ count: 1 }).success, true);
+  assert.equal(createBjcpIngredientResponseSchema.safeParse({ id: "1" }).success, false);
+});
+
+test("admin dashboard replies match what the server sends", () => {
+  const summary = {
+    users: 1, brews: 2, activeBrews: 1, recipes: 3,
+    privateRecipes: 1, yeasts: 4, ingredients: 5, additives: 6,
+  };
+  assert.deepEqual(adminSummaryResponseSchema.parse(summary), summary);
+
+  const page = {
+    brews: [
+      {
+        id: "brew-id", name: null, start_date: "2026-08-15T10:00:00.000Z", end_date: null,
+        stage: "PRIMARY", batch_number: null, current_volume_liters: 4,
+        gravity_unit_preference: "SG", latest_gravity: 1.05, cover_image_id: null,
+        public: false, recipe_id: null, recipe_name: null, entry_count: 2,
+        owner: { displayName: "meadmaker" },
+      },
+    ],
+    totalCount: 1, totalPages: 1, page: 1, limit: 10,
+  };
+  assert.deepEqual(adminBrewsPageResponseSchema.parse(page), page);
+
+  const rebuild = {
+    scope: "all", dryRun: false, total: 12, processed: 10, remaining: 2, nextCursor: "brew-id",
+  };
+  assert.deepEqual(rebuildEstimatedAbvResponseSchema.parse(rebuild), rebuild);
+  assert.equal(
+    rebuildEstimatedAbvResponseSchema.safeParse({ ...rebuild, nextCursor: null }).success,
+    true,
+  );
+});
+
+test("an admin's brew detail keeps any entry data", () => {
+  const entry = {
+    id: "entry", datetime: "2026-08-15T10:00:00.000Z", type: "GRAVITY", title: null, note: null,
+    gravity: 1.05, temperature: null, temp_units: null, data: { readingRole: "OG", display: { enteredUnit: "SG" } },
+  };
+  const brew = {
+    id: "brew-id", name: null, start_date: "2026-08-15T10:00:00.000Z", end_date: null,
+    stage: "PRIMARY", batch_number: null, current_volume_liters: 4,
+    gravity_unit_preference: "SG", latest_gravity: 1.05, cover_image_id: null,
+    public: false, recipe_id: null, recipe_name: null, entry_count: 1,
+    owner: { displayName: "brewer@example.com" }, recipe_snapshot: null,
+    entries: [entry], entries_by_stage: [{ stage: "PRIMARY", entries: [entry] }], logs: [],
+  };
+  assert.deepEqual(adminBrewDetailResponseSchema.parse(brew), brew);
 });

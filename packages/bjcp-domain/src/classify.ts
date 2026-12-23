@@ -1,6 +1,7 @@
 import { bjcpRulesVersion, bjcpStyles, type BjcpGroup, type BjcpStyleCode } from "./styles";
 import { bjcpClassificationInputSchema, type BjcpCatalog, type BjcpClassificationResult, } from "./schemas";
 import { findBjcpIngredient, isLactose } from "./ingredients";
+import { applyBjcpAging, bjcpFruitGroups, bjcpPolishVarieties, isDistilledSpirit, selectBjcpBaseStyle } from "./style-rules";
 /** Classify only supplied facts. Adapters resolve catalog IDs; the model never selects a code. */
 export function classifyBjcpMead(raw: unknown, catalog: BjcpCatalog): BjcpClassificationResult {
     const facts = bjcpClassificationInputSchema.parse(raw);
@@ -73,12 +74,14 @@ export function classifyBjcpMead(raw: unknown, catalog: BjcpCatalog): BjcpClassi
     if (active.some(x => x.prominence === "unknown" && x.group !== "experimental" && x.group !== "malt"))
         caveats.push("This best fit assumes the named flavor additions are perceptible; an imperceptible addition may change the category.");
     const has = (group: BjcpGroup) => active.some(x => x.group === group);
-    const fruitGroups = (["pome", "grape", "berry", "stone", "fruit"] as const).filter(has);
+    const fruitGroups = bjcpFruitGroups.filter(has);
     if (fruitGroups.length)
         reasons.push({ code: "FRUIT_GROUPS", explanation: `The added fruit belongs to ${fruitGroups.join(", ")}${fruitGroups.length > 1 ? " groups, so a single-fruit-family style does not apply" : " fruit"}.` });
-    const shv = has("spice") || has("vegetable");
-    let experimental = has("experimental");
-    active.filter(x => x.group === "experimental").forEach(ingredient => {
+    const polishIntent = !!facts.polish && facts.polish.distinctiveCharacter !== false &&
+        (facts.polish.intended || facts.polish.variety !== null || facts.polish.distinctiveCharacter === true);
+    const experimentalIngredients = active.filter(x => x.group === "experimental" && !(polishIntent && isDistilledSpirit(x.name)));
+    let experimental = experimentalIngredients.length > 0;
+    experimentalIngredients.forEach(ingredient => {
         reasons.push({ code: "EXPERIMENTAL_INGREDIENT", explanation: `${ingredient.name} is classified as an experimental ingredient, directing this combination to M4F rather than a category determined only by its fruit or spice additions.` });
     });
     facts.otherProcesses.forEach((process, i) => {
@@ -94,19 +97,9 @@ export function classifyBjcpMead(raw: unknown, catalog: BjcpCatalog): BjcpClassi
         else
             ask(`otherProcesses.${i}`, "PROCESS_CHARACTER_UNKNOWN", `Does ${process.description} produce a noticeable character outside the established styles?`, ["M4F"]);
     });
-    const polishIntent = !!facts.polish && facts.polish.distinctiveCharacter !== false &&
-        (facts.polish.intended || facts.polish.variety !== null || facts.polish.distinctiveCharacter === true);
-    if (has("malt") && (fruitGroups.length > 0 || shv || polishIntent || (facts.caramelizedHoney?.used && facts.caramelizedHoney.prominence !== "none")))
-        experimental = true;
-    let polish = false;
     if (facts.polish && polishIntent) {
         const p = facts.polish;
-        const parameters = {
-            czworniak: { water: 3, age: 9, min: 9, max: 12 },
-            trojniak: { water: 2, age: 12, min: 12, max: 15 },
-            dwojniak: { water: 1, age: 24, min: 15, max: 18 },
-            poltorak: { water: 0.5, age: 36, min: 15, max: 18 },
-        };
+        const parameters = bjcpPolishVarieties;
         // Only resolve a ratio within explicitly supplied Polish intent.
         if (!p.variety && p.waterVolumesPerHoneyVolume !== null) {
             const match = (Object.keys(parameters) as (keyof typeof parameters)[])
@@ -162,41 +155,28 @@ export function classifyBjcpMead(raw: unknown, catalog: BjcpCatalog): BjcpClassi
                 (fruitGroups.length > 0 && p.fruitJuiceReplacesWaterPercent === null))
                 caveats.push("This Polish best fit assumes traditional ingredients and compliance with the variety's honey-to-water ratio, maturation, strength and still-carbonation specifications; fruit juice must replace at least 30% of the water when fruit is used. Unreported specifications remain unverified.");
             reasons.push({ code: "POLISH_CHARACTER", explanation: p.distinctiveCharacter === true ? "The stated distinctive mature Polish character supports the Polish mead family." : "Polish intent is stated, but distinctive mature character still needs confirmation." });
-            polish = true;
         }
     }
-    if (has("hops") && !has("malt") && !polish)
-        experimental = true;
-    let base: BjcpStyleCode | null = null;
-    if (experimental)
-        base = "M4F";
-    else if (polish)
-        base = "M4C";
-    else if (has("malt"))
-        base = "M4A";
-    else if (facts.caramelizedHoney?.used && facts.caramelizedHoney.prominence !== "none") {
-        if (facts.caramelizedHoney.prominence === "unknown")
+    const caramelizedHoney = !!facts.caramelizedHoney?.used && facts.caramelizedHoney.prominence !== "none";
+    const bochetAdditions = active.filter(x => x.group !== "hops");
+    const groups = new Set(active.map(x => x.group));
+    // Whether an experimental ingredient counts was settled above.
+    groups.delete("experimental");
+    const base = selectBjcpBaseStyle({
+        groups, experimental, polish: polishIntent, caramelizedHoney,
+        prominentBochetAddition: bochetAdditions.some(x => x.prominence === "noticeable" || x.prominence === "dominant"),
+        sweetness: facts.attributes.sweetness,
+    });
+    // Ask about balance only where it would decide between a bochet and M4F.
+    if (caramelizedHoney && !experimental && !polishIntent && !has("malt") && !has("hops")) {
+        if (facts.caramelizedHoney?.prominence === "unknown")
             ask("caramelizedHoney.prominence", "BOCHET_CHARACTER_UNKNOWN", "Is caramelized honey character detectable in the finished mead?", ["M4B", "M4F"]);
-        const additions = active.filter(x => x.group !== "hops");
-        if (additions.some(x => x.prominence === "unknown"))
+        if (bochetAdditions.some(x => x.prominence === "unknown"))
             ask("ingredients", "BOCHET_ADDITION_BALANCE_UNKNOWN", "Are the fruit and spice additions only background notes supporting the caramelized honey?", ["M4B", "M4F"]);
-        base = additions.some(x => x.group === "vegetable" || x.prominence === "noticeable" || x.prominence === "dominant") ? "M4F" : "M4B";
     }
-    else if (fruitGroups.length && shv) {
-        base = "M3C";
+    if (base === "M3C")
         reasons.push({ code: "FRUIT_AND_SPICE", explanation: "The combination of fruit with spice or vegetable additions selects M3C, rather than a fruit-only category." });
-    }
-    else if (has("vegetable"))
-        base = "M3B";
-    else if (has("spice"))
-        base = "M3A";
-    else if (fruitGroups.length) {
-        base = fruitGroups.length > 1 ? "M2E" : ({ pome: "M2A", grape: "M2B", berry: "M2C", stone: "M2D", fruit: "M2E" } as const)[fruitGroups[0]];
-    }
-    else if (facts.attributes.sweetness) {
-        base = ({ dry: "M1A", semi_sweet: "M1B", sweet: "M1C" } as const)[facts.attributes.sweetness];
-    }
-    else
+    if (base === null)
         ask("attributes.sweetness", "TRADITIONAL_SWEETNESS_REQUIRED", "Does the finished mead taste dry, semi-sweet, or sweet?", ["M1A", "M1B", "M1C"]);
     let style: BjcpStyleCode | null = base;
     if (facts.aging) {
@@ -205,15 +185,10 @@ export function classifyBjcpMead(raw: unknown, catalog: BjcpCatalog): BjcpClassi
             ask("aging", "AGING_CHARACTER_UNKNOWN", "How noticeable are the wood and prior barrel contents in the finished mead?", ["M4D", "M4E"]);
         const wood = ["noticeable", "dominant"].includes(aging.woodCharacter);
         const contents = ["noticeable", "dominant"].includes(aging.priorContentsCharacter);
-        if (base !== "M4F" && base !== null) {
-            if (wood && contents)
-                style = "M4E";
-            else if (wood)
-                style = "M4D";
-            else if (contents) {
-                style = "M4F";
+        if (base) {
+            style = applyBjcpAging(base, { wood, priorContents: contents });
+            if (style === "M4F" && base !== "M4F")
                 caveats.push("Prior barrel contents are noticeable without qualifying wood character; M4E requires both.");
-            }
         }
         if (aging.woodCharacter === "dominant" || aging.priorContentsCharacter === "dominant")
             caveats.push("Dominant aging character may be out of balance; review the linked style's sensory expectations.");

@@ -238,7 +238,9 @@ function BrewRow({
 }) {
   const { t, i18n } = useTranslation();
   const { mutateAsync: updateEmailAlerts } = useUpdateEmailAlerts();
-  const [checked, setChecked] = useState(brew.requested_email_alerts);
+  const [checked, setChecked] = useState(
+    brew.requested_email_alerts ?? false
+  );
 
   const gravity = formatSgDisplay(brew.latest_gravity, i18n.resolvedLanguage);
 

@@ -16,14 +16,15 @@ import {
   temp_units,
   gravity_unit
 } from "@prisma/client";
-import { calcABV } from "@meadtools/core/gravity";
+import { abvEstimates, changesAbvEstimate } from "@meadtools/brew-domain/abv-estimate";
+import { brewEntryData, isGravityReading } from "@meadtools/brew-domain/entry-data";
+import { groupEntriesByStage } from "@meadtools/brew-domain/entry-stages";
 import {
   BrewEntryIdConflictError,
   createBrewEntryIdempotently
 } from "@/lib/brews/createBrewEntryIdempotently";
 import { decideQueuedStageChange } from "@/lib/brews/queuedStageChange";
 import { recipeSnapshotContentKey } from "@meadtools/brew-domain/recipe-snapshot-diff";
-import { buildBrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
 import type { BrewRecipeSnapshot } from "@/lib/utils/buildBrewRecipeStageData";
 import {
   projectBrewView,
@@ -53,7 +54,7 @@ export type BrewListItem = {
   cover_image_id: string | null;
 };
 
-export type BrewEntryForApp = {
+type BrewEntryForApp = {
   id: string;
   datetime: Date;
   type: brew_entry_type;
@@ -305,7 +306,7 @@ export async function createBrewForApp(userId: number, input: CreateBrewInput) {
       id: recipe.id,
       name: recipe.name,
       version: recipe.version,
-      dataV2: recipe.dataV2 as any,
+      dataV2: recipe.dataV2,
       sourceUserId: recipe.user_id,
       sourceUsername: recipe.users?.public_username ?? null,
       snapshottedAt: new Date().toISOString()
@@ -547,7 +548,7 @@ export async function patchBrewMetadata(
     const fromStage = existing.stage;
 
     // 1) Build update payload
-    const data: Record<string, any> = {};
+    const data: Prisma.brewsUncheckedUpdateInput = {};
     let endDateWasSet = false;
     let endDateWasCleared = false;
 
@@ -633,7 +634,7 @@ export async function patchBrewMetadata(
         id: recipe.id,
         name: recipe.name,
         version: recipe.version,
-        dataV2: recipe.dataV2 as any,
+        dataV2: recipe.dataV2,
         snapshottedAt: new Date().toISOString(),
         source: "planned_stage_link"
       };
@@ -673,7 +674,7 @@ export async function patchBrewMetadata(
       const d =
         input.start_date instanceof Date
           ? input.start_date
-          : new Date(input.start_date as any);
+          : parseDateOrThrow(input.start_date, "start_date");
       if (Number.isNaN(d.getTime())) throw new Error("Invalid start_date");
       data.start_date = d;
     }
@@ -737,7 +738,7 @@ export async function patchBrewMetadata(
         data.end_date = null;
         endDateWasCleared = true;
       } else {
-        const d = v instanceof Date ? v : new Date(v as any);
+        const d = v instanceof Date ? v : new Date(v ?? NaN);
         if (Number.isNaN(d.getTime())) throw new Error("Invalid end_date");
         data.end_date = d;
         endDateWasSet = true;
@@ -752,7 +753,7 @@ export async function patchBrewMetadata(
       const d =
         input.stage_change_datetime instanceof Date
           ? input.stage_change_datetime
-          : new Date(input.stage_change_datetime as any);
+          : new Date(input.stage_change_datetime);
       if (Number.isNaN(d.getTime()))
         throw new Error("Invalid stage_change_datetime");
       stageChangeDatetime = d;
@@ -970,20 +971,12 @@ export async function getPublicBrewForRecipe(
 
   if (!brew) return null;
 
-  const entries: BrewEntryForApp[] = brew.entries.map((entry) => ({
-    id: entry.id,
-    datetime: entry.datetime,
-    type: entry.type,
-    title: entry.title ?? null,
-    note: entry.note ?? null,
-    gravity: entry.gravity ?? null,
-    temperature: entry.temperature ?? null,
-    temp_units: entry.temp_units ?? null,
-    data: (entry.data as Prisma.JsonValue) ?? null,
-    user_id: null
+  const entries = brew.entries.map((entry) => ({
+    ...entry,
+    data: entry.data as Record<string, unknown> | null
   }));
 
-  return projectBrewView<BrewRecipeSnapshot, Prisma.JsonValue>({
+  return projectBrewView<BrewRecipeSnapshot, Record<string, unknown>>({
     ...brew,
     recipe_name: brew.recipes?.name ?? null,
     entry_count: brew._count.entries,
@@ -995,59 +988,6 @@ export async function getPublicBrewForRecipe(
     entries_by_stage: groupEntriesByStage(brew.stage, entries),
     logs: []
   });
-}
-
-function isBrewStage(v: any): v is brew_stage {
-  return (
-    typeof v === "string" && Object.values(brew_stage).includes(v as brew_stage)
-  );
-}
-
-function getInitialStageForEntries(
-  currentStage: brew_stage,
-  entries: BrewEntryForApp[]
-) {
-  for (const e of entries) {
-    if (e.type !== brew_entry_type.STAGE_CHANGE) continue;
-
-    const from = (e.data as any)?.from;
-    if (isBrewStage(from)) return from;
-  }
-
-  return currentStage;
-}
-
-/**
- * Groups entries into “stage buckets” based on STAGE_CHANGE entries.
- * We start from the earliest known stage for this entry history, assign each
- * entry to the current stage, then advance whenever a STAGE_CHANGE entry moves
- * the brew to a new stage.
- */
-export function groupEntriesByStage(
-  currentStage: brew_stage,
-  entries: BrewEntryForApp[]
-): EntriesByStage {
-  let current: brew_stage = getInitialStageForEntries(currentStage, entries);
-
-  const map = new Map<brew_stage, BrewEntryForApp[]>();
-  const push = (stage: brew_stage, entry: BrewEntryForApp) => {
-    if (!map.has(stage)) map.set(stage, []);
-    map.get(stage)!.push(entry);
-  };
-
-  for (const e of entries) {
-    push(current, e);
-
-    if (e.type === brew_entry_type.STAGE_CHANGE) {
-      const to = (e.data as any)?.to;
-      if (isBrewStage(to)) current = to;
-    }
-  }
-
-  const order = Object.values(brew_stage);
-  return order
-    .filter((s) => map.has(s))
-    .map((s) => ({ stage: s, entries: map.get(s)! }));
 }
 
 async function syncLatestGravity(
@@ -1063,11 +1003,7 @@ async function syncLatestGravity(
     select: { gravity: true, data: true }
   });
 
-  const latestGravity =
-    gravityEntries.find((entry) => {
-      const data = entry.data as any;
-      return !data?.hidden && data?.source !== "nutrient_basis";
-    })?.gravity ?? null;
+  const latestGravity = gravityEntries.find(isGravityReading)?.gravity ?? null;
 
   await tx.brews.update({
     where: { id: brewId },
@@ -1108,7 +1044,7 @@ async function syncEstimatedAbvEntry(
   });
 
   const abvEstimateEntryIds = entries
-    .filter((entry) => (entry.data as any)?.source === "abv_estimate")
+    .filter((entry) => brewEntryData(entry).source === "abv_estimate")
     .map((entry) => entry.id);
 
   if (abvEstimateEntryIds.length > 0) {
@@ -1120,156 +1056,26 @@ async function syncEstimatedAbvEntry(
     });
   }
 
-  const visibleEntries = entries.filter(
-    (entry) => !(entry.data as any)?.hidden
-  );
-  const snapshotEntries = visibleEntries.filter((entry) => {
-    const data = entry.data as any;
-    if (entry.type === brew_entry_type.VOLUME) return true;
-    if (entry.type === brew_entry_type.ADDITION) {
-      return data?.kind === "INGREDIENT" && data?.meta?.stage === "SECONDARY";
-    }
-    if (entry.type !== brew_entry_type.GRAVITY) return false;
-    return (
-      data?.readingRole === "OG" ||
-      (data?.readingRole === "FG" &&
-        (data?.source ?? "measured") === "measured")
-    );
-  });
-
-  const createdSnapshots = new Set<string>();
-
-  for (const event of snapshotEntries) {
-    const entriesThroughEvent = visibleEntries.filter((entry) => {
-      const entryTime = entry.datetime.getTime();
-      const eventTime = event.datetime.getTime();
-      return (
-        entryTime < eventTime ||
-        (entryTime === eventTime && entry.id <= event.id)
-      );
-    });
-    const isOriginalGravityEvent =
-      event.type === brew_entry_type.GRAVITY &&
-      (event.data as any)?.readingRole === "OG";
-
-    if (
-      isOriginalGravityEvent &&
-      typeof event.gravity === "number" &&
-      Number.isFinite(event.gravity)
-    ) {
-      const snapshotKey = `${event.id}:0`;
-      if (createdSnapshots.has(snapshotKey)) continue;
-      createdSnapshots.add(snapshotKey);
-
-      await tx.brew_entries.create({
-        data: {
-          brew_id: brewId,
-          user_id: userId,
-          type: brew_entry_type.GRAVITY,
-          datetime: event.datetime,
-          title: "Estimated ABV",
-          note: null,
-          gravity: 0,
-          data: {
-            readingRole: "GENERAL",
-            source: "abv_estimate",
-            hidden: true,
-            abvEstimate: {
-              abv: 0,
-              og: event.gravity,
-              fg: null,
-              ogEntryId: event.id,
-              fgEntryId: null,
-              eventEntryId: event.id,
-              eventType: event.type
-            }
-          }
-        }
-      });
-      continue;
-    }
-
-    const latestVolumeEntry = [...entriesThroughEvent]
-      .reverse()
-      .find((entry) => {
-        const liters = (entry.data as any)?.liters;
-        return (
-          entry.type === brew_entry_type.VOLUME &&
-          typeof liters === "number" &&
-          Number.isFinite(liters) &&
-          liters > 0
-        );
-      });
-    const currentVolumeLiters =
-      typeof (latestVolumeEntry?.data as any)?.liters === "number" &&
-      Number.isFinite((latestVolumeEntry?.data as any).liters)
-        ? (latestVolumeEntry?.data as any).liters
-        : brew.current_volume_liters;
-    const stageData = buildBrewRecipeStageData({
-      recipeSnapshot: brew.recipe_snapshot as any,
-      currentVolumeLiters,
-      latestGravity: brew.latest_gravity,
-      entries: entriesThroughEvent.map((entry) => ({
-        id: entry.id,
-        datetime: entry.datetime.toISOString(),
-        type: entry.type,
-        title: entry.title,
-        note: entry.note,
-        gravity: entry.gravity,
-        data: entry.data
-      }))
-    });
-    const originalGravityEntry = stageData.actual.originalGravity;
-    const finalGravityEntry = stageData.actual.finalGravity;
-    const fallbackAbv =
-      typeof originalGravityEntry?.gravity === "number" &&
-      Number.isFinite(originalGravityEntry.gravity) &&
-      typeof finalGravityEntry?.gravity === "number" &&
-      Number.isFinite(finalGravityEntry.gravity)
-        ? calcABV(originalGravityEntry.gravity, finalGravityEntry.gravity)
-        : null;
-    const abv =
-      typeof stageData.actual.currentAbv === "number" &&
-      Number.isFinite(stageData.actual.currentAbv)
-        ? stageData.actual.currentAbv
-        : fallbackAbv;
-
-    if (
-      !originalGravityEntry ||
-      typeof abv !== "number" ||
-      !Number.isFinite(abv)
-    ) {
-      continue;
-    }
-
-    const roundedAbv = Math.max(Math.round(abv * 1000) / 1000, 0);
-    const snapshotKey = `${event.id}:${roundedAbv}`;
-    if (createdSnapshots.has(snapshotKey)) continue;
-    createdSnapshots.add(snapshotKey);
-
+  for (const { datetime, estimate } of abvEstimates({
+    entries,
+    recipeSnapshot: brew.recipe_snapshot as BrewRecipeSnapshot | null,
+    currentVolumeLiters: brew.current_volume_liters,
+    latestGravity: brew.latest_gravity
+  })) {
     await tx.brew_entries.create({
       data: {
         brew_id: brewId,
         user_id: userId,
         type: brew_entry_type.GRAVITY,
-        datetime: event.datetime,
+        datetime,
         title: "Estimated ABV",
         note: null,
-        gravity: roundedAbv,
+        gravity: estimate.abv,
         data: {
           readingRole: "GENERAL",
           source: "abv_estimate",
           hidden: true,
-          abvEstimate: {
-            abv: roundedAbv,
-            og: originalGravityEntry.gravity,
-            fg: finalGravityEntry?.gravity ?? null,
-            ogEntryId: originalGravityEntry.entryId,
-            fgEntryId: finalGravityEntry?.entryId ?? null,
-            eventEntryId: event.id,
-            eventType: event.type,
-            currentVolumeLiters
-          }
+          abvEstimate: estimate
         }
       }
     });
@@ -1288,22 +1094,6 @@ export async function rebuildEstimatedAbvEntriesForBrew(brewId: string) {
   );
 }
 
-function shouldSyncEstimatedAbvForEntry(entry: {
-  type: brew_entry_type;
-  data?: Prisma.JsonValue | null;
-}) {
-  const data = entry.data as any;
-  if (data?.source === "abv_estimate") return false;
-  if (entry.type === brew_entry_type.VOLUME) return true;
-  if (entry.type === brew_entry_type.ADDITION)
-    return data?.kind === "INGREDIENT" && data?.meta?.stage === "SECONDARY";
-  if (entry.type !== brew_entry_type.GRAVITY) return false;
-  return (
-    data?.readingRole === "OG" ||
-    (data?.readingRole === "FG" && (data?.source ?? "measured") === "measured")
-  );
-}
-
 async function syncCurrentVolume(
   tx: Prisma.TransactionClient,
   brewId: string
@@ -1317,7 +1107,7 @@ async function syncCurrentVolume(
     select: { data: true }
   });
 
-  const liters = (latestVolumeEntry?.data as any)?.liters;
+  const { liters } = brewEntryData(latestVolumeEntry);
   const currentVolume =
     typeof liters === "number" && Number.isFinite(liters) && liters > 0
       ? liters
@@ -1351,7 +1141,7 @@ export async function writeCreatedBrewEntry(tx:Prisma.TransactionClient,userId:n
       gravity: input.gravity ?? null,
       temperature: input.temperature ?? null,
       temp_units: input.temp_units ?? null,
-      data: (input.data as any) ?? null
+      data: (input.data as Prisma.InputJsonObject | null | undefined) ?? undefined
     };
 
     await createBrewEntryIdempotently({
@@ -1385,7 +1175,7 @@ export async function writeCreatedBrewEntry(tx:Prisma.TransactionClient,userId:n
 
     await syncLatestGravity(tx, brewId);
     if (
-      shouldSyncEstimatedAbvForEntry({ type: input.type, data: input.data })
+      changesAbvEstimate({ type: input.type, data: input.data })
     ) {
       await syncEstimatedAbvEntry(tx, brewId, userId);
     }
@@ -1413,7 +1203,7 @@ export async function createBrewEntryForApp(
   // Stage changes are handled ONLY through patchBrewMetadata
   if (input.type === brew_entry_type.STAGE_CHANGE) {
     const to =
-      input.stage_to ?? ((input.data as any)?.to as brew_stage | undefined);
+      input.stage_to ?? brewEntryData(input).to;
     if (!to) throw new Error("Missing stage_to");
 
     if (input.client_entry_id || input.expected_stage) {
@@ -1481,7 +1271,7 @@ export async function patchBrewEntryForApp(
     const isStageChange = entry.type === brew_entry_type.STAGE_CHANGE;
 
     // 2) build update payload
-    const data: Record<string, any> = {};
+    const data: Prisma.brew_entriesUpdateInput = {};
 
     const allow = (key: keyof PatchBrewEntryInput) => {
       if (isStageChange) return key === "datetime" || key === "note";
@@ -1496,45 +1286,26 @@ export async function patchBrewEntryForApp(
       );
     };
 
-    for (const [k, v] of Object.entries(input ?? {})) {
-      const key = k as keyof PatchBrewEntryInput;
-      if (!allow(key)) continue;
+    // Absent fields are left alone; null clears one.
+    const has = (key: keyof PatchBrewEntryInput) => key in input && allow(key);
+    const numberOrNull = (key: "gravity" | "temperature") => {
+      const value = input[key];
+      if (value === null) return null;
+      const n = Number(value);
+      if (!Number.isFinite(n)) throw new Error(`Invalid ${key}`);
+      return n;
+    };
+    const textOrNull = (value: unknown) => (value === null ? null : String(value));
 
-      if (key === "datetime") {
-        const d = v instanceof Date ? v : new Date(v as any);
-        if (Number.isNaN(d.getTime())) throw new Error("Invalid datetime");
-        data.datetime = d;
-        continue;
-      }
-
-      if (key === "gravity" || key === "temperature") {
-        if (v === null) data[key] = null;
-        else {
-          const n = Number(v);
-          if (!Number.isFinite(n)) throw new Error(`Invalid ${key}`);
-          data[key] = n;
-        }
-        continue;
-      }
-
-      if (key === "temp_units") {
-        // allow null, otherwise Prisma enum validation will handle it
-        data.temp_units = v === null ? null : v;
-        continue;
-      }
-
-      if (key === "title" || key === "note") {
-        if (v === null) data[key] = null;
-        else data[key] = typeof v === "string" ? v : String(v);
-        continue;
-      }
-
-      if (key === "data") {
-        // replace-only
-        data.data = v as any;
-        continue;
-      }
-    }
+    if (has("datetime")) data.datetime = parseDateOrThrow(input.datetime, "datetime");
+    if (has("gravity")) data.gravity = numberOrNull("gravity");
+    if (has("temperature")) data.temperature = numberOrNull("temperature");
+    // Prisma validates the unit.
+    if (has("temp_units")) data.temp_units = input.temp_units;
+    if (has("title")) data.title = textOrNull(input.title);
+    if (has("note")) data.note = textOrNull(input.note);
+    // Replaces the stored data rather than merging into it.
+    if (has("data")) data.data = input.data ?? Prisma.DbNull;
 
     if (Object.keys(data).length === 0) {
       throw new Error("No valid fields to update");
@@ -1548,7 +1319,7 @@ export async function patchBrewEntryForApp(
 
     await syncLatestGravity(tx, brewId);
     if (
-      shouldSyncEstimatedAbvForEntry({
+      changesAbvEstimate({
         type: entry.type,
         data: ("data" in input ? input.data : entry.data) ?? entry.data
       })
@@ -1589,7 +1360,7 @@ export async function deleteBrewEntryForApp(
     await queueBrewImageRemoval(tx, { entry_id: entryId, brew_id: brewId, user_id: userId });
     await tx.brew_entries.delete({ where: { id: entryId } });
     await syncLatestGravity(tx, brewId);
-    if (shouldSyncEstimatedAbvForEntry(entry)) await syncEstimatedAbvEntry(tx, brewId, userId);
+    if (changesAbvEstimate(entry)) await syncEstimatedAbvEntry(tx, brewId, userId);
     if (entry.type === brew_entry_type.VOLUME) await syncCurrentVolume(tx, brewId);
   }, tx => syncEstimatedAbvEntry(tx,brewId,userId));
   return { message: "Entry deleted successfully." as const, inventory };
@@ -1673,8 +1444,8 @@ export async function removeDeviceFromBrew(
   }
 }
 
-function parseDateOrThrow(v: any, label: string): Date {
-  const d = v instanceof Date ? v : new Date(v);
+function parseDateOrThrow(v: string | Date | undefined, label: string): Date {
+  const d = v instanceof Date ? v : new Date(v ?? NaN);
   if (Number.isNaN(d.getTime())) throw new Error(`Invalid ${label}`);
   return d;
 }
@@ -1702,17 +1473,16 @@ export async function adoptLogsForBrewForApp(
     });
     if (!device) throw new Error("Device not found");
 
-    const where: any = {
+    const where: Prisma.logsWhereInput = {
       device_id: deviceId
     };
 
     // range filter (optional)
     if (input.start_date || input.end_date) {
-      where.datetime = {};
-      if (input.start_date)
-        where.datetime.gte = parseDateOrThrow(input.start_date, "start_date");
-      if (input.end_date)
-        where.datetime.lte = parseDateOrThrow(input.end_date, "end_date");
+      where.datetime = {
+        gte: input.start_date ? parseDateOrThrow(input.start_date, "start_date") : undefined,
+        lte: input.end_date ? parseDateOrThrow(input.end_date, "end_date") : undefined
+      };
     }
 
     // default: only unassigned logs
