@@ -17,7 +17,12 @@ import {
   searchNewBrewRecipes,
   type NewBrewRecipeOption
 } from "@meadtools/brew-domain/new-brew";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
@@ -47,9 +52,13 @@ function presetRecipe(
   params: { recipeId?: string; recipeName?: string },
   untitled: string
 ): NewBrewRecipeOption | null {
-  const id = typeof params.recipeId === "string" && /^[1-9]\d*$/.test(params.recipeId) ? Number(params.recipeId) : NaN;
+  const id =
+    typeof params.recipeId === "string" && /^[1-9]\d*$/.test(params.recipeId)
+      ? Number(params.recipeId)
+      : NaN;
   if (!Number.isSafeInteger(id)) return null;
-  const name = typeof params.recipeName === "string" ? params.recipeName.trim() : "";
+  const name =
+    typeof params.recipeName === "string" ? params.recipeName.trim() : "";
   return { id, name: name || untitled };
 }
 
@@ -64,7 +73,10 @@ export default function NewBrewScreen() {
   const online = useIsOnline();
   const splitMode = useSplitLayoutMode();
   // A recipe page (another brewer's public recipe) opens this for one recipe.
-  const params = useLocalSearchParams<{ recipeId?: string; recipeName?: string }>();
+  const params = useLocalSearchParams<{
+    recipeId?: string;
+    recipeName?: string;
+  }>();
   const preset = presetRecipe(params, t("untitledRecipe"));
 
   const [search, setSearch] = useState("");
@@ -120,7 +132,10 @@ export default function NewBrewScreen() {
     try {
       const brew = await create.mutateAsync(selected);
       void queryClient.invalidateQueries({ queryKey: ["brews", session?.id] });
-      const href = { pathname: "/brews/[id]", params: { id: brew.id } } as const;
+      const href = {
+        pathname: "/brews/[id]",
+        params: { id: brew.id }
+      } as const;
       if (splitMode === "split") {
         openInSplitTabFromModal("/brews", href);
       } else {
@@ -186,7 +201,9 @@ export default function NewBrewScreen() {
           />
           <Button
             disabled={busy}
-            label={preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")}
+            label={
+              preset ? t("cancel") : t("mobileBrews.newBrew.chooseAnother")
+            }
             onPress={() => {
               if (preset) {
                 router.back();
@@ -214,7 +231,9 @@ export default function NewBrewScreen() {
     if (recipesQuery.isError) {
       return (
         <View accessibilityRole="alert" style={styles.status}>
-          <Text style={styles.statusTitle}>{t("mobileBrews.newBrew.loadErrorTitle")}</Text>
+          <Text style={styles.statusTitle}>
+            {t("mobileBrews.newBrew.loadErrorTitle")}
+          </Text>
           <Text style={styles.body}>
             {t(
               isConnectionError(recipesQuery.error)
@@ -222,16 +241,28 @@ export default function NewBrewScreen() {
                 : "mobileBrews.errorBody"
             )}
           </Text>
-          <Button label={t("mobileBrews.retry")} onPress={() => void recipesQuery.refetch()} primary />
+          <Button
+            label={t("mobileBrews.retry")}
+            onPress={() => void recipesQuery.refetch()}
+            primary
+          />
         </View>
       );
     }
     if ((recipesQuery.data ?? []).length === 0) {
       return (
         <View style={styles.status}>
-          <Text style={styles.statusTitle}>{t("mobileBrews.newBrew.noRecipesTitle")}</Text>
-          <Text style={styles.body}>{t("mobileBrews.newBrew.noRecipesHint")}</Text>
-          <Button label={t("recipeBuilder.homeHeading")} onPress={openBuilder} primary />
+          <Text style={styles.statusTitle}>
+            {t("mobileBrews.newBrew.noRecipesTitle")}
+          </Text>
+          <Text style={styles.body}>
+            {t("mobileBrews.newBrew.noRecipesHint")}
+          </Text>
+          <Button
+            label={t("recipeBuilder.homeHeading")}
+            onPress={openBuilder}
+            primary
+          />
         </View>
       );
     }
@@ -245,7 +276,11 @@ export default function NewBrewScreen() {
   return (
     <FlatList
       onLayout={contentWidth.onLayout}
-      contentContainerStyle={[styles.content, contentWidth.style, recipes.length === 0 && styles.grow]}
+      contentContainerStyle={[
+        styles.content,
+        contentWidth.style,
+        recipes.length === 0 && styles.grow
+      ]}
       contentInsetAdjustmentBehavior="automatic"
       data={recipes}
       keyExtractor={(recipe) => String(recipe.id)}
@@ -284,7 +319,9 @@ export default function NewBrewScreen() {
           style={({ pressed }) => [styles.row, pressed && styles.pressed]}
         >
           <Text style={styles.rowText}>{item.name}</Text>
-          <Text importantForAccessibility="no" style={styles.chevron}>›</Text>
+          <Text importantForAccessibility="no" style={styles.chevron}>
+            ›
+          </Text>
         </Pressable>
       )}
       style={styles.screen}
@@ -321,7 +358,11 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       padding: spacing.md
     },
-    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    error: {
+      color: colors.error,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     row: {
       alignItems: "center",
       backgroundColor: colors.surface,

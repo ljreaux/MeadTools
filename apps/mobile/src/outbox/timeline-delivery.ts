@@ -56,10 +56,28 @@ export function presentDelivery(
   switch (status) {
     case "pending":
       return context.offline
-        ? { message: "retryNetwork", tone: "warning", busy: false, canRetry: true, canDiscard: true }
-        : { message: "pending", tone: "pending", busy: false, canRetry: false, canDiscard: true };
+        ? {
+            message: "retryNetwork",
+            tone: "warning",
+            busy: false,
+            canRetry: true,
+            canDiscard: true
+          }
+        : {
+            message: "pending",
+            tone: "pending",
+            busy: false,
+            canRetry: false,
+            canDiscard: true
+          };
     case "sending":
-      return { message: "sending", tone: "pending", busy: true, canRetry: false, canDiscard: false };
+      return {
+        message: "sending",
+        tone: "pending",
+        busy: true,
+        canRetry: false,
+        canDiscard: false
+      };
     case "retryable_failure":
       return {
         message: error?.kind === "server" ? "retryServer" : "retryNetwork",
@@ -69,7 +87,13 @@ export function presentDelivery(
         canDiscard: true
       };
     case "auth_required":
-      return { message: "authRequired", tone: "warning", busy: false, canRetry: true, canDiscard: true };
+      return {
+        message: "authRequired",
+        tone: "warning",
+        busy: false,
+        canRetry: true,
+        canDiscard: true
+      };
     case "terminal_failure":
       return {
         message: TERMINAL_MESSAGES[error?.kind ?? ""] ?? "rejected",
@@ -80,7 +104,13 @@ export function presentDelivery(
         canDiscard: true
       };
     case "synchronized":
-      return { message: "synced", tone: "success", busy: false, canRetry: false, canDiscard: false };
+      return {
+        message: "synced",
+        tone: "success",
+        busy: false,
+        canRetry: false,
+        canDiscard: false
+      };
   }
 }
 
@@ -117,9 +147,12 @@ export function projectQueuedEntry(
     data:
       request.type === "STAGE_CHANGE"
         ? { from: request.expected_stage ?? null, to: request.stage_to ?? null }
-        : request.data ?? null
+        : (request.data ?? null)
   };
-  const [item] = projectBrewTimeline({ entries: [entry], entries_by_stage: [] });
+  const [item] = projectBrewTimeline({
+    entries: [entry],
+    entries_by_stage: []
+  });
   return item ? { ...item, stage } : null;
 }
 
@@ -162,7 +195,9 @@ export function mergeTimelineWithOutbox(
 ): TimelineRow[] {
   const serverIds = new Set(serverItems.map((item) => item.id));
   const offline = records.some(
-    (record) => record.delivery.status === "retryable_failure" && record.delivery.error?.kind === "network"
+    (record) =>
+      record.delivery.status === "retryable_failure" &&
+      record.delivery.error?.kind === "network"
   );
   const rows: TimelineRow[] = serverItems.map((item) => ({
     kind: "server",
@@ -172,7 +207,10 @@ export function mergeTimelineWithOutbox(
 
   for (const record of records) {
     if (serverIds.has(record.clientEntryId)) continue;
-    const item = projectQueuedEntry(record, stageAt(record.measuredAt, stage, records));
+    const item = projectQueuedEntry(
+      record,
+      stageAt(record.measuredAt, stage, records)
+    );
     if (!item) continue;
     rows.push({
       kind: "local",
@@ -186,11 +224,19 @@ export function mergeTimelineWithOutbox(
   // Stable for equal times: local rows (appended last) stay after server rows.
   return rows
     .map((row, index) => ({ row, index }))
-    .sort((a, b) => time(b.row.item.datetime) - time(a.row.item.datetime) || a.index - b.index)
+    .sort(
+      (a, b) =>
+        time(b.row.item.datetime) - time(a.row.item.datetime) ||
+        a.index - b.index
+    )
     .map(({ row }) => row);
 }
 
 /** Entries that could not be sent yet: offline, signed out or rejected. */
 export function unsentCount(rows: readonly TimelineRow[]): number {
-  return rows.filter((row) => row.kind === "local" && (row.delivery.tone === "warning" || row.delivery.tone === "error")).length;
+  return rows.filter(
+    (row) =>
+      row.kind === "local" &&
+      (row.delivery.tone === "warning" || row.delivery.tone === "error")
+  ).length;
 }

@@ -6,9 +6,17 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { MeadToolsApiClient } from "@meadtools/api-client";
-import type { BrewContainerChange, EquipmentItem } from "@meadtools/api-contract";
+import type {
+  BrewContainerChange,
+  EquipmentItem
+} from "@meadtools/api-contract";
 import type { BrewStage } from "@meadtools/brew-domain";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 import {
   activeContainerGroups,
   addContainerGroup,
@@ -36,7 +44,8 @@ import { containerErrorKey } from "./brew-containers-logic";
 import { numberFormat } from "@/number-format";
 
 const keys = {
-  inventory: (userId: unknown, brewId: string) => ["brew-inventory", userId, brewId] as const,
+  inventory: (userId: unknown, brewId: string) =>
+    ["brew-inventory", userId, brewId] as const,
   // Shared with the Inventory equipment screen.
   equipment: (userId: unknown) => ["equipment", userId] as const
 };
@@ -68,7 +77,8 @@ export function useBrewContainerData(brewId: string) {
     equipment: equipment.data?.equipment ?? [],
     equipmentLoading: canManage && equipment.isPending,
     equipmentError: equipment.isError,
-    retry: () => void (inventory.isError ? inventory.refetch() : equipment.refetch())
+    retry: () =>
+      void (inventory.isError ? inventory.refetch() : equipment.refetch())
   };
 }
 
@@ -81,7 +91,9 @@ export function useRefreshBrewContainers(brewId: string | undefined) {
   return () => {
     if (!brewId) return Promise.resolve();
     return Promise.all([
-      queryClient.invalidateQueries({ queryKey: keys.inventory(session?.id, brewId) }),
+      queryClient.invalidateQueries({
+        queryKey: keys.inventory(session?.id, brewId)
+      }),
       queryClient.invalidateQueries({ queryKey: keys.equipment(session?.id) })
     ]);
   };
@@ -92,7 +104,10 @@ export function useRefreshBrewContainers(brewId: string | undefined) {
  * until the draft is sent with a stage (the current one, or the next).
  */
 export function useContainerDraft(brewId: string, data: BrewContainerData) {
-  const [draft, setDraftState] = useState<{ ids: string[]; expected: string[] } | null>(null);
+  const [draft, setDraftState] = useState<{
+    ids: string[];
+    expected: string[];
+  } | null>(null);
   const [includedGroups, setIncludedGroups] = useState<string[]>([]);
   const operation = useRef<{ signature: string; id: string } | null>(null);
   const current = brewContainerIds(data.equipment, brewId);
@@ -100,11 +115,16 @@ export function useContainerDraft(brewId: string, data: BrewContainerData) {
   const changePending = draft !== null && containersChanged(current, selected);
 
   function setDraft(ids: string[]) {
-    setDraftState((previous) => ({ ids, expected: previous?.expected ?? current }));
+    setDraftState((previous) => ({
+      ids,
+      expected: previous?.expected ?? current
+    }));
   }
 
   function include(groupId: string) {
-    setIncludedGroups((previous) => (previous.includes(groupId) ? previous : [...previous, groupId]));
+    setIncludedGroups((previous) =>
+      previous.includes(groupId) ? previous : [...previous, groupId]
+    );
   }
 
   function reset() {
@@ -117,7 +137,8 @@ export function useContainerDraft(brewId: string, data: BrewContainerData) {
   function change(): BrewContainerChange | undefined {
     if (!changePending || draft === null) return undefined;
     const signature = JSON.stringify([draft.expected, selected]);
-    if (operation.current?.signature !== signature) operation.current = { signature, id: randomUUID() };
+    if (operation.current?.signature !== signature)
+      operation.current = { signature, id: randomUUID() };
     return buildContainerChange({
       canManage: data.canManage,
       current,
@@ -126,7 +147,16 @@ export function useContainerDraft(brewId: string, data: BrewContainerData) {
     });
   }
 
-  return { selected, includedGroups, setDraft, include, setIncludedGroups, reset, change, changePending };
+  return {
+    selected,
+    includedGroups,
+    setDraft,
+    include,
+    setIncludedGroups,
+    reset,
+    change,
+    changePending
+  };
 }
 
 export type ContainerDraft = ReturnType<typeof useContainerDraft>;
@@ -137,7 +167,11 @@ export async function saveBrewContainers(
   queryClient: ReturnType<typeof useQueryClient>,
   userId: unknown,
   brewId: string,
-  input: { stage: BrewStage; containers: BrewContainerChange; stage_change_datetime?: string }
+  input: {
+    stage: BrewStage;
+    containers: BrewContainerChange;
+    stage_change_datetime?: string;
+  }
 ) {
   await api.updateBrew(brewId, input);
   await Promise.all([
@@ -178,25 +212,40 @@ export function ContainerEditor({
   const { selected } = draft;
   const active = activeContainerGroups(groups, selected, draft.includedGroups);
   const addable = addableContainerGroups(groups, active, brewId);
-  const summary = containerSummary(groups, selected).map(({ name, count }) => `${name} × ${count}`).join(", ");
+  const summary = containerSummary(groups, selected)
+    .map(({ name, count }) => `${name} × ${count}`)
+    .join(", ");
 
   function details(item: EquipmentItem, available: number, total: number) {
-    const capacity = item.capacity ? `${number.format(item.capacity.value)} ${t(`equipment.units.${item.capacity.unit}`)} · ` : "";
+    const capacity = item.capacity
+      ? `${number.format(item.capacity.value)} ${t(`equipment.units.${item.capacity.unit}`)} · `
+      : "";
     return `${capacity}${t("equipment.groupAvailability", { available, total })}`;
   }
 
   return (
     <View style={styles.box}>
       <View style={styles.row}>
-        <Text style={[styles.label, styles.grow]}>{t("brewInventory.containersForStage")}</Text>
+        <Text style={[styles.label, styles.grow]}>
+          {t("brewInventory.containersForStage")}
+        </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: disabled || data.equipmentLoading || data.equipmentError, expanded: editing }}
+          accessibilityState={{
+            disabled: disabled || data.equipmentLoading || data.equipmentError,
+            expanded: editing
+          }}
           disabled={disabled || data.equipmentLoading || data.equipmentError}
           onPress={() => setEditing(!editing)}
           style={({ pressed }) => [styles.link, pressed && styles.dim]}
         >
-          <Text style={styles.linkText}>{t(editing ? "brewInventory.doneContainers" : "brewInventory.changeContainers")}</Text>
+          <Text style={styles.linkText}>
+            {t(
+              editing
+                ? "brewInventory.doneContainers"
+                : "brewInventory.changeContainers"
+            )}
+          </Text>
         </Pressable>
       </View>
       {data.equipmentLoading ? (
@@ -206,11 +255,15 @@ export function ContainerEditor({
         </View>
       ) : data.equipmentError ? (
         <View style={styles.gap}>
-          <Text accessibilityRole="alert" style={styles.body}>{t("equipment.loadError")}</Text>
+          <Text accessibilityRole="alert" style={styles.body}>
+            {t("equipment.loadError")}
+          </Text>
           <Button label={t("mobileBrews.retry")} onPress={data.retry} />
         </View>
       ) : !editing ? (
-        <Text style={styles.muted}>{summary || t("brewInventory.noContainers")}</Text>
+        <Text style={styles.muted}>
+          {summary || t("brewInventory.noContainers")}
+        </Text>
       ) : (
         <>
           {active.map((group) => {
@@ -228,17 +281,24 @@ export function ContainerEditor({
                 <View style={styles.row}>
                   <View style={styles.grow}>
                     <Text style={styles.label}>{name}</Text>
-                    <Text style={styles.muted}>{details(group.item, group.available, group.total)}</Text>
+                    <Text style={styles.muted}>
+                      {details(group.item, group.available, group.total)}
+                    </Text>
                   </View>
                   <Pressable
                     accessibilityLabel={`${t("equipment.remove")} ${name}`}
                     accessibilityRole="button"
                     disabled={disabled}
                     onPress={() => {
-                      draft.setIncludedGroups((previous) => previous.filter((id) => id !== group.id));
+                      draft.setIncludedGroups((previous) =>
+                        previous.filter((id) => id !== group.id)
+                      );
                       draft.setDraft(removeContainerGroup(selected, group));
                     }}
-                    style={({ pressed }) => [styles.link, pressed && styles.dim]}
+                    style={({ pressed }) => [
+                      styles.link,
+                      pressed && styles.dim
+                    ]}
                   >
                     <Text style={styles.linkText}>{t("equipment.remove")}</Text>
                   </Pressable>
@@ -246,23 +306,44 @@ export function ContainerEditor({
                 {max > 0 ? (
                   <View style={styles.row}>
                     <Text style={[styles.body, styles.grow]}>
-                      {t(labeled.length ? "brewInventory.unlabeledCount" : "equipment.quantityAssigned")}
+                      {t(
+                        labeled.length
+                          ? "brewInventory.unlabeledCount"
+                          : "equipment.quantityAssigned"
+                      )}
                     </Text>
                     <View
                       accessible
-                      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-                      accessibilityLabel={t("brewInventory.containerCount", { name })}
+                      accessibilityActions={[
+                        { name: "increment" },
+                        { name: "decrement" }
+                      ]}
+                      accessibilityLabel={t("brewInventory.containerCount", {
+                        name
+                      })}
                       accessibilityRole="adjustable"
-                      accessibilityValue={{ min: 0, max, now: count, text: String(count) }}
+                      accessibilityValue={{
+                        min: 0,
+                        max,
+                        now: count,
+                        text: String(count)
+                      }}
                       onAccessibilityAction={({ nativeEvent }) => {
-                        if (!disabled) setCount(count + (nativeEvent.actionName === "increment" ? 1 : -1));
+                        if (!disabled)
+                          setCount(
+                            count +
+                              (nativeEvent.actionName === "increment" ? 1 : -1)
+                          );
                       }}
                       style={styles.stepper}
                     >
                       <Pressable
                         disabled={disabled || count <= 0}
                         onPress={() => setCount(count - 1)}
-                        style={({ pressed }) => [styles.step, (pressed || disabled || count <= 0) && styles.dim]}
+                        style={({ pressed }) => [
+                          styles.step,
+                          (pressed || disabled || count <= 0) && styles.dim
+                        ]}
                       >
                         <Text style={styles.stepText}>−</Text>
                       </Pressable>
@@ -270,7 +351,10 @@ export function ContainerEditor({
                       <Pressable
                         disabled={disabled || count >= max}
                         onPress={() => setCount(count + 1)}
-                        style={({ pressed }) => [styles.step, (pressed || disabled || count >= max) && styles.dim]}
+                        style={({ pressed }) => [
+                          styles.step,
+                          (pressed || disabled || count >= max) && styles.dim
+                        ]}
                       >
                         <Text style={styles.stepText}>+</Text>
                       </Pressable>
@@ -279,7 +363,9 @@ export function ContainerEditor({
                 ) : null}
                 {labeled.length ? (
                   <View style={styles.gap}>
-                    <Text style={styles.muted}>{t("equipment.optionalLabels")}</Text>
+                    <Text style={styles.muted}>
+                      {t("equipment.optionalLabels")}
+                    </Text>
                     {labeled.map((unit) => {
                       const checked = selected.includes(unit.id);
                       return (
@@ -290,14 +376,28 @@ export function ContainerEditor({
                           disabled={disabled}
                           onPress={() => {
                             draft.include(group.id);
-                            draft.setDraft(toggleContainerUnit(selected, unit.id, !checked));
+                            draft.setDraft(
+                              toggleContainerUnit(selected, unit.id, !checked)
+                            );
                           }}
-                          style={({ pressed }) => [styles.checkRow, pressed && styles.dim]}
+                          style={({ pressed }) => [
+                            styles.checkRow,
+                            pressed && styles.dim
+                          ]}
                         >
-                          <View style={[styles.checkbox, checked && styles.checkboxOn]}>
-                            {checked ? <Text style={styles.checkMark}>✓</Text> : null}
+                          <View
+                            style={[
+                              styles.checkbox,
+                              checked && styles.checkboxOn
+                            ]}
+                          >
+                            {checked ? (
+                              <Text style={styles.checkMark}>✓</Text>
+                            ) : null}
                           </View>
-                          <Text style={[styles.body, styles.grow]}>{unit.label}</Text>
+                          <Text style={[styles.body, styles.grow]}>
+                            {unit.label}
+                          </Text>
                         </Pressable>
                       );
                     })}
@@ -308,7 +408,9 @@ export function ContainerEditor({
           })}
           {addable.length ? (
             <View style={styles.gap}>
-              <Text style={styles.label}>{t("brewInventory.addContainer")}</Text>
+              <Text style={styles.label}>
+                {t("brewInventory.addContainer")}
+              </Text>
               {addable.map((group) => (
                 <Pressable
                   key={group.id}
@@ -318,17 +420,26 @@ export function ContainerEditor({
                     const ids = addContainerGroup(selected, group, brewId);
                     if (ids.length > selected.length) draft.setDraft(ids);
                   }}
-                  style={({ pressed }) => [styles.option, pressed && styles.dim]}
+                  style={({ pressed }) => [
+                    styles.option,
+                    pressed && styles.dim
+                  ]}
                 >
                   <Text style={styles.label}>{group.item.name}</Text>
-                  <Text style={styles.muted}>{details(group.item, group.available, group.total)}</Text>
+                  <Text style={styles.muted}>
+                    {details(group.item, group.available, group.total)}
+                  </Text>
                 </Pressable>
               ))}
             </View>
           ) : null}
         </>
       )}
-      {stageHint ? <Text style={styles.muted}>{t("brewInventory.containerStageHint")}</Text> : null}
+      {stageHint ? (
+        <Text style={styles.muted}>
+          {t("brewInventory.containerStageHint")}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -337,7 +448,15 @@ export function ContainerEditor({
  * The web's BrewVessels on brew detail: the brew's containers, changing them
  * within the current stage, their history and a link to equipment.
  */
-export function BrewContainers({ brewId, stage, completed }: { brewId: string; stage: BrewStage; completed: boolean }) {
+export function BrewContainers({
+  brewId,
+  stage,
+  completed
+}: {
+  brewId: string;
+  stage: BrewStage;
+  completed: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -356,7 +475,10 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
     setSaving(true);
     setError(null);
     try {
-      await saveBrewContainers(api, queryClient, session?.id, brewId, { stage, containers });
+      await saveBrewContainers(api, queryClient, session?.id, brewId, {
+        stage,
+        containers
+      });
       draft.reset();
     } catch (cause) {
       setError(t(containerErrorKey(cause)));
@@ -369,7 +491,9 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
 
   return (
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>{t("brewInventory.vessels")}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {t("brewInventory.vessels")}
+      </Text>
       {!data.online ? (
         <Text style={styles.muted}>{t("mobileBrews.containers.offline")}</Text>
       ) : data.inventoryError ? (
@@ -379,7 +503,14 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
         <Text style={styles.muted}>{t("mobileBrews.containers.premium")}</Text>
       ) : (
         <>
-          {!completed ? <ContainerEditor brewId={brewId} data={data} draft={draft} disabled={saving} /> : null}
+          {!completed ? (
+            <ContainerEditor
+              brewId={brewId}
+              data={data}
+              draft={draft}
+              disabled={saving}
+            />
+          ) : null}
           {draft.changePending && !completed ? (
             <Button
               busy={saving}
@@ -389,28 +520,54 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
               primary
             />
           ) : null}
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {error ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {error}
+            </Text>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: historyOpen }}
             onPress={() => setHistoryOpen(!historyOpen)}
-            style={({ pressed }) => [styles.row, styles.toggle, pressed && styles.dim]}
+            style={({ pressed }) => [
+              styles.row,
+              styles.toggle,
+              pressed && styles.dim
+            ]}
           >
-            <Text style={[styles.label, styles.grow]}>{t("brewInventory.vesselHistory")}</Text>
+            <Text style={[styles.label, styles.grow]}>
+              {t("brewInventory.vesselHistory")}
+            </Text>
             <DisclosureIcon open={historyOpen} />
           </Pressable>
           {historyOpen ? (
             <View style={styles.gap}>
-              <Pressable accessibilityRole="link" onPress={() => router.push("/inventory/equipment")} style={({ pressed }) => pressed && styles.dim}>
-                <Text style={styles.linkText}>{t("brewInventory.manageEquipment")}</Text>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push("/inventory/equipment")}
+                style={({ pressed }) => pressed && styles.dim}
+              >
+                <Text style={styles.linkText}>
+                  {t("brewInventory.manageEquipment")}
+                </Text>
               </Pressable>
               {data.events.map((event, index) => (
-                <View key={event.id} accessible style={[styles.event, index > 0 && styles.divider]}>
+                <View
+                  key={event.id}
+                  accessible
+                  style={[styles.event, index > 0 && styles.divider]}
+                >
                   <Text style={styles.body}>
-                    {t(`brewInventory.vesselEvents.${event.action}`, { name: event.equipment_name, quantity: event.quantity })}
+                    {t(`brewInventory.vesselEvents.${event.action}`, {
+                      name: event.equipment_name,
+                      quantity: event.quantity
+                    })}
                   </Text>
                   <Text style={styles.muted}>
-                    {new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(event.created_at))}
+                    {new Intl.DateTimeFormat(i18n.language, {
+                      dateStyle: "medium",
+                      timeStyle: "short"
+                    }).format(new Date(event.created_at))}
                   </Text>
                 </View>
               ))}
@@ -424,27 +581,104 @@ export function BrewContainers({ brewId, stage, completed }: { brewId: string; s
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
-    card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
-    heading: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
-    box: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, gap: spacing.sm, padding: spacing.md },
-    group: { backgroundColor: colors.background, borderRadius: radii.md, gap: spacing.sm, padding: spacing.md },
-    option: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, gap: spacing.xs, minHeight: 44, justifyContent: "center", padding: spacing.md },
+    card: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      gap: spacing.md,
+      padding: spacing.lg
+    },
+    heading: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
+    box: {
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      gap: spacing.sm,
+      padding: spacing.md
+    },
+    group: {
+      backgroundColor: colors.background,
+      borderRadius: radii.md,
+      gap: spacing.sm,
+      padding: spacing.md
+    },
+    option: {
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      gap: spacing.xs,
+      minHeight: 44,
+      justifyContent: "center",
+      padding: spacing.md
+    },
     row: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
     gap: { gap: spacing.sm },
     grow: { flex: 1 },
-    label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    label: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     body: { color: colors.text, fontSize: typography.size.body },
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
     error: { color: colors.error, fontSize: typography.size.body },
-    link: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
-    linkText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, textDecorationLine: "underline" },
+    link: {
+      justifyContent: "center",
+      minHeight: 44,
+      paddingHorizontal: spacing.sm
+    },
+    linkText: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold,
+      textDecorationLine: "underline"
+    },
     toggle: { minHeight: 44 },
-    stepper: { alignItems: "center", borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexDirection: "row" },
-    step: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 },
-    stepText: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
-    count: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold, minWidth: 28, textAlign: "center" },
-    checkRow: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
-    checkbox: { alignItems: "center", borderColor: colors.accent, borderRadius: radii.sm, borderWidth: 2, height: 24, justifyContent: "center", width: 24 },
+    stepper: {
+      alignItems: "center",
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      flexDirection: "row"
+    },
+    step: {
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 44,
+      minWidth: 44
+    },
+    stepText: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
+    count: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold,
+      minWidth: 28,
+      textAlign: "center"
+    },
+    checkRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.sm,
+      minHeight: 44
+    },
+    checkbox: {
+      alignItems: "center",
+      borderColor: colors.accent,
+      borderRadius: radii.sm,
+      borderWidth: 2,
+      height: 24,
+      justifyContent: "center",
+      width: 24
+    },
     checkboxOn: { backgroundColor: colors.accent },
     checkMark: { color: colors.onAccent, fontWeight: typography.weight.bold },
     event: { gap: spacing.xs, paddingVertical: spacing.sm },

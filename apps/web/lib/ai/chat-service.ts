@@ -1,6 +1,12 @@
 import type { BjcpCatalogLookup } from "@meadtools/recipe-agent";
-import { missingWaterMessage, withoutUnstatedRecipeValues } from "./recipe-check";
-import { DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS, DEFAULT_MAX_TOTAL_PROVIDER_TOKENS } from "./chat-config";
+import {
+  missingWaterMessage,
+  withoutUnstatedRecipeValues
+} from "./recipe-check";
+import {
+  DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS,
+  DEFAULT_MAX_TOTAL_PROVIDER_TOKENS
+} from "./chat-config";
 import {
   executeHostedAgentTool,
   isBjcpCategoryRequest,
@@ -16,13 +22,20 @@ import {
   hostedAgentToolDefinitions,
   type AdditiveLookup,
   type IngredientLookup,
-  type YeastLookup,
+  type YeastLookup
 } from "@meadtools/recipe-agent";
 import {
   buildRecipeDraftInputSchema,
-  type BuildRecipeDraftInput,
+  type BuildRecipeDraftInput
 } from "@meadtools/recipe-workflows";
-import { CHAT_PROVIDER_HISTORY_MESSAGES, chatPhotoNotesSchema, type ChatTurnResultInput, type ChatAnswerEvent, type ChatToolProgressDetail, describeChatToolProgress } from "@meadtools/chat-domain";
+import {
+  CHAT_PROVIDER_HISTORY_MESSAGES,
+  chatPhotoNotesSchema,
+  type ChatTurnResultInput,
+  type ChatAnswerEvent,
+  type ChatToolProgressDetail,
+  describeChatToolProgress
+} from "@meadtools/chat-domain";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 import type { WikiFetcher } from "@meadtools/wiki-knowledge";
 import { z } from "zod";
@@ -30,7 +43,7 @@ import type { SelectedChatContext } from "./chat-account-context";
 import { messageWithPhotoNotes } from "./photo-notes";
 import {
   assistantCapabilitiesAnswer,
-  isAssistantCapabilitiesRequest,
+  isAssistantCapabilitiesRequest
 } from "./chat-capabilities";
 import type {
   ChatProvider,
@@ -39,7 +52,7 @@ import type {
   ChatFunctionTool,
   ChatMessage,
   ChatToolCall,
-  ChatUsage,
+  ChatUsage
 } from "./chat-model";
 
 export const chatRequestSchema = z
@@ -52,29 +65,29 @@ export const chatRequestSchema = z
               role: z.literal("user"),
               content: z.string().trim().max(4_000),
               /** Null when a photo was sent but couldn't be read. */
-              photo: chatPhotoNotesSchema.nullable().optional(),
+              photo: chatPhotoNotesSchema.nullable().optional()
             })
             .refine(
               (message) => message.content || message.photo !== undefined,
-              { message: "A message needs text or a photo.", path: ["content"] },
+              { message: "A message needs text or a photo.", path: ["content"] }
             ),
           // Our own saved answers, which can be longer than a brewer's message.
           // Rejecting one here would block every later turn in its chat.
           z.object({
             role: z.literal("assistant"),
-            content: z.string().trim().min(1),
-          }),
-        ]),
+            content: z.string().trim().min(1)
+          })
+        ])
       )
       .min(1)
       .max(CHAT_PROVIDER_HISTORY_MESSAGES),
     activeRecipeData: recipeDataV2Schema.optional(),
-    recipeDraftInput: buildRecipeDraftInputSchema.optional(),
+    recipeDraftInput: buildRecipeDraftInputSchema.optional()
   })
   .strict()
   .refine((request) => request.messages.at(-1)?.role === "user", {
     message: "The latest chat message must be from the user.",
-    path: ["messages"],
+    path: ["messages"]
   });
 
 export type ChatRequest = z.infer<typeof chatRequestSchema> & {
@@ -89,7 +102,12 @@ export type ChatRequest = z.infer<typeof chatRequestSchema> & {
 
 export type ChatToolEvent =
   | { type: "tool_call"; toolName: string; detail?: ChatToolProgressDetail }
-  | { type: "tool_result"; toolName: string; status: string; detail?: ChatToolProgressDetail };
+  | {
+      type: "tool_result";
+      toolName: string;
+      status: string;
+      detail?: ChatToolProgressDetail;
+    };
 
 export type ChatTurnEvent = ChatToolEvent | ChatAnswerEvent;
 
@@ -125,7 +143,7 @@ export function runDeterministicChatTurn(options: {
   const result = (
     answer: string,
     model: string,
-    options?: { clearRecipeDraft?: boolean },
+    options?: { clearRecipeDraft?: boolean }
   ): ChatTurnResult => ({
     answer,
     toolResults: [],
@@ -137,14 +155,14 @@ export function runDeterministicChatTurn(options: {
       provider,
       model,
       toolCalls: 0,
-      latencyMs: Math.round(performance.now() - startedAt),
-    },
+      latencyMs: Math.round(performance.now() - startedAt)
+    }
   });
   if (options.hasPhoto ?? latestMessageHasPhoto(request)) {
     // "What does this say?" is a fair question about a photo, so only a
     // clearly unrelated request is turned away before the photo is read.
     return isExplicitlyUnrelatedBrewingRequest(
-      request.messages.at(-1)?.content ?? "",
+      request.messages.at(-1)?.content ?? ""
     )
       ? result(outOfScopeAnswer, "deterministic-scope-check")
       : undefined;
@@ -156,7 +174,7 @@ export function runDeterministicChatTurn(options: {
     return result(
       "I’ve cleared the active recipe draft for this chat. Tell me what you’d like to make next.",
       "deterministic-draft-reset",
-      { clearRecipeDraft: true },
+      { clearRecipeDraft: true }
     );
   }
   if (!isMeadScopedRequest(request)) {
@@ -190,7 +208,6 @@ const meadContinuationPattern =
 
 const meadCatalogContinuationPattern = /\b(?:ingredient|catalog)\b/i;
 
-
 export async function runChatTurn(options: {
   client: ChatModelClient;
   userId: number;
@@ -220,13 +237,16 @@ export async function runChatTurn(options: {
   const deterministic = runDeterministicChatTurn({
     request: options.request,
     provider,
-    startedAt,
+    startedAt
   });
   if (deterministic) return deterministic;
   const messages = initialMessages(options.request);
   const categoryRequest = isBjcpCategoryRequest(options.request.messages);
   const toolResults: ChatTurnResult["toolResults"] = [];
-  const readCache = new Map<string, Awaited<ReturnType<typeof executeToolCall>>>();
+  const readCache = new Map<
+    string,
+    Awaited<ReturnType<typeof executeToolCall>>
+  >();
   const usage = emptyUsage();
   let model = "unknown";
   let toolCalls = 0;
@@ -239,14 +259,19 @@ export async function runChatTurn(options: {
     options.maxTotalOutputTokens ?? options.maxOutputTokens * 2;
   const maxProviderInputCharacters =
     options.maxProviderInputCharacters ?? DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS;
-  const maxTotalProviderTokens = options.maxTotalProviderTokens ?? DEFAULT_MAX_TOTAL_PROVIDER_TOKENS;
+  const maxTotalProviderTokens =
+    options.maxTotalProviderTokens ?? DEFAULT_MAX_TOTAL_PROVIDER_TOKENS;
 
   // Lookups and calculations aren't saved between turns, so a turn that reaches
   // the token limit gets one last call, without tools, to answer from them.
   let finishing = false;
 
   while (true) {
-    if (usage.totalTokens >= maxTotalProviderTokens && !finishing && toolResults.length > 0) {
+    if (
+      usage.totalTokens >= maxTotalProviderTokens &&
+      !finishing &&
+      toolResults.length > 0
+    ) {
       finishing = true;
       messages.push({ role: "system", content: finishFromResultsInstruction });
     }
@@ -259,8 +284,7 @@ export async function runChatTurn(options: {
         startedAt,
         toolResults,
         recipeDraftInput,
-        message:
-          turnTooLongAnswer,
+        message: turnTooLongAnswer
       });
     }
     if (usage.requestIds.length >= maxProviderCalls) {
@@ -272,8 +296,7 @@ export async function runChatTurn(options: {
         startedAt,
         toolResults,
         recipeDraftInput,
-        message:
-          turnTooLongAnswer,
+        message: turnTooLongAnswer
       });
     }
     const toolChoice = toolCalls >= options.maxToolCalls ? "none" : "auto";
@@ -287,30 +310,45 @@ export async function runChatTurn(options: {
         startedAt,
         toolResults,
         recipeDraftInput,
-        message:
-          turnTooLongAnswer,
+        message: turnTooLongAnswer
       });
     }
     const tools =
       !finishing && toolCalls < options.maxToolCalls
         ? hostedAgentToolDefinitions
-            .filter((tool) => !categoryRequest || bjcpCategoryReadToolNames.includes(tool.name))
-            .filter((tool) => !isMcpAccountReadTool(tool.name) || options.accountReadAdapter)
-            .filter((tool) => !isPublicReadTool(tool.name) || options.publicReadAdapter)
+            .filter(
+              (tool) =>
+                !categoryRequest ||
+                bjcpCategoryReadToolNames.includes(tool.name)
+            )
+            .filter(
+              (tool) =>
+                !isMcpAccountReadTool(tool.name) || options.accountReadAdapter
+            )
+            .filter(
+              (tool) =>
+                !isPublicReadTool(tool.name) || options.publicReadAdapter
+            )
             .map(({ name, description, parameters }) => ({
               type: "function" as const,
-              function: { name, description, parameters },
+              function: { name, description, parameters }
             }))
         : undefined;
     if (
       serializedProviderInputLength(messages, tools) >
       maxProviderInputCharacters
     ) {
-      return resultForSafetyLimit({ provider, usage, model, toolCalls, startedAt,
-        toolResults, recipeDraftInput,
+      return resultForSafetyLimit({
+        provider,
+        usage,
+        model,
+        toolCalls,
+        startedAt,
+        toolResults,
+        recipeDraftInput,
         message: categoryRequest
           ? "I couldn’t finish because this request accumulated too much context. I haven’t determined a category. Start a new chat with just the recipe’s ingredients and special processes, or select one saved recipe and ask for its BJCP category."
-          : "I couldn’t finish because this request accumulated too much context. Start a new chat, select one recipe or brew, and ask a narrower question. Your saved records haven’t changed.",
+          : "I couldn’t finish because this request accumulated too much context. Start a new chat, select one recipe or brew, and ask a narrower question. Your saved records haven’t changed."
       });
     }
     await options.onProviderAttempt?.();
@@ -319,10 +357,13 @@ export async function runChatTurn(options: {
       messages,
       tools,
       toolChoice,
-      ...(options.onEvent ? {
-        onTextDelta: (delta: string) => options.onEvent?.({ type: "answer_delta", delta }),
-        onTextReset: () => options.onEvent?.({ type: "answer_reset" }),
-      } : {}),
+      ...(options.onEvent
+        ? {
+            onTextDelta: (delta: string) =>
+              options.onEvent?.({ type: "answer_delta", delta }),
+            onTextReset: () => options.onEvent?.({ type: "answer_reset" })
+          }
+        : {}),
       // Tool-bearing recipe turns need enough deliberate reasoning to carry
       // catalog results into the next structured call. The compact title path
       // remains tool-free and explicitly uses no reasoning.
@@ -331,11 +372,8 @@ export async function runChatTurn(options: {
         : finishing
           ? "low"
           : undefined,
-      maxOutputTokens: Math.min(
-        options.maxOutputTokens,
-        remainingOutputTokens,
-      ),
-      userId: options.userId,
+      maxOutputTokens: Math.min(options.maxOutputTokens, remainingOutputTokens),
+      userId: options.userId
     });
     model = completion.model;
     collectUsage(usage, completion);
@@ -345,14 +383,22 @@ export async function runChatTurn(options: {
         provider,
         model,
         toolCalls,
-        startedAt,
-      }),
+        startedAt
+      })
     );
 
     const calls = finishing ? [] : (completion.message.tool_calls ?? []);
     if (calls.length === 0) {
       if (completionWasTruncated(completion, options.maxOutputTokens)) {
-        return resultForTruncatedResponse({ provider, usage, model, toolCalls, startedAt, toolResults, recipeDraftInput });
+        return resultForTruncatedResponse({
+          provider,
+          usage,
+          model,
+          toolCalls,
+          startedAt,
+          toolResults,
+          recipeDraftInput
+        });
       }
       return {
         answer:
@@ -362,7 +408,7 @@ export async function runChatTurn(options: {
             : "I could not produce a response for that request."),
         toolResults,
         recipeDraftInput,
-        usage: usageSnapshot({ usage, provider, model, toolCalls, startedAt }),
+        usage: usageSnapshot({ usage, provider, model, toolCalls, startedAt })
       };
     }
 
@@ -370,42 +416,74 @@ export async function runChatTurn(options: {
     messages.push(completion.message);
     for (const call of calls) {
       const readKey = cacheableReadKey(call);
-      const cached = readKey && toolCalls < options.maxToolCalls ? readCache.get(readKey) : undefined;
+      const cached =
+        readKey && toolCalls < options.maxToolCalls
+          ? readCache.get(readKey)
+          : undefined;
       let progressInput: unknown;
-      try { progressInput = JSON.parse(call.function.arguments); } catch { /* Tool validation reports this below. */ }
-      options.onEvent?.({ type: "tool_call", toolName: call.function.name, detail: describeChatToolProgress(call.function.name, progressInput) });
-      const toolExecution = cached ?? await executeToolCall({
-        call,
-        conversation: [
-          ...options.request.messages.map((message) => message.content),
-          // Saved and public records can state a recipe's numbers too.
-          ...toolResults
-            .filter(({ toolName }) => toolName.startsWith("get_"))
-            .map(({ result }) => JSON.stringify(result)),
-        ],
-        activeRecipeData,
-        accountReadAdapter: options.accountReadAdapter,
-        publicReadAdapter: options.publicReadAdapter,
-        brewActionTarget,
-        bjcpCatalogLookup: options.bjcpCatalogLookup,
-        ingredientLookup: options.ingredientLookup,
-        additiveLookup: options.additiveLookup,
-        yeastLookup: options.yeastLookup,
-        wikiFetcher: options.wikiFetcher,
-        canExecute: toolCalls < options.maxToolCalls,
+      try {
+        progressInput = JSON.parse(call.function.arguments);
+      } catch {
+        /* Tool validation reports this below. */
+      }
+      options.onEvent?.({
+        type: "tool_call",
+        toolName: call.function.name,
+        detail: describeChatToolProgress(call.function.name, progressInput)
       });
+      const toolExecution =
+        cached ??
+        (await executeToolCall({
+          call,
+          conversation: [
+            ...options.request.messages.map((message) => message.content),
+            // Saved and public records can state a recipe's numbers too.
+            ...toolResults
+              .filter(({ toolName }) => toolName.startsWith("get_"))
+              .map(({ result }) => JSON.stringify(result))
+          ],
+          activeRecipeData,
+          accountReadAdapter: options.accountReadAdapter,
+          publicReadAdapter: options.publicReadAdapter,
+          brewActionTarget,
+          bjcpCatalogLookup: options.bjcpCatalogLookup,
+          ingredientLookup: options.ingredientLookup,
+          additiveLookup: options.additiveLookup,
+          yeastLookup: options.yeastLookup,
+          wikiFetcher: options.wikiFetcher,
+          canExecute: toolCalls < options.maxToolCalls
+        }));
       const result = toolExecution.execution;
-      if (call.function.name === "build_recipe_draft" &&
-          isRecord(result) && result.status === "ok" &&
-          isRecord(result.result) && result.result.status === "recipe") {
-        const parsedDraft = recipeDataV2Schema.safeParse(result.result.recipeData);
+      if (
+        call.function.name === "build_recipe_draft" &&
+        isRecord(result) &&
+        result.status === "ok" &&
+        isRecord(result.result) &&
+        result.result.status === "recipe"
+      ) {
+        const parsedDraft = recipeDataV2Schema.safeParse(
+          result.result.recipeData
+        );
         if (parsedDraft.success) activeRecipeData = parsedDraft.data;
       }
-      const detail = describeChatToolProgress(call.function.name, progressInput, result);
+      const detail = describeChatToolProgress(
+        call.function.name,
+        progressInput,
+        result
+      );
       if (cached) detail.cached = true;
-      options.onEvent?.({ type: "tool_result", toolName: call.function.name,
-        status: detail.issue ? "error" : isRecord(result) && typeof result.status === "string" ? result.status : "error", detail });
-      if (!cached && readKey && isRecord(result) && result.status === "ok") readCache.set(readKey, toolExecution);
+      options.onEvent?.({
+        type: "tool_result",
+        toolName: call.function.name,
+        status: detail.issue
+          ? "error"
+          : isRecord(result) && typeof result.status === "string"
+            ? result.status
+            : "error",
+        detail
+      });
+      if (!cached && readKey && isRecord(result) && result.status === "ok")
+        readCache.set(readKey, toolExecution);
       if (call.function.name === "get_brew") {
         brewActionTarget = brewActionTargetFromAccountRead(result);
       }
@@ -421,15 +499,17 @@ export async function runChatTurn(options: {
         tool_call_id: call.id,
         content: JSON.stringify(
           cached && isWholeCatalogRead(call.function.name, progressInput)
-            ? { status: "ok", message: "This is the same complete list you already have above. Use that one." }
-            : result,
-        ),
+            ? {
+                status: "ok",
+                message:
+                  "This is the same complete list you already have above. Use that one."
+              }
+            : result
+        )
       });
-
     }
   }
 }
-
 
 const turnTooLongAnswer =
   "This took more steps than I can fit in one reply, so I couldn’t finish it. Ask for one part at a time, such as just the gravity and ABV.";
@@ -440,22 +520,33 @@ const finishFromResultsInstruction =
 function initialMessages(request: ChatRequest): ChatMessage[] {
   const selection = request.selectedAccountContext;
   return [
-    { role: "system", content: [
-      ...hostedAgentPolicy.instructions,
-      hostedPhotoInstruction({
-        photosEnabled: request.photosEnabled ?? false,
-        hasPhotoNotes: request.messages.some(
-          (message) => message.role === "user" && message.photo !== undefined,
-        ),
-      }),
-      JSON.stringify({
-        applicationContext: {
-          activeDraftAvailable: Boolean(request.activeRecipeData),
-          recipePlan: request.recipeDraftInput ?? null,
-          selectedRecord: selection ? { kind: selection.kind, id: selection.kind === "recipe" ? selection.recipe.id : selection.brew.id } : null,
-        },
-      }),
-    ].join("\n") },
+    {
+      role: "system",
+      content: [
+        ...hostedAgentPolicy.instructions,
+        hostedPhotoInstruction({
+          photosEnabled: request.photosEnabled ?? false,
+          hasPhotoNotes: request.messages.some(
+            (message) => message.role === "user" && message.photo !== undefined
+          )
+        }),
+        JSON.stringify({
+          applicationContext: {
+            activeDraftAvailable: Boolean(request.activeRecipeData),
+            recipePlan: request.recipeDraftInput ?? null,
+            selectedRecord: selection
+              ? {
+                  kind: selection.kind,
+                  id:
+                    selection.kind === "recipe"
+                      ? selection.recipe.id
+                      : selection.brew.id
+                }
+              : null
+          }
+        })
+      ].join("\n")
+    },
     ...recipeMessagesSinceLastDraftReset(request.messages).map(
       (message, index, sent): ChatMessage =>
         message.role === "user" && message.photo !== undefined
@@ -464,11 +555,11 @@ function initialMessages(request: ChatRequest): ChatMessage[] {
               content: messageWithPhotoNotes(
                 message.content,
                 message.photo,
-                index < sent.length - 1,
-              ),
+                index < sent.length - 1
+              )
             }
-          : { role: message.role, content: message.content },
-    ),
+          : { role: message.role, content: message.content }
+    )
   ];
 }
 
@@ -491,8 +582,8 @@ async function executeToolCall(options: {
     return {
       execution: {
         status: "error",
-        message: "The per-turn tool-call limit was reached.",
-      },
+        message: "The per-turn tool-call limit was reached."
+      }
     };
   }
 
@@ -503,8 +594,8 @@ async function executeToolCall(options: {
     return {
       execution: {
         status: "error",
-        message: "The tool arguments were not valid JSON.",
-      },
+        message: "The tool arguments were not valid JSON."
+      }
     };
   }
 
@@ -513,13 +604,13 @@ async function executeToolCall(options: {
       return {
         execution: {
           status: "error",
-          message: "No active recipe draft is available.",
-        },
+          message: "No active recipe draft is available."
+        }
       };
     }
     input = {
       ...(isRecord(input) ? input : {}),
-      activeRecipeData: options.activeRecipeData,
+      activeRecipeData: options.activeRecipeData
     };
   }
 
@@ -542,8 +633,8 @@ async function executeToolCall(options: {
       return {
         execution: {
           status: "invalid_input",
-          issues: parsed.error.issues.map((issue) => issue.message),
-        },
+          issues: parsed.error.issues.map((issue) => issue.message)
+        }
       };
     }
     input = { plan: parsed.data };
@@ -561,10 +652,14 @@ async function executeToolCall(options: {
     yeastLookup: options.yeastLookup,
     brewActionTarget: options.brewActionTarget,
     accountReadAdapter: options.accountReadAdapter,
-    publicReadAdapter: options.publicReadAdapter,
+    publicReadAdapter: options.publicReadAdapter
   });
   if (toolName === "evaluate_recipe") {
-    const missingWater = missingWaterMessage(input, execution, options.conversation);
+    const missingWater = missingWaterMessage(
+      input,
+      execution,
+      options.conversation
+    );
     if (missingWater) {
       return { execution: { status: "missing_input", message: missingWater } };
     }
@@ -574,14 +669,13 @@ async function executeToolCall(options: {
           ...execution,
           removedInputs,
           message:
-            "The brewer never gave a value for removedInputs, so none was used. Don't say the recipe states one.",
-        },
+            "The brewer never gave a value for removedInputs, so none was used. Don't say the recipe states one."
+        }
       };
     }
   }
   return { execution, recipeDraftInput: validatedRecipeDraftInput };
 }
-
 
 export function isMeadScopedRequest(request: ChatRequest): boolean {
   const latestMessage = request.messages.at(-1)?.content ?? "";
@@ -621,7 +715,7 @@ export function isMeadScopedRequest(request: ChatRequest): boolean {
       (message) =>
         message.role === "user" &&
         (meadScopePattern.test(message.content) ||
-          (message.photo && message.photo.group !== "not_brewing")),
+          (message.photo && message.photo.group !== "not_brewing"))
     );
   if (!hasMeadConversation) return false;
 
@@ -638,7 +732,7 @@ export function isMeadScopedRequest(request: ChatRequest): boolean {
 }
 
 function recipeMessagesSinceLastDraftReset(
-  messages: ChatRequest["messages"],
+  messages: ChatRequest["messages"]
 ): ChatRequest["messages"] {
   let resetIndex = -1;
   for (let index = messages.length - 1; index >= 0; index -= 1) {
@@ -660,7 +754,7 @@ function isRecipeDraftResetPhrase(message: string): boolean {
   return (
     /\bstart\s+(?:over|fresh|again)\b/i.test(message) ||
     /\b(?:scrap|discard|clear|reset|forget|abandon)\b[\s\S]{0,80}\b(?:recipe|draft|plan|it|that)\b/i.test(
-      message,
+      message
     )
   );
 }
@@ -674,7 +768,7 @@ function isRecipeDraftResetRequest(request: ChatRequest): boolean {
 
 function completionWasTruncated(
   completion: ChatCompletion,
-  maxOutputTokens: number,
+  maxOutputTokens: number
 ): boolean {
   return (
     completion.finishReason === "length" ||
@@ -702,8 +796,8 @@ function resultForTruncatedResponse(options: {
       provider: options.provider,
       model: options.model,
       toolCalls: options.toolCalls,
-      latencyMs: Math.round(performance.now() - options.startedAt),
-    },
+      latencyMs: Math.round(performance.now() - options.startedAt)
+    }
   };
 }
 
@@ -726,14 +820,14 @@ function resultForSafetyLimit(options: {
       provider: options.provider,
       model: options.model,
       toolCalls: options.toolCalls,
-      latencyMs: Math.round(performance.now() - options.startedAt),
-    },
+      latencyMs: Math.round(performance.now() - options.startedAt)
+    }
   };
 }
 
 function serializedProviderInputLength(
   messages: ChatMessage[],
-  tools: ChatFunctionTool[] | undefined,
+  tools: ChatFunctionTool[] | undefined
 ): number {
   return JSON.stringify({ messages, tools }).length;
 }
@@ -747,13 +841,13 @@ function emptyUsage(): Omit<
     outputTokens: 0,
     totalTokens: 0,
     cachedInputTokens: 0,
-    requestIds: [],
+    requestIds: []
   };
 }
 
 function collectUsage(
   aggregate: ReturnType<typeof emptyUsage>,
-  completion: ChatCompletion,
+  completion: ChatCompletion
 ): void {
   aggregate.inputTokens += completion.usage.inputTokens;
   aggregate.outputTokens += completion.usage.outputTokens;
@@ -775,7 +869,7 @@ function usageSnapshot(options: {
     provider: options.provider,
     model: options.model,
     toolCalls: options.toolCalls,
-    latencyMs: Math.round(performance.now() - options.startedAt),
+    latencyMs: Math.round(performance.now() - options.startedAt)
   };
 }
 
@@ -787,16 +881,39 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isWholeCatalogRead(toolName: string, input: unknown): boolean {
   return (
     toolName === "search_additives" ||
-    (toolName === "search_ingredients" && !(isRecord(input) && "edition" in input))
+    (toolName === "search_ingredients" &&
+      !(isRecord(input) && "edition" in input))
   );
 }
 
 function cacheableReadKey(call: ChatToolCall): string | undefined {
-  if (!isMcpAccountReadTool(call.function.name) && !["search_ingredients", "search_additives", "search_yeasts", "search_wiki", "fetch_wiki_page"].includes(call.function.name)) return undefined;
+  if (
+    !isMcpAccountReadTool(call.function.name) &&
+    ![
+      "search_ingredients",
+      "search_additives",
+      "search_yeasts",
+      "search_wiki",
+      "fetch_wiki_page"
+    ].includes(call.function.name)
+  )
+    return undefined;
   try {
     const input = JSON.parse(call.function.arguments);
-    if (isWholeCatalogRead(call.function.name, input)) return call.function.name;
-    const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) : isRecord(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+    if (isWholeCatalogRead(call.function.name, input))
+      return call.function.name;
+    const canonical = (value: unknown): unknown =>
+      Array.isArray(value)
+        ? value.map(canonical)
+        : isRecord(value)
+          ? Object.fromEntries(
+              Object.keys(value)
+                .sort()
+                .map((key) => [key, canonical(value[key])])
+            )
+          : value;
     return JSON.stringify([call.function.name, canonical(input)]);
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }

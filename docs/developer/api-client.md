@@ -12,7 +12,7 @@ import { createMeadToolsApiClient } from "@meadtools/api-client";
 const api = createMeadToolsApiClient({
   baseUrl: "http://localhost:3000",
   fetch: (url, init) => fetch(url, init),
-  getAccessToken: () => session?.accessToken,
+  getAccessToken: () => session?.accessToken
 });
 
 const brew = await api.getBrew(brewId);
@@ -22,11 +22,11 @@ Mobile does this in `apps/mobile/src/api/client.ts`, using Expo’s `fetch` and 
 
 ## Errors
 
-| Error | When |
-| --- | --- |
-| `MeadToolsApiError` | The server returned a non-2xx status. `status` and `body` hold the response, and the message is the server’s `error` field when there is one. |
+| Error                    | When                                                                                                                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MeadToolsApiError`      | The server returned a non-2xx status. `status` and `body` hold the response, and the message is the server’s `error` field when there is one.                                                |
 | `MeadToolsContractError` | The request you passed, or the response that came back, doesn’t match the schema. `value` holds the data. A contract error on a response usually means the server and contract have drifted. |
-| Transport errors | Whatever your `fetch` throws. Mobile wraps these in its own `ConnectionError` so it can tell “offline” apart from “server said no”. |
+| Transport errors         | Whatever your `fetch` throws. Mobile wraps these in its own `ConnectionError` so it can tell “offline” apart from “server said no”.                                                          |
 
 ## Add a method
 

@@ -13,7 +13,12 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
@@ -95,7 +100,11 @@ export function MenuSheet({
           animationType="fade"
           onRequestClose={() => setOpen(false)}
           statusBarTranslucent
-          supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}
+          supportedOrientations={[
+            "portrait",
+            "portrait-upside-down",
+            "landscape"
+          ]}
           transparent
           visible
         >
@@ -107,11 +116,26 @@ export function MenuSheet({
               onPress={() => setOpen(false)}
               style={[StyleSheet.absoluteFill, styles.backdrop]}
             />
-            <View style={[styles.sheet, widthStyle, { paddingBottom: insets.bottom + spacing.sm }]}>
-              <Text numberOfLines={1} style={styles.title}>{title}</Text>
+            <View
+              style={[
+                styles.sheet,
+                widthStyle,
+                { paddingBottom: insets.bottom + spacing.sm }
+              ]}
+            >
+              <Text numberOfLines={1} style={styles.title}>
+                {title}
+              </Text>
               <ScrollView
                 // Opens at the current choice, with a couple of others above it.
-                contentOffset={{ x: 0, y: Math.max(0, actions.findIndex((action) => action.selected) - 2) * ITEM_HEIGHT }}
+                contentOffset={{
+                  x: 0,
+                  y:
+                    Math.max(
+                      0,
+                      actions.findIndex((action) => action.selected) - 2
+                    ) * ITEM_HEIGHT
+                }}
                 style={{ maxHeight: 420 }}
               >
                 {actions.map((action, index) => (
@@ -125,9 +149,18 @@ export function MenuSheet({
                       setOpen(false);
                       action.onPress();
                     }}
-                    style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+                    style={({ pressed }) => [
+                      styles.item,
+                      pressed && styles.itemPressed
+                    ]}
                   >
-                    <Text style={[styles.itemText, action.destructive && styles.destructive, action.selected && styles.selected]}>
+                    <Text
+                      style={[
+                        styles.itemText,
+                        action.destructive && styles.destructive,
+                        action.selected && styles.selected
+                      ]}
+                    >
                       {action.selected ? `✓ ${action.label}` : action.label}
                     </Text>
                   </Pressable>
@@ -145,7 +178,11 @@ export function MenuSheet({
  * The ⋮ button on a list line, opening its actions (move, remove), in place
  * of the web's drag handles and trash button.
  */
-export function LineMenuButton({ name, actions, disabled = false }: {
+export function LineMenuButton({
+  name,
+  actions,
+  disabled = false
+}: {
   name: string;
   actions: readonly LineMenuAction[];
   disabled?: boolean;
@@ -160,13 +197,26 @@ export function LineMenuButton({ name, actions, disabled = false }: {
       disabled={disabled}
       style={[styles.button, disabled && styles.pressed]}
       title={name}
-      trigger={<AppSymbol name={{ ios: "ellipsis", android: "more_vert" }} size={20} tintColor={colors.text} />}
+      trigger={
+        <AppSymbol
+          name={{ ios: "ellipsis", android: "more_vert" }}
+          size={20}
+          tintColor={colors.text}
+        />
+      }
     />
   );
 }
 
 /** A bordered button that opens a list, such as "Manage ▾" or a list's filter. */
-export function MenuButton({ title, label, actions, accessibilityLabel, disabled, wide = false }: {
+export function MenuButton({
+  title,
+  label,
+  actions,
+  accessibilityLabel,
+  disabled,
+  wide = false
+}: {
   title: string;
   label: string;
   actions: readonly LineMenuAction[];
@@ -182,7 +232,12 @@ export function MenuButton({ title, label, actions, accessibilityLabel, disabled
       accessibilityLabel={accessibilityLabel ?? label}
       actions={actions}
       disabled={disabled}
-      style={[styles.unit, styles.menuButton, wide && styles.menuWide, disabled && styles.pressed]}
+      style={[
+        styles.unit,
+        styles.menuButton,
+        wide && styles.menuWide,
+        disabled && styles.pressed
+      ]}
       title={title}
       trigger={
         <>
@@ -195,7 +250,16 @@ export function MenuButton({ title, label, actions, accessibilityLabel, disabled
 }
 
 /** One choice from a longer list, such as a list's filter: the button shows the current one. */
-export function ChoiceMenu<T extends string>({ label, options, value, onChange, optionLabel, placeholder = "—", showLabel = false, disabled }: {
+export function ChoiceMenu<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  optionLabel,
+  placeholder = "—",
+  showLabel = false,
+  disabled
+}: {
   /** Names the choice for screen readers and titles the list. */
   label: string;
   options: readonly T[];
@@ -257,7 +321,9 @@ export function UnitPicker<T extends string>({
       title={label}
       trigger={
         <>
-          <Text numberOfLines={1} style={styles.unitText}>{shown}</Text>
+          <Text numberOfLines={1} style={styles.unitText}>
+            {shown}
+          </Text>
           <DisclosureIcon size={18} />
         </>
       }
@@ -267,7 +333,12 @@ export function UnitPicker<T extends string>({
 
 function createStyles(colors: Colors) {
   return StyleSheet.create({
-    button: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+    button: {
+      alignItems: "center",
+      height: 44,
+      justifyContent: "center",
+      width: 44
+    },
     pressed: { opacity: 0.5 },
     overlay: { flex: 1, justifyContent: "flex-end" },
     backdrop: { backgroundColor: "rgba(0, 0, 0, 0.4)" },
@@ -286,7 +357,11 @@ function createStyles(colors: Colors) {
       paddingBottom: spacing.sm,
       paddingHorizontal: spacing.xl
     },
-    item: { justifyContent: "center", minHeight: ITEM_HEIGHT, paddingHorizontal: spacing.xl },
+    item: {
+      justifyContent: "center",
+      minHeight: ITEM_HEIGHT,
+      paddingHorizontal: spacing.xl
+    },
     itemPressed: { backgroundColor: "rgba(127, 127, 127, 0.2)" },
     itemText: { color: colors.text, fontSize: typography.size.body },
     destructive: { color: colors.error },
@@ -303,9 +378,18 @@ function createStyles(colors: Colors) {
       minWidth: 64,
       paddingHorizontal: spacing.sm
     },
-    menuButton: { alignSelf: "flex-start", backgroundColor: colors.surface, maxWidth: "100%", paddingHorizontal: spacing.md },
+    menuButton: {
+      alignSelf: "flex-start",
+      backgroundColor: colors.surface,
+      maxWidth: "100%",
+      paddingHorizontal: spacing.md
+    },
     menuWide: { alignSelf: "stretch" },
     menuText: { flexShrink: 1 },
-    unitText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold }
+    unitText: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    }
   });
 }

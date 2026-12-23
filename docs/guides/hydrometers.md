@@ -36,11 +36,11 @@ When you rack, take the hydrometer out and choose **Unlink hydrometer** in the b
 
 ## If readings stop
 
-| What you see | Check |
-| --- | --- |
-| Device isn’t listed | It hasn’t sent anything yet. Check its Wi-Fi or bridge, the address and that the token belongs to this account. |
-| Device updates, brew chart doesn’t | The device is linked to a different brew, or the chart’s date range excludes recent readings. |
+| What you see                       | Check                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Device isn’t listed                | It hasn’t sent anything yet. Check its Wi-Fi or bridge, the address and that the token belongs to this account.   |
+| Device updates, brew chart doesn’t | The device is linked to a different brew, or the chart’s date range excludes recent readings.                     |
 | Readings jump around or seem wrong | Battery, a stuck bubble, or calibration. Compare with a manual reading. For an iSpindel, check the saved formula. |
-| Only a RAPT cloud stream stopped | Compare the stream settings in RAPT Brew with the current setup screen. |
+| Only a RAPT cloud stream stopped   | Compare the stream settings in RAPT Brew with the current setup screen.                                           |
 
 If you contact support, include the device type, roughly when readings stopped and which screen is missing them. Leave out the logging address.

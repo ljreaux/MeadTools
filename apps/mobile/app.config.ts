@@ -13,7 +13,10 @@ export function getGoogleIosUrlScheme({
   clientId,
   buildProfile
 }: GoogleIosSchemeOptions) {
-  if (!clientId && (buildProfile === "preview" || buildProfile === "development-simulator")) {
+  if (
+    !clientId &&
+    (buildProfile === "preview" || buildProfile === "development-simulator")
+  ) {
     // Preview and simulator development can use password sign-in while config loads.
     return "com.googleusercontent.apps.000000000000-ci";
   }
@@ -54,13 +57,19 @@ type SentryUploadEnv = Record<string, string | undefined>;
  * them the plugin is left out, because its upload step fails the build when
  * Sentry isn't set up. SENTRY_AUTH_TOKEN must be in the same environments.
  */
-export function withSentryUploads(plugins: PluginEntry[], env: SentryUploadEnv): PluginEntry[] {
+export function withSentryUploads(
+  plugins: PluginEntry[],
+  env: SentryUploadEnv
+): PluginEntry[] {
   const organization = env.SENTRY_ORG?.trim();
   const project = env.SENTRY_PROJECT?.trim();
   if (!organization || !project) return plugins;
   return [
     ...plugins,
-    ["@sentry/react-native/expo", { url: "https://sentry.io/", organization, project }]
+    [
+      "@sentry/react-native/expo",
+      { url: "https://sentry.io/", organization, project }
+    ]
   ];
 }
 
@@ -76,7 +85,10 @@ export function appLinkHost(apiUrl: string | undefined) {
   } catch {
     return null;
   }
-  const local = url.hostname === "localhost" || url.hostname.endsWith(".local") || /^[\d.]+$|:/.test(url.hostname);
+  const local =
+    url.hostname === "localhost" ||
+    url.hostname.endsWith(".local") ||
+    /^[\d.]+$|:/.test(url.hostname);
   return url.protocol === "https:" && !url.port && !local ? url.hostname : null;
 }
 
@@ -89,14 +101,19 @@ const BREW_ID = "........-....-....-....-............";
  * patterns treat "." as any character, so the brew ID pattern only matches
  * IDs and leaves /account/brews/new and its sub-pages to the browser.
  */
-export function withAppLinks(config: ExpoConfig, host: string | null): ExpoConfig {
+export function withAppLinks(
+  config: ExpoConfig,
+  host: string | null
+): ExpoConfig {
   if (!host) return config;
-  const paths = ["", ...supportedLocales.map((locale) => `/${locale}`)].flatMap((prefix) => [
-    `${prefix}/brews/${BREW_ID}`,
-    `${prefix}/account/brews/${BREW_ID}`,
-    `${prefix}/recipes/.*`,
-    `${prefix}/recipe-draft`
-  ]);
+  const paths = ["", ...supportedLocales.map((locale) => `/${locale}`)].flatMap(
+    (prefix) => [
+      `${prefix}/brews/${BREW_ID}`,
+      `${prefix}/account/brews/${BREW_ID}`,
+      `${prefix}/recipes/.*`,
+      `${prefix}/recipe-draft`
+    ]
+  );
   return {
     ...config,
     ios: { ...config.ios, associatedDomains: [`applinks:${host}`] },
@@ -106,7 +123,11 @@ export function withAppLinks(config: ExpoConfig, host: string | null): ExpoConfi
         {
           action: "VIEW",
           autoVerify: true,
-          data: paths.map((pathPattern) => ({ scheme: "https", host, pathPattern })),
+          data: paths.map((pathPattern) => ({
+            scheme: "https",
+            host,
+            pathPattern
+          })),
           category: ["BROWSABLE", "DEFAULT"]
         }
       ]
@@ -114,26 +135,30 @@ export function withAppLinks(config: ExpoConfig, host: string | null): ExpoConfi
   };
 }
 
-export default function mobileAppConfig({
-  config
-}: ConfigContext): ExpoConfig {
+export default function mobileAppConfig({ config }: ConfigContext): ExpoConfig {
   const staticConfig = appJson.expo as ExpoConfig;
-  const plugins = withSentryUploads(withSupportedLocales(staticConfig.plugins ?? []), process.env);
+  const plugins = withSentryUploads(
+    withSupportedLocales(staticConfig.plugins ?? []),
+    process.env
+  );
 
-  return withAppLinks({
-    ...config,
-    ...staticConfig,
-    plugins: [
-      ...plugins,
-      [
-        "react-native-nitro-google-signin",
-        {
-          iosUrlScheme: getGoogleIosUrlScheme({
-            clientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-            buildProfile: process.env.EAS_BUILD_PROFILE
-          })
-        }
-      ]
-    ] as ExpoConfig["plugins"]
-  }, appLinkHost(process.env.EXPO_PUBLIC_MEADTOOLS_API_URL));
+  return withAppLinks(
+    {
+      ...config,
+      ...staticConfig,
+      plugins: [
+        ...plugins,
+        [
+          "react-native-nitro-google-signin",
+          {
+            iosUrlScheme: getGoogleIosUrlScheme({
+              clientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+              buildProfile: process.env.EAS_BUILD_PROFILE
+            })
+          }
+        ]
+      ] as ExpoConfig["plugins"]
+    },
+    appLinkHost(process.env.EXPO_PUBLIC_MEADTOOLS_API_URL)
+  );
 }

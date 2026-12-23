@@ -19,8 +19,15 @@ export function DraftChoice() {
       <BuilderCard>
         <BuilderHeading>{t("mobileGuest.draftChoice.title")}</BuilderHeading>
         <BuilderText>{t("mobileGuest.draftChoice.body")}</BuilderText>
-        <Button label={t("mobileGuest.draftChoice.guest")} onPress={() => draftChoice.keep("guest")} primary />
-        <Button label={t("mobileGuest.draftChoice.account")} onPress={() => draftChoice.keep("account")} />
+        <Button
+          label={t("mobileGuest.draftChoice.guest")}
+          onPress={() => draftChoice.keep("guest")}
+          primary
+        />
+        <Button
+          label={t("mobileGuest.draftChoice.account")}
+          onPress={() => draftChoice.keep("account")}
+        />
       </BuilderCard>
     </CalculatorScreen>
   );

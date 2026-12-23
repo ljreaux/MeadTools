@@ -13,8 +13,23 @@ export default function AppLayout() {
   // An iOS sheet has no back button. Forms with their own Cancel don't need
   // these, and Android's header always has its back arrow.
   const ios = process.env.EXPO_OS === "ios";
-  const cancel = ios ? { headerLeft: () => <HeaderButton label={t("cancel")} onPress={() => router.back()} /> } : {};
-  const done = ios ? { headerRight: () => <HeaderButton label={t("mobileAccount.done")} onPress={() => router.back()} /> } : {};
+  const cancel = ios
+    ? {
+        headerLeft: () => (
+          <HeaderButton label={t("cancel")} onPress={() => router.back()} />
+        )
+      }
+    : {};
+  const done = ios
+    ? {
+        headerRight: () => (
+          <HeaderButton
+            label={t("mobileAccount.done")}
+            onPress={() => router.back()}
+          />
+        )
+      }
+    : {};
 
   return (
     <Stack
@@ -22,17 +37,35 @@ export default function AppLayout() {
       // or the iPhone Duo's camera covers the end of its first lines.
       // Every one but sign-in belongs to an account.
       screenLayout={({ route, children }) =>
-        route.name === "(tabs)" ? <>{children}</> : (
+        route.name === "(tabs)" ? (
+          <>{children}</>
+        ) : (
           <SideInset>
-            {route.name === "sign-in" ? children : <AccountRequired area="account">{children}</AccountRequired>}
+            {route.name === "sign-in" ? (
+              children
+            ) : (
+              <AccountRequired area="account">{children}</AccountRequired>
+            )}
           </SideInset>
         )
       }
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="account" options={{ headerShown: false, presentation: "modal" }} />
-      <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
-      <Stack.Screen name="hydrometer-readings" options={{ title: t("mobileHydrometers.readings"), presentation: "modal" }} />
+      <Stack.Screen
+        name="account"
+        options={{ headerShown: false, presentation: "modal" }}
+      />
+      <Stack.Screen
+        name="sign-in"
+        options={{ headerShown: false, presentation: "modal" }}
+      />
+      <Stack.Screen
+        name="hydrometer-readings"
+        options={{
+          title: t("mobileHydrometers.readings"),
+          presentation: "modal"
+        }}
+      />
       <Stack.Screen
         name="add-entry"
         options={{
@@ -51,9 +84,11 @@ export default function AppLayout() {
         name="bottling"
         options={({ route }) => ({
           presentation: "modal",
-          title: t((route.params as { entryId?: string } | undefined)?.entryId
-            ? "mobileBrews.bottling.edit"
-            : "mobileBrews.bottling.action")
+          title: t(
+            (route.params as { entryId?: string } | undefined)?.entryId
+              ? "mobileBrews.bottling.edit"
+              : "mobileBrews.bottling.action"
+          )
         })}
       />
       <Stack.Screen
@@ -62,15 +97,27 @@ export default function AppLayout() {
       />
       <Stack.Screen
         name="brew-settings"
-        options={{ ...cancel, presentation: "modal", title: t("mobileBrews.settings.title") }}
+        options={{
+          ...cancel,
+          presentation: "modal",
+          title: t("mobileBrews.settings.title")
+        }}
       />
       <Stack.Screen
         name="brew-reminders"
-        options={{ ...done, presentation: "modal", title: t("mobileReminders.title") }}
+        options={{
+          ...done,
+          presentation: "modal",
+          title: t("mobileReminders.title")
+        }}
       />
       <Stack.Screen
         name="nutrient-reminders"
-        options={{ ...cancel, presentation: "modal", title: t("mobileReminders.nutrient.title") }}
+        options={{
+          ...cancel,
+          presentation: "modal",
+          title: t("mobileReminders.nutrient.title")
+        }}
       />
       <Stack.Screen
         name="brew-qr"
@@ -78,7 +125,11 @@ export default function AppLayout() {
       />
       <Stack.Screen
         name="scan-brew"
-        options={{ ...cancel, presentation: "modal", title: t("mobileBrews.qr.scanTitle") }}
+        options={{
+          ...cancel,
+          presentation: "modal",
+          title: t("mobileBrews.qr.scanTitle")
+        }}
       />
       <Stack.Screen
         name="recipe-snapshot"

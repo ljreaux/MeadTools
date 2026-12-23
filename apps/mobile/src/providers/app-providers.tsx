@@ -37,9 +37,16 @@ type SessionContextValue = {
   ): Promise<string | null>;
   signIn(input: { email: string; password: string }): Promise<void>;
   /** Creates a password account and signs it in on this device. */
-  register(input: { email: string; password: string; public_username?: string }): Promise<void>;
+  register(input: {
+    email: string;
+    password: string;
+    public_username?: string;
+  }): Promise<void>;
   /** With `createAccount`, creates the account for a Google address that has none. */
-  signInWithGoogle(idToken: string, options?: { createAccount?: boolean }): Promise<void>;
+  signInWithGoogle(
+    idToken: string,
+    options?: { createAccount?: boolean }
+  ): Promise<void>;
   /** Signs in with Apple (iOS); with `createAccount`, creates a missing account. */
   signInWithApple(input: {
     identityToken: string;
@@ -58,15 +65,19 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 
 // The web workspace retains React 18 type packages while Expo uses React 19.
 // Keep that type-only monorepo boundary isolated at the shared provider.
-const MobileQueryClientProvider = QueryClientProvider as unknown as ComponentType<{
-  children: ReactNode;
-  client: QueryClient;
-}>;
+const MobileQueryClientProvider =
+  QueryClientProvider as unknown as ComponentType<{
+    children: ReactNode;
+    client: QueryClient;
+  }>;
 
 type AccountResponse = { accessToken: string; refreshToken: string };
 type AccountUser = { email: string; id: number; role: string | null };
 
-const mobileSession = (tokens: AccountResponse, user: AccountUser): MobileSession => ({
+const mobileSession = (
+  tokens: AccountResponse,
+  user: AccountUser
+): MobileSession => ({
   accessToken: tokens.accessToken,
   email: user.email,
   id: user.id,
@@ -93,7 +104,8 @@ function SessionProvider({
         save: saveSession,
         clear: clearSession,
         refresh: async ({ email, refreshToken }) =>
-          (await authClient.refreshAccessToken({ email, refreshToken })).accessToken,
+          (await authClient.refreshAccessToken({ email, refreshToken }))
+            .accessToken,
         isExpired: isAccessTokenExpired,
         onChange(next, expired) {
           const nextId = next?.id ?? null;
@@ -112,19 +124,28 @@ function SessionProvider({
       }
     };
   });
-  const [apiClient] = useState(() => createMobileApiClient(manager.getAccessToken));
+  const [apiClient] = useState(() =>
+    createMobileApiClient(manager.getAccessToken)
+  );
 
   useEffect(() => {
     void manager.restore();
   }, [manager]);
 
-  const signIn = useCallback(async (input: { email: string; password: string }) => {
-    const response = await authClient.login(input);
-    await manager.signIn(mobileSession(response, response));
-  }, [authClient, manager]);
+  const signIn = useCallback(
+    async (input: { email: string; password: string }) => {
+      const response = await authClient.login(input);
+      await manager.signIn(mobileSession(response, response));
+    },
+    [authClient, manager]
+  );
 
   const register = useCallback(
-    async (input: { email: string; password: string; public_username?: string }) => {
+    async (input: {
+      email: string;
+      password: string;
+      public_username?: string;
+    }) => {
       const response = await authClient.register(input);
       await manager.signIn(mobileSession(response, response));
     },

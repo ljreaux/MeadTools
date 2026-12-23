@@ -5,7 +5,10 @@ import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError, type RecipeSource } from "@meadtools/api-client";
-import { calculateRecipeDerivedState, type RecipeDerivedState } from "@meadtools/core/derived";
+import {
+  calculateRecipeDerivedState,
+  type RecipeDerivedState
+} from "@meadtools/core/derived";
 import { parseNumber } from "@meadtools/core/numeric";
 import { spacing } from "@meadtools/design-tokens";
 import type { RecipeBuilderData } from "@meadtools/recipe-builder";
@@ -49,20 +52,23 @@ export default function RecipeDetailScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.lg);
   const apiClient = useApiClient();
   const { session } = useSession();
-  const recipeId = typeof id === "string" && /^\d+$/.test(id) ? Number(id) : NaN;
+  const recipeId =
+    typeof id === "string" && /^\d+$/.test(id) ? Number(id) : NaN;
   const validId = Number.isSafeInteger(recipeId) && recipeId > 0;
   const recipe = useQuery({
     queryKey: ["recipe", session?.id, recipeId],
     queryFn: () => apiClient.getRecipe(recipeId),
     enabled: validId
   });
-  const ownedRecipe = !recipe.isError && session && recipe.data?.user_id === session.id
-    ? recipe.data
-    : null;
+  const ownedRecipe =
+    !recipe.isError && session && recipe.data?.user_id === session.id
+      ? recipe.data
+      : null;
   // Another brewer's recipe opens read-only, as on the web's public page.
-  const publicRecipe = !recipe.isError && recipe.data && !ownedRecipe && !recipe.data.private
-    ? recipe.data
-    : null;
+  const publicRecipe =
+    !recipe.isError && recipe.data && !ownedRecipe && !recipe.data.private
+      ? recipe.data
+      : null;
 
   return (
     <KeyboardInsetView style={styles.screen}>
@@ -81,11 +87,21 @@ export default function RecipeDetailScreen() {
               <Text accessibilityRole="header" style={styles.title}>
                 {ownedRecipe.name.trim() || t("untitledRecipe")}
               </Text>
-              <Text style={[styles.pill, ownedRecipe.private && styles.pillPrivate]}>
-                {t(ownedRecipe.private ? "brews.visibility.private" : "brews.visibility.public")}
+              <Text
+                style={[styles.pill, ownedRecipe.private && styles.pillPrivate]}
+              >
+                {t(
+                  ownedRecipe.private
+                    ? "brews.visibility.private"
+                    : "brews.visibility.public"
+                )}
               </Text>
               {/* As on the web's owner page: the average, but owners don't rate their own recipes. */}
-              <RatingMugs average={ownedRecipe.averageRating ?? 0} count={ownedRecipe.ratings.length} size={20} />
+              <RatingMugs
+                average={ownedRecipe.averageRating ?? 0}
+                count={ownedRecipe.ratings.length}
+                size={20}
+              />
             </View>
             {ownedRecipe.cover_image_id !== null ? (
               <RecipeCover
@@ -114,13 +130,19 @@ export default function RecipeDetailScreen() {
             <RecipeLoadStatus
               loading={validId && recipe.isPending}
               error={recipe.error}
-              message={t(recipe.isError ? "mobileRecipes.detailError" : "mobileCommunity.unavailable")}
+              message={t(
+                recipe.isError
+                  ? "mobileRecipes.detailError"
+                  : "mobileCommunity.unavailable"
+              )}
               // The recipe may be another brewer's private recipe, not only a deleted one.
               unavailableMessage={t("mobileCommunity.unavailable")}
               retry={() => void recipe.refetch()}
             />
             {/* Or the brewer's own private recipe, opened from a link. */}
-            {!session && recipe.error instanceof MeadToolsApiError && recipe.error.status === 403 ? (
+            {!session &&
+            recipe.error instanceof MeadToolsApiError &&
+            recipe.error.status === 403 ? (
               <SignInCard area="recipes" />
             ) : null}
           </>
@@ -143,11 +165,19 @@ function PublicRecipeDetails({ recipe }: { recipe: RecipeSource }) {
   return (
     <>
       <View style={{ gap: spacing.sm }}>
-        <Text accessibilityRole="header" style={styles.title}>{name}</Text>
-        <Text style={styles.caption}>
-          {t("byUser", { public_username: author ?? t("mobileCommunity.anonymous") })}
+        <Text accessibilityRole="header" style={styles.title}>
+          {name}
         </Text>
-        <RatingMugs average={recipe.averageRating ?? 0} count={recipe.ratings.length} size={20} />
+        <Text style={styles.caption}>
+          {t("byUser", {
+            public_username: author ?? t("mobileCommunity.anonymous")
+          })}
+        </Text>
+        <RatingMugs
+          average={recipe.averageRating ?? 0}
+          count={recipe.ratings.length}
+          size={20}
+        />
       </View>
       {recipe.cover_image_id ? (
         <RecipeCover
@@ -168,7 +198,10 @@ function PublicRecipeDetails({ recipe }: { recipe: RecipeSource }) {
 }
 
 type RecipeContentsView =
-  | { kind: "owned"; details: { name: string; private: boolean; notify: boolean } }
+  | {
+      kind: "owned";
+      details: { name: string; private: boolean; notify: boolean };
+    }
   | { kind: "public"; name: string; author: string | null };
 
 function RecipeContents({
@@ -192,7 +225,11 @@ function RecipeContents({
     return (
       <>
         <Text style={styles.body}>
-          {t(storedData === null ? "legacyRecipeMessage" : "mobileRecipes.detailError")}
+          {t(
+            storedData === null
+              ? "legacyRecipeMessage"
+              : "mobileRecipes.detailError"
+          )}
         </Text>
         {rating}
       </>
@@ -203,18 +240,30 @@ function RecipeContents({
   const derived = calculateRecipeDerivedState(data);
 
   const createBrew = (recipeName: string) =>
-    router.push({ pathname: "/new-brew", params: { recipeId: String(recipeId), recipeName } });
+    router.push({
+      pathname: "/new-brew",
+      params: { recipeId: String(recipeId), recipeName }
+    });
 
   async function openInBuilder() {
     setOpening(true);
     try {
       if (view.kind === "owned") {
         // The builder edits the recipe as the contract reads it, like the web.
-        await startEditing({ id: recipeId, data: data as RecipeBuilderData, ...view.details });
+        await startEditing({
+          id: recipeId,
+          data: data as RecipeBuilderData,
+          ...view.details
+        });
       } else {
         // An unsaved copy to save to the account, like the web's Save a copy.
         await openDraft(recipeCopyKey(recipeId), async () =>
-          copiedRecipeDraft({ id: recipeId, name: view.name, data, author: view.author })
+          copiedRecipeDraft({
+            id: recipeId,
+            name: view.name,
+            data,
+            author: view.author
+          })
         );
       }
       router.push("/recipes/builder");
@@ -227,13 +276,26 @@ function RecipeContents({
     <>
       {view.kind === "owned" ? (
         <>
-          <Button disabled={opening} label={t("mobileRecipes.editRecipe")} onPress={() => void openInBuilder()} primary />
-          <Button label={t("brews.create.action")} onPress={() => createBrew(view.details.name)} />
+          <Button
+            disabled={opening}
+            label={t("mobileRecipes.editRecipe")}
+            onPress={() => void openInBuilder()}
+            primary
+          />
+          <Button
+            label={t("brews.create.action")}
+            onPress={() => createBrew(view.details.name)}
+          />
           <RecipePdfActions recipeId={recipeId} />
         </>
       ) : (
         <>
-          <Button disabled={opening} label={t("saveCopy")} onPress={() => void openInBuilder()} primary />
+          <Button
+            disabled={opening}
+            label={t("saveCopy")}
+            onPress={() => void openInBuilder()}
+            primary
+          />
           <Button
             label={t("brews.create.action")}
             onPress={() => createBrew(view.name)}
@@ -250,7 +312,11 @@ function RecipeContents({
         ingredients={data.ingredients.filter((line) => line.secondary)}
       />
       <RecipePlan data={data} recipe={derived} />
-      {view.kind === "owned" ? <RecipeCosts recipeId={recipeId} /> : <PublicRecipeCosts recipeId={recipeId} />}
+      {view.kind === "owned" ? (
+        <RecipeCosts recipeId={recipeId} />
+      ) : (
+        <PublicRecipeCosts recipeId={recipeId} />
+      )}
       {/* Brews shared from this recipe and its comments, as on the web; a private recipe has neither. */}
       {view.kind === "public" || !view.details.private ? (
         <>
@@ -263,35 +329,61 @@ function RecipeContents({
   );
 }
 
-function RecipeTargets({ data, derived }: { data: RecipeDataV2; derived: RecipeDerivedState }) {
+function RecipeTargets({
+  data,
+  derived
+}: {
+  data: RecipeDataV2;
+  derived: RecipeDerivedState;
+}) {
   const { t, i18n } = useTranslation();
   const summary = summarizeDerivedRecipe(data, derived);
   const gravity = (value: number | null) =>
-    value === null ? null : formatCalculatorResult(i18n.language, value, 3, true);
-  const unit = t(`units.${summary.volumeUnit}`, { defaultValue: summary.volumeUnit });
+    value === null
+      ? null
+      : formatCalculatorResult(i18n.language, value, 3, true);
+  const unit = t(`units.${summary.volumeUnit}`, {
+    defaultValue: summary.volumeUnit
+  });
 
   return (
     <RecipeSection title={t("mobileRecipes.targets")}>
       <RecipeStatGrid
         unavailable={t("mobileRecipes.estimateUnavailable")}
         stats={[
-          { key: "og", label: t("mobileRecipes.estimatedOg"), value: gravity(summary.og) },
-          { key: "fg", label: t("mobileRecipes.fermentationFg"), value: gravity(summary.fg) },
+          {
+            key: "og",
+            label: t("mobileRecipes.estimatedOg"),
+            value: gravity(summary.og)
+          },
+          {
+            key: "fg",
+            label: t("mobileRecipes.fermentationFg"),
+            value: gravity(summary.fg)
+          },
           {
             key: "abv",
             label: t("mobileRecipes.estimatedAbv"),
-            value: summary.abv === null ? null : numberFormat(i18n.language, {
-              style: "percent",
-              maximumFractionDigits: 2
-            }).format(summary.abv / 100)
+            value:
+              summary.abv === null
+                ? null
+                : numberFormat(i18n.language, {
+                    style: "percent",
+                    maximumFractionDigits: 2
+                  }).format(summary.abv / 100)
           },
-          { key: "finished", label: t("mobileRecipes.finishedGravity"), value: gravity(summary.finishedGravity) },
+          {
+            key: "finished",
+            label: t("mobileRecipes.finishedGravity"),
+            value: gravity(summary.finishedGravity)
+          },
           {
             key: "volume",
             label: t("mobileRecipes.bottlingVolume"),
-            value: summary.bottlingVolume === null
-              ? null
-              : `${formatCalculatorResult(i18n.language, summary.bottlingVolume, 3)} ${unit}`
+            value:
+              summary.bottlingVolume === null
+                ? null
+                : `${formatCalculatorResult(i18n.language, summary.bottlingVolume, 3)} ${unit}`
           }
         ]}
       />
@@ -321,17 +413,22 @@ function RecipeListSection({
       <View>
         {ingredients.map((ingredient, index) => {
           const { unit, value } = ingredient.amounts[ingredient.amounts.basis];
-          const name = ingredient.ref.kind === "catalog"
-            ? t(catalogLabelKey(ingredient.name), { defaultValue: ingredient.name })
-            : ingredient.name;
+          const name =
+            ingredient.ref.kind === "catalog"
+              ? t(catalogLabelKey(ingredient.name), {
+                  defaultValue: ingredient.name
+                })
+              : ingredient.name;
           return (
             <RecipeRow
               key={ingredient.lineId}
               first={index === 0}
               label={name || t("mobileRecipes.unnamedIngredient")}
-              value={value.trim()
-                ? `${formatAmount(value)} ${t(`units.${unit}`, { defaultValue: unit })}`
-                : null}
+              value={
+                value.trim()
+                  ? `${formatAmount(value)} ${t(`units.${unit}`, { defaultValue: unit })}`
+                  : null
+              }
             />
           );
         })}

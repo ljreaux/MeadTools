@@ -14,7 +14,9 @@ export function setFirstMessage(conversationId: string, first: FirstMessage) {
 }
 
 /** Returns the waiting message once, then forgets it. */
-export function takeFirstMessage(conversationId: string): FirstMessage | undefined {
+export function takeFirstMessage(
+  conversationId: string
+): FirstMessage | undefined {
   const first = pending.get(conversationId);
   pending.delete(conversationId);
   return first;

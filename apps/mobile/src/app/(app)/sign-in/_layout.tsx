@@ -39,16 +39,25 @@ export default function SignInLayout() {
               accessibilityRole="button"
               hitSlop={8}
               onPress={() => navigation.goBack()}
-              style={{ justifyContent: "center", minHeight: 44, paddingHorizontal: 8 }}
+              style={{
+                justifyContent: "center",
+                minHeight: 44,
+                paddingHorizontal: 8
+              }}
             >
-              <Text style={{ color: colors.text, fontSize: 17 }}>{t("cancel")}</Text>
+              <Text style={{ color: colors.text, fontSize: 17 }}>
+                {t("cancel")}
+              </Text>
             </Pressable>
           )
         }}
       />
       <Stack.Screen
         name="sign-up"
-        options={{ title: t("mobileAuth.createAccount"), headerBackButtonDisplayMode: "minimal" }}
+        options={{
+          title: t("mobileAuth.createAccount"),
+          headerBackButtonDisplayMode: "minimal"
+        }}
       />
     </Stack>
   );

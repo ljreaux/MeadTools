@@ -1,4 +1,13 @@
-import { bjcpAgentTools, bjcpToolDefinitions, bjcpToolNames, executeBjcpTool, isBjcpTool, type BjcpCatalogLookup, type BjcpToolExecution, type BjcpToolName } from "./bjcp-tools";
+import {
+  bjcpAgentTools,
+  bjcpToolDefinitions,
+  bjcpToolNames,
+  executeBjcpTool,
+  isBjcpTool,
+  type BjcpCatalogLookup,
+  type BjcpToolExecution,
+  type BjcpToolName
+} from "./bjcp-tools";
 export * from "./bjcp-tools";
 import {
   publicReadAgentTools,
@@ -63,9 +72,7 @@ import { mcpToolDescriptions } from "./mcp-descriptions";
 export { hostedAgentPolicy, hostedPhotoInstruction } from "./policy";
 
 export type RecipeAgentToolName =
-  | "build_recipe_draft"
-  | "explain_recipe"
-  | "record_recipe_plan";
+  "build_recipe_draft" | "explain_recipe" | "record_recipe_plan";
 
 export type RecipeAgentTool = {
   name: RecipeAgentToolName;
@@ -309,9 +316,7 @@ export type YeastLookup = (
   limit: number
 ) => Promise<CatalogYeast[]>;
 export type CatalogAgentToolName =
-  | "search_ingredients"
-  | "search_additives"
-  | "search_yeasts";
+  "search_ingredients" | "search_additives" | "search_yeasts";
 export type CatalogAgentToolExecution =
   | {
       status: "ok";
@@ -603,7 +608,11 @@ export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
       description: descriptionFor("search_ingredients"),
       parameters: {
         type: "object",
-        properties: {edition: {type: "string", enum: ["2026"]}, query: {type: "string", maxLength: 160}, limit: {type: "integer", minimum: 1, maximum: 20}},
+        properties: {
+          edition: { type: "string", enum: ["2026"] },
+          query: { type: "string", maxLength: 160 },
+          limit: { type: "integer", minimum: 1, maximum: 20 }
+        },
         additionalProperties: false
       }
     },
@@ -734,13 +743,11 @@ export const mcpToolSourceDescriptions = Object.fromEntries(
 ) as Record<McpAgentToolName, string>;
 
 /** MCP definitions: shared schemas and execution, MCP-specific prose. */
-export const mcpAgentToolDefinitions = mcpSourceToolDefinitions.map(
-  (tool) => ({
-    ...tool,
-    title: mcpToolTitles[tool.name],
-    description: mcpToolDescriptions[tool.name]
-  })
-);
+export const mcpAgentToolDefinitions = mcpSourceToolDefinitions.map((tool) => ({
+  ...tool,
+  title: mcpToolTitles[tool.name],
+  description: mcpToolDescriptions[tool.name]
+}));
 
 /** Keep MCP execution on the same validated domain path as hosted chat. */
 export async function executeMcpAgentTool(
@@ -789,8 +796,16 @@ export async function executeHostedAgentTool(
     bjcpCatalogLookup?: BjcpCatalogLookup;
   } = {}
 ): Promise<HostedAgentToolExecution> {
-  if (isBjcpTool(toolName) || (toolName === "search_ingredients" && typeof input === "object" && input !== null && "edition" in input)) return executeBjcpTool(toolName, input, options.bjcpCatalogLookup);
-  if (isHostedCalculatorTool(toolName)) return executeCalculatorTool(toolName, input);
+  if (
+    isBjcpTool(toolName) ||
+    (toolName === "search_ingredients" &&
+      typeof input === "object" &&
+      input !== null &&
+      "edition" in input)
+  )
+    return executeBjcpTool(toolName, input, options.bjcpCatalogLookup);
+  if (isHostedCalculatorTool(toolName))
+    return executeCalculatorTool(toolName, input);
   if (isPublicReadTool(toolName)) {
     return executePublicReadTool(toolName, input, options.publicReadAdapter);
   }

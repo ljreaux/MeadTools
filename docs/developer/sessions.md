@@ -2,11 +2,11 @@
 
 MeadTools has three kinds of signed-in caller. All of them end up as a numeric user ID inside a route handler.
 
-| Caller | Credential | Checked by |
-| --- | --- | --- |
-| Web browser | NextAuth session cookie (email and password, or Google) | `verifyUser` falls back to `getServerSession` |
-| Mobile app and API clients | MeadTools access token as `Authorization: Bearer …` | `verifyUser` verifies the JWT |
-| MCP clients | OAuth access token issued by the MCP flow | `authenticateMcpAccessToken` in `apps/web/lib/mcp/access.ts` |
+| Caller                     | Credential                                              | Checked by                                                   |
+| -------------------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
+| Web browser                | NextAuth session cookie (email and password, or Google) | `verifyUser` falls back to `getServerSession`                |
+| Mobile app and API clients | MeadTools access token as `Authorization: Bearer …`     | `verifyUser` verifies the JWT                                |
+| MCP clients                | OAuth access token issued by the MCP flow               | `authenticateMcpAccessToken` in `apps/web/lib/mcp/access.ts` |
 
 ## In a route handler
 
@@ -18,7 +18,7 @@ const userId = userOrResponse;
 
 [verifyUser](../../apps/web/lib/userAccessFunctions.ts) tries the bearer token first, then the browser session. It returns a 401 response if neither identifies a user.
 
-`verifyUser` only says *who* is calling. The handler or the `lib/` function it calls still has to check that the record belongs to `userId`, and whether the feature needs Premium or admin access. Use `verifyAdmin` for admin routes and `getPremiumAccessStatus` in `apps/web/lib/db/premium-access.ts` for paid features.
+`verifyUser` only says _who_ is calling. The handler or the `lib/` function it calls still has to check that the record belongs to `userId`, and whether the feature needs Premium or admin access. Use `verifyAdmin` for admin routes and `getPremiumAccessStatus` in `apps/web/lib/db/premium-access.ts` for paid features.
 
 One thing to watch: if a bearer token is invalid, `verifyUser` quietly falls back to the browser session. A request that works in your signed-in browser can still fail from mobile, so test API changes with a bearer token too.
 

@@ -10,7 +10,9 @@ export function useCostFormat() {
   function shortUnitCost(amount: number, currency: string) {
     if (amount === 0 || amount >= 0.01) return money(amount, currency);
     return numberFormat(locale, {
-      style: "currency", currency, maximumSignificantDigits: 2
+      style: "currency",
+      currency,
+      maximumSignificantDigits: 2
     }).format(amount);
   }
 
@@ -18,11 +20,19 @@ export function useCostFormat() {
     const base = numberFormat(locale, { style: "currency", currency });
     if (!unitCost) return base.format(amount);
     return numberFormat(locale, {
-      style: "currency", currency,
-      maximumFractionDigits: Math.max(amount > 0 && amount < 0.0001 ? 10 : 4, base.resolvedOptions().maximumFractionDigits ?? 2)
+      style: "currency",
+      currency,
+      maximumFractionDigits: Math.max(
+        amount > 0 && amount < 0.0001 ? 10 : 4,
+        base.resolvedOptions().maximumFractionDigits ?? 2
+      )
     }).format(amount);
   }
 
   const quantity = numberFormat(locale, { maximumFractionDigits: 6 });
-  return { money, shortUnitCost, number: (value: number) => quantity.format(value) };
+  return {
+    money,
+    shortUnitCost,
+    number: (value: number) => quantity.format(value)
+  };
 }

@@ -22,26 +22,47 @@ export function CreditActivityCard({ userId }: { userId: number }) {
   const { t, i18n } = useTranslation();
   const wallet = useInfiniteQuery({
     queryKey: ["chat-credit-activity", userId],
-    queryFn: ({ pageParam }) => api.getCreditActivity({ cursor: pageParam, limit: 20 }),
+    queryFn: ({ pageParam }) =>
+      api.getCreditActivity({ cursor: pageParam, limit: 20 }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     retry: false
   });
   const latest = wallet.data?.pages[0];
-  const activities = Array.from(new Map(wallet.data?.pages.flatMap((page) =>
-    page.activities.map((activity) => [activity.operationId, activity] as const)
-  )).values());
+  const activities = Array.from(
+    new Map(
+      wallet.data?.pages.flatMap((page) =>
+        page.activities.map(
+          (activity) => [activity.operationId, activity] as const
+        )
+      )
+    ).values()
+  );
   const format = numberFormat(i18n.language);
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const dateFormat = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
 
   return (
     <View style={{ gap: spacing.sm }}>
       <StockText kind="heading">{t("credits.activity")}</StockText>
       <StockCard>
-        {wallet.isPending ? <ActivityIndicator accessibilityLabel={t("mobileAccount.loadingCredits")} color={colors.accent} /> : null}
-        {wallet.isError ? <StockText kind="error">{t("credits.loadFailed")}</StockText> : null}
-        {latest && latest.availableCredits < 0 ? <StockText kind="error">{t("mobileChat.negativeBalance")}</StockText> : null}
-        {latest && !activities.length ? <StockText kind="muted">{t("credits.noActivity")}</StockText> : null}
+        {wallet.isPending ? (
+          <ActivityIndicator
+            accessibilityLabel={t("mobileAccount.loadingCredits")}
+            color={colors.accent}
+          />
+        ) : null}
+        {wallet.isError ? (
+          <StockText kind="error">{t("credits.loadFailed")}</StockText>
+        ) : null}
+        {latest && latest.availableCredits < 0 ? (
+          <StockText kind="error">{t("mobileChat.negativeBalance")}</StockText>
+        ) : null}
+        {latest && !activities.length ? (
+          <StockText kind="muted">{t("credits.noActivity")}</StockText>
+        ) : null}
         {activities.map((activity, index) => (
           <StockHistoryRow
             key={activity.operationId}
@@ -53,12 +74,23 @@ export function CreditActivityCard({ userId }: { userId: number }) {
         ))}
         {wallet.hasNextPage ? (
           <Button
-            label={wallet.isFetchNextPageError ? t("mobileAccount.retry") : t("credits.loadMore")}
+            label={
+              wallet.isFetchNextPageError
+                ? t("mobileAccount.retry")
+                : t("credits.loadMore")
+            }
             disabled={wallet.isFetching}
-            onPress={() => { void wallet.fetchNextPage(); }}
+            onPress={() => {
+              void wallet.fetchNextPage();
+            }}
           />
         ) : null}
-        {wallet.isFetchingNextPage ? <ActivityIndicator accessibilityLabel={t("credits.loadMore")} color={colors.accent} /> : null}
+        {wallet.isFetchingNextPage ? (
+          <ActivityIndicator
+            accessibilityLabel={t("credits.loadMore")}
+            color={colors.accent}
+          />
+        ) : null}
       </StockCard>
     </View>
   );

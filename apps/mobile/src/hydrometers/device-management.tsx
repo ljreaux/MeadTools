@@ -12,12 +12,21 @@ import { TextField } from "@/components/text-field";
 import { CalculatorScreen, CalculatorField } from "@/components/calculator-ui";
 import { useApiClient } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
+import {
+  StockCard,
+  StockLinkGroup,
+  StockLinkRow,
+  StockText
+} from "@/inventory/stock-ui";
 import { numberFormat } from "@/number-format";
 import { HydrometerNotice } from "./lifecycle-ui";
 import { useHydrometerAction } from "./use-lifecycle";
 
-export function HydrometerDeviceManagement({ device }: { device: HydrometerDeviceResponse }) {
+export function HydrometerDeviceManagement({
+  device
+}: {
+  device: HydrometerDeviceResponse;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
@@ -32,7 +41,8 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
     Alert.alert(
       t("iSpindelDashboard.confirm"),
       t("mobileHydrometers.setup.removeConfirm", {
-        device: device.device_name?.trim() || t("mobileHydrometers.unnamedDevice")
+        device:
+          device.device_name?.trim() || t("mobileHydrometers.unnamedDevice")
       }),
       [
         { text: t("cancel"), style: "cancel" },
@@ -41,7 +51,9 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
           style: "destructive",
           onPress: () => {
             void (async () => {
-              const result = await action.run(() => api.deleteHydrometerDevice(device.id));
+              const result = await action.run(() =>
+                api.deleteHydrometerDevice(device.id)
+              );
               if (result) router.replace("/tools/hydrometers");
             })();
           }
@@ -51,10 +63,17 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
   return (
     <>
       <StockCard>
-        <StockText kind="heading">{t("mobileHydrometers.coefficients")}</StockText>
-        <Text selectable style={{ color: colors.textMuted, fontSize: typography.size.body }}>
+        <StockText kind="heading">
+          {t("mobileHydrometers.coefficients")}
+        </StockText>
+        <Text
+          selectable
+          style={{ color: colors.textMuted, fontSize: typography.size.body }}
+        >
           {device.coefficients.length
-            ? device.coefficients.map((value) => number.format(value)).join("; ")
+            ? device.coefficients
+                .map((value) => number.format(value))
+                .join("; ")
             : t("mobileHydrometers.noCoefficients")}
         </Text>
         {saved ? (
@@ -69,7 +88,10 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
             action.clearFailure();
             setSaved(false);
             setDraft(
-              Array.from({ length: 4 }, (_, index) => device.coefficients[index]?.toString() ?? "")
+              Array.from(
+                { length: 4 },
+                (_, index) => device.coefficients[index]?.toString() ?? ""
+              )
             );
           }}
         />
@@ -95,20 +117,27 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
         >
           <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
             <CalculatorScreen>
-              <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+              <Text
+                accessibilityRole="header"
+                style={[styles.title, { color: colors.text }]}
+              >
                 {t("mobileHydrometers.coefficients")}
               </Text>
               <Text style={{ color: colors.text }}>
                 {t("mobileHydrometers.setup.calibrationHint")}
               </Text>
-              <Text style={{ color: colors.text }}>{t("mobileHydrometers.setup.formula")}</Text>
+              <Text style={{ color: colors.text }}>
+                {t("mobileHydrometers.setup.formula")}
+              </Text>
               {draft.map((value, index) => (
                 <CalculatorField
                   key={index}
                   label={t(`mobileHydrometers.setup.coefficient${index}`)}
                 >
                   <TextField
-                    accessibilityLabel={t(`mobileHydrometers.setup.coefficient${index}`)}
+                    accessibilityLabel={t(
+                      `mobileHydrometers.setup.coefficient${index}`
+                    )}
                     value={value}
                     editable={!action.busy}
                     autoCapitalize="none"
@@ -117,7 +146,9 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
                     onChangeText={(next) =>
                       setDraft(
                         (prior) =>
-                          prior?.map((item, position) => (position === index ? next : item)) ?? null
+                          prior?.map((item, position) =>
+                            position === index ? next : item
+                          ) ?? null
                       )
                     }
                   />
@@ -128,7 +159,10 @@ export function HydrometerDeviceManagement({ device }: { device: HydrometerDevic
                   {t("mobileHydrometers.setup.invalidCoefficients")}
                 </Text>
               ) : null}
-              <HydrometerNotice failure={action.failure} offline={!action.online} />
+              <HydrometerNotice
+                failure={action.failure}
+                offline={!action.online}
+              />
               <FormActions
                 label={t(action.busy ? "saving" : "save")}
                 busy={action.busy}

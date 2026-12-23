@@ -2,11 +2,28 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { BrewImageResponse, CreateBrewImageRequestBody } from "@meadtools/api-contract/contracts";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import type {
+  BrewImageResponse,
+  CreateBrewImageRequestBody
+} from "@meadtools/api-contract/contracts";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { Button } from "@/components/button";
 import { Pressable } from "@/components/pressable";
@@ -23,9 +40,12 @@ type Stage = "idle" | "processing" | "uploading";
 
 // Public reads get their own entries; refreshing by brew clears both.
 const keys = {
-  images: (userId: unknown, brewId: string, publicView = false) => ["brew-images", userId, brewId, publicView] as const,
-  cover: (userId: unknown, brewId: string, publicView = false) => ["brew-cover", userId, brewId, publicView] as const,
-  access: (userId: unknown, brewId: string, publicView = false) => ["brew-image-access", userId, brewId, publicView] as const
+  images: (userId: unknown, brewId: string, publicView = false) =>
+    ["brew-images", userId, brewId, publicView] as const,
+  cover: (userId: unknown, brewId: string, publicView = false) =>
+    ["brew-cover", userId, brewId, publicView] as const,
+  access: (userId: unknown, brewId: string, publicView = false) =>
+    ["brew-image-access", userId, brewId, publicView] as const
 };
 
 /** What another brewer's public photos allow: looking only. */
@@ -48,19 +68,31 @@ export function useRefreshBrewPhotos(brewId: string | undefined) {
     if (!brewId) return Promise.resolve();
     return Promise.all(
       [keys.images, keys.cover, keys.access].map((key) =>
-        queryClient.invalidateQueries({ queryKey: key(session?.id, brewId).slice(0, 3) })
+        queryClient.invalidateQueries({
+          queryKey: key(session?.id, brewId).slice(0, 3)
+        })
       )
     );
   };
 }
 
 /** A short-lived signed URL for one photo. URLs are never stored or shared. */
-function usePhotoUrl(brewId: string, imageId: string, variant: "image" | "thumbnail", publicView: boolean) {
+function usePhotoUrl(
+  brewId: string,
+  imageId: string,
+  variant: "image" | "thumbnail",
+  publicView: boolean
+) {
   const api = useApiClient();
   const { session } = useSession();
   return useQuery({
-    queryKey: [...keys.access(session?.id, brewId, publicView), imageId, variant],
-    queryFn: () => api.getBrewImageAccess(brewId, imageId, variant, { public: publicView }),
+    queryKey: [
+      ...keys.access(session?.id, brewId, publicView),
+      imageId,
+      variant
+    ],
+    queryFn: () =>
+      api.getBrewImageAccess(brewId, imageId, variant, { public: publicView }),
     staleTime: 30_000,
     gcTime: 0,
     retry: 1
@@ -95,16 +127,37 @@ function Photo({
           setFailed(null);
           void access.refetch();
         }}
-        style={[style, { alignItems: "center", justifyContent: "center", backgroundColor: colors.surface }]}
+        style={[
+          style,
+          {
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: colors.surface
+          }
+        ]}
       >
-        <Text style={{ color: colors.textMuted, textAlign: "center" }}>{t("brewImages.retry")}</Text>
+        <Text style={{ color: colors.textMuted, textAlign: "center" }}>
+          {t("brewImages.retry")}
+        </Text>
       </Pressable>
     );
   }
   if (!access.data) {
     return (
-      <View style={[style, { alignItems: "center", justifyContent: "center", backgroundColor: colors.surface }]}>
-        <ActivityIndicator accessibilityLabel={t("brewImages.loading")} color={colors.accent} />
+      <View
+        style={[
+          style,
+          {
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: colors.surface
+          }
+        ]}
+      >
+        <ActivityIndicator
+          accessibilityLabel={t("brewImages.loading")}
+          color={colors.accent}
+        />
       </View>
     );
   }
@@ -125,7 +178,13 @@ function Photo({
  * The brew's cover photo, shown after the brew detail header as on the web.
  * `publicView` reads another brewer's public brew; the server rechecks it.
  */
-export function BrewCover({ brewId, publicView = false }: { brewId: string; publicView?: boolean }) {
+export function BrewCover({
+  brewId,
+  publicView = false
+}: {
+  brewId: string;
+  publicView?: boolean;
+}) {
   const api = useApiClient();
   const { session } = useSession();
   const online = useIsOnline();
@@ -150,7 +209,11 @@ export function BrewCover({ brewId, publicView = false }: { brewId: string; publ
   );
 }
 
-const coverStyle = { width: "100%", aspectRatio: 16 / 9, borderRadius: radii.lg } as const;
+const coverStyle = {
+  width: "100%",
+  aspectRatio: 16 / 9,
+  borderRadius: radii.lg
+} as const;
 
 /**
  * The web's brew Photos section on Mobile: the gallery, adding a photo from
@@ -158,7 +221,13 @@ const coverStyle = { width: "100%", aspectRatio: 16 / 9, borderRadius: radii.lg 
  * cover, and removing photos. Online only. `publicView` shows another
  * brewer's public photos with none of the owner's controls.
  */
-export function BrewPhotos({ brewId, publicView = false }: { brewId: string; publicView?: boolean }) {
+export function BrewPhotos({
+  brewId,
+  publicView = false
+}: {
+  brewId: string;
+  publicView?: boolean;
+}) {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const api = useApiClient();
   const { session } = useSession();
@@ -170,7 +239,9 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState<string | null>(null);
   // Kept after a failure so Retry resends the same operation ID.
-  const [pending, setPending] = useState<CreateBrewImageRequestBody | null>(null);
+  const [pending, setPending] = useState<CreateBrewImageRequestBody | null>(
+    null
+  );
   const [asCover, setAsCover] = useState(false);
   const [selected, setSelected] = useState<BrewImageResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -199,8 +270,12 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
 
   async function refresh() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: keys.images(session?.id, brewId) }),
-      queryClient.invalidateQueries({ queryKey: keys.cover(session?.id, brewId) }),
+      queryClient.invalidateQueries({
+        queryKey: keys.images(session?.id, brewId)
+      }),
+      queryClient.invalidateQueries({
+        queryKey: keys.cover(session?.id, brewId)
+      }),
       queryClient.invalidateQueries({ queryKey: ["brews", session?.id] })
     ]);
   }
@@ -257,38 +332,61 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
   }
 
   function confirmRemove(image: BrewImageResponse) {
-    Alert.alert(t("brewImages.removeTitle"), t("brewImages.removeDescription"), [
-      { text: t("cancel"), style: "cancel" },
-      {
-        text: t("brewImages.remove"),
-        style: "destructive",
-        onPress: () => {
-          setSelected(null);
-          void act(() => api.deleteBrewImage(brewId, image.id));
+    Alert.alert(
+      t("brewImages.removeTitle"),
+      t("brewImages.removeDescription"),
+      [
+        { text: t("cancel"), style: "cancel" },
+        {
+          text: t("brewImages.remove"),
+          style: "destructive",
+          onPress: () => {
+            setSelected(null);
+            void act(() => api.deleteBrewImage(brewId, image.id));
+          }
         }
-      }
-    ]);
+      ]
+    );
   }
 
-  const usedMb = numberFormat(i18n.language, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
-    (images.data?.used_bytes ?? 0) / 1024 / 1024
-  );
+  const usedMb = numberFormat(i18n.language, {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 1
+  }).format((images.data?.used_bytes ?? 0) / 1024 / 1024);
 
   return (
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>{t("brewImages.title")}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {t("brewImages.title")}
+      </Text>
 
       {!online ? (
         <Text style={styles.muted}>{t("mobileBrews.photos.offline")}</Text>
       ) : images.isPending ? (
-        <ActivityIndicator accessibilityLabel={t("brewImages.loading")} color={colors.accent} />
+        <ActivityIndicator
+          accessibilityLabel={t("brewImages.loading")}
+          color={colors.accent}
+        />
       ) : images.isError ? (
-        <Button label={t("brewImages.retry")} onPress={() => void images.refetch()} />
+        <Button
+          label={t("brewImages.retry")}
+          onPress={() => void images.refetch()}
+        />
       ) : (
         <>
-          {access.premiumRequired ? <Text style={styles.muted}>{t("brewImages.errors.PREMIUM_REQUIRED")}</Text> : null}
-          {access.uploadsUnavailable ? <Text style={styles.notice}>{t("brewImages.unavailable")}</Text> : null}
-          {access.atLimit ? <Text style={styles.notice}>{t("brewImages.errors.BREW_IMAGE_LIMIT")}</Text> : null}
+          {access.premiumRequired ? (
+            <Text style={styles.muted}>
+              {t("brewImages.errors.PREMIUM_REQUIRED")}
+            </Text>
+          ) : null}
+          {access.uploadsUnavailable ? (
+            <Text style={styles.notice}>{t("brewImages.unavailable")}</Text>
+          ) : null}
+          {access.atLimit ? (
+            <Text style={styles.notice}>
+              {t("brewImages.errors.BREW_IMAGE_LIMIT")}
+            </Text>
+          ) : null}
 
           {access.canUpload ? (
             <View style={styles.uploadBox}>
@@ -312,7 +410,9 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
                   onPress={() => setAsCover(!asCover)}
                   style={styles.switchRow}
                 >
-                  <Text style={[styles.body, styles.grow]}>{t("mobileBrews.photos.uploadAsCover")}</Text>
+                  <Text style={[styles.body, styles.grow]}>
+                    {t("mobileBrews.photos.uploadAsCover")}
+                  </Text>
                   <Switch
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants"
@@ -323,22 +423,39 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
                 </Pressable>
               ) : null}
               <Text style={styles.muted}>{t("brewImages.limits")}</Text>
-              <Text style={styles.muted}>{t("brewImages.usage", { used: usedMb })}</Text>
+              <Text style={styles.muted}>
+                {t("brewImages.usage", { used: usedMb })}
+              </Text>
             </View>
           ) : null}
 
           {stage !== "idle" ? (
             <View accessibilityLiveRegion="polite" style={styles.progress}>
               <ActivityIndicator color={colors.accent} />
-              <Text style={styles.body}>{t(stage === "processing" ? "brewImages.processing" : "brewImages.uploading")}</Text>
+              <Text style={styles.body}>
+                {t(
+                  stage === "processing"
+                    ? "brewImages.processing"
+                    : "brewImages.uploading"
+                )}
+              </Text>
             </View>
           ) : null}
           {/* The Premium notice above already says it once a refresh shows Premium has ended. */}
-          {error && !(access.premiumRequired && error === t("brewImages.errors.PREMIUM_REQUIRED")) ? (
+          {error &&
+          !(
+            access.premiumRequired &&
+            error === t("brewImages.errors.PREMIUM_REQUIRED")
+          ) ? (
             <View accessibilityLiveRegion="polite" style={styles.errorBox}>
-              <Text accessibilityRole="alert" style={styles.body}>{error}</Text>
+              <Text accessibilityRole="alert" style={styles.body}>
+                {error}
+              </Text>
               {pending && stage === "idle" && access.canUpload ? (
-                <Button label={t("brewImages.retryUpload")} onPress={() => void upload(pending)} />
+                <Button
+                  label={t("brewImages.retryUpload")}
+                  onPress={() => void upload(pending)}
+                />
               ) : null}
             </View>
           ) : null}
@@ -346,9 +463,10 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
           {list.length ? (
             <View style={styles.grid}>
               {list.map((image) => {
-                const label = image.entry_id && !image.entry_hidden
-                  ? image.entry_title || t("brewImages.entryPhoto")
-                  : t("brewImages.brewPhoto");
+                const label =
+                  image.entry_id && !image.entry_hidden
+                    ? image.entry_title || t("brewImages.entryPhoto")
+                    : t("brewImages.brewPhoto");
                 return (
                   <Pressable
                     key={image.id}
@@ -357,8 +475,19 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
                     onPress={() => setSelected(image)}
                     style={styles.tile}
                   >
-                    <Photo brewId={brewId} image={image} variant="thumbnail" style={styles.thumb} label={label} publicView={publicView} />
-                    {image.id === coverId ? <Text style={styles.badge}>{t("coverImages.selected")}</Text> : null}
+                    <Photo
+                      brewId={brewId}
+                      image={image}
+                      variant="thumbnail"
+                      style={styles.thumb}
+                      label={label}
+                      publicView={publicView}
+                    />
+                    {image.id === coverId ? (
+                      <Text style={styles.badge}>
+                        {t("coverImages.selected")}
+                      </Text>
+                    ) : null}
                   </Pressable>
                 );
               })}
@@ -370,19 +499,35 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
         </>
       )}
 
-      <Modal visible={selected !== null} animationType="slide" onRequestClose={() => setSelected(null)}>
+      <Modal
+        visible={selected !== null}
+        animationType="slide"
+        onRequestClose={() => setSelected(null)}
+      >
         {selected ? (
-          <ScrollView style={styles.modal} onLayout={contentWidth.onLayout} contentContainerStyle={[styles.modalContent, contentWidth.style]}>
-            <Text accessibilityRole="header" style={styles.heading}>{t("brewImages.photoAlt")}</Text>
+          <ScrollView
+            style={styles.modal}
+            onLayout={contentWidth.onLayout}
+            contentContainerStyle={[styles.modalContent, contentWidth.style]}
+          >
+            <Text accessibilityRole="header" style={styles.heading}>
+              {t("brewImages.photoAlt")}
+            </Text>
             <Photo
               brewId={brewId}
               image={selected}
               variant="image"
-              style={{ width: "100%", aspectRatio: selected.width / selected.height, borderRadius: radii.lg }}
+              style={{
+                width: "100%",
+                aspectRatio: selected.width / selected.height,
+                borderRadius: radii.lg
+              }}
               label={selected.caption || t("brewImages.photoAlt")}
               publicView={publicView}
             />
-            {selected.caption ? <Text style={styles.body}>{selected.caption}</Text> : null}
+            {selected.caption ? (
+              <Text style={styles.body}>{selected.caption}</Text>
+            ) : null}
             {publicView ? null : selected.id === coverId ? (
               <Button
                 disabled={busy}
@@ -393,7 +538,9 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
               <Button
                 disabled={busy}
                 label={t("coverImages.usePhoto")}
-                onPress={() => void act(() => api.setBrewCover(brewId, selected.id))}
+                onPress={() =>
+                  void act(() => api.setBrewCover(brewId, selected.id))
+                }
                 primary
               />
             ) : null}
@@ -405,7 +552,10 @@ export function BrewPhotos({ brewId, publicView = false }: { brewId: string; pub
                 onPress={() => confirmRemove(selected)}
               />
             )}
-            <Button label={t("mobileBrews.photos.close")} onPress={() => setSelected(null)} />
+            <Button
+              label={t("mobileBrews.photos.close")}
+              onPress={() => setSelected(null)}
+            />
           </ScrollView>
         ) : null}
       </Modal>
@@ -423,21 +573,50 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.md,
       padding: spacing.lg
     },
-    heading: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    heading: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
     body: { color: colors.text, fontSize: typography.size.body },
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
-    notice: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, color: colors.text, padding: spacing.md },
+    notice: {
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      color: colors.text,
+      padding: spacing.md
+    },
     uploadBox: { gap: spacing.sm },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+    switchRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.md,
+      minHeight: 44
+    },
     grow: { flex: 1 },
     progress: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
-    errorBox: { borderColor: colors.error, borderRadius: radii.md, borderWidth: 1, gap: spacing.sm, padding: spacing.md },
+    errorBox: {
+      borderColor: colors.error,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      gap: spacing.sm,
+      padding: spacing.md
+    },
     grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     tile: { width: "31%", gap: spacing.xs },
     thumb: { width: "100%", aspectRatio: 1, borderRadius: radii.md },
-    badge: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
+    badge: {
+      color: colors.text,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
+    },
     modal: { backgroundColor: colors.background, flex: 1 },
-    modalContent: { gap: spacing.md, padding: spacing.xl, paddingTop: spacing.xl * 2 }
+    modalContent: {
+      gap: spacing.md,
+      padding: spacing.xl,
+      paddingTop: spacing.xl * 2
+    }
   });
 }

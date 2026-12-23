@@ -1,11 +1,23 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { BrewResponse } from "@meadtools/api-contract";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { Button } from "@/components/button";
 import { DateTimeField } from "@/components/date-time-field";
@@ -14,7 +26,10 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { deleteBrewReminders, requestNotificationAccess } from "@/reminders/brew-reminders";
+import {
+  deleteBrewReminders,
+  requestNotificationAccess
+} from "@/reminders/brew-reminders";
 import {
   daysFromNow,
   hasDefaultNutrientTimes,
@@ -24,13 +39,25 @@ import {
   type NutrientDraft
 } from "@/reminders/nutrient-schedule";
 import type { BrewReminder } from "@/reminders/reminder-logic";
-import { brewRemindersKey, useBrewReminders, useReminderAccount } from "@/reminders/use-brew-reminders";
-import { nutrientAmounts, scheduleNutrientDrafts, useNutrientRows } from "@/reminders/use-nutrient-reminders";
+import {
+  brewRemindersKey,
+  useBrewReminders,
+  useReminderAccount
+} from "@/reminders/use-brew-reminders";
+import {
+  nutrientAmounts,
+  scheduleNutrientDrafts,
+  useNutrientRows
+} from "@/reminders/use-nutrient-reminders";
 
 type Problem = "missingTime" | "past" | "nothing" | "denied" | "failed";
 
 export default function NutrientRemindersScreen() {
-  const params = useLocalSearchParams<{ brewId: string; name?: string; anchor?: string }>();
+  const params = useLocalSearchParams<{
+    brewId: string;
+    name?: string;
+    anchor?: string;
+  }>();
   const brewId = params.brewId ?? "";
   const { t } = useTranslation();
   const apiClient = useApiClient();
@@ -54,15 +81,23 @@ export default function NutrientRemindersScreen() {
   }
   const brew = brewQuery.data;
   const anchorParam = params.anchor ? new Date(params.anchor) : null;
-  const anchor = anchorParam && !Number.isNaN(anchorParam.getTime())
-    ? anchorParam
-    : primaryStartedAt(brew.entries, records) ?? new Date();
-  const existing = (reminders.data ?? []).filter((reminder) => reminder.nutrient);
+  const anchor =
+    anchorParam && !Number.isNaN(anchorParam.getTime())
+      ? anchorParam
+      : (primaryStartedAt(brew.entries, records) ?? new Date());
+  const existing = (reminders.data ?? []).filter(
+    (reminder) => reminder.nutrient
+  );
   return (
     <NutrientForm
       anchor={anchor}
       brew={brew}
-      brewName={brew.name?.trim() || brew.recipe_name || params.name || t("mobileBrews.untitled")}
+      brewName={
+        brew.name?.trim() ||
+        brew.recipe_name ||
+        params.name ||
+        t("mobileBrews.untitled")
+      }
       existing={existing}
       // Built once from what's loaded; a changed plan starts the form over.
       key={`${brewId}:${rows.map((row) => `${row.index}${row.status}`).join(",")}`}
@@ -99,10 +134,17 @@ function NutrientForm({
   const finished = brew.stage === "COMPLETE" || Boolean(brew.end_date);
 
   const formatWhen = (at: Date) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(at);
+    new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(at);
 
   function update(index: number, change: Partial<NutrientDraft>) {
-    setDrafts((current) => current.map((draft) => (draft.tag.index === index ? { ...draft, ...change } : draft)));
+    setDrafts((current) =>
+      current.map((draft) =>
+        draft.tag.index === index ? { ...draft, ...change } : draft
+      )
+    );
     setProblem(null);
   }
 
@@ -110,7 +152,8 @@ function NutrientForm({
     const included = drafts.filter((draft) => draft.include);
     if (included.length === 0) return existing.length ? null : "nothing";
     if (included.some((draft) => draft.at === null)) return "missingTime";
-    if (included.some((draft) => draft.at!.getTime() <= now.getTime())) return "past";
+    if (included.some((draft) => draft.at!.getTime() <= now.getTime()))
+      return "past";
     return null;
   }
 
@@ -148,7 +191,9 @@ function NutrientForm({
       setProblem("failed");
     } finally {
       setBusy(false);
-      void queryClient.invalidateQueries({ queryKey: brewRemindersKey(account.userId, brew.id) });
+      void queryClient.invalidateQueries({
+        queryKey: brewRemindersKey(account.userId, brew.id)
+      });
     }
   }
 
@@ -162,16 +207,29 @@ function NutrientForm({
       setProblem("failed");
     } finally {
       setBusy(false);
-      void queryClient.invalidateQueries({ queryKey: brewRemindersKey(account.userId, brew.id) });
+      void queryClient.invalidateQueries({
+        queryKey: brewRemindersKey(account.userId, brew.id)
+      });
     }
   }
 
   if (finished || drafts.length === 0) {
     return (
-      <ScrollView contentContainerStyle={[styles.content, contentWidth.style]} onLayout={contentWidth.onLayout}>
-        <Text accessibilityRole="header" style={styles.title}>{brewName}</Text>
+      <ScrollView
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        onLayout={contentWidth.onLayout}
+      >
+        <Text accessibilityRole="header" style={styles.title}>
+          {brewName}
+        </Text>
         <Text style={styles.body}>
-          {t(finished ? "mobileReminders.finished" : total ? "mobileReminders.nutrient.allLogged" : "mobileReminders.nutrient.noPlan")}
+          {t(
+            finished
+              ? "mobileReminders.finished"
+              : total
+                ? "mobileReminders.nutrient.allLogged"
+                : "mobileReminders.nutrient.noPlan"
+          )}
         </Text>
       </ScrollView>
     );
@@ -183,29 +241,48 @@ function NutrientForm({
       contentContainerStyle={[styles.content, contentWidth.style]}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Text accessibilityRole="header" style={styles.title}>{brewName}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {brewName}
+      </Text>
       <Text style={styles.hint}>
         {hasDefaultNutrientTimes(total)
-          ? t("mobileReminders.nutrient.introDefaults", { when: formatWhen(anchor) })
+          ? t("mobileReminders.nutrient.introDefaults", {
+              when: formatWhen(anchor)
+            })
           : t("mobileReminders.nutrient.introPick", { count: total })}
       </Text>
 
       {drafts.map((draft) => {
-        const heading = t("mobileReminders.nutrient.additionHeading", { index: draft.tag.index, total });
+        const heading = t("mobileReminders.nutrient.additionHeading", {
+          index: draft.tag.index,
+          total
+        });
         return (
-          <View key={draft.tag.index} style={[styles.card, !draft.include && styles.cardOff]}>
+          <View
+            key={draft.tag.index}
+            style={[styles.card, !draft.include && styles.cardOff]}
+          >
             <Pressable
-              accessibilityLabel={t("mobileReminders.nutrient.includeA11y", { addition: heading })}
+              accessibilityLabel={t("mobileReminders.nutrient.includeA11y", {
+                addition: heading
+              })}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: draft.include, disabled: busy }}
               disabled={busy}
-              onPress={() => update(draft.tag.index, { include: !draft.include })}
-              style={({ pressed }) => [styles.checkRow, pressed && styles.pressed]}
+              onPress={() =>
+                update(draft.tag.index, { include: !draft.include })
+              }
+              style={({ pressed }) => [
+                styles.checkRow,
+                pressed && styles.pressed
+              ]}
             >
               <Text style={styles.check}>{draft.include ? "☑" : "☐"}</Text>
               <Text style={styles.label}>{heading}</Text>
             </Pressable>
-            <Text style={styles.body}>{nutrientAmounts(draft.components, i18n.language)}</Text>
+            <Text style={styles.body}>
+              {nutrientAmounts(draft.components, i18n.language)}
+            </Text>
             {draft.include ? (
               <>
                 {draft.at ? (
@@ -217,7 +294,11 @@ function NutrientForm({
                   />
                 ) : null}
                 <Text style={styles.hint}>
-                  {t(draft.at ? "mobileReminders.nutrient.fromNow" : "mobileReminders.nutrient.pickDay")}
+                  {t(
+                    draft.at
+                      ? "mobileReminders.nutrient.fromNow"
+                      : "mobileReminders.nutrient.pickDay"
+                  )}
                 </Text>
                 <View style={styles.chips}>
                   {QUICK_DAYS.map((days) => (
@@ -225,8 +306,14 @@ function NutrientForm({
                       key={days}
                       accessibilityLabel={`${heading}: ${t("mobileReminders.nutrient.inDays", { count: days })}`}
                       disabled={busy}
-                      label={t("mobileReminders.nutrient.days", { count: days })}
-                      onPress={() => update(draft.tag.index, { at: daysFromNow(new Date(), days) })}
+                      label={t("mobileReminders.nutrient.days", {
+                        count: days
+                      })}
+                      onPress={() =>
+                        update(draft.tag.index, {
+                          at: daysFromNow(new Date(), days)
+                        })
+                      }
                       small
                     />
                   ))}
@@ -239,9 +326,14 @@ function NutrientForm({
 
       {problem ? (
         <View accessibilityRole="alert" style={styles.problem}>
-          <Text style={styles.error}>{t(`mobileReminders.nutrient.errors.${problem}`)}</Text>
+          <Text style={styles.error}>
+            {t(`mobileReminders.nutrient.errors.${problem}`)}
+          </Text>
           {problem === "denied" ? (
-            <Button label={t("mobileReminders.openSettings")} onPress={() => void Linking.openSettings()} />
+            <Button
+              label={t("mobileReminders.openSettings")}
+              onPress={() => void Linking.openSettings()}
+            />
           ) : null}
         </View>
       ) : null}
@@ -268,8 +360,17 @@ function NutrientForm({
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     content: { gap: spacing.lg, padding: spacing.xl },
-    title: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
-    label: { color: colors.text, flexShrink: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    title: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
+    label: {
+      color: colors.text,
+      flexShrink: 1,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     body: { color: colors.text, fontSize: typography.size.body },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
     card: {
@@ -281,11 +382,20 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.lg
     },
     cardOff: { opacity: 0.7 },
-    checkRow: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
+    checkRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.sm,
+      minHeight: 44
+    },
     check: { color: colors.text, fontSize: typography.size.action },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     problem: { gap: spacing.md },
-    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    error: {
+      color: colors.error,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     pressed: { opacity: 0.7 }
   });
 }

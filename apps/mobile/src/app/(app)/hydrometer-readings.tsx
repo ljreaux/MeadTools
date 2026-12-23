@@ -10,7 +10,14 @@ export default function BrewReadings() {
   return (
     <>
       <Stack.Screen
-        options={{ headerRight: () => <HeaderButton label={t("mobileHydrometers.done")} onPress={() => router.back()} /> }}
+        options={{
+          headerRight: () => (
+            <HeaderButton
+              label={t("mobileHydrometers.done")}
+              onPress={() => router.back()}
+            />
+          )
+        }}
       />
       <HydrometerReadingsScreen brewId={brewId} />
     </>

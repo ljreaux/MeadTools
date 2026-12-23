@@ -19,6 +19,12 @@ export async function openWebPageInApp(url: string) {
     return;
   }
   const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
-  const browserPackage = customTabsBrowser(browsers, Constants.expoConfig?.android?.package ?? null);
-  await WebBrowser.openBrowserAsync(url, browserPackage ? { browserPackage } : undefined);
+  const browserPackage = customTabsBrowser(
+    browsers,
+    Constants.expoConfig?.android?.package ?? null
+  );
+  await WebBrowser.openBrowserAsync(
+    url,
+    browserPackage ? { browserPackage } : undefined
+  );
 }

@@ -6,8 +6,14 @@ import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { FormFields } from "@/components/form-fields";
 import { DraftChoice } from "@/recipes/draft-choice";
-import { useRecipeBuilder, type RecipeDetails } from "@/recipes/recipe-builder-provider";
-import { RecipeDetailsFields, RecipeSaveProblemText } from "@/recipes/recipe-details-fields";
+import {
+  useRecipeBuilder,
+  type RecipeDetails
+} from "@/recipes/recipe-builder-provider";
+import {
+  RecipeDetailsFields,
+  RecipeSaveProblemText
+} from "@/recipes/recipe-details-fields";
 import { useRecipeSave } from "@/recipes/use-recipe-save";
 
 /**
@@ -22,7 +28,11 @@ export default function SaveRecipeScreen() {
   const { saveNew, saving, problem, clearProblem } = useRecipeSave();
   const draft = target.kind === "draft" ? target.details : null;
   // A chat or MCP draft starts with its own name, as on the web.
-  const [details, setDetails] = useState<RecipeDetails>({ name: draft?.name ?? "", private: false, notify: false });
+  const [details, setDetails] = useState<RecipeDetails>({
+    name: draft?.name ?? "",
+    private: false,
+    notify: false
+  });
   const [attempt, setAttempt] = useState(0);
   const isCopy = copy === "1";
 
@@ -36,7 +46,10 @@ export default function SaveRecipeScreen() {
     if (isCopy || draft) stopEditing();
     else reset();
     router.back();
-    router.replace({ pathname: "/recipes/[id]", params: { id: String(recipeId) } });
+    router.replace({
+      pathname: "/recipes/[id]",
+      params: { id: String(recipeId) }
+    });
   }
 
   if (draftChoice) return <DraftChoice />;
@@ -58,7 +71,11 @@ export default function SaveRecipeScreen() {
       <RecipeSaveProblemText problem={problem} />
       <Button
         disabled={!ready || saving}
-        label={saving ? t("saving") : t(isCopy ? "changesForm.saveAs" : "recipeForm.submit")}
+        label={
+          saving
+            ? t("saving")
+            : t(isCopy ? "changesForm.saveAs" : "recipeForm.submit")
+        }
         onPress={() => void submit()}
         primary
       />

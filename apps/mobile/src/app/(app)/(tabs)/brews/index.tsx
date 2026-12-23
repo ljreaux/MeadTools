@@ -27,7 +27,12 @@ import {
   type BrewListStatus
 } from "@meadtools/brew-domain/brew-list";
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
@@ -40,13 +45,20 @@ import { useApiClient, useSession } from "@/providers/app-providers";
 import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
 import { useAllBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
 import { preferredVolumeUnit } from "@/outbox/entry-forms";
-import { brewListSyncState, outboxRecordsByBrew } from "@/outbox/list-sync-state";
+import {
+  brewListSyncState,
+  outboxRecordsByBrew
+} from "@/outbox/list-sync-state";
 import { effectiveStage } from "@/outbox/stage-change";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
 import { ChoiceMenu } from "@/recipes/line-menu";
 
-const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
+const STATUSES = [
+  "active",
+  "completed",
+  "all"
+] as const satisfies readonly BrewListStatus[];
 const STAGES = [
   "PLANNED",
   "PRIMARY",
@@ -74,7 +86,8 @@ export default function BrewsScreen() {
   const { mode } = useSplitLayout();
   const { t } = useTranslation();
   // Beside the list, the stack's first screen is the empty detail pane.
-  if (mode === "split") return <SplitPlaceholder message={t("mobileBrews.splitPlaceholder")} />;
+  if (mode === "split")
+    return <SplitPlaceholder message={t("mobileBrews.splitPlaceholder")} />;
   return <BrewList />;
 }
 
@@ -111,12 +124,20 @@ export function BrewList() {
     enabled: Boolean(session)
   });
   const volumeUnits = useMemo(
-    () => new Map(recipesQuery.data?.map((recipe) => [recipe.id, recipe.dataV2?.unitDefaults.volume ?? "L"])),
+    () =>
+      new Map(
+        recipesQuery.data?.map((recipe) => [
+          recipe.id,
+          recipe.dataV2?.unitDefaults.volume ?? "L"
+        ])
+      ),
     [recipesQuery.data]
   );
 
   // A brew of someone else's recipe uses the phone's own unit.
-  const fallbackVolumeUnit = preferredVolumeUnit(Localization.getLocales()[0]?.measurementSystem);
+  const fallbackVolumeUnit = preferredVolumeUnit(
+    Localization.getLocales()[0]?.measurementSystem
+  );
 
   // Beside an open brew, rows also show queued entries, so a change made
   // offline in the detail pane shows up in the list too.
@@ -135,9 +156,13 @@ export function BrewList() {
 
   const recipeFilter: BrewListRecipeFilter =
     recipe === ALL || recipe === NO_RECIPE ? recipe : Number(recipe);
-  const recipeOptions = useMemo(() => brewListRecipeOptions(allBrews), [allBrews]);
+  const recipeOptions = useMemo(
+    () => brewListRecipeOptions(allBrews),
+    [allBrews]
+  );
   const recipeNames = useMemo(
-    () => new Map(recipeOptions.map((option) => [String(option.id), option.name])),
+    () =>
+      new Map(recipeOptions.map((option) => [String(option.id), option.name])),
     [recipeOptions]
   );
   const statusBrews = useMemo(
@@ -156,7 +181,9 @@ export function BrewList() {
     [allBrews, status, stage, recipeFilter, search, sort]
   );
   const activeFilterCount =
-    (stage !== ALL ? 1 : 0) + (recipe !== ALL ? 1 : 0) + (sort !== DEFAULT_SORT ? 1 : 0);
+    (stage !== ALL ? 1 : 0) +
+    (recipe !== ALL ? 1 : 0) +
+    (sort !== DEFAULT_SORT ? 1 : 0);
   const isNarrowed = search.trim() !== "" || stage !== ALL || recipe !== ALL;
   const hasLoaded = !brewsQuery.isPending && !brewsQuery.isError;
 
@@ -202,8 +229,14 @@ export function BrewList() {
             )}
           </Text>
           <Button
-            label={t(isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
-            onPress={() => void (isSessionError ? signOut({ expired: true }) : brewsQuery.refetch())}
+            label={t(
+              isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry"
+            )}
+            onPress={() =>
+              void (isSessionError
+                ? signOut({ expired: true })
+                : brewsQuery.refetch())
+            }
             primary
           />
         </View>
@@ -213,9 +246,17 @@ export function BrewList() {
     if (statusBrews.length > 0 && isNarrowed) {
       return (
         <View style={styles.status}>
-          <Text style={styles.statusTitle}>{t("mobileBrews.list.noMatchesTitle")}</Text>
-          <Text style={styles.statusBody}>{t("mobileBrews.list.noMatchesBody")}</Text>
-          <Button label={t("brews.filters.clear")} onPress={clearFilters} primary />
+          <Text style={styles.statusTitle}>
+            {t("mobileBrews.list.noMatchesTitle")}
+          </Text>
+          <Text style={styles.statusBody}>
+            {t("mobileBrews.list.noMatchesBody")}
+          </Text>
+          <Button
+            label={t("brews.filters.clear")}
+            onPress={clearFilters}
+            primary
+          />
         </View>
       );
     }
@@ -238,12 +279,18 @@ export function BrewList() {
               : "mobileBrews.emptyBody"
           )}
         </Text>
-        <Button label={t("mobileBrews.refresh")} onPress={() => void brewsQuery.refetch()} primary />
+        <Button
+          label={t("mobileBrews.refresh")}
+          onPress={() => void brewsQuery.refetch()}
+          primary
+        />
       </View>
     );
   }
 
-  const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  const dateFormatter = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium"
+  });
   function formatDate(value: string) {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
@@ -253,36 +300,42 @@ export function BrewList() {
     return (
       <View style={styles.filters}>
         <View style={styles.filterMenus}>
-        <ChoiceMenu<BrewListStageFilter>
-          label={t("brews.stage")}
-          onChange={setStage}
-          optionLabel={(option) =>
-            option === ALL ? t("brews.filters.allStages") : t(`brewStage.${option}`)
-          }
-          options={[ALL, ...STAGES]}
-          value={stage}
-        />
-        <ChoiceMenu<string>
-          label={t("brews.filters.recipe.label")}
-          onChange={setRecipe}
-          optionLabel={(option) =>
-            option === ALL
-              ? t("brews.filters.recipe.all")
-              : option === NO_RECIPE
-                ? t("brews.filters.recipe.none")
-                : (recipeNames.get(option) ?? option)
-          }
-          options={[ALL, NO_RECIPE, ...recipeOptions.map((option) => String(option.id))]}
-          value={recipe}
-        />
-        <ChoiceMenu<SortOption>
-          label={t("mobileBrews.list.sort")}
-          showLabel
-          onChange={setSort}
-          optionLabel={(option) => t(`mobileBrews.list.sorts.${option}`)}
-          options={SORT_OPTIONS}
-          value={sort}
-        />
+          <ChoiceMenu<BrewListStageFilter>
+            label={t("brews.stage")}
+            onChange={setStage}
+            optionLabel={(option) =>
+              option === ALL
+                ? t("brews.filters.allStages")
+                : t(`brewStage.${option}`)
+            }
+            options={[ALL, ...STAGES]}
+            value={stage}
+          />
+          <ChoiceMenu<string>
+            label={t("brews.filters.recipe.label")}
+            onChange={setRecipe}
+            optionLabel={(option) =>
+              option === ALL
+                ? t("brews.filters.recipe.all")
+                : option === NO_RECIPE
+                  ? t("brews.filters.recipe.none")
+                  : (recipeNames.get(option) ?? option)
+            }
+            options={[
+              ALL,
+              NO_RECIPE,
+              ...recipeOptions.map((option) => String(option.id))
+            ]}
+            value={recipe}
+          />
+          <ChoiceMenu<SortOption>
+            label={t("mobileBrews.list.sort")}
+            showLabel
+            onChange={setSort}
+            optionLabel={(option) => t(`mobileBrews.list.sorts.${option}`)}
+            options={SORT_OPTIONS}
+            value={sort}
+          />
         </View>
         {activeFilterCount > 0 ? (
           <Pressable
@@ -294,7 +347,9 @@ export function BrewList() {
             }}
             style={styles.textButton}
           >
-            <Text style={styles.textButtonLabel}>{t("brews.filters.clear")}</Text>
+            <Text style={styles.textButtonLabel}>
+              {t("brews.filters.clear")}
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -340,14 +395,19 @@ export function BrewList() {
   }
 
   function renderBrew({ item: brew }: { item: BrewViewListItem }) {
-    const name = brew.name?.trim() || brew.recipe_name || t("mobileBrews.untitled");
+    const name =
+      brew.name?.trim() || brew.recipe_name || t("mobileBrews.untitled");
     // In the recipe's volume unit, as on the brew's own page.
-    const volumeUnit = volumeUnits.get(brew.recipe_id ?? -1) ?? fallbackVolumeUnit;
-    const volume = recipesQuery.isLoading || brew.current_volume_liters === null
-      ? null
-      : brew.current_volume_liters * L_TO_VOLUME[volumeUnit];
+    const volumeUnit =
+      volumeUnits.get(brew.recipe_id ?? -1) ?? fallbackVolumeUnit;
+    const volume =
+      recipesQuery.isLoading || brew.current_volume_liters === null
+        ? null
+        : brew.current_volume_liters * L_TO_VOLUME[volumeUnit];
     const records = recordsByBrew?.get(brew.id);
-    const shownStage = records ? effectiveStage(brew.stage, records) : brew.stage;
+    const shownStage = records
+      ? effectiveStage(brew.stage, records)
+      : brew.stage;
     const syncState = records ? brewListSyncState(records) : null;
 
     return (
@@ -356,10 +416,21 @@ export function BrewList() {
       <Pressable
         accessibilityRole="link"
         accessibilityState={{ selected: brew.id === selectedId }}
-        onPress={() => open({ pathname: "/brews/[id]", params: { id: brew.id } })}
-        style={({ pressed }) => [styles.card, brew.id === selectedId && styles.cardSelected, pressed && styles.cardPressed]}
+        onPress={() =>
+          open({ pathname: "/brews/[id]", params: { id: brew.id } })
+        }
+        style={({ pressed }) => [
+          styles.card,
+          brew.id === selectedId && styles.cardSelected,
+          pressed && styles.cardPressed
+        ]}
       >
-        <View style={[styles.cardHeading, stackHeading && styles.cardHeadingStacked]}>
+        <View
+          style={[
+            styles.cardHeading,
+            stackHeading && styles.cardHeadingStacked
+          ]}
+        >
           <Text numberOfLines={2} style={styles.brewName}>
             {name}
           </Text>
@@ -407,7 +478,11 @@ export function BrewList() {
   return (
     <FlatList
       onLayout={contentWidth.onLayout}
-      contentContainerStyle={[styles.content, contentWidth.style, brews.length === 0 && styles.emptyContent]}
+      contentContainerStyle={[
+        styles.content,
+        contentWidth.style,
+        brews.length === 0 && styles.emptyContent
+      ]}
       contentInsetAdjustmentBehavior="automatic"
       data={brews}
       keyExtractor={(brew) => brew.id}
@@ -434,8 +509,17 @@ export function BrewList() {
             </View>
             {!isSessionError ? (
               <View style={styles.headerActions}>
-                <Button grow label={t("mobileBrews.qr.scan")} onPress={() => router.push("/scan-brew")} />
-                <Button grow label={t("brews.new")} onPress={() => router.push("/new-brew")} primary />
+                <Button
+                  grow
+                  label={t("mobileBrews.qr.scan")}
+                  onPress={() => router.push("/scan-brew")}
+                />
+                <Button
+                  grow
+                  label={t("brews.new")}
+                  onPress={() => router.push("/new-brew")}
+                  primary
+                />
               </View>
             ) : null}
           </View>
@@ -481,7 +565,11 @@ function createStyles(colors: typeof colorThemes.light) {
     // Same outer size as a card: the thicker border takes from the padding.
     syncWarning: { color: colors.warning },
     syncError: { color: colors.error },
-    cardSelected: { borderColor: colors.accent, borderWidth: 2, padding: spacing.lg - 1 },
+    cardSelected: {
+      borderColor: colors.accent,
+      borderWidth: 2,
+      padding: spacing.lg - 1
+    },
     cardPressed: { opacity: 0.7 },
     cardHeading: {
       alignItems: "flex-start",
@@ -512,7 +600,11 @@ function createStyles(colors: typeof colorThemes.light) {
     controls: { gap: spacing.md },
     filters: { gap: spacing.sm },
     filterMenus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    filterToggle: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+    filterToggle: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.xs
+    },
     textButton: {
       alignSelf: "flex-start",
       justifyContent: "center",

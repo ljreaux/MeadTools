@@ -13,7 +13,7 @@ export const chatTurnUsageSchema = z.object({
   cachedInputTokens: z.number(),
   requestIds: z.array(z.string()),
   toolCalls: z.number(),
-  latencyMs: z.number(),
+  latencyMs: z.number()
 });
 
 /**
@@ -34,7 +34,7 @@ export const chatTurnResultSchema = z.object({
   /** The brewer explicitly discarded the active draft for this conversation. */
   clearRecipeDraft: z.boolean().optional(),
   /** Informational, so a mismatch here must never cost the brewer the answer. */
-  usage: chatTurnUsageSchema.optional().catch(undefined),
+  usage: chatTurnUsageSchema.optional().catch(undefined)
 });
 
 /** A finished turn as the server builds it. */
@@ -44,7 +44,7 @@ export type ChatTurnResult = z.output<typeof chatTurnResultSchema>;
 
 const preparedBrewActionSchema = z.object({
   status: z.literal("ok"),
-  result: brewActionProposalSchema,
+  result: brewActionProposalSchema
 });
 
 /**
@@ -52,9 +52,11 @@ const preparedBrewActionSchema = z.object({
  * proposal: a client shows it and saves it when the brewer confirms.
  */
 export function brewActionFromTurn(
-  result: Pick<ChatTurnResult, "toolResults">,
+  result: Pick<ChatTurnResult, "toolResults">
 ): BrewActionProposal | undefined {
-  for (const { toolName, result: execution } of [...result.toolResults].reverse()) {
+  for (const { toolName, result: execution } of [
+    ...result.toolResults
+  ].reverse()) {
     if (toolName !== "prepare_brew_action") continue;
     const parsed = preparedBrewActionSchema.safeParse(execution);
     if (parsed.success) return parsed.data.result;

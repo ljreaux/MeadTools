@@ -3,8 +3,17 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { YeastResponse } from "@meadtools/api-contract";
-import { filterAndSortYeasts, yeastTemperature, type YeastSortKey } from "@meadtools/core/yeasts";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  filterAndSortYeasts,
+  yeastTemperature,
+  type YeastSortKey
+} from "@meadtools/core/yeasts";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
@@ -23,7 +32,14 @@ const BRANDS = [
   { value: "Red Star", label: "YeastTable:brands.redstar" },
   { value: "Other", label: "YeastTable:brands.other" }
 ] as const;
-const SORT_KEYS = ["name", "brand", "nitrogen_requirement", "tolerance", "low_temp", "high_temp"] as const satisfies readonly YeastSortKey[];
+const SORT_KEYS = [
+  "name",
+  "brand",
+  "nitrogen_requirement",
+  "tolerance",
+  "low_temp",
+  "high_temp"
+] as const satisfies readonly YeastSortKey[];
 const NITROGEN_KEYS: Record<string, string> = {
   "Very Low": "veryLow",
   Low: "low",
@@ -44,7 +60,10 @@ export default function YeastTableScreen() {
   const catalog = useCatalog("yeasts");
   const [query, setQuery] = useState("");
   const [brand, setBrand] = useState<string | null>(null);
-  const [sort, setSort] = useState<{ key: YeastSortKey; descending: boolean }>({ key: "name", descending: false });
+  const [sort, setSort] = useState<{ key: YeastSortKey; descending: boolean }>({
+    key: "name",
+    descending: false
+  });
   const [scale, setScale] = useState<(typeof SCALES)[number]>("F");
   // A new search, filter or sort starts again from the first page.
   const listKey = `${query}|${brand}|${sort.key}|${sort.descending}`;
@@ -52,7 +71,10 @@ export default function YeastTableScreen() {
   const shownCount = page.key === listKey ? page.count : PAGE_SIZE;
 
   const yeasts = useMemo(
-    () => (catalog.data ? filterAndSortYeasts(catalog.data.data, { query, brand, sort }) : []),
+    () =>
+      catalog.data
+        ? filterAndSortYeasts(catalog.data.data, { query, brand, sort })
+        : [],
     [catalog.data, query, brand, sort]
   );
   const shown = yeasts.slice(0, shownCount);
@@ -80,7 +102,9 @@ export default function YeastTableScreen() {
           label={t("YeastTable:tableHeadings.brand")}
           options={BRANDS.map((option) => option.label)}
           value={BRANDS.find((option) => option.value === brand)!.label}
-          onChange={(next) => setBrand(BRANDS.find((option) => option.label === next)!.value)}
+          onChange={(next) =>
+            setBrand(BRANDS.find((option) => option.label === next)!.value)
+          }
           optionLabel={(option) => t(option)}
         />
         <MenuButton
@@ -95,12 +119,22 @@ export default function YeastTableScreen() {
             })),
             {
               label: t("mobileTools.yeasts.reverseOrder"),
-              onPress: () => setSort((current) => ({ ...current, descending: !current.descending }))
+              onPress: () =>
+                setSort((current) => ({
+                  ...current,
+                  descending: !current.descending
+                }))
             }
           ]}
         />
       </View>
-      <Segmented label={t("YeastTable:units.title")} onChange={setScale} optionLabel={(option) => t(`units.${option}`)} options={SCALES} value={scale} />
+      <Segmented
+        label={t("YeastTable:units.title")}
+        onChange={setScale}
+        optionLabel={(option) => t(`units.${option}`)}
+        options={SCALES}
+        value={scale}
+      />
       {catalog.data ? (
         <Text accessibilityLiveRegion="polite" style={styles.count}>
           {t("mobileTools.yeasts.count", { count: yeasts.length })}
@@ -121,8 +155,12 @@ export default function YeastTableScreen() {
       ListFooterComponent={
         remaining > 0 ? (
           <Button
-            label={t("mobileTools.yeasts.showMore", { count: Math.min(PAGE_SIZE, remaining) })}
-            onPress={() => setPage({ key: listKey, count: shownCount + PAGE_SIZE })}
+            label={t("mobileTools.yeasts.showMore", {
+              count: Math.min(PAGE_SIZE, remaining)
+            })}
+            onPress={() =>
+              setPage({ key: listKey, count: shownCount + PAGE_SIZE })
+            }
           />
         ) : null
       }
@@ -142,7 +180,17 @@ export default function YeastTableScreen() {
         });
         const nitrogenText = `${t("n2Requirement.label")}: ${nitrogen(item.nitrogen_requirement)}`;
         return (
-          <View accessible accessibilityLabel={[item.name, item.brand, nitrogenText, tolerance, range].join(", ")} style={styles.row}>
+          <View
+            accessible
+            accessibilityLabel={[
+              item.name,
+              item.brand,
+              nitrogenText,
+              tolerance,
+              range
+            ].join(", ")}
+            style={styles.row}
+          >
             <View style={styles.rowTop}>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.brand}>{item.brand}</Text>
@@ -164,7 +212,12 @@ function createStyles(colors: typeof colorThemes.light) {
     header: { gap: spacing.md, paddingBottom: spacing.sm },
     menus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     count: { color: colors.textMuted, fontSize: typography.size.caption },
-    empty: { color: colors.textMuted, fontSize: typography.size.body, paddingVertical: spacing.xl, textAlign: "center" },
+    empty: {
+      color: colors.textMuted,
+      fontSize: typography.size.body,
+      paddingVertical: spacing.xl,
+      textAlign: "center"
+    },
     row: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
@@ -173,8 +226,18 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.xs,
       padding: spacing.md
     },
-    rowTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
-    name: { color: colors.text, flexShrink: 1, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    rowTop: {
+      alignItems: "baseline",
+      flexDirection: "row",
+      gap: spacing.sm,
+      justifyContent: "space-between"
+    },
+    name: {
+      color: colors.text,
+      flexShrink: 1,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
     brand: { color: colors.textMuted, fontSize: typography.size.caption },
     detail: { color: colors.textMuted, fontSize: typography.size.caption }
   });

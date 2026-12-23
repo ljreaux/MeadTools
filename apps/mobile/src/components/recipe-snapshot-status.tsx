@@ -34,7 +34,11 @@ type SnapshotBrew = {
   end_date: string | null;
   stage: string;
 };
-type Snapshot = { name?: string | null; dataV2?: unknown; snapshottedAt?: string };
+type Snapshot = {
+  name?: string | null;
+  dataV2?: unknown;
+  snapshottedAt?: string;
+};
 
 /** Snapshot date, whether the linked recipe has changed, and the update action. */
 export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
@@ -51,11 +55,14 @@ export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
   if (!snapshot) return null;
 
   const date = snapshot.snapshottedAt
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
-        new Date(snapshot.snapshottedAt)
-      )
+    ? new Intl.DateTimeFormat(i18n.language, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(new Date(snapshot.snapshottedAt))
     : t("brews.snapshot.unknownDate");
-  const differs = Boolean(source.data && recipeSnapshotDiffers(snapshot, source.data));
+  const differs = Boolean(
+    source.data && recipeSnapshotDiffers(snapshot, source.data)
+  );
 
   let status: string | null = null;
   if (canCheck) {
@@ -75,7 +82,12 @@ export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
       {canCheck && differs ? (
         <Button
           label={t("brews.snapshot.action")}
-          onPress={() => router.push({ pathname: "/recipe-snapshot", params: { brewId: brew.id } })}
+          onPress={() =>
+            router.push({
+              pathname: "/recipe-snapshot",
+              params: { brewId: brew.id }
+            })
+          }
         />
       ) : null}
     </View>

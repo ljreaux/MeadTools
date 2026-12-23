@@ -45,21 +45,35 @@ export function HydrometerLogEditor({
       }}
     >
       <CalculatorScreen>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontSize: typography.size.title, fontWeight: typography.weight.bold }}>
+        <Text
+          accessibilityRole="header"
+          style={{
+            color: colors.text,
+            fontSize: typography.size.title,
+            fontWeight: typography.weight.bold
+          }}
+        >
           {t("mobileHydrometers.editLog")}
         </Text>
         <DateTimeField
           label={t("mobileHydrometers.readingTime")}
           value={new Date(draft.dateTime)}
           disabled={busy}
-          onChange={(date) => setDraft((prior) => ({ ...prior, dateTime: date.toISOString() }))}
+          onChange={(date) =>
+            setDraft((prior) => ({ ...prior, dateTime: date.toISOString() }))
+          }
         />
         {logNumberFields.map((field) => (
-          <CalculatorField key={field} label={t(`mobileHydrometers.fields.${field}`)}>
+          <CalculatorField
+            key={field}
+            label={t(`mobileHydrometers.fields.${field}`)}
+          >
             <DecimalInput
               label={t(`mobileHydrometers.fields.${field}`)}
               value={draft[field]}
-              onChangeText={(value) => setDraft((prior) => ({ ...prior, [field]: value }))}
+              onChangeText={(value) =>
+                setDraft((prior) => ({ ...prior, [field]: value }))
+              }
             />
           </CalculatorField>
         ))}
@@ -67,17 +81,37 @@ export function HydrometerLogEditor({
           label={t("temperature")}
           options={["C", "F"]}
           value={draft.temp_units}
-          onChange={(value) => setDraft((prior) => {
-            const temperature = Number(prior.temperature.replace(",", "."));
-            return { ...prior, temp_units: value, temperature: prior.temperature.trim() && Number.isFinite(temperature) ? String(convertReadingTemperature(temperature, prior.temp_units, value)) : prior.temperature };
-          })}
+          onChange={(value) =>
+            setDraft((prior) => {
+              const temperature = Number(prior.temperature.replace(",", "."));
+              return {
+                ...prior,
+                temp_units: value,
+                temperature:
+                  prior.temperature.trim() && Number.isFinite(temperature)
+                    ? String(
+                        convertReadingTemperature(
+                          temperature,
+                          prior.temp_units,
+                          value
+                        )
+                      )
+                    : prior.temperature
+              };
+            })
+          }
           optionLabel={(option) => `°${option}`}
         />
         {!parsed ? (
-          <Text style={{ color: colors.error }}>{t("mobileHydrometers.invalidLog")}</Text>
+          <Text style={{ color: colors.error }}>
+            {t("mobileHydrometers.invalidLog")}
+          </Text>
         ) : null}
         {error ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ color: colors.error }}
+          >
             {t("mobileHydrometers.saveError")}
           </Text>
         ) : null}

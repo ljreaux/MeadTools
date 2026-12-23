@@ -13,7 +13,12 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
@@ -52,10 +57,22 @@ export default function BrewRemindersScreen() {
   const params = useLocalSearchParams<{ brewId: string; name?: string }>();
   const brewId = params.brewId ?? "";
   // A link can reuse this screen for another brew; remounting drops the draft.
-  return <BrewReminders brewId={brewId} fallbackName={params.name ?? ""} key={brewId} />;
+  return (
+    <BrewReminders
+      brewId={brewId}
+      fallbackName={params.name ?? ""}
+      key={brewId}
+    />
+  );
 }
 
-function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName: string }) {
+function BrewReminders({
+  brewId,
+  fallbackName
+}: {
+  brewId: string;
+  fallbackName: string;
+}) {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -72,18 +89,38 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
     enabled: Boolean(session && brewId)
   });
   const brew = brewQuery.data;
-  const brewName = brew?.name?.trim() || brew?.recipe_name || fallbackName || t("mobileBrews.untitled");
-  const finished = brew ? brew.stage === "COMPLETE" || Boolean(brew.end_date) : false;
+  const brewName =
+    brew?.name?.trim() ||
+    brew?.recipe_name ||
+    fallbackName ||
+    t("mobileBrews.untitled");
+  const finished = brew
+    ? brew.stage === "COMPLETE" || Boolean(brew.end_date)
+    : false;
 
   const reminders = useBrewReminders(brewId);
   const recent = useRecentBrewReminders(brewId);
   const records = useBrewEntryOutboxRecords(brewId);
   const nutrientRows = useNutrientRows(brew, records);
-  const openNutrientRows = nutrientRows.filter((row) => row.status === "available").length;
-  const nutrientCount = (reminders.data ?? []).filter((reminder) => reminder.nutrient).length;
-  const openNutrientForm = () => router.push({ pathname: "/nutrient-reminders", params: { brewId, name: brewName } });
-  const [draft, setDraft] = useState<Draft>(() => ({ at: defaultReminderTime(new Date()), note: "", editing: null }));
-  const [problem, setProblem] = useState<ReminderProblem | "denied" | "failed" | null>(null);
+  const openNutrientRows = nutrientRows.filter(
+    (row) => row.status === "available"
+  ).length;
+  const nutrientCount = (reminders.data ?? []).filter(
+    (reminder) => reminder.nutrient
+  ).length;
+  const openNutrientForm = () =>
+    router.push({
+      pathname: "/nutrient-reminders",
+      params: { brewId, name: brewName }
+    });
+  const [draft, setDraft] = useState<Draft>(() => ({
+    at: defaultReminderTime(new Date()),
+    note: "",
+    editing: null
+  }));
+  const [problem, setProblem] = useState<
+    ReminderProblem | "denied" | "failed" | null
+  >(null);
   const [access, setAccess] = useState<NotificationAccess | null>(null);
 
   // Read permission again on return from Settings, where it may have changed.
@@ -106,20 +143,39 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
     }, [refetch, refetchRecent])
   );
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: brewRemindersKey(account?.userId, brewId) });
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: brewRemindersKey(account?.userId, brewId)
+    });
 
   const save = useMutation({
     mutationFn: async () => {
       if (!account) throw new Error("Signed out");
       return saveBrewReminder(
-        { account, brewId, brewName, note: draft.note, at: draft.at, replaces: draft.editing?.id },
-        { fallbackBody: t("mobileReminders.fallbackBody"), channelName: t("mobileReminders.channelName") }
+        {
+          account,
+          brewId,
+          brewName,
+          note: draft.note,
+          at: draft.at,
+          replaces: draft.editing?.id
+        },
+        {
+          fallbackBody: t("mobileReminders.fallbackBody"),
+          channelName: t("mobileReminders.channelName")
+        }
       );
     },
     onSettled: invalidate
   });
-  const remove = useMutation({ mutationFn: deleteBrewReminder, onSettled: invalidate });
-  const dismiss = useMutation({ mutationFn: (id: string) => dismissRecentReminders([id]), onSettled: invalidate });
+  const remove = useMutation({
+    mutationFn: deleteBrewReminder,
+    onSettled: invalidate
+  });
+  const dismiss = useMutation({
+    mutationFn: (id: string) => dismissRecentReminders([id]),
+    onSettled: invalidate
+  });
   const busy = save.isPending || remove.isPending || dismiss.isPending;
 
   async function submit() {
@@ -141,7 +197,11 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
     }
     try {
       await save.mutateAsync();
-      setDraft({ at: defaultReminderTime(new Date()), note: "", editing: null });
+      setDraft({
+        at: defaultReminderTime(new Date()),
+        note: "",
+        editing: null
+      });
     } catch {
       setProblem("failed");
     }
@@ -155,7 +215,11 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
         style: "destructive",
         onPress: () => {
           if (draft.editing?.id === reminder.id) {
-            setDraft({ at: defaultReminderTime(new Date()), note: "", editing: null });
+            setDraft({
+              at: defaultReminderTime(new Date()),
+              note: "",
+              editing: null
+            });
           }
           remove.mutate(reminder.id);
         }
@@ -164,7 +228,10 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
   }
 
   function formatWhen(at: Date) {
-    return new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(at);
+    return new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(at);
   }
 
   const upcoming = reminders.data ?? [];
@@ -179,27 +246,44 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
       >
-        <Text accessibilityRole="header" style={styles.title}>{brewName}</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          {brewName}
+        </Text>
         <Text style={styles.hint}>{t("mobileReminders.deviceOnly")}</Text>
 
         {access === "denied" ? (
           <View accessibilityRole="alert" style={styles.notice}>
-            <Text style={styles.body}>{t("mobileReminders.permissionDenied")}</Text>
-            <Button label={t("mobileReminders.openSettings")} onPress={() => void Linking.openSettings()} />
+            <Text style={styles.body}>
+              {t("mobileReminders.permissionDenied")}
+            </Text>
+            <Button
+              label={t("mobileReminders.openSettings")}
+              onPress={() => void Linking.openSettings()}
+            />
           </View>
         ) : null}
 
         {!finished && (openNutrientRows > 0 || nutrientCount > 0) ? (
           <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileReminders.nutrient.sectionHeading")}</Text>
+            <Text accessibilityRole="header" style={styles.sectionHeading}>
+              {t("mobileReminders.nutrient.sectionHeading")}
+            </Text>
             <Text style={styles.body}>
               {nutrientCount > 0
-                ? t("mobileReminders.nutrient.sectionSet", { count: nutrientCount })
-                : t("mobileReminders.nutrient.sectionOffer", { count: nutrientRows.length })}
+                ? t("mobileReminders.nutrient.sectionSet", {
+                    count: nutrientCount
+                  })
+                : t("mobileReminders.nutrient.sectionOffer", {
+                    count: nutrientRows.length
+                  })}
             </Text>
             <Button
               disabled={busy}
-              label={t(nutrientCount > 0 ? "mobileReminders.nutrient.change" : "mobileReminders.nutrient.setUp")}
+              label={t(
+                nutrientCount > 0
+                  ? "mobileReminders.nutrient.change"
+                  : "mobileReminders.nutrient.setUp"
+              )}
               onPress={openNutrientForm}
             />
           </View>
@@ -212,7 +296,11 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
         ) : (
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionHeading}>
-              {t(editing ? "mobileReminders.editHeading" : "mobileReminders.addHeading")}
+              {t(
+                editing
+                  ? "mobileReminders.editHeading"
+                  : "mobileReminders.addHeading"
+              )}
             </Text>
             <View style={styles.field}>
               <Text style={styles.label}>{t("mobileReminders.whenLabel")}</Text>
@@ -249,7 +337,9 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
             <Button
               busy={save.isPending}
               disabled={busy}
-              label={t(editing ? "mobileReminders.saveChanges" : "mobileReminders.save")}
+              label={t(
+                editing ? "mobileReminders.saveChanges" : "mobileReminders.save"
+              )}
               onPress={() => void submit()}
               primary
             />
@@ -258,7 +348,11 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                 disabled={busy}
                 label={t("mobileReminders.cancelEdit")}
                 onPress={() => {
-                  setDraft({ at: defaultReminderTime(new Date()), note: "", editing: null });
+                  setDraft({
+                    at: defaultReminderTime(new Date()),
+                    note: "",
+                    editing: null
+                  });
                   setProblem(null);
                 }}
               />
@@ -266,20 +360,32 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
           </View>
         )}
 
-        <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileReminders.upcoming")}</Text>
+        <Text accessibilityRole="header" style={styles.sectionHeading}>
+          {t("mobileReminders.upcoming")}
+        </Text>
         {reminders.isPending ? (
           <ActivityIndicator color={colors.accent} />
         ) : upcoming.length === 0 ? (
           <Text style={styles.hint}>{t("mobileReminders.none")}</Text>
         ) : (
           upcoming.map((reminder) => (
-            <View key={reminder.id} style={[styles.card, editing?.id === reminder.id && styles.cardSelected]}>
+            <View
+              key={reminder.id}
+              style={[
+                styles.card,
+                editing?.id === reminder.id && styles.cardSelected
+              ]}
+            >
               <Text style={styles.label}>{formatWhen(reminder.at)}</Text>
-              <Text style={styles.body}>{reminder.note || t("mobileReminders.noNote")}</Text>
+              <Text style={styles.body}>
+                {reminder.note || t("mobileReminders.noNote")}
+              </Text>
               <View style={styles.rowActions}>
                 {!finished ? (
                   <Button
-                    accessibilityLabel={t("mobileReminders.editA11y", { when: formatWhen(reminder.at) })}
+                    accessibilityLabel={t("mobileReminders.editA11y", {
+                      when: formatWhen(reminder.at)
+                    })}
                     disabled={busy}
                     label={t("mobileReminders.edit")}
                     onPress={() => {
@@ -288,13 +394,19 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
                         openNutrientForm();
                         return;
                       }
-                      setDraft({ at: reminder.at, note: reminder.note, editing: reminder });
+                      setDraft({
+                        at: reminder.at,
+                        note: reminder.note,
+                        editing: reminder
+                      });
                       setProblem(null);
                     }}
                   />
                 ) : null}
                 <Button
-                  accessibilityLabel={t("mobileReminders.deleteA11y", { when: formatWhen(reminder.at) })}
+                  accessibilityLabel={t("mobileReminders.deleteA11y", {
+                    when: formatWhen(reminder.at)
+                  })}
                   destructive
                   disabled={busy}
                   label={t("mobileReminders.delete")}
@@ -307,15 +419,21 @@ function BrewReminders({ brewId, fallbackName }: { brewId: string; fallbackName:
 
         {recent.data?.length ? (
           <>
-            <Text accessibilityRole="header" style={styles.sectionHeading}>{t("mobileReminders.recent")}</Text>
+            <Text accessibilityRole="header" style={styles.sectionHeading}>
+              {t("mobileReminders.recent")}
+            </Text>
             <Text style={styles.hint}>{t("mobileReminders.recentHint")}</Text>
             {recent.data.map((reminder) => (
               <View key={reminder.id} style={styles.card}>
                 <Text style={styles.label}>{formatWhen(reminder.at)}</Text>
-                <Text style={styles.body}>{reminder.note || t("mobileReminders.noNote")}</Text>
+                <Text style={styles.body}>
+                  {reminder.note || t("mobileReminders.noNote")}
+                </Text>
                 <View style={styles.rowActions}>
                   <Button
-                    accessibilityLabel={t("mobileReminders.dismissA11y", { reminder: formatWhen(reminder.at) })}
+                    accessibilityLabel={t("mobileReminders.dismissA11y", {
+                      reminder: formatWhen(reminder.at)
+                    })}
                     disabled={busy}
                     label={t("mobileReminders.dismiss")}
                     onPress={() => dismiss.mutate(reminder.id)}
@@ -334,10 +452,22 @@ function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     keyboardInset: { flex: 1 },
     content: { gap: spacing.lg, padding: spacing.xl },
-    title: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
-    sectionHeading: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    title: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
+    sectionHeading: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     field: { gap: spacing.sm },
-    label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    label: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     body: { color: colors.text, fontSize: typography.size.body },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
     card: {
@@ -357,7 +487,11 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.md,
       padding: spacing.md
     },
-    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    error: {
+      color: colors.error,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     rowActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }
   });
 }

@@ -11,18 +11,37 @@ export type PreparedPhoto = Awaited<ReturnType<typeof preparePhotoUpload>>;
  * the user cancels, and "denied" when the camera isn't allowed.
  * `onPreparing` runs once a photo is picked and work on it starts.
  */
-export async function pickPhoto(source: PhotoSource, onPreparing: () => void): Promise<PreparedPhoto | "denied" | null> {
+export async function pickPhoto(
+  source: PhotoSource,
+  onPreparing: () => void
+): Promise<PreparedPhoto | "denied" | null> {
   // The system photo picker needs no library permission; only the camera asks.
-  if (source === "camera" && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return "denied";
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1, exif: false };
+  if (
+    source === "camera" &&
+    !(await ImagePicker.requestCameraPermissionsAsync()).granted
+  )
+    return "denied";
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ["images"],
+    quality: 1,
+    exif: false
+  };
   const result =
-    source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+    source === "camera"
+      ? await ImagePicker.launchCameraAsync(options)
+      : await ImagePicker.launchImageLibraryAsync(options);
   const asset = result.canceled ? null : result.assets[0];
   if (!asset) return null;
   onPreparing();
   return preparePhotoUpload(asset, async (size, quality) => {
-    const rendered = await ImageManipulator.manipulate(asset.uri).resize(size).renderAsync();
-    const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: quality, base64: true });
+    const rendered = await ImageManipulator.manipulate(asset.uri)
+      .resize(size)
+      .renderAsync();
+    const saved = await rendered.saveAsync({
+      format: SaveFormat.JPEG,
+      compress: quality,
+      base64: true
+    });
     return saved.base64;
   });
 }

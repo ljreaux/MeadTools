@@ -8,7 +8,13 @@ import { Button } from "@/components/button";
 import { FormFields } from "@/components/form-fields";
 
 /** A form's fields, evenly spaced. See `FormFields` for `attempt`. */
-export function Form({ children, attempt }: { children: ReactNode; attempt?: number }) {
+export function Form({
+  children,
+  attempt
+}: {
+  children: ReactNode;
+  attempt?: number;
+}) {
   return (
     <FormFields attempt={attempt}>
       <View style={styles.form}>{children}</View>
@@ -17,7 +23,14 @@ export function Form({ children, attempt }: { children: ReactNode; attempt?: num
 }
 
 /** A form's Save and Cancel, one above the other at full width. */
-export function FormActions({ label, onSave, onCancel, cancelLabel, busy = false, disabled = false }: {
+export function FormActions({
+  label,
+  onSave,
+  onCancel,
+  cancelLabel,
+  busy = false,
+  disabled = false
+}: {
   label: string;
   onSave: () => void;
   onCancel?: () => void;
@@ -29,8 +42,21 @@ export function FormActions({ label, onSave, onCancel, cancelLabel, busy = false
   const { t } = useTranslation();
   return (
     <View style={styles.actions}>
-      <Button busy={busy} disabled={disabled} label={label} onPress={onSave} primary />
-      {onCancel ? <Button disabled={busy} label={cancelLabel ?? t("cancel")} onPress={onCancel} plain /> : null}
+      <Button
+        busy={busy}
+        disabled={disabled}
+        label={label}
+        onPress={onSave}
+        primary
+      />
+      {onCancel ? (
+        <Button
+          disabled={busy}
+          label={cancelLabel ?? t("cancel")}
+          onPress={onCancel}
+          plain
+        />
+      ) : null}
     </View>
   );
 }

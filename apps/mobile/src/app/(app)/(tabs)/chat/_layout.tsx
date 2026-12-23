@@ -20,24 +20,36 @@ export default function ChatLayout() {
     <SplitLayout
       stacked={!signedIn}
       titleAccessory={<AccountButton />}
-      sections={[{
-        rootPath: "/chat",
-        detailPath: /^\/chat\/conversation\/([^/]+)$/,
-        list: <ConversationListPane />,
-        title: t("mobileNav.chat")
-      }]}
+      sections={[
+        {
+          rootPath: "/chat",
+          detailPath: /^\/chat\/conversation\/([^/]+)$/,
+          list: <ConversationListPane />,
+          title: t("mobileNav.chat")
+        }
+      ]}
     >
-      <Stack screenLayout={({ children }) => <AccountRequired area="chat">{children}</AccountRequired>} screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
+      <Stack
+        screenLayout={({ children }) => (
+          <AccountRequired area="chat">{children}</AccountRequired>
+        )}
+        screenOptions={{ headerBackButtonDisplayMode: "minimal" }}
+      >
         {/* The tab opens on a new conversation, ready to type. Beside the list
             on expanded windows the list holds the account button. */}
         <Stack.Screen
           name="index"
           options={{
-            title: split ? t("mobileChat.newConversation") : t("mobileChat.title"),
+            title: split
+              ? t("mobileChat.newConversation")
+              : t("mobileChat.title"),
             headerLeft: split ? undefined : () => <AccountButton />
           }}
         />
-        <Stack.Screen name="conversations" options={{ title: t("mobileChat.conversations") }} />
+        <Stack.Screen
+          name="conversations"
+          options={{ title: t("mobileChat.conversations") }}
+        />
         <Stack.Screen
           name="conversation/[conversationId]"
           options={{

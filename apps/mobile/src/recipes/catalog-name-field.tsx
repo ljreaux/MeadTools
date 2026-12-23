@@ -15,7 +15,9 @@ const MAX_MATCHES = 6;
  * A name with catalog matches under it, like the web's searchable input:
  * picking a match calls `onSelect`; any other name is kept as typed.
  */
-export function CatalogNameField<T extends { id: string | number; name: string }>({
+export function CatalogNameField<
+  T extends { id: string | number; name: string }
+>({
   label,
   name,
   catalog,
@@ -45,19 +47,28 @@ export function CatalogNameField<T extends { id: string | number; name: string }
 }) {
   const { t, i18n } = useTranslation();
   const [searching, setSearching] = useState(false);
-  const itemLabel = (item: T) => t(catalogLabelKey(item.name), { defaultValue: item.name });
+  const itemLabel = (item: T) =>
+    t(catalogLabelKey(item.name), { defaultValue: item.name });
   const query = name.trim().toLocaleLowerCase(i18n.language);
-  const matches = searching && query
-    ? catalog
-        .filter((item) => {
-          const shown = itemLabel(item).toLocaleLowerCase(i18n.language);
-          return shown.includes(query) || item.name.toLocaleLowerCase(i18n.language).includes(query);
-        })
-        .slice(0, MAX_MATCHES)
-    : [];
+  const matches =
+    searching && query
+      ? catalog
+          .filter((item) => {
+            const shown = itemLabel(item).toLocaleLowerCase(i18n.language);
+            return (
+              shown.includes(query) ||
+              item.name.toLocaleLowerCase(i18n.language).includes(query)
+            );
+          })
+          .slice(0, MAX_MATCHES)
+      : [];
 
   return (
-    <CalculatorField label={label} hint={searching && query ? undefined : hint} warning={warning}>
+    <CalculatorField
+      label={label}
+      hint={searching && query ? undefined : hint}
+      warning={warning}
+    >
       <TextField
         accessibilityLabel={label}
         autoCorrect={false}

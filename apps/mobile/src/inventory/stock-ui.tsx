@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { AppSymbol } from "@/components/app-symbol";
 import { Pressable } from "@/components/pressable";
@@ -40,7 +45,13 @@ export function StockText({
  * then the details and any note. Rows share one card, so a list of 100 changes
  * stays readable.
  */
-export function StockHistoryRow({ title, value, details, note, first = false }: {
+export function StockHistoryRow({
+  title,
+  value,
+  details,
+  note,
+  first = false
+}: {
   title: string;
   value?: string | null;
   details: readonly (string | null | undefined | false)[];
@@ -52,18 +63,42 @@ export function StockHistoryRow({ title, value, details, note, first = false }: 
   const largeText = useWindowDimensions().fontScale >= 1.35;
   return (
     <View accessible style={[styles.listRow, !first && styles.listDivider]}>
-      <View style={[styles.listTop, largeText && { flexDirection: "column", alignItems: "flex-start", gap: 4 }]}>
+      <View
+        style={[
+          styles.listTop,
+          largeText && {
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: 4
+          }
+        ]}
+      >
         <Text style={[styles.body, styles.listTitle]}>{title}</Text>
-        {value ? <Text style={[styles.body, styles.listValue]}>{value}</Text> : null}
+        {value ? (
+          <Text style={[styles.body, styles.listValue]}>{value}</Text>
+        ) : null}
       </View>
-      {detail ? <Text style={[styles.body, styles.muted, styles.caption]}>{detail}</Text> : null}
+      {detail ? (
+        <Text style={[styles.body, styles.muted, styles.caption]}>
+          {detail}
+        </Text>
+      ) : null}
       {note ? <Text style={[styles.body, styles.caption]}>{note}</Text> : null}
     </View>
   );
 }
 
 /** A tappable row inside a card list, such as a recipe to open. */
-export function StockLinkRow({ label, detail, onPress, first = false, disabled = false, destructive = false, action = destructive, accessibilityLabel }: {
+export function StockLinkRow({
+  label,
+  detail,
+  onPress,
+  first = false,
+  disabled = false,
+  destructive = false,
+  action = destructive,
+  accessibilityLabel
+}: {
   label: string;
   detail?: string | null;
   onPress: () => void;
@@ -83,19 +118,38 @@ export function StockLinkRow({ label, detail, onPress, first = false, disabled =
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.listRow, styles.listTop, !first && styles.listDivider, (pressed || disabled) && styles.dim]}
+      style={({ pressed }) => [
+        styles.listRow,
+        styles.listTop,
+        !first && styles.listDivider,
+        (pressed || disabled) && styles.dim
+      ]}
     >
       <View style={styles.rowName}>
         <Text style={[styles.body, destructive && styles.error]}>{label}</Text>
-        {detail ? <Text style={[styles.body, styles.muted, styles.caption]}>{detail}</Text> : null}
+        {detail ? (
+          <Text style={[styles.body, styles.muted, styles.caption]}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
-      {action ? null : <Text importantForAccessibility="no" style={styles.arrow}>›</Text>}
+      {action ? null : (
+        <Text importantForAccessibility="no" style={styles.arrow}>
+          ›
+        </Text>
+      )}
     </Pressable>
   );
 }
 
 /** One choice in a list where only one can be picked, such as the brew a vessel holds. */
-export function StockChoiceRow({ label, checked, onPress, first = false, disabled = false }: {
+export function StockChoiceRow({
+  label,
+  checked,
+  onPress,
+  first = false,
+  disabled = false
+}: {
   label: string;
   checked: boolean;
   onPress: () => void;
@@ -110,11 +164,28 @@ export function StockChoiceRow({ label, checked, onPress, first = false, disable
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.listRow, styles.listTop, !first && styles.listDivider, (pressed || disabled) && styles.dim]}
+      style={({ pressed }) => [
+        styles.listRow,
+        styles.listTop,
+        !first && styles.listDivider,
+        (pressed || disabled) && styles.dim
+      ]}
     >
-      <Text style={[styles.body, styles.rowName, checked && { fontWeight: typography.weight.bold }]}>{label}</Text>
+      <Text
+        style={[
+          styles.body,
+          styles.rowName,
+          checked && { fontWeight: typography.weight.bold }
+        ]}
+      >
+        {label}
+      </Text>
       <AppSymbol
-        name={checked ? { ios: "checkmark.circle.fill", android: "radio_button_checked" } : { ios: "circle", android: "radio_button_unchecked" }}
+        name={
+          checked
+            ? { ios: "checkmark.circle.fill", android: "radio_button_checked" }
+            : { ios: "circle", android: "radio_button_unchecked" }
+        }
         size={22}
         tintColor={checked ? colors.accent : colors.textMuted}
       />
@@ -129,7 +200,13 @@ export function StockLinkGroup({ children }: { children: ReactNode }) {
 }
 
 /** The number a page is about, such as an item's quantity on hand. */
-export function StockFigure({ value, label }: { value: string; label: string }) {
+export function StockFigure({
+  value,
+  label
+}: {
+  value: string;
+  label: string;
+}) {
   const styles = useStockStyles();
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`}>
@@ -149,21 +226,45 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.sm,
       padding: spacing.lg
     },
-    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
+    row: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: spacing.sm
+    },
     body: { color: colors.text, fontSize: typography.size.body },
-    heading: { fontWeight: typography.weight.bold, fontSize: typography.size.action },
+    heading: {
+      fontWeight: typography.weight.bold,
+      fontSize: typography.size.action
+    },
     muted: { color: colors.textMuted },
     error: { color: colors.error },
     dim: { opacity: 0.55 },
     caption: { fontSize: typography.size.caption },
-    listRow: { gap: 2, minHeight: 48, justifyContent: "center", paddingVertical: spacing.sm },
-    listDivider: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    listRow: {
+      gap: 2,
+      minHeight: 48,
+      justifyContent: "center",
+      paddingVertical: spacing.sm
+    },
+    listDivider: {
+      borderTopColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth
+    },
     listTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
     listTitle: { flex: 1 },
-    listValue: { fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },
+    listValue: {
+      fontVariant: ["tabular-nums"],
+      fontWeight: typography.weight.bold
+    },
     rowName: { flex: 1 },
     arrow: { color: colors.textMuted, fontSize: typography.size.title - 4 },
     linkGroup: { gap: 0, paddingVertical: spacing.xs },
-    figure: { color: colors.text, fontSize: typography.size.title, fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold }
+    figure: {
+      color: colors.text,
+      fontSize: typography.size.title,
+      fontVariant: ["tabular-nums"],
+      fontWeight: typography.weight.bold
+    }
   });
 }

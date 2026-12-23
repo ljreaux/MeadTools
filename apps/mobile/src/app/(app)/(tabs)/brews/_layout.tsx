@@ -18,11 +18,32 @@ export default function BrewsLayout() {
   const split = useSplitLayoutMode() === "split" && signedIn;
 
   return (
-    <SplitLayout stacked={!signedIn} titleAccessory={<AccountButton />} sections={[{ rootPath: "/brews", detailPath: /^\/brews\/([^/]+)$/, list: <BrewList />, title: t("brews.label") }]}>
-      <Stack screenLayout={({ children }) => <AccountRequired area="brews">{children}</AccountRequired>}>
+    <SplitLayout
+      stacked={!signedIn}
+      titleAccessory={<AccountButton />}
+      sections={[
+        {
+          rootPath: "/brews",
+          detailPath: /^\/brews\/([^/]+)$/,
+          list: <BrewList />,
+          title: t("brews.label")
+        }
+      ]}
+    >
+      <Stack
+        screenLayout={({ children }) => (
+          <AccountRequired area="brews">{children}</AccountRequired>
+        )}
+      >
         {/* Beside the list the first screen is an empty pane; its header stays,
             untitled, so the list pane keeps the same top inset either way. */}
-        <Stack.Screen name="index" options={{ title: split ? "" : t("brews.label"), headerLeft: split ? undefined : () => <AccountButton /> }} />
+        <Stack.Screen
+          name="index"
+          options={{
+            title: split ? "" : t("brews.label"),
+            headerLeft: split ? undefined : () => <AccountButton />
+          }}
+        />
         <Stack.Screen
           name="[id]"
           // A link to another brew opens that brew, not the one already open.

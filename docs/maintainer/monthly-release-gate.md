@@ -6,14 +6,14 @@ The [release skill](../../.agents/skills/meadtools-monthly-release/SKILL.md) coo
 
 ## The monthly timeline
 
-| When | What happens |
-| --- | --- |
-| During the month | Feature PRs merge to `preview` with their docs and English strings. Weblate adds German. |
-| The Friday before | Write the internal note draft `docs/releases/YYYY-MM.json` ([notes](monthly-release-notes.md)), [review the docs](release-review.md) and merge both to `preview`. Open the promotion PR. |
-| Before Monday | Review the full diff and CI. Larry approves the exact head and base. Fill in the PR body, add labels, enable auto-merge. |
-| First Monday, 9:15 a.m. Chicago | The scheduled run checks the PR. If everything is ready, it sets the gate to success and auto-merge promotes the release. |
-| First Monday, noon Chicago | The close run revokes any monthly success that hasn’t merged. |
-| After deploy | Verify production, then publish notes through a [publication PR](#post-deployment-publication). |
+| When                            | What happens                                                                                                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| During the month                | Feature PRs merge to `preview` with their docs and English strings. Weblate adds German.                                                                                                 |
+| The Friday before               | Write the internal note draft `docs/releases/YYYY-MM.json` ([notes](monthly-release-notes.md)), [review the docs](release-review.md) and merge both to `preview`. Open the promotion PR. |
+| Before Monday                   | Review the full diff and CI. Larry approves the exact head and base. Fill in the PR body, add labels, enable auto-merge.                                                                 |
+| First Monday, 9:15 a.m. Chicago | The scheduled run checks the PR. If everything is ready, it sets the gate to success and auto-merge promotes the release.                                                                |
+| First Monday, noon Chicago      | The close run revokes any monthly success that hasn’t merged.                                                                                                                            |
+| After deploy                    | Verify production, then publish notes through a [publication PR](#post-deployment-publication).                                                                                          |
 
 GitHub schedules can run late. The script checks the actual Chicago time and only opens between 9:15 a.m. and noon. If the scheduled run was blocked, fix the problem and run the workflow manually with `mode=monthly` the same Monday before noon. A month with nothing to release has no PR and opens nothing.
 
@@ -60,13 +60,13 @@ If any check fails or CI is still running, the gate stays closed. Repeated runs 
 
 Run these with **Actions → Monthly release window → Run workflow** on the default branch, giving the PR number and the exact approved head SHA. Each one checks the same SHA lines, labels, CI and reviews as the monthly mode, plus its own rules.
 
-| Mode | For | Branch | Extra labels | Extra body lines |
-| --- | --- | --- | --- | --- |
-| `close` | Closing the gate by hand. It never opens anything. | — | — | — |
-| `hotfix` | An urgent bug fix outside the monthly window | Any same-repository branch | `hotfix-ready`, `bug-fix-only` | `Bug-fix rationale:` with a concrete reason |
-| `publication` | Publishing release notes after deploy | `preview` or `release/publication-YYYY-MM-DD` | `publication-ready` | `Publication date:` and `Publication approval:` |
-| `policy` | Changing the release process itself | `release/policy-*` | `policy-ready` | `Policy approval:` |
-| `initial` | The first full promotion before the monthly cadence | `preview` | `initial-release-ready` | — |
+| Mode          | For                                                 | Branch                                        | Extra labels                   | Extra body lines                                |
+| ------------- | --------------------------------------------------- | --------------------------------------------- | ------------------------------ | ----------------------------------------------- |
+| `close`       | Closing the gate by hand. It never opens anything.  | —                                             | —                              | —                                               |
+| `hotfix`      | An urgent bug fix outside the monthly window        | Any same-repository branch                    | `hotfix-ready`, `bug-fix-only` | `Bug-fix rationale:` with a concrete reason     |
+| `publication` | Publishing release notes after deploy               | `preview` or `release/publication-YYYY-MM-DD` | `publication-ready`            | `Publication date:` and `Publication approval:` |
+| `policy`      | Changing the release process itself                 | `release/policy-*`                            | `policy-ready`                 | `Policy approval:`                              |
+| `initial`     | The first full promotion before the monthly cadence | `preview`                                     | `initial-release-ready`        | —                                               |
 
 Hotfix, publication and policy PRs skip the mobile quality job, since their diffs can’t contain a mobile release. Web, API and Vercel checks still apply. Feature work never qualifies as a hotfix. Mention a hotfix in the next monthly summary, without a separate email or GitHub announcement.
 

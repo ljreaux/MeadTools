@@ -43,7 +43,9 @@ export function crashReportingOptions({
     tracesSampleRate: 0,
     initialScope: {
       tags: {
-        update_id: update.isEmbeddedLaunch ? "embedded" : (update.updateId ?? "none"),
+        update_id: update.isEmbeddedLaunch
+          ? "embedded"
+          : (update.updateId ?? "none"),
         update_channel: update.channel ?? "none",
         runtime_version: update.runtimeVersion ?? "none"
       }

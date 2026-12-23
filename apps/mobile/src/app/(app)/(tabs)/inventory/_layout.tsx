@@ -21,7 +21,10 @@ export default function InventoryLayout() {
   const split = useSplitLayoutMode() === "split" && signedIn;
   // The list beside an item is the way back, and switching items swaps the
   // pane in place.
-  const detailOptions = { animation: split ? "none" : "default", headerBackVisible: !split } as const;
+  const detailOptions = {
+    animation: split ? "none" : "default",
+    headerBackVisible: !split
+  } as const;
 
   return (
     <SplitLayout
@@ -31,7 +34,8 @@ export default function InventoryLayout() {
       sections={[
         {
           rootPath: "/inventory",
-          detailPath: /^\/inventory\/(?!(?:meads|equipment|organization|costs)$)([^/]+)$/,
+          detailPath:
+            /^\/inventory\/(?!(?:meads|equipment|organization|costs)$)([^/]+)$/,
           list: <StockList />,
           title: t("mobileNav.inventory")
         },
@@ -49,15 +53,37 @@ export default function InventoryLayout() {
         }
       ]}
     >
-      <Stack screenLayout={({ children }) => <AccountRequired area="inventory">{children}</AccountRequired>}>
+      <Stack
+        screenLayout={({ children }) => (
+          <AccountRequired area="inventory">{children}</AccountRequired>
+        )}
+      >
         {/* Beside the list the first screen is an empty pane; its header stays,
             untitled, so the list pane keeps the same top inset either way. */}
-        <Stack.Screen name="index" options={{ title: split ? "" : t("mobileNav.inventory"), headerLeft: split ? undefined : () => <AccountButton /> }} />
+        <Stack.Screen
+          name="index"
+          options={{
+            title: split ? "" : t("mobileNav.inventory"),
+            headerLeft: split ? undefined : () => <AccountButton />
+          }}
+        />
         {/* Each item is its own screen. Without this, a link to another item
             reuses the open one, and Expo Router then restores the first item. */}
-        <Stack.Screen name="[stockId]" getId={({ params }) => params?.stockId} options={detailOptions} />
-        <Stack.Screen name="mead/[meadId]" getId={({ params }) => params?.meadId} options={detailOptions} />
-        <Stack.Screen name="equipment/[groupId]" getId={({ params }) => params?.groupId} options={detailOptions} />
+        <Stack.Screen
+          name="[stockId]"
+          getId={({ params }) => params?.stockId}
+          options={detailOptions}
+        />
+        <Stack.Screen
+          name="mead/[meadId]"
+          getId={({ params }) => params?.meadId}
+          options={detailOptions}
+        />
+        <Stack.Screen
+          name="equipment/[groupId]"
+          getId={({ params }) => params?.groupId}
+          options={detailOptions}
+        />
       </Stack>
     </SplitLayout>
   );

@@ -2,14 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import {
-  Alert,
-  Platform,
-  Linking,
-  ScrollView,
-  Text,
-  View
-} from "react-native";
+import { Alert, Platform, Linking, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -59,7 +52,11 @@ export default function SignInScreen() {
     signInMutation.error instanceof MeadToolsApiError &&
     signInMutation.error.status === 401
       ? t("auth.login.error")
-      : t(isConnectionError(signInMutation.error) ? "mobileAuth.offline" : "error");
+      : t(
+          isConnectionError(signInMutation.error)
+            ? "mobileAuth.offline"
+            : "error"
+        );
   const googleAuthConfigured = isGoogleAuthConfigured();
 
   function openWebPage(path: string) {
@@ -144,7 +141,12 @@ export default function SignInScreen() {
           ) : null}
           <Button
             label={t("mobileAuth.createAccount")}
-            onPress={() => router.push({ pathname: "/sign-in/sign-up", params: email.trim() ? { email: email.trim() } : {} })}
+            onPress={() =>
+              router.push({
+                pathname: "/sign-in/sign-up",
+                params: email.trim() ? { email: email.trim() } : {}
+              })
+            }
           />
           <View style={styles.links}>
             <Pressable

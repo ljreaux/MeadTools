@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { ConnectionError } from "../src/api/errors";
-import { createSessionManager, refreshFailure } from "../src/auth/session-manager";
+import {
+  createSessionManager,
+  refreshFailure
+} from "../src/auth/session-manager";
 import type { MobileSession } from "../src/auth/session-storage";
 
 const session = (id = 7, accessToken = "expired"): MobileSession => ({
@@ -14,15 +17,32 @@ const session = (id = 7, accessToken = "expired"): MobileSession => ({
 });
 const offline = () => Promise.reject(new ConnectionError(new Error("offline")));
 const rejected = () =>
-  Promise.reject(Object.assign(new Error("refused"), { status: 500, body: { error: "Invalid refresh token" } }));
+  Promise.reject(
+    Object.assign(new Error("refused"), {
+      status: 500,
+      body: { error: "Invalid refresh token" }
+    })
+  );
 
 function setup(stored: MobileSession | null, refresh: () => Promise<string>) {
-  const state = { stored, refresh, refreshes: 0, changes: [] as [number | null, boolean][] };
+  const state = {
+    stored,
+    refresh,
+    refreshes: 0,
+    changes: [] as [number | null, boolean][]
+  };
   const manager = createSessionManager({
     load: async () => state.stored,
-    save: async (next) => { state.stored = next; },
-    clear: async () => { state.stored = null; },
-    refresh: () => { state.refreshes += 1; return state.refresh(); },
+    save: async (next) => {
+      state.stored = next;
+    },
+    clear: async () => {
+      state.stored = null;
+    },
+    refresh: () => {
+      state.refreshes += 1;
+      return state.refresh();
+    },
     isExpired: (token) => token === "expired",
     onChange: (next, expired) => state.changes.push([next?.id ?? null, expired])
   });
@@ -59,14 +79,26 @@ test("a refused refresh signs the account out and asks it to sign in again", asy
 test("callers share one refresh", async () => {
   const { manager, state } = setup(session(), async () => "fresh");
   await manager.signIn(session());
-  assert.deepEqual(await Promise.all([manager.getAccessToken(), manager.getAccessTokenForUser(7)]), ["fresh", "fresh"]);
+  assert.deepEqual(
+    await Promise.all([
+      manager.getAccessToken(),
+      manager.getAccessTokenForUser(7)
+    ]),
+    ["fresh", "fresh"]
+  );
   assert.equal(state.refreshes, 1);
   assert.equal(await manager.getAccessTokenForUser(8), null);
 });
 
 test("signing out or in during a refresh never brings the old session back", async () => {
   let finish = (_token: string) => {};
-  const { manager, state } = setup(session(), () => new Promise((resolve) => { finish = resolve; }));
+  const { manager, state } = setup(
+    session(),
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+  );
   await manager.signIn(session());
   const first = manager.getAccessToken();
   await manager.signOut();
@@ -85,8 +117,17 @@ test("signing out or in during a refresh never brings the old session back", asy
 
 test("only the server's refusal ends a session", () => {
   assert.equal(refreshFailure({ status: 401 }), "rejected");
-  assert.equal(refreshFailure({ status: 500, body: { error: "Invalid refresh token" } }), "rejected");
-  assert.equal(refreshFailure({ status: 500, body: { error: "Failed to refresh token" } }), "unavailable");
+  assert.equal(
+    refreshFailure({ status: 500, body: { error: "Invalid refresh token" } }),
+    "rejected"
+  );
+  assert.equal(
+    refreshFailure({ status: 500, body: { error: "Failed to refresh token" } }),
+    "unavailable"
+  );
   assert.equal(refreshFailure({ status: 503 }), "unavailable");
-  assert.equal(refreshFailure(new ConnectionError(new Error("offline"))), "unavailable");
+  assert.equal(
+    refreshFailure(new ConnectionError(new Error("offline"))),
+    "unavailable"
+  );
 });

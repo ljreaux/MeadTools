@@ -9,10 +9,15 @@ export type RefreshFailure = "rejected" | "unavailable";
  * (no connection, a server error) can pass, so the session is kept.
  */
 export function refreshFailure(error: unknown): RefreshFailure {
-  const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown };
+  const { status, body } = (error ?? {}) as {
+    status?: unknown;
+    body?: unknown;
+  };
   if (status === 400 || status === 401 || status === 403) return "rejected";
   const message = (body as { error?: unknown } | null | undefined)?.error;
-  return status === 500 && message === "Invalid refresh token" ? "rejected" : "unavailable";
+  return status === 500 && message === "Invalid refresh token"
+    ? "rejected"
+    : "unavailable";
 }
 
 export type SessionManagerOptions = {
@@ -37,7 +42,10 @@ export type SessionManagerOptions = {
  */
 export function createSessionManager(options: SessionManagerOptions) {
   let current: MobileSession | null = null;
-  let refreshing: { session: MobileSession; result: Promise<string | null> } | null = null;
+  let refreshing: {
+    session: MobileSession;
+    result: Promise<string | null>;
+  } | null = null;
 
   const change = (next: MobileSession | null, expired = false) => {
     current = next;
@@ -79,7 +87,8 @@ export function createSessionManager(options: SessionManagerOptions) {
   ) => {
     const session = current;
     if (!session || session.id !== userId) return null;
-    if (!forceRefresh && !options.isExpired(session.accessToken)) return session.accessToken;
+    if (!forceRefresh && !options.isExpired(session.accessToken))
+      return session.accessToken;
     const accessToken = await refresh(session);
     return current?.id === userId ? accessToken : null;
   };
@@ -98,7 +107,8 @@ export function createSessionManager(options: SessionManagerOptions) {
       change(stored);
       if (!stored || !options.isExpired(stored.accessToken)) return;
       try {
-        if ((await refresh(stored)) === null && current === stored) await signOut({ expired: true });
+        if ((await refresh(stored)) === null && current === stored)
+          await signOut({ expired: true });
       } catch {
         // No answer from the server: stay signed in and refresh on next use.
       }
@@ -113,7 +123,8 @@ export function createSessionManager(options: SessionManagerOptions) {
     getAccessTokenForUser,
 
     /** The token for ordinary requests; null sends them without an account. */
-    getAccessToken: async () => (current ? getAccessTokenForUser(current.id) : null)
+    getAccessToken: async () =>
+      current ? getAccessTokenForUser(current.id) : null
   };
 }
 

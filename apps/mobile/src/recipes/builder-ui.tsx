@@ -4,7 +4,12 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
@@ -27,9 +32,19 @@ export function useBuilderStyles() {
 }
 
 /** One part of the builder, such as an ingredient or the results. */
-export function BuilderCard({ children, tone = "normal" }: { children: ReactNode; tone?: "normal" | "error" }) {
+export function BuilderCard({
+  children,
+  tone = "normal"
+}: {
+  children: ReactNode;
+  tone?: "normal" | "error";
+}) {
   const { styles } = useBuilderStyles();
-  return <View style={[styles.card, tone === "error" && styles.cardError]}>{children}</View>;
+  return (
+    <View style={[styles.card, tone === "error" && styles.cardError]}>
+      {children}
+    </View>
+  );
 }
 
 export function BuilderHeading({ children }: { children: string }) {
@@ -41,10 +56,19 @@ export function BuilderHeading({ children }: { children: string }) {
   );
 }
 
-export function BuilderText({ children, kind = "body" }: { children: ReactNode; kind?: "body" | "muted" | "error" }) {
+export function BuilderText({
+  children,
+  kind = "body"
+}: {
+  children: ReactNode;
+  kind?: "body" | "muted" | "error";
+}) {
   const { styles } = useBuilderStyles();
   return (
-    <Text accessibilityLiveRegion={kind === "error" ? "polite" : undefined} style={[styles.body, styles[kind]]}>
+    <Text
+      accessibilityLiveRegion={kind === "error" ? "polite" : undefined}
+      style={[styles.body, styles[kind]]}
+    >
       {children}
     </Text>
   );
@@ -63,7 +87,10 @@ export function BuilderColumns({ children }: { children: ReactNode }) {
   return (
     <View style={styles.columns}>
       {(Array.isArray(children) ? children : [children]).map((child, index) => (
-        <View key={index} style={[styles.column, stacked && styles.columnStacked]}>
+        <View
+          key={index}
+          style={[styles.column, stacked && styles.columnStacked]}
+        >
           {child}
         </View>
       ))}
@@ -75,14 +102,22 @@ export function BuilderColumns({ children }: { children: ReactNode }) {
  * A number field with its unit picker beside it. With large text the unit
  * moves under the field, so the number has the full width.
  */
-export function BuilderAmountRow({ field, unit }: { field: ReactNode; unit: ReactNode }) {
+export function BuilderAmountRow({
+  field,
+  unit
+}: {
+  field: ReactNode;
+  unit: ReactNode;
+}) {
   const { styles } = useBuilderStyles();
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= STACK_TEXT_SCALE;
   return (
     <View style={[styles.amountRow, stacked && styles.amountRowStacked]}>
       <View style={!stacked && styles.amountField}>{field}</View>
-      <View style={stacked ? styles.amountUnitStacked : styles.amountUnit}>{unit}</View>
+      <View style={stacked ? styles.amountUnitStacked : styles.amountUnit}>
+        {unit}
+      </View>
     </View>
   );
 }
@@ -104,7 +139,11 @@ export function BuilderValue({
   // Some shared result labels end in a colon already ("Estimated OG:").
   const spokenLabel = label.replace(/\s*[:：]\s*$/, "");
   return (
-    <View accessibilityLabel={`${spokenLabel}: ${value}${unit ? ` ${unit}` : ""}`} accessible style={styles.value}>
+    <View
+      accessibilityLabel={`${spokenLabel}: ${value}${unit ? ` ${unit}` : ""}`}
+      accessible
+      style={styles.value}
+    >
       {hideLabel ? null : <Text style={styles.valueLabel}>{label}</Text>}
       <Text adjustsFontSizeToFit numberOfLines={1} style={styles.valueText}>
         {value}
@@ -145,7 +184,10 @@ export function BuilderIconButton({
       disabled={disabled}
       hitSlop={4}
       onPress={onPress}
-      style={({ pressed }) => [styles.iconButton, (pressed || disabled) && styles.dim]}
+      style={({ pressed }) => [
+        styles.iconButton,
+        (pressed || disabled) && styles.dim
+      ]}
     >
       <AppSymbol name={icon} size={22} tintColor={colors.text} />
     </Pressable>
@@ -168,7 +210,11 @@ export function BuilderInfo({ children }: { children: ReactNode }) {
         onPress={() => setOpen((current) => !current)}
         style={({ pressed }) => [styles.infoToggle, pressed && styles.dim]}
       >
-        <AppSymbol name={{ ios: "info.circle", android: "info" }} size={16} tintColor={colors.textMuted} />
+        <AppSymbol
+          name={{ ios: "info.circle", android: "info" }}
+          size={16}
+          tintColor={colors.textMuted}
+        />
         <Text style={styles.muted}>{t("mobileRecipes.builder.moreInfo")}</Text>
         <DisclosureIcon open={open} size={18} />
       </Pressable>
@@ -212,14 +258,26 @@ export function BuilderLine({
   const lines = stacked ? undefined : 1;
   const name = (
     <View style={styles.lineName}>
-      <Text numberOfLines={lines} style={styles.lineTitle}>{title}</Text>
-      {detail ? <Text numberOfLines={lines} style={styles.lineDetail}>{detail}</Text> : null}
+      <Text numberOfLines={lines} style={styles.lineTitle}>
+        {title}
+      </Text>
+      {detail ? (
+        <Text numberOfLines={lines} style={styles.lineDetail}>
+          {detail}
+        </Text>
+      ) : null}
     </View>
   );
   const amounts = amount ? (
     <View style={[styles.lineAmount, stacked && styles.lineAmountStacked]}>
-      <Text numberOfLines={lines} style={styles.lineAmountText}>{amount}</Text>
-      {amountDetail ? <Text numberOfLines={lines} style={styles.lineDetail}>{amountDetail}</Text> : null}
+      <Text numberOfLines={lines} style={styles.lineAmountText}>
+        {amount}
+      </Text>
+      {amountDetail ? (
+        <Text numberOfLines={lines} style={styles.lineDetail}>
+          {amountDetail}
+        </Text>
+      ) : null}
     </View>
   ) : null;
   return (
@@ -253,19 +311,34 @@ export function BuilderLine({
 }
 
 /** A row that opens another screen, such as the recipe settings. */
-export function BuilderLink({ title, detail, onPress }: { title: string; detail?: string; onPress: () => void }) {
+export function BuilderLink({
+  title,
+  detail,
+  onPress
+}: {
+  title: string;
+  detail?: string;
+  onPress: () => void;
+}) {
   const { styles } = useBuilderStyles();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.line, styles.lineRow, styles.linkRow, pressed && styles.dim]}
+      style={({ pressed }) => [
+        styles.line,
+        styles.lineRow,
+        styles.linkRow,
+        pressed && styles.dim
+      ]}
     >
       <View style={styles.lineName}>
         <Text style={styles.lineTitle}>{title}</Text>
         {detail ? <Text style={styles.lineDetail}>{detail}</Text> : null}
       </View>
-      <Text importantForAccessibility="no" style={styles.lineChevron}>›</Text>
+      <Text importantForAccessibility="no" style={styles.lineChevron}>
+        ›
+      </Text>
     </Pressable>
   );
 }
@@ -281,13 +354,28 @@ function createStyles(colors: Colors) {
       padding: spacing.lg
     },
     cardError: { borderColor: colors.error, borderWidth: 2 },
-    heading: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    heading: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
     body: { color: colors.text, fontSize: typography.size.body },
     muted: { color: colors.textMuted, fontSize: typography.size.caption },
     error: { color: colors.error },
-    row: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    row: {
+      alignItems: "center",
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.sm
+    },
     columns: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-    column: { flexBasis: 140, flexGrow: 1, flexShrink: 1, justifyContent: "flex-end", minWidth: 0 },
+    column: {
+      flexBasis: 140,
+      flexGrow: 1,
+      flexShrink: 1,
+      justifyContent: "flex-end",
+      minWidth: 0
+    },
     columnStacked: { flexBasis: "100%" },
     amountRow: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
     amountRowStacked: { flexDirection: "column" },
@@ -304,7 +392,11 @@ function createStyles(colors: Colors) {
       fontVariant: ["tabular-nums"],
       fontWeight: typography.weight.bold
     },
-    valueUnit: { color: colors.textMuted, fontSize: typography.size.body, fontWeight: typography.weight.regular },
+    valueUnit: {
+      color: colors.textMuted,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.regular
+    },
     groupLabel: {
       color: colors.textMuted,
       fontSize: typography.size.caption,
@@ -312,18 +404,48 @@ function createStyles(colors: Colors) {
       marginBottom: -spacing.sm,
       textTransform: "uppercase"
     },
-    iconButton: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+    iconButton: {
+      alignItems: "center",
+      height: 44,
+      justifyContent: "center",
+      width: 44
+    },
     info: { gap: spacing.sm },
-    infoToggle: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: spacing.xs, minHeight: 32 },
+    infoToggle: {
+      alignItems: "center",
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      gap: spacing.xs,
+      minHeight: 32
+    },
     infoBody: { gap: spacing.sm },
-    line: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth * 2 },
+    line: {
+      borderTopColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth * 2
+    },
     lineOpen: { paddingBottom: spacing.md },
     lineRow: { alignItems: "center", flexDirection: "row" },
-    lineMain: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.md, minHeight: 56, paddingVertical: spacing.sm },
+    lineMain: {
+      alignItems: "center",
+      flex: 1,
+      flexDirection: "row",
+      gap: spacing.md,
+      minHeight: 56,
+      paddingVertical: spacing.sm
+    },
     lineName: { flex: 1, gap: 2, minWidth: 0 },
-    lineTitle: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.medium },
+    lineTitle: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.medium
+    },
     lineDetail: { color: colors.textMuted, fontSize: typography.size.caption },
-    lineAmount: { alignItems: "flex-end", flexShrink: 0, gap: 2, maxWidth: "45%" },
+    lineAmount: {
+      alignItems: "flex-end",
+      flexShrink: 0,
+      gap: 2,
+      maxWidth: "45%"
+    },
     lineAmountStacked: { alignItems: "flex-start", maxWidth: "100%" },
     lineStack: { flex: 1, gap: spacing.xs, minWidth: 0 },
     lineAmountText: {
@@ -334,7 +456,10 @@ function createStyles(colors: Colors) {
     },
     lineChevron: { color: colors.textMuted, fontSize: typography.size.body },
     lineFields: {
-      backgroundColor: colors.background === colorThemes.dark.background ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)",
+      backgroundColor:
+        colors.background === colorThemes.dark.background
+          ? "rgba(255, 255, 255, 0.06)"
+          : "rgba(0, 0, 0, 0.06)",
       borderRadius: radii.lg,
       gap: spacing.md,
       padding: spacing.md

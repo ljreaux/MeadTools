@@ -4,13 +4,13 @@ The Mobile app reports JavaScript errors and native crashes to Sentry, in its ow
 
 ## Where the code is
 
-| File | What it does |
-| --- | --- |
-| `apps/mobile/src/crash-reporting/sentry.ts` | Starts Sentry on import, wraps the root layout, and holds the test actions |
-| `apps/mobile/src/crash-reporting/options.ts` | Decides whether a build reports and builds its options and tags |
-| `apps/mobile/src/crash-reporting/scrub.ts` | Removes personal data from every event and breadcrumb |
-| `apps/mobile/app.config.ts` | `withSentryUploads` adds the source map and debug symbol upload to builds |
-| `apps/mobile/metro.config.js` | Gives each bundle a debug ID so reports match their source maps |
+| File                                         | What it does                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| `apps/mobile/src/crash-reporting/sentry.ts`  | Starts Sentry on import, wraps the root layout, and holds the test actions |
+| `apps/mobile/src/crash-reporting/options.ts` | Decides whether a build reports and builds its options and tags            |
+| `apps/mobile/src/crash-reporting/scrub.ts`   | Removes personal data from every event and breadcrumb                      |
+| `apps/mobile/app.config.ts`                  | `withSentryUploads` adds the source map and debug symbol upload to builds  |
+| `apps/mobile/metro.config.js`                | Gives each bundle a debug ID so reports match their source maps            |
 
 The root layout imports `@/crash-reporting/sentry` before anything else, so errors during start-up are reported.
 
@@ -51,12 +51,12 @@ Sentry's servers derive a rough location (country and city) from the connection 
 
 Mobile reports to the `meadtools-mobile` project in the same Sentry organization as the web app. In EAS, set these for the `preview` and `production` environments:
 
-| Variable | Value | Visibility |
-| --- | --- | --- |
-| `EXPO_PUBLIC_SENTRY_DSN` | The project's DSN | Plain text |
-| `SENTRY_ORG` | The organization slug | Plain text |
-| `SENTRY_PROJECT` | The Mobile project slug | Plain text |
-| `SENTRY_AUTH_TOKEN` | An organization auth token with release and source map scopes | Sensitive |
+| Variable                 | Value                                                         | Visibility |
+| ------------------------ | ------------------------------------------------------------- | ---------- |
+| `EXPO_PUBLIC_SENTRY_DSN` | The project's DSN                                             | Plain text |
+| `SENTRY_ORG`             | The organization slug                                         | Plain text |
+| `SENTRY_PROJECT`         | The Mobile project slug                                       | Plain text |
+| `SENTRY_AUTH_TOKEN`      | An organization auth token with release and source map scopes | Sensitive  |
 
 All four must be set together. With `SENTRY_ORG` and `SENTRY_PROJECT` set, builds upload source maps and debug symbols, and that step fails without the token. The update jobs in both EAS workflows set `upload_sentry_sourcemaps`, so they need the same variables.
 

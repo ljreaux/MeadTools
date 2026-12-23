@@ -10,13 +10,13 @@ When you’re back online, open the brew’s **Timeline** tab and look for **Syn
 
 ## Find a task
 
-| Open | What you can do |
-| --- | --- |
-| Brews | [Log gravity offline](offline.md), review the timeline, [set a reminder](#set-a-reminder) or [record bottling](packaging.md). Premium members can scan a brew label in the app. |
-| Recipes | Find a public or saved recipe, build a new one or [print your own recipe](scaling.md). |
-| Tools | Use a [calculator](calculators.md) or check [hydrometer readings](hydrometers.md). |
-| Inventory | Check [quantities](inventory.md). Tap **Manage** for finished meads, equipment, storage and [costs](costs.md). |
-| Chat | Ask the [recipe assistant](assistant.md) a question or reopen a conversation. |
+| Open      | What you can do                                                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brews     | [Log gravity offline](offline.md), review the timeline, [set a reminder](#set-a-reminder) or [record bottling](packaging.md). Premium members can scan a brew label in the app. |
+| Recipes   | Find a public or saved recipe, build a new one or [print your own recipe](scaling.md).                                                                                          |
+| Tools     | Use a [calculator](calculators.md) or check [hydrometer readings](hydrometers.md).                                                                                              |
+| Inventory | Check [quantities](inventory.md). Tap **Manage** for finished meads, equipment, storage and [costs](costs.md).                                                                  |
+| Chat      | Ask the [recipe assistant](assistant.md) a question or reopen a conversation.                                                                                                   |
 
 A brew opens on its **Stage** tab, which shows what the current stage needs. Tap **Timeline**, **Charts**, **Photos** or **Details** for the rest.
 

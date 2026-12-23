@@ -7,7 +7,13 @@ import { FormActions } from "@/components/form";
 import { StockCard, StockText } from "./stock-ui";
 import { numberFormat } from "@/number-format";
 
-export function CollectionGate({ pending, error, allowed, retry, children }: {
+export function CollectionGate({
+  pending,
+  error,
+  allowed,
+  retry,
+  children
+}: {
   pending: boolean;
   error: boolean;
   allowed: boolean;
@@ -15,19 +21,22 @@ export function CollectionGate({ pending, error, allowed, retry, children }: {
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (error) return (
-    <StockCard>
-      <StockText kind="error">{t("inventory.loadError")}</StockText>
-      <Button label={t("equipment.retry")} onPress={retry} />
-    </StockCard>
-  );
-  if (pending) return <ActivityIndicator accessibilityLabel={t("inventory.loading")} />;
-  if (!allowed) return (
-    <StockCard>
-      <StockText kind="heading">{t("inventory.access.title")}</StockText>
-      <StockText>{t("mobileInventory.premium")}</StockText>
-    </StockCard>
-  );
+  if (error)
+    return (
+      <StockCard>
+        <StockText kind="error">{t("inventory.loadError")}</StockText>
+        <Button label={t("equipment.retry")} onPress={retry} />
+      </StockCard>
+    );
+  if (pending)
+    return <ActivityIndicator accessibilityLabel={t("inventory.loading")} />;
+  if (!allowed)
+    return (
+      <StockCard>
+        <StockText kind="heading">{t("inventory.access.title")}</StockText>
+        <StockText>{t("mobileInventory.premium")}</StockText>
+      </StockCard>
+    );
   return children;
 }
 
@@ -42,7 +51,15 @@ export function StaleNotice({ retry }: { retry: () => void }) {
   );
 }
 
-export function CollectionSave({ busy, retryOnly, error, label, onSave, onCancel, saveDisabled }: {
+export function CollectionSave({
+  busy,
+  retryOnly,
+  error,
+  label,
+  onSave,
+  onCancel,
+  saveDisabled
+}: {
   busy: boolean;
   retryOnly: boolean;
   error: string | null;
@@ -56,7 +73,9 @@ export function CollectionSave({ busy, retryOnly, error, label, onSave, onCancel
     <>
       {error ? <StockText kind="error">{error}</StockText> : null}
       <FormActions
-        label={t(busy ? "equipment.saving" : retryOnly ? "equipment.retry" : label)}
+        label={t(
+          busy ? "equipment.saving" : retryOnly ? "equipment.retry" : label
+        )}
         onSave={onSave}
         onCancel={onCancel}
         busy={busy}
@@ -69,8 +88,14 @@ export function CollectionSave({ busy, retryOnly, error, label, onSave, onCancel
 export function useBottleLabel() {
   const { t, i18n } = useTranslation();
   const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
-  return (bottle: { size_liters: number; display_size?: { value: number; unit: string } | null }) => {
-    const size = bottle.display_size ?? { value: bottle.size_liters, unit: "L" };
+  return (bottle: {
+    size_liters: number;
+    display_size?: { value: number; unit: string } | null;
+  }) => {
+    const size = bottle.display_size ?? {
+      value: bottle.size_liters,
+      unit: "L"
+    };
     return `${number.format(size.value)} ${t(`inventory.units.${size.unit}`)}`;
   };
 }

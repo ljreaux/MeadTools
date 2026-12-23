@@ -31,7 +31,10 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockCard } from "@/inventory/stock-ui";
 import { LineMenuButton } from "@/recipes/line-menu";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
+import {
+  useContentWidth,
+  useScrollContentWidth
+} from "@/layout/use-content-width";
 import { HydrometerLogEditor } from "./log-editor";
 import { numberFormat } from "@/number-format";
 
@@ -56,7 +59,9 @@ export function HydrometerReadingsScreen({
   const api = useApiClient();
   const cache = useQueryClient();
   const { session, signOut } = useSession();
-  const [foreground, setForeground] = useState(AppState.currentState === "active");
+  const [foreground, setForeground] = useState(
+    AppState.currentState === "active"
+  );
   useEffect(() => {
     const listener = AppState.addEventListener("change", (state) =>
       setForeground(state === "active")
@@ -104,7 +109,9 @@ export function HydrometerReadingsScreen({
     () =>
       query.isError
         ? []
-        : [...(query.data ?? [])].sort((a, b) => Date.parse(b.datetime) - Date.parse(a.datetime)),
+        : [...(query.data ?? [])].sort(
+            (a, b) => Date.parse(b.datetime) - Date.parse(a.datetime)
+          ),
     [query.data, query.isError]
   );
   // A brew's readings can be empty because nothing sends any.
@@ -113,9 +120,16 @@ export function HydrometerReadingsScreen({
     queryFn: () => api.listHydrometerDevices(),
     enabled: Boolean(session && brewId) && query.isSuccess && logs.length === 0
   });
-  const unlinked = Boolean(brewId) && query.isSuccess && logs.length === 0 && devices.isSuccess &&
+  const unlinked =
+    Boolean(brewId) &&
+    query.isSuccess &&
+    logs.length === 0 &&
+    devices.isSuccess &&
     !devices.data.some((device) => device.brew_id === brewId);
-  const points = useMemo(() => buildWirelessHydrometerChartData(logs, tempUnit), [logs, tempUnit]);
+  const points = useMemo(
+    () => buildWirelessHydrometerChartData(logs, tempUnit),
+    [logs, tempUnit]
+  );
   const chartSeries = useMemo(
     () =>
       metrics.map((metric, index) => ({
@@ -130,7 +144,9 @@ export function HydrometerReadingsScreen({
               : metric === "abv"
                 ? "%"
                 : "",
-        color: [colors.success, colors.error, colors.accent, colors.warning][index],
+        color: [colors.success, colors.error, colors.accent, colors.warning][
+          index
+        ],
         digits: metric === "gravity" ? (gravityUnit === "Brix" ? 1 : 4) : 2,
         minDigits: metric === "gravity" && gravityUnit === "SG" ? 3 : 0,
         initiallyVisible: metric === "gravity" || metric === "temperature",
@@ -138,22 +154,36 @@ export function HydrometerReadingsScreen({
       })),
     [points, gravityUnit, tempUnit, colors, t]
   );
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
+  const date = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "short",
+    timeStyle: "short"
+  });
   const number = numberFormat(i18n.language, { maximumFractionDigits: 2 });
-  const gravityNumber = numberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const gravityNumber = numberFormat(i18n.language, {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3
+  });
   /** The list follows the units chosen for the chart. */
   const gravityText = (log: HydrometerLogResponse) =>
-    gravityUnit === "Brix" ? `${oneDecimal.format(toBrix(readingGravity(log)))} °Bx` : `${gravityNumber.format(readingGravity(log))} SG`;
+    gravityUnit === "Brix"
+      ? `${oneDecimal.format(toBrix(readingGravity(log)))} °Bx`
+      : `${gravityNumber.format(readingGravity(log))} SG`;
   const temperatureText = (log: HydrometerLogResponse) =>
     `${oneDecimal.format(convertReadingTemperature(log.temperature, log.temp_units ?? "F", tempUnit))} °${tempUnit}`;
-  const oneDecimal = numberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const expired = query.error instanceof MeadToolsApiError && query.error.status === 401;
+  const oneDecimal = numberFormat(i18n.language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
+  const expired =
+    query.error instanceof MeadToolsApiError && query.error.status === 401;
   const mutation = useMutation({
     mutationFn: (action: () => Promise<unknown>) => action(),
     onSuccess: async () => {
       setEditing(null);
       setMutationError(false);
-      await cache.invalidateQueries({ queryKey: ["hydrometerLogs", session?.id] });
+      await cache.invalidateQueries({
+        queryKey: ["hydrometerLogs", session?.id]
+      });
     },
     onError: () => setMutationError(true)
   });
@@ -162,20 +192,34 @@ export function HydrometerReadingsScreen({
     setPreset(next);
     const end = new Date();
     if (next === "custom") {
-      const start = appliedRange.start.getTime() > 0 ? appliedRange.start : new Date(end.getTime() - presetDays.month * DAY);
+      const start =
+        appliedRange.start.getTime() > 0
+          ? appliedRange.start
+          : new Date(end.getTime() - presetDays.month * DAY);
       setRange({ start, end });
       return;
     }
-    setAppliedRange({ start: next === "all" ? new Date(0) : new Date(end.getTime() - presetDays[next] * DAY), end });
+    setAppliedRange({
+      start:
+        next === "all"
+          ? new Date(0)
+          : new Date(end.getTime() - presetDays[next] * DAY),
+      end
+    });
     setLiveRange(true);
   }
   function confirmDelete(log?: HydrometerLogResponse) {
     Alert.alert(
       t("mobileHydrometers.deleteLogs"),
-      t(log ? "mobileHydrometers.deleteLogConfirm" : "mobileHydrometers.deleteRangeConfirm", {
-        from: date.format(appliedRange.start),
-        to: date.format(appliedRange.end)
-      }),
+      t(
+        log
+          ? "mobileHydrometers.deleteLogConfirm"
+          : "mobileHydrometers.deleteRangeConfirm",
+        {
+          from: date.format(appliedRange.start),
+          to: date.format(appliedRange.end)
+        }
+      ),
       [
         { text: t("cancel"), style: "cancel" },
         {
@@ -198,12 +242,23 @@ export function HydrometerReadingsScreen({
   /** Closes this sheet first, or the brew's hydrometer page would open behind it. */
   function linkHydrometer() {
     router.back();
-    router.push({ pathname: "/tools/hydrometers/brews/[brewId]", params: { brewId: brewId! } });
+    router.push({
+      pathname: "/tools/hydrometers/brews/[brewId]",
+      params: { brewId: brewId! }
+    });
   }
   if (!deviceId && !brewId) {
     return (
-      <View style={[styles.content, widthStyle, { backgroundColor: colors.background }]}>
-        <Text style={{ color: colors.text }}>{t("mobileHydrometers.missingTitle")}</Text>
+      <View
+        style={[
+          styles.content,
+          widthStyle,
+          { backgroundColor: colors.background }
+        ]}
+      >
+        <Text style={{ color: colors.text }}>
+          {t("mobileHydrometers.missingTitle")}
+        </Text>
       </View>
     );
   }
@@ -226,10 +281,17 @@ export function HydrometerReadingsScreen({
                 <DateTimeField
                   label={t("mobileHydrometers.from")}
                   value={range.start}
-                  onChange={(start) => setRange((prior) => ({ ...prior, start }))}
+                  onChange={(start) =>
+                    setRange((prior) => ({ ...prior, start }))
+                  }
                 />
               </CalculatorField>
-              <CalculatorField label={t("mobileHydrometers.to")} warning={validRange ? null : t("mobileHydrometers.invalidRange")}>
+              <CalculatorField
+                label={t("mobileHydrometers.to")}
+                warning={
+                  validRange ? null : t("mobileHydrometers.invalidRange")
+                }
+              >
                 <DateTimeField
                   label={t("mobileHydrometers.to")}
                   value={range.end}
@@ -252,7 +314,10 @@ export function HydrometerReadingsScreen({
         <ActivityIndicator color={colors.accent} />
       ) : query.isError ? (
         <>
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ color: colors.error }}
+          >
             {t(
               expired
                 ? "mobileHydrometers.sessionExpiredBody"
@@ -262,14 +327,24 @@ export function HydrometerReadingsScreen({
             )}
           </Text>
           <Button
-            label={t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
-            onPress={() => void (expired ? signOut({ expired: true }) : query.refetch())}
+            label={t(
+              expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh"
+            )}
+            onPress={() =>
+              void (expired ? signOut({ expired: true }) : query.refetch())
+            }
           />
         </>
       ) : unlinked ? (
         <>
-          <Text style={{ color: colors.text }}>{t("mobileHydrometers.lifecycle.noLinkedDevices")}</Text>
-          <Button label={t("mobileHydrometers.lifecycle.linkDevice")} onPress={linkHydrometer} primary />
+          <Text style={{ color: colors.text }}>
+            {t("mobileHydrometers.lifecycle.noLinkedDevices")}
+          </Text>
+          <Button
+            label={t("mobileHydrometers.lifecycle.linkDevice")}
+            onPress={linkHydrometer}
+            primary
+          />
         </>
       ) : (
         <>
@@ -298,14 +373,27 @@ export function HydrometerReadingsScreen({
           </View>
           <Text style={[styles.caption, { color: colors.textMuted }]}>
             {brewId || liveRange
-              ? [t("mobileHydrometers.liveRefresh"), brewId ? null : t("mobileHydrometers.customHint")].filter(Boolean).join(" ")
+              ? [
+                  t("mobileHydrometers.liveRefresh"),
+                  brewId ? null : t("mobileHydrometers.customHint")
+                ]
+                  .filter(Boolean)
+                  .join(" ")
               : t("mobileHydrometers.fixedRange")}
           </Text>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: colors.text }]}
+          >
             {t("mobileHydrometers.logsCount", { count: logs.length })}
           </Text>
           {deviceId && !liveRange && logs.length ? (
-            <Button destructive label={t("mobileHydrometers.deleteRange")} disabled={mutation.isPending} onPress={() => confirmDelete()} />
+            <Button
+              destructive
+              label={t("mobileHydrometers.deleteRange")}
+              disabled={mutation.isPending}
+              onPress={() => confirmDelete()}
+            />
           ) : null}
         </>
       )}
@@ -340,10 +428,14 @@ export function HydrometerReadingsScreen({
               <Text style={[styles.reading, { color: colors.text }]}>
                 {gravityText(log)} · {temperatureText(log)}
               </Text>
-              <Text style={[styles.caption, { color: colors.textMuted }]}>{date.format(new Date(log.datetime))}</Text>
               <Text style={[styles.caption, { color: colors.textMuted }]}>
-                {t("mobileHydrometers.fields.battery")}: {number.format(log.battery)} ·{" "}
-                {t("mobileHydrometers.fields.angle")}: {number.format(log.angle)}°
+                {date.format(new Date(log.datetime))}
+              </Text>
+              <Text style={[styles.caption, { color: colors.textMuted }]}>
+                {t("mobileHydrometers.fields.battery")}:{" "}
+                {number.format(log.battery)} ·{" "}
+                {t("mobileHydrometers.fields.angle")}:{" "}
+                {number.format(log.angle)}°
               </Text>
             </View>
             {log.device_id ? (
@@ -358,7 +450,11 @@ export function HydrometerReadingsScreen({
                       setEditing(log);
                     }
                   },
-                  { label: t("desktop.delete"), destructive: true, onPress: () => confirmDelete(log) }
+                  {
+                    label: t("desktop.delete"),
+                    destructive: true,
+                    onPress: () => confirmDelete(log)
+                  }
                 ]}
               />
             ) : null}
@@ -373,7 +469,9 @@ export function HydrometerReadingsScreen({
           busy={mutation.isPending}
           error={mutationError}
           onSave={(input) =>
-            mutation.mutate(() => api.updateHydrometerLog(editing.id, editing.device_id!, input))
+            mutation.mutate(() =>
+              api.updateHydrometerLog(editing.id, editing.device_id!, input)
+            )
           }
         />
       ) : null}
@@ -383,11 +481,18 @@ export function HydrometerReadingsScreen({
 const styles = StyleSheet.create({
   content: { padding: spacing.xl },
   header: { gap: spacing.md, paddingBottom: spacing.md },
-  title: { fontSize: typography.size.action, fontWeight: typography.weight.bold },
+  title: {
+    fontSize: typography.size.action,
+    fontWeight: typography.weight.bold
+  },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   unit: { flex: 1, minWidth: 120 },
   caption: { fontSize: typography.size.caption },
-  reading: { fontSize: typography.size.body, fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold },
+  reading: {
+    fontSize: typography.size.body,
+    fontVariant: ["tabular-nums"],
+    fontWeight: typography.weight.bold
+  },
   cardText: { flex: 1, gap: 2 },
   // Rows share one card: each draws its sides and the line under it.
   row: {
@@ -401,6 +506,14 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
     paddingVertical: spacing.sm
   },
-  rowFirst: { borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, borderTopWidth: 1 },
-  rowLast: { borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg, borderBottomWidth: 1 }
+  rowFirst: {
+    borderTopLeftRadius: radii.lg,
+    borderTopRightRadius: radii.lg,
+    borderTopWidth: 1
+  },
+  rowLast: {
+    borderBottomLeftRadius: radii.lg,
+    borderBottomRightRadius: radii.lg,
+    borderBottomWidth: 1
+  }
 });

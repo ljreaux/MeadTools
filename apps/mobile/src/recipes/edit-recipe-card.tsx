@@ -5,7 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { BuilderCard, BuilderHeading, BuilderText } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
-import { RecipeDetailsFields, RecipeSaveProblemText } from "./recipe-details-fields";
+import {
+  RecipeDetailsFields,
+  RecipeSaveProblemText
+} from "./recipe-details-fields";
 import type { useRecipeSave } from "./use-recipe-save";
 
 /**
@@ -28,22 +31,30 @@ export function EditRecipeCard({
   const { saving, problem, clearProblem } = recipeSave;
 
   const confirmDiscard = () =>
-    Alert.alert(t("mobileRecipes.save.discardTitle"), t("mobileRecipes.save.discardBody"), [
-      { text: t("mobileRecipes.save.keepEditing"), style: "cancel" },
-      {
-        text: t("mobileRecipes.save.discard"),
-        style: "destructive",
-        onPress: () => {
-          clearProblem();
-          discardChanges();
+    Alert.alert(
+      t("mobileRecipes.save.discardTitle"),
+      t("mobileRecipes.save.discardBody"),
+      [
+        { text: t("mobileRecipes.save.keepEditing"), style: "cancel" },
+        {
+          text: t("mobileRecipes.save.discard"),
+          style: "destructive",
+          onPress: () => {
+            clearProblem();
+            discardChanges();
+          }
         }
-      }
-    ]);
+      ]
+    );
 
   return (
     <BuilderCard>
       <BuilderHeading>{t("mobileRecipes.save.detailsHeading")}</BuilderHeading>
-      {target.restored ? <BuilderText kind="muted">{t("mobileRecipes.save.restored")}</BuilderText> : null}
+      {target.restored ? (
+        <BuilderText kind="muted">
+          {t("mobileRecipes.save.restored")}
+        </BuilderText>
+      ) : null}
       <RecipeDetailsFields
         details={target.details}
         disabled={saving}
@@ -69,10 +80,17 @@ export function EditRecipeCard({
       <Button
         disabled={saving}
         label={t("changesForm.saveAs")}
-        onPress={() => router.push({ pathname: "/recipes/save", params: { copy: "1" } })}
+        onPress={() =>
+          router.push({ pathname: "/recipes/save", params: { copy: "1" } })
+        }
       />
       {state.isDirty ? (
-        <Button destructive disabled={saving} label={t("mobileRecipes.save.discard")} onPress={confirmDiscard} />
+        <Button
+          destructive
+          disabled={saving}
+          label={t("mobileRecipes.save.discard")}
+          onPress={confirmDiscard}
+        />
       ) : null}
     </BuilderCard>
   );

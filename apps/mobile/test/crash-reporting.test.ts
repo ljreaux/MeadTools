@@ -3,9 +3,19 @@ import test from "node:test";
 
 import { withSentryUploads } from "../app.config";
 import { crashReportingOptions } from "../src/crash-reporting/options";
-import { redactText, redactUrl, scrubBreadcrumb, scrubEvent } from "../src/crash-reporting/scrub";
+import {
+  redactText,
+  redactUrl,
+  scrubBreadcrumb,
+  scrubEvent
+} from "../src/crash-reporting/scrub";
 
-const embedded = { channel: null, updateId: null, runtimeVersion: null, isEmbeddedLaunch: true };
+const embedded = {
+  channel: null,
+  updateId: null,
+  runtimeVersion: null,
+  isEmbeddedLaunch: true
+};
 const previewUpdate = {
   channel: "preview",
   updateId: "01a29585-a27d-7aa5-b691-d7364348076c",
@@ -14,11 +24,19 @@ const previewUpdate = {
 };
 
 test("crash reporting is off without a DSN and in development unless opted in", () => {
-  const base = { isDevelopment: false, developmentOptIn: undefined, update: embedded };
+  const base = {
+    isDevelopment: false,
+    developmentOptIn: undefined,
+    update: embedded
+  };
   assert.equal(crashReportingOptions({ ...base, dsn: undefined }), null);
   assert.equal(crashReportingOptions({ ...base, dsn: "  " }), null);
   assert.equal(
-    crashReportingOptions({ ...base, dsn: "https://key@o1.ingest.sentry.io/2", isDevelopment: true }),
+    crashReportingOptions({
+      ...base,
+      dsn: "https://key@o1.ingest.sentry.io/2",
+      isDevelopment: true
+    }),
     null
   );
   const optedIn = crashReportingOptions({
@@ -74,7 +92,9 @@ test("free text loses emails, tokens and query strings", () => {
     "token [token] expired"
   );
   assert.equal(
-    redactText("GET https://meadtools.com/api/brews?search=Key%20Lime&token=x failed"),
+    redactText(
+      "GET https://meadtools.com/api/brews?search=Key%20Lime&token=x failed"
+    ),
     "GET https://meadtools.com/api/brews failed"
   );
 });
@@ -87,8 +107,17 @@ test("URLs keep their path only", () => {
 });
 
 test("console and touch breadcrumbs are dropped", () => {
-  assert.equal(scrubBreadcrumb({ category: "console", message: "recipe Key Lime Pie" }), null);
-  assert.equal(scrubBreadcrumb({ category: "touch", message: "Touch event within element: Key Lime Pie" }), null);
+  assert.equal(
+    scrubBreadcrumb({ category: "console", message: "recipe Key Lime Pie" }),
+    null
+  );
+  assert.equal(
+    scrubBreadcrumb({
+      category: "touch",
+      message: "Touch event within element: Key Lime Pie"
+    }),
+    null
+  );
 });
 
 test("HTTP breadcrumbs keep method, status and path only", () => {
@@ -105,7 +134,11 @@ test("HTTP breadcrumbs keep method, status and path only", () => {
     }),
     {
       category: "fetch",
-      data: { method: "POST", status_code: 401, url: "https://meadtools.com/api/auth/refresh" }
+      data: {
+        method: "POST",
+        status_code: 401,
+        url: "https://meadtools.com/api/auth/refresh"
+      }
     }
   );
 });
@@ -127,17 +160,38 @@ test("events lose the user, request, device name and personal text", () => {
   assert.equal("user" in event, false);
   assert.equal("request" in event, false);
   assert.equal("server_name" in event, false);
-  assert.deepEqual(event.exception?.values, [{ value: "401 for Bearer [token]" }, {}]);
-  assert.deepEqual(event.breadcrumbs, [{ category: "navigation", data: { to: "/brews/1" } }]);
+  assert.deepEqual(event.exception?.values, [
+    { value: "401 for Bearer [token]" },
+    {}
+  ]);
+  assert.deepEqual(event.breadcrumbs, [
+    { category: "navigation", data: { to: "/brews/1" } }
+  ]);
   assert.deepEqual(event.contexts?.device, { model: "iPhone18,1" });
 });
 
 test("Sentry's build-time uploads are added only when Sentry is set up", () => {
   const plugins = ["expo-router"];
   assert.deepEqual(withSentryUploads(plugins, {}), plugins);
-  assert.deepEqual(withSentryUploads(plugins, { SENTRY_ORG: "meadtools" }), plugins);
-  assert.deepEqual(withSentryUploads(plugins, { SENTRY_ORG: "meadtools", SENTRY_PROJECT: "mobile" }), [
-    "expo-router",
-    ["@sentry/react-native/expo", { url: "https://sentry.io/", organization: "meadtools", project: "mobile" }]
-  ]);
+  assert.deepEqual(
+    withSentryUploads(plugins, { SENTRY_ORG: "meadtools" }),
+    plugins
+  );
+  assert.deepEqual(
+    withSentryUploads(plugins, {
+      SENTRY_ORG: "meadtools",
+      SENTRY_PROJECT: "mobile"
+    }),
+    [
+      "expo-router",
+      [
+        "@sentry/react-native/expo",
+        {
+          url: "https://sentry.io/",
+          organization: "meadtools",
+          project: "mobile"
+        }
+      ]
+    ]
+  );
 });

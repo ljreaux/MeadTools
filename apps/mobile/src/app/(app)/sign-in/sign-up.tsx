@@ -1,13 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import {
-  Alert,
-  Linking,
-  ScrollView,
-  Text,
-  View
-} from "react-native";
+import { Alert, Linking, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -49,7 +43,8 @@ export default function SignUpScreen() {
     signUp.error instanceof MeadToolsApiError &&
     signUp.error.status === 400 &&
     (signUp.error.body as { error?: unknown } | null)?.error === EMAIL_TAKEN;
-  const canSubmit = email.trim().length > 0 && password.length > 0 && !signUp.isPending;
+  const canSubmit =
+    email.trim().length > 0 && password.length > 0 && !signUp.isPending;
 
   function openWebPage(path: string) {
     void Linking.openURL(localizedWebPageUrl(path, i18n.language)).catch(() => {
@@ -86,12 +81,18 @@ export default function SignUpScreen() {
               autoCapitalize="none"
               autoComplete="email"
               inputMode="email"
-              onChangeText={(value) => { setEmail(value); if (signUp.isError) signUp.reset(); }}
+              onChangeText={(value) => {
+                setEmail(value);
+                if (signUp.isError) signUp.reset();
+              }}
               textContentType="emailAddress"
               value={email}
             />
           </CalculatorField>
-          <CalculatorField label={t("mobileAuth.usernameOptional")} hint={t("mobileAuth.usernameHint")}>
+          <CalculatorField
+            label={t("mobileAuth.usernameOptional")}
+            hint={t("mobileAuth.usernameHint")}
+          >
             <TextField
               accessibilityHint={t("mobileAuth.usernameHint")}
               accessibilityLabel={t("mobileAuth.usernameOptional")}
@@ -120,16 +121,31 @@ export default function SignUpScreen() {
               </Text>
               <Button
                 label={t("mobileAuth.signInInstead")}
-                onPress={() => router.dismissTo({ pathname: "/sign-in", params: { email: email.trim() } })}
+                onPress={() =>
+                  router.dismissTo({
+                    pathname: "/sign-in",
+                    params: { email: email.trim() }
+                  })
+                }
               />
-              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openWebPage("/reset")}
-                style={({ pressed }) => pressed && styles.buttonPressed}>
-                <Text style={styles.link}>{t("accountPage.buttonMessage.forgotPassword")}</Text>
+              <Pressable
+                accessibilityRole="link"
+                hitSlop={8}
+                onPress={() => openWebPage("/reset")}
+                style={({ pressed }) => pressed && styles.buttonPressed}
+              >
+                <Text style={styles.link}>
+                  {t("accountPage.buttonMessage.forgotPassword")}
+                </Text>
               </Pressable>
             </View>
           ) : signUp.isError ? (
             <Text accessibilityRole="alert" selectable style={styles.error}>
-              {t(isConnectionError(signUp.error) ? "mobileAuth.offline" : "auth.registration.error")}
+              {t(
+                isConnectionError(signUp.error)
+                  ? "mobileAuth.offline"
+                  : "auth.registration.error"
+              )}
             </Text>
           ) : null}
           <Button
@@ -141,12 +157,20 @@ export default function SignUpScreen() {
           />
           <Text style={styles.dividerLabel}>{t("mobileAuth.agreement")}</Text>
           <View style={styles.links}>
-            <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openWebPage("/terms-of-service")}
-              style={({ pressed }) => pressed && styles.buttonPressed}>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => openWebPage("/terms-of-service")}
+              style={({ pressed }) => pressed && styles.buttonPressed}
+            >
               <Text style={styles.link}>{t("mobileAuth.termsOfService")}</Text>
             </Pressable>
-            <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openWebPage("/privacy-policy")}
-              style={({ pressed }) => pressed && styles.buttonPressed}>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => openWebPage("/privacy-policy")}
+              style={({ pressed }) => pressed && styles.buttonPressed}
+            >
               <Text style={styles.link}>{t("mobileAuth.privacyPolicy")}</Text>
             </Pressable>
           </View>

@@ -1,4 +1,11 @@
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  memo,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { FlatList, StyleSheet, Text, View } from "react-native";
@@ -31,7 +38,8 @@ export default function RecipesScreen() {
   const { mode } = useSplitLayout();
   const { t } = useTranslation();
   // Beside the list, the stack's first screen is the empty detail pane.
-  if (mode === "split") return <SplitPlaceholder message={t("mobileRecipes.splitPlaceholder")} />;
+  if (mode === "split")
+    return <SplitPlaceholder message={t("mobileRecipes.splitPlaceholder")} />;
   return <RecipeList />;
 }
 
@@ -54,16 +62,24 @@ export function RecipeList() {
   );
   // Beside a recipe the stack's header is the detail's, so the builder
   // button moves from it into the list.
-  const header = mode === "split" ? (
-    <>
-      <Button label={t("recipeBuilder.homeHeading")} onPress={() => router.push("/recipes/builder")} />
-      {scopeSwitch}
-    </>
-  ) : scopeSwitch;
+  const header =
+    mode === "split" ? (
+      <>
+        <Button
+          label={t("recipeBuilder.homeHeading")}
+          onPress={() => router.push("/recipes/builder")}
+        />
+        {scopeSwitch}
+      </>
+    ) : (
+      scopeSwitch
+    );
 
-  return scope === "public"
-    ? <PublicRecipeList header={header} />
-    : <MyRecipeList header={header} />;
+  return scope === "public" ? (
+    <PublicRecipeList header={header} />
+  ) : (
+    <MyRecipeList header={header} />
+  );
 }
 
 /** The account's own recipes, searched and sorted on the device. */
@@ -87,7 +103,13 @@ function MyRecipeList({ header }: { header: ReactNode }) {
   const allRecipes = recipes.isError ? undefined : recipes.data;
   const total = allRecipes?.length ?? 0;
   const matches = useMemo(
-    () => queryRecipeList(allRecipes ?? [], { search, sort, locale: i18n.language, fallbackName }),
+    () =>
+      queryRecipeList(allRecipes ?? [], {
+        search,
+        sort,
+        locale: i18n.language,
+        fallbackName
+      }),
     [allRecipes, search, sort, i18n.language, fallbackName]
   );
   const narrowed = search.trim() !== "";
@@ -97,7 +119,9 @@ function MyRecipeList({ header }: { header: ReactNode }) {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
   };
   const renderItem = useCallback(
-    ({ item }: { item: AccountRecipeResponse }) => <RecipeListRow recipe={item} />,
+    ({ item }: { item: AccountRecipeResponse }) => (
+      <RecipeListRow recipe={item} />
+    ),
     []
   );
 
@@ -107,7 +131,11 @@ function MyRecipeList({ header }: { header: ReactNode }) {
       data={matches}
       keyExtractor={(recipe) => String(recipe.id)}
       onLayout={contentWidth.onLayout}
-      contentContainerStyle={[styles.content, listStyles.content, contentWidth.style]}
+      contentContainerStyle={[
+        styles.content,
+        listStyles.content,
+        contentWidth.style
+      ]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       keyboardShouldPersistTaps="handled"
@@ -122,7 +150,9 @@ function MyRecipeList({ header }: { header: ReactNode }) {
       initialNumToRender={12}
       windowSize={9}
       ListHeaderComponent={
-        <View style={[listStyles.controls, { backgroundColor: colors.background }]}>
+        <View
+          style={[listStyles.controls, { backgroundColor: colors.background }]}
+        >
           {header}
           {total ? (
             <>
@@ -137,9 +167,15 @@ function MyRecipeList({ header }: { header: ReactNode }) {
                 value={search}
               />
               <View style={listStyles.toolbar}>
-                <Text accessibilityLiveRegion="polite" style={[styles.caption, listStyles.count]}>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[styles.caption, listStyles.count]}
+                >
                   {narrowed
-                    ? t("mobileRecipes.searchCount", { shown: matches.length, total })
+                    ? t("mobileRecipes.searchCount", {
+                        shown: matches.length,
+                        total
+                      })
                     : t("mobileRecipes.count", { count: total })}
                 </Text>
                 <View style={listStyles.sort}>
@@ -161,7 +197,10 @@ function MyRecipeList({ header }: { header: ReactNode }) {
         total && narrowed ? (
           <View style={styles.card}>
             <Text style={styles.body}>{t("mobileRecipes.noMatches")}</Text>
-            <Button label={t("mobileRecipes.clearSearch")} onPress={() => changeQuery(() => setSearch(""))} />
+            <Button
+              label={t("mobileRecipes.clearSearch")}
+              onPress={() => changeQuery(() => setSearch(""))}
+            />
           </View>
         ) : !session ? (
           <SignInCard area="recipes" />
@@ -169,7 +208,11 @@ function MyRecipeList({ header }: { header: ReactNode }) {
           <RecipeLoadStatus
             loading={recipes.isPending}
             error={recipes.error}
-            message={t(recipes.isError ? "mobileRecipes.listError" : "mobileRecipes.empty")}
+            message={t(
+              recipes.isError
+                ? "mobileRecipes.listError"
+                : "mobileRecipes.empty"
+            )}
             retry={() => void recipes.refetch()}
           />
         )
@@ -179,28 +222,41 @@ function MyRecipeList({ header }: { header: ReactNode }) {
   );
 }
 
-const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountRecipeResponse }) {
+const RecipeListRow = memo(function RecipeListRow({
+  recipe
+}: {
+  recipe: AccountRecipeResponse;
+}) {
   const { t, i18n } = useTranslation();
   const { colors, styles } = useRecipeStyles();
   const { open, selectedId } = useSplitLayout();
   const selected = String(recipe.id) === selectedId;
   const summary = summarizeRecipe(recipe.dataV2);
-  const metadata = summary ? [
-    summary.og !== null
-      ? t("mobileRecipes.rowOg", { value: formatCalculatorResult(i18n.language, summary.og, 3, true) })
-      : null,
-    summary.abv !== null
-      ? t("mobileRecipes.rowAbv", {
-        value: numberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 })
-          .format(summary.abv / 100)
-      })
-      : null,
-    summary.bottlingVolume !== null
-      ? `${formatCalculatorResult(i18n.language, summary.bottlingVolume, 2)} ${
-        t(`units.${summary.volumeUnit}`, { defaultValue: summary.volumeUnit })
-      }`
-      : null
-  ].filter(Boolean).join(" · ") : "";
+  const metadata = summary
+    ? [
+        summary.og !== null
+          ? t("mobileRecipes.rowOg", {
+              value: formatCalculatorResult(i18n.language, summary.og, 3, true)
+            })
+          : null,
+        summary.abv !== null
+          ? t("mobileRecipes.rowAbv", {
+              value: numberFormat(i18n.language, {
+                style: "percent",
+                maximumFractionDigits: 1
+              }).format(summary.abv / 100)
+            })
+          : null,
+        summary.bottlingVolume !== null
+          ? `${formatCalculatorResult(i18n.language, summary.bottlingVolume, 2)} ${t(
+              `units.${summary.volumeUnit}`,
+              { defaultValue: summary.volumeUnit }
+            )}`
+          : null
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
 
   return (
     // A style function on a Pressable inside <Link asChild> is dropped, so
@@ -208,7 +264,9 @@ const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountR
     <Pressable
       accessibilityRole="link"
       accessibilityState={{ selected }}
-      onPress={() => open({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })}
+      onPress={() =>
+        open({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })
+      }
       style={({ pressed }) => [
         styles.card,
         listStyles.row,
@@ -217,26 +275,57 @@ const RecipeListRow = memo(function RecipeListRow({ recipe }: { recipe: AccountR
       ]}
     >
       <View style={listStyles.rowText}>
-        <Text numberOfLines={2} style={styles.heading}>{recipe.name.trim() || t("untitledRecipe")}</Text>
-        {metadata ? <Text numberOfLines={2} style={styles.caption}>{metadata}</Text> : null}
+        <Text numberOfLines={2} style={styles.heading}>
+          {recipe.name.trim() || t("untitledRecipe")}
+        </Text>
+        {metadata ? (
+          <Text numberOfLines={2} style={styles.caption}>
+            {metadata}
+          </Text>
+        ) : null}
       </View>
       {/* Only the exception is badged, so a long list is not a column of "Public". */}
       {recipe.private ? (
-        <Text style={[styles.pill, styles.pillPrivate]}>{t("brews.visibility.private")}</Text>
+        <Text style={[styles.pill, styles.pillPrivate]}>
+          {t("brews.visibility.private")}
+        </Text>
       ) : null}
-      <Text importantForAccessibility="no" style={[styles.heading, { color: colors.textMuted }]}>›</Text>
+      <Text
+        importantForAccessibility="no"
+        style={[styles.heading, { color: colors.textMuted }]}
+      >
+        ›
+      </Text>
     </Pressable>
   );
 });
 
 const listStyles = StyleSheet.create({
   content: { gap: spacing.sm, paddingTop: 0 },
-  controls: { gap: spacing.sm, paddingBottom: spacing.sm, paddingTop: spacing.lg },
-  toolbar: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  controls: {
+    gap: spacing.sm,
+    paddingBottom: spacing.sm,
+    paddingTop: spacing.lg
+  },
+  toolbar: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm
+  },
   count: { flexGrow: 1 },
   sort: { flexBasis: 160, flexGrow: 0 },
-  row: { alignItems: "center", flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    paddingVertical: spacing.md
+  },
   // A thicker border, with the padding taking up the difference.
-  selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },
+  selected: {
+    borderWidth: 2,
+    paddingHorizontal: spacing.lg - 1,
+    paddingVertical: spacing.md - 1
+  },
   rowText: { flex: 1, gap: spacing.xs }
 });

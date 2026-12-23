@@ -30,11 +30,15 @@ export function AppleSignInButton() {
   const { signInWithApple } = useSession();
   const [available, setAvailable] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const signIn = useMutation({ mutationFn: (input: AppleSignIn) => signInWithApple(input) });
+  const signIn = useMutation({
+    mutationFn: (input: AppleSignIn) => signInWithApple(input)
+  });
 
   useEffect(() => {
     if (Platform.OS !== "ios") return;
-    void AppleAuthentication.isAvailableAsync().then(setAvailable, () => setAvailable(false));
+    void AppleAuthentication.isAvailableAsync().then(setAvailable, () =>
+      setAvailable(false)
+    );
   }, []);
 
   if (!available) return null;
@@ -49,9 +53,11 @@ export function AppleSignInButton() {
         {
           text: t("mobileAuth.googleCreateAction"),
           onPress: () => {
-            signIn.mutateAsync({ ...input, createAccount: true }).catch((error: unknown) => {
-              setFailure(t(appleSignInErrorKey(error)));
-            });
+            signIn
+              .mutateAsync({ ...input, createAccount: true })
+              .catch((error: unknown) => {
+                setFailure(t(appleSignInErrorKey(error)));
+              });
           }
         }
       ]
@@ -62,7 +68,10 @@ export function AppleSignInButton() {
     setFailure(null);
     signIn.reset();
     const nonce = `${Crypto.randomUUID()}${Crypto.randomUUID()}`;
-    const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce);
+    const hashedNonce = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      nonce
+    );
 
     let credential: AppleAuthentication.AppleAuthenticationCredential;
     try {
@@ -74,11 +83,14 @@ export function AppleSignInButton() {
       if ((error as { code?: string }).code === "ERR_REQUEST_CANCELED") return;
       throw error;
     }
-    if (!credential.identityToken) throw new Error("Apple did not return an identity token");
+    if (!credential.identityToken)
+      throw new Error("Apple did not return an identity token");
 
     const input: AppleSignIn = {
       identityToken: credential.identityToken,
-      ...(credential.authorizationCode ? { authorizationCode: credential.authorizationCode } : {}),
+      ...(credential.authorizationCode
+        ? { authorizationCode: credential.authorizationCode }
+        : {}),
       nonce
     };
     try {
@@ -113,7 +125,11 @@ export function AppleSignInButton() {
         style={[styles.button, signIn.isPending && styles.pending]}
       />
       {failure ? (
-        <Text accessibilityRole="alert" selectable style={[styles.error, { color: colors.error }]}>
+        <Text
+          accessibilityRole="alert"
+          selectable
+          style={[styles.error, { color: colors.error }]}
+        >
           {failure}
         </Text>
       ) : null}

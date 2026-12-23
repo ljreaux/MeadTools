@@ -1,6 +1,10 @@
 import type { RecipeBuilderData } from "@meadtools/recipe-builder";
 
-import type { OpenedRecipeDraft, RecipeDraftOwner, RecipeDraftStore } from "./recipe-draft-store";
+import type {
+  OpenedRecipeDraft,
+  RecipeDraftOwner,
+  RecipeDraftStore
+} from "./recipe-draft-store";
 
 /** The builder's new recipe after signing in with a signed-out draft kept. */
 export type NewRecipeDraft =
@@ -19,14 +23,21 @@ function content(data: RecipeBuilderData) {
       weight: Number(amounts.weight.value),
       volume: Number(amounts.volume.value)
     })),
-    additives: data.additives.filter(({ name, amount }) => text(name) || Number(amount)).length,
-    notes: [...data.notes.primary, ...data.notes.secondary].filter((note) => note.content.some(text)).length,
+    additives: data.additives.filter(
+      ({ name, amount }) => text(name) || Number(amount)
+    ).length,
+    notes: [...data.notes.primary, ...data.notes.secondary].filter((note) =>
+      note.content.some(text)
+    ).length,
     stabilizers: data.stabilizers.adding
   };
 }
 
 /** Whether a draft is still the builder's starting recipe (`blank`). */
-export function isBlankDraft(data: RecipeBuilderData, blank: RecipeBuilderData) {
+export function isBlankDraft(
+  data: RecipeBuilderData,
+  blank: RecipeBuilderData
+) {
   return JSON.stringify(content(data)) === JSON.stringify(content(blank));
 }
 
@@ -43,10 +54,14 @@ export async function readNewRecipeDraft(
 ): Promise<NewRecipeDraft> {
   const own = await store.read(account).catch(() => null);
   if (account.userId === null) return { kind: "ready", data: own };
-  const guestOwner: RecipeDraftOwner = { userId: null, apiOrigin: account.apiOrigin };
+  const guestOwner: RecipeDraftOwner = {
+    userId: null,
+    apiOrigin: account.apiOrigin
+  };
   const guest = await store.read(guestOwner).catch(() => null);
   if (!guest || isBlankDraft(guest, blank)) return { kind: "ready", data: own };
-  if (own && !isBlankDraft(own, blank)) return { kind: "choose", guest, account: own };
+  if (own && !isBlankDraft(own, blank))
+    return { kind: "choose", guest, account: own };
   await keepNewRecipeDraft(store, account, guest);
   return { kind: "ready", data: guest };
 }
@@ -78,7 +93,10 @@ export async function takeOverDraft(
   key: string
 ): Promise<OpenedRecipeDraft | null> {
   if (account.userId === null) return null;
-  const guestOwner: RecipeDraftOwner = { userId: null, apiOrigin: account.apiOrigin };
+  const guestOwner: RecipeDraftOwner = {
+    userId: null,
+    apiOrigin: account.apiOrigin
+  };
   const guest = await store.readDraft(guestOwner, key).catch(() => null);
   if (!guest) return null;
   try {

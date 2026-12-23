@@ -1,6 +1,17 @@
-import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, type AccessibilityRole } from "react-native";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  type AccessibilityRole
+} from "react-native";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -52,7 +63,11 @@ export function Button({
   const styles = createStyles(colors);
   const { fontScale } = useWindowDimensions();
   const inactive = disabled || busy;
-  const textColor = primary ? colors.onAccent : destructive ? colors.error : colors.text;
+  const textColor = primary
+    ? colors.onAccent
+    : destructive
+      ? colors.error
+      : colors.text;
   return (
     <Pressable
       accessibilityHint={accessibilityHint}
@@ -67,14 +82,24 @@ export function Button({
         styles.button,
         small && styles.small,
         grow && styles.grow,
-        (grow === "full" || (grow && fontScale >= STACK_TEXT_SCALE)) && styles.growFull,
+        (grow === "full" || (grow && fontScale >= STACK_TEXT_SCALE)) &&
+          styles.growFull,
         primary && styles.primary,
         plain && styles.plain,
         (pressed || inactive) && styles.dim
       ]}
     >
       {busy ? <ActivityIndicator color={textColor} /> : null}
-      <Text style={[styles.text, small && styles.smallText, plain && styles.plainText, { color: textColor }]}>{label}</Text>
+      <Text
+        style={[
+          styles.text,
+          small && styles.smallText,
+          plain && styles.plainText,
+          { color: textColor }
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -101,7 +126,12 @@ function createStyles(colors: typeof colorThemes.light) {
     plain: { backgroundColor: "transparent", borderColor: "transparent" },
     dim: { opacity: 0.5 },
     // Shrinks, so a long label wraps instead of running past the border.
-    text: { flexShrink: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold, textAlign: "center" },
+    text: {
+      flexShrink: 1,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold,
+      textAlign: "center"
+    },
     smallText: { fontSize: typography.size.caption },
     plainText: { fontWeight: typography.weight.regular }
   });

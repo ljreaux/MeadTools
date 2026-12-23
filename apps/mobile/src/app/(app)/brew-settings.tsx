@@ -20,7 +20,12 @@ import {
   canChangeBrewVisibility,
   type BrewSettingsDraft
 } from "@meadtools/brew-domain/brew-settings";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
@@ -29,7 +34,10 @@ import { brewDeleteOutboxState } from "@/brews/brew-delete";
 import { DateTimeField } from "@/components/date-time-field";
 import { Pressable } from "@/components/pressable";
 import { useIsOnline } from "@/hooks/useIsOnline";
-import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
+import {
+  useBrewEntryOutbox,
+  useBrewEntryOutboxRecords
+} from "@/outbox/entry-outbox-provider";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
@@ -76,7 +84,9 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
 
   // Edited fields only; untouched fields follow the saved brew.
   const [edits, setEdits] = useState<Partial<BrewSettingsDraft>>({});
-  const draft: BrewSettingsDraft | null = brew ? { ...brewSettingsDraft(brew), ...edits } : null;
+  const draft: BrewSettingsDraft | null = brew
+    ? { ...brewSettingsDraft(brew), ...edits }
+    : null;
   const [failure, setFailure] = useState<SaveFailure | null>(null);
   const inFlight = useRef(false);
 
@@ -84,7 +94,9 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
   const reminderAccount = useReminderAccount();
   const outboxState = brewDeleteOutboxState(useBrewEntryOutboxRecords(brewId));
   const [deleteFailure, setDeleteFailure] = useState<SaveFailure | null>(null);
-  const remove = useMutation({ mutationFn: () => apiClient.deleteBrew(brewId) });
+  const remove = useMutation({
+    mutationFn: () => apiClient.deleteBrew(brewId)
+  });
 
   const save = useMutation({
     mutationFn: (changes: Parameters<typeof apiClient.updateBrew>[1]) =>
@@ -96,7 +108,11 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
       <View style={styles.centered}>
         {brewQuery.isError ? (
           <Text accessibilityRole="alert" style={styles.body}>
-            {t(isConnectionError(brewQuery.error) ? "mobileBrews.offlineBody" : "mobileBrews.detailError")}
+            {t(
+              isConnectionError(brewQuery.error)
+                ? "mobileBrews.offlineBody"
+                : "mobileBrews.detailError"
+            )}
           </Text>
         ) : (
           <ActivityIndicator color={colors.accent} />
@@ -122,7 +138,9 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
     try {
       await save.mutateAsync(result.changes);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["brew", session?.id, brewId] }),
+        queryClient.invalidateQueries({
+          queryKey: ["brew", session?.id, brewId]
+        }),
         queryClient.invalidateQueries({ queryKey: ["brews", session?.id] })
       ]);
       router.back();
@@ -139,9 +157,13 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
     setDeleteFailure(null);
     try {
       await remove.mutateAsync();
-      if (reminderAccount) await cancelBrewReminders(reminderAccount, brewId).catch(() => undefined);
+      if (reminderAccount)
+        await cancelBrewReminders(reminderAccount, brewId).catch(
+          () => undefined
+        );
       // Entries that never reached the server would only fail against a deleted brew.
-      for (const id of outboxState.unsentIds) await outbox?.discard(id).catch(() => false);
+      for (const id of outboxState.unsentIds)
+        await outbox?.discard(id).catch(() => false);
       await queryClient.invalidateQueries({ queryKey: ["brews", session?.id] });
       // Drop the deleted brew's cache once its detail screen has unmounted;
       // removing it while that screen is mounted makes it refetch (a 404).
@@ -160,19 +182,26 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
   }
 
   function confirmDelete() {
-    const name = brew!.name?.trim() || brew!.recipe_name || t("mobileBrews.untitled");
+    const name =
+      brew!.name?.trim() || brew!.recipe_name || t("mobileBrews.untitled");
     const unsent = outboxState.unsentIds.length;
     Alert.alert(
       t("brews.delete.title"),
       [
         t("brews.delete.description", { name }),
-        unsent > 0 ? t("mobileBrews.delete.unsentEntries", { count: unsent }) : null
+        unsent > 0
+          ? t("mobileBrews.delete.unsentEntries", { count: unsent })
+          : null
       ]
         .filter(Boolean)
         .join("\n\n"),
       [
         { text: t("cancel"), style: "cancel" },
-        { text: t("brews.delete.confirm"), style: "destructive", onPress: () => void deleteBrew() }
+        {
+          text: t("brews.delete.confirm"),
+          style: "destructive",
+          onPress: () => void deleteBrew()
+        }
       ]
     );
   }
@@ -204,7 +233,9 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>{t("mobileBrews.settings.batchLabel")}</Text>
+          <Text style={styles.label}>
+            {t("mobileBrews.settings.batchLabel")}
+          </Text>
           <TextField
             accessibilityLabel={t("mobileBrews.settings.batchLabel")}
             editable={!busy}
@@ -216,7 +247,9 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
             value={draft.batch}
           />
           {result.ok || result.error !== "batch" ? (
-            <Text style={styles.hint}>{t("mobileBrews.settings.batchHint")}</Text>
+            <Text style={styles.hint}>
+              {t("mobileBrews.settings.batchHint")}
+            </Text>
           ) : (
             <Text accessibilityRole="alert" style={styles.error}>
               {t("mobileBrews.settings.batchInvalid")}
@@ -225,7 +258,9 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>{t("mobileBrews.settings.startLabel")}</Text>
+          <Text style={styles.label}>
+            {t("mobileBrews.settings.startLabel")}
+          </Text>
           <DateTimeField
             disabled={busy}
             label={t("mobileBrews.settings.startLabel")}
@@ -274,7 +309,11 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
         <Button
           busy={busy}
           disabled={!canSave}
-          label={save.isPending ? t("mobileBrews.settings.saving") : t("mobileBrews.settings.save")}
+          label={
+            save.isPending
+              ? t("mobileBrews.settings.saving")
+              : t("mobileBrews.settings.save")
+          }
           onPress={() => void submit()}
           primary
         />
@@ -300,7 +339,11 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
             busy={remove.isPending}
             destructive
             disabled={!canDelete}
-            label={remove.isPending ? t("brews.delete.deleting") : t("brews.delete.confirm")}
+            label={
+              remove.isPending
+                ? t("brews.delete.deleting")
+                : t("brews.delete.confirm")
+            }
             onPress={confirmDelete}
           />
         </View>
@@ -336,7 +379,9 @@ function SettingSwitch({
       style={styles.switchRow}
     >
       <View style={styles.switchText}>
-        <Text style={[styles.label, disabled && styles.disabledText]}>{label}</Text>
+        <Text style={[styles.label, disabled && styles.disabledText]}>
+          {label}
+        </Text>
         <Text style={styles.hint}>{description}</Text>
       </View>
       <Switch
@@ -368,7 +413,11 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       fontWeight: typography.weight.bold
     },
-    body: { color: colors.textMuted, fontSize: typography.size.body, textAlign: "center" },
+    body: {
+      color: colors.textMuted,
+      fontSize: typography.size.body,
+      textAlign: "center"
+    },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
     disabledText: { color: colors.textMuted },
     card: {
@@ -378,7 +427,10 @@ function createStyles(colors: typeof colorThemes.light) {
       borderWidth: 1,
       paddingHorizontal: spacing.lg
     },
-    divider: { backgroundColor: colors.border, height: StyleSheet.hairlineWidth },
+    divider: {
+      backgroundColor: colors.border,
+      height: StyleSheet.hairlineWidth
+    },
     switchRow: {
       alignItems: "center",
       flexDirection: "row",
@@ -396,7 +448,11 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       padding: spacing.md
     },
-    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    error: {
+      color: colors.error,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     dangerZone: {
       borderTopColor: colors.border,
       borderTopWidth: StyleSheet.hairlineWidth,

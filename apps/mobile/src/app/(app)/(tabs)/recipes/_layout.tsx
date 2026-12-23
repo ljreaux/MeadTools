@@ -13,13 +13,20 @@ import { RecipeList } from "./index";
 export const unstable_settings = { anchor: "index" };
 
 // The builder and imported drafts use the whole window, even beside the list.
-const FULL_WIDTH_PATHS = ["/recipes/builder", "/recipes/draft", "/recipes/chat-draft"];
+const FULL_WIDTH_PATHS = [
+  "/recipes/builder",
+  "/recipes/draft",
+  "/recipes/chat-draft"
+];
 
 export default function RecipesLayout() {
   const { t } = useTranslation();
   const split = useSplitLayoutMode() === "split";
   const builderButton = (
-    <HeaderButton label={t("recipeBuilder.homeHeading")} onPress={() => router.push("/recipes/builder")} />
+    <HeaderButton
+      label={t("recipeBuilder.homeHeading")}
+      onPress={() => router.push("/recipes/builder")}
+    />
   );
 
   return (
@@ -28,14 +35,25 @@ export default function RecipesLayout() {
       <SplitLayout
         titleAccessory={<AccountButton />}
         fullWidthPaths={FULL_WIDTH_PATHS}
-        sections={[{ rootPath: "/recipes", detailPath: /^\/recipes\/(\d+)$/, list: <RecipeList />, title: t("mobileNav.recipes") }]}
+        sections={[
+          {
+            rootPath: "/recipes",
+            detailPath: /^\/recipes\/(\d+)$/,
+            list: <RecipeList />,
+            title: t("mobileNav.recipes")
+          }
+        ]}
       >
         <Stack
           // Building and browsing work without an account; saving needs one.
           screenLayout={({ route, children }) =>
-            route.name === "save" ? <AccountRequired area="saveRecipe">{children}</AccountRequired>
-              : route.name === "chat-draft" ? <AccountRequired area="recipeDraft">{children}</AccountRequired>
-                : <>{children}</>
+            route.name === "save" ? (
+              <AccountRequired area="saveRecipe">{children}</AccountRequired>
+            ) : route.name === "chat-draft" ? (
+              <AccountRequired area="recipeDraft">{children}</AccountRequired>
+            ) : (
+              <>{children}</>
+            )
           }
         >
           {/* Beside the list the first screen is an empty pane, and the builder
@@ -65,15 +83,33 @@ export default function RecipesLayout() {
             getId={({ params }) => params?.brewId}
             options={{ title: t("mobileCommunity.brewTitle") }}
           />
-          <Stack.Screen name="builder" options={{ title: t("recipeBuilder.homeHeading") }} />
-          <Stack.Screen name="draft" options={{ title: t("draftHandoff.title") }} />
-          <Stack.Screen name="chat-draft" options={{ title: t("draftHandoff.title") }} />
+          <Stack.Screen
+            name="builder"
+            options={{ title: t("recipeBuilder.homeHeading") }}
+          />
+          <Stack.Screen
+            name="draft"
+            options={{ title: t("draftHandoff.title") }}
+          />
+          <Stack.Screen
+            name="chat-draft"
+            options={{ title: t("draftHandoff.title") }}
+          />
           <Stack.Screen
             name="save"
             options={({ route }) => ({
               presentation: "modal",
-              title: t((route.params as { copy?: string } | undefined)?.copy === "1" ? "changesForm.saveAs" : "recipeForm.title"),
-              headerLeft: () => <HeaderButton label={t("cancel")} onPress={() => router.back()} />
+              title: t(
+                (route.params as { copy?: string } | undefined)?.copy === "1"
+                  ? "changesForm.saveAs"
+                  : "recipeForm.title"
+              ),
+              headerLeft: () => (
+                <HeaderButton
+                  label={t("cancel")}
+                  onPress={() => router.back()}
+                />
+              )
             })}
           />
           <Stack.Screen
@@ -81,7 +117,12 @@ export default function RecipesLayout() {
             options={{
               presentation: "modal",
               title: t("mobileRecipes.builder.settings"),
-              headerRight: () => <HeaderButton label={t("mobileRecipes.builder.done")} onPress={() => router.back()} />
+              headerRight: () => (
+                <HeaderButton
+                  label={t("mobileRecipes.builder.done")}
+                  onPress={() => router.back()}
+                />
+              )
             }}
           />
           <Stack.Screen
@@ -89,7 +130,12 @@ export default function RecipesLayout() {
             options={{
               presentation: "modal",
               title: t("primaryTargets.dialogTitle"),
-              headerLeft: () => <HeaderButton label={t("cancel")} onPress={() => router.back()} />
+              headerLeft: () => (
+                <HeaderButton
+                  label={t("cancel")}
+                  onPress={() => router.back()}
+                />
+              )
             }}
           />
         </Stack>

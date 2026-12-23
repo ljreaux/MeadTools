@@ -31,13 +31,17 @@ export const crashReportTestsAvailable =
   crashReportingEnabled && (Updates.channel === "preview" || __DEV__);
 
 /** Wraps the root component so React render errors are reported. */
-export function withCrashReporting(Component: ComponentType<Record<string, unknown>>) {
+export function withCrashReporting(
+  Component: ComponentType<Record<string, unknown>>
+) {
   return crashReportingEnabled ? Sentry.wrap(Component) : Component;
 }
 
 /** Sends a handled JavaScript error, to check that reports arrive. */
 export function sendTestError() {
-  Sentry.captureException(new Error("MeadTools test error from the Account screen"));
+  Sentry.captureException(
+    new Error("MeadTools test error from the Account screen")
+  );
 }
 
 /** Crashes the app in native code, to check native crash reports. */

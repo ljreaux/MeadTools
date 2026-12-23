@@ -5,8 +5,16 @@ import { useTranslation } from "react-i18next";
 import { L_PER_GAL } from "@meadtools/core/extra-calculators";
 import { calcSb } from "@meadtools/core/gravity";
 import { parseNumber } from "@meadtools/core/numeric";
-import type { GoFermType, NitrogenRequirement } from "@meadtools/core/nutrients";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import type {
+  GoFermType,
+  NitrogenRequirement
+} from "@meadtools/core/nutrients";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/button";
@@ -23,12 +31,26 @@ import {
 } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { calculatorInputText, convertVolumeText, formatCalculatorResult, localizeDecimalText } from "@/tools/calculator-input";
+import {
+  calculatorInputText,
+  convertVolumeText,
+  formatCalculatorResult,
+  localizeDecimalText
+} from "@/tools/calculator-input";
 import { ChoiceMenu } from "@/recipes/line-menu";
-import { NUTRIENT_KEYS, type NutrientCalculator } from "@/tools/use-nutrient-calculator";
+import {
+  NUTRIENT_KEYS,
+  type NutrientCalculator
+} from "@/tools/use-nutrient-calculator";
 import { useUnitSwitch } from "@/tools/use-unit-switch";
 
-const NITROGEN = ["Very Low", "Low", "Medium", "High", "Very High"] as const satisfies readonly NitrogenRequirement[];
+const NITROGEN = [
+  "Very Low",
+  "Low",
+  "Medium",
+  "High",
+  "Very High"
+] as const satisfies readonly NitrogenRequirement[];
 export const NITROGEN_KEYS: Record<NitrogenRequirement, string> = {
   "Very Low": "veryLow",
   Low: "low",
@@ -36,7 +58,12 @@ export const NITROGEN_KEYS: Record<NitrogenRequirement, string> = {
   High: "high",
   "Very High": "veryHigh"
 };
-const GO_FERM = ["Go-Ferm", "protect", "sterol-flash", "none"] as const satisfies readonly GoFermType[];
+const GO_FERM = [
+  "Go-Ferm",
+  "protect",
+  "sterol-flash",
+  "none"
+] as const satisfies readonly GoFermType[];
 export const GO_FERM_KEYS: Record<GoFermType, string> = {
   "Go-Ferm": "nuteResults.gfTypes.gf",
   protect: "nuteResults.gfTypes.gfProtect",
@@ -59,8 +86,10 @@ function useFormat() {
   return {
     t,
     locale,
-    grams: (value: number, digits = 3) => `${formatCalculatorResult(locale, value, digits)} ${t("units.g")}`,
-    ppm: (value: number) => `${formatCalculatorResult(locale, value, 0)} ${t("PPM")}`
+    grams: (value: number, digits = 3) =>
+      `${formatCalculatorResult(locale, value, digits)} ${t("units.g")}`,
+    ppm: (value: number) =>
+      `${formatCalculatorResult(locale, value, 0)} ${t("PPM")}`
   };
 }
 
@@ -74,7 +103,10 @@ export function YanResult({ calc }: Props) {
       tone={derived.remainingYanPpm > 0 ? "error" : "normal"}
       values={[
         { label: t("targetYan"), value: ppm(derived.targetYanPpm) },
-        { label: t("nuteResults.sideLabels.remainingYan"), value: ppm(derived.remainingYanPpm) }
+        {
+          label: t("nuteResults.sideLabels.remainingYan"),
+          value: ppm(derived.remainingYanPpm)
+        }
       ]}
     />
   );
@@ -85,7 +117,9 @@ export function NutrientAmounts({ calc }: Props) {
   const { t, grams } = useFormat();
   const { derived, selectedKeys, nutrientName } = calc;
   const showPerAddition = derived.numberOfAdditions > 1;
-  const anyZero = selectedKeys.some((key) => derived.nutrientAdditions.totalGrams[key] <= 0);
+  const anyZero = selectedKeys.some(
+    (key) => derived.nutrientAdditions.totalGrams[key] <= 0
+  );
   return (
     <>
       {selectedKeys.map((key) => (
@@ -93,9 +127,17 @@ export function NutrientAmounts({ calc }: Props) {
           key={key}
           title={nutrientName(key)}
           values={[
-            { label: t("nuteResults.sideLabels.totalGrams"), value: grams(derived.nutrientAdditions.totalGrams[key]) },
+            {
+              label: t("nuteResults.sideLabels.totalGrams"),
+              value: grams(derived.nutrientAdditions.totalGrams[key])
+            },
             ...(showPerAddition
-              ? [{ label: t("nuteResults.sideLabels.perAddition"), value: grams(derived.nutrientAdditions.perAddition[key]) }]
+              ? [
+                  {
+                    label: t("nuteResults.sideLabels.perAddition"),
+                    value: grams(derived.nutrientAdditions.perAddition[key])
+                  }
+                ]
               : [])
           ]}
         />
@@ -114,8 +156,14 @@ export function GoFermResult({ calc }: Props) {
     <ResultCard
       title={t(GO_FERM_KEYS[data.inputs.goFermType])}
       values={[
-        { label: t("nutrients.goFerm"), value: grams(derived.goFerm.amount, 2) },
-        { label: t("nuteResults.gfWater"), value: `${formatCalculatorResult(locale, derived.goFerm.water, 2)} ${t("units.mL")}` }
+        {
+          label: t("nutrients.goFerm"),
+          value: grams(derived.goFerm.amount, 2)
+        },
+        {
+          label: t("nuteResults.gfWater"),
+          value: `${formatCalculatorResult(locale, derived.goFerm.water, 2)} ${t("units.mL")}`
+        }
       ]}
     />
   );
@@ -125,16 +173,28 @@ export function GoFermResult({ calc }: Props) {
  * Volume, SG and fruit offset. In the recipe builder (`embedded`) the volume
  * and SG follow the recipe and only the offset is edited, as on the web.
  */
-export function BatchFields({ calc, embedded = false }: Props & { embedded?: boolean }) {
+export function BatchFields({
+  calc,
+  embedded = false
+}: Props & { embedded?: boolean }) {
   const { t, locale } = useFormat();
   const { data, dispatch } = calc;
   const switchVolume = useUnitSwitch<"gal" | "lit">();
   const sg = parseNumber(data.inputs.sg);
   const sugarBreak =
-    Number.isFinite(sg) && sg > 0 ? `${t("nuteResults.sb")}: ${formatCalculatorResult(locale, calcSb(sg), 3, true)}` : null;
+    Number.isFinite(sg) && sg > 0
+      ? `${t("nuteResults.sb")}: ${formatCalculatorResult(locale, calcSb(sg), 3, true)}`
+      : null;
   const offsetField = (
-    <CalculatorField hint={embedded ? t("tipText.offsetPpm") : null} label={t("offset")}>
-      <DecimalInput label={t("offset")} onChangeText={(value) => dispatch({ type: "setOffsetPpm", value })} value={localizeDecimalText(locale, data.inputs.offsetPpm)} />
+    <CalculatorField
+      hint={embedded ? t("tipText.offsetPpm") : null}
+      label={t("offset")}
+    >
+      <DecimalInput
+        label={t("offset")}
+        onChangeText={(value) => dispatch({ type: "setOffsetPpm", value })}
+        value={localizeDecimalText(locale, data.inputs.offsetPpm)}
+      />
     </CalculatorField>
   );
   if (embedded) {
@@ -147,8 +207,19 @@ export function BatchFields({ calc, embedded = false }: Props & { embedded?: boo
         <ResultCard
           note={empty ? null : sugarBreak}
           values={[
-            { label: t("nuteVolume"), value: Number.isFinite(volume) ? `${formatCalculatorResult(locale, volume, 3)} ${unit}` : null },
-            { label: t("nuteSgLabel"), value: Number.isFinite(sg) && !empty ? formatCalculatorResult(locale, sg, 3, true) : null }
+            {
+              label: t("nuteVolume"),
+              value: Number.isFinite(volume)
+                ? `${formatCalculatorResult(locale, volume, 3)} ${unit}`
+                : null
+            },
+            {
+              label: t("nuteSgLabel"),
+              value:
+                Number.isFinite(sg) && !empty
+                  ? formatCalculatorResult(locale, sg, 3, true)
+                  : null
+            }
           ]}
         />
         {offsetField}
@@ -177,14 +248,20 @@ export function BatchFields({ calc, embedded = false }: Props & { embedded?: boo
               dispatch({ type: "setVolume", value });
               dispatch({ type: "setVolumeUnits", value: next });
             }}
-            optionLabel={(option) => t(option === "gal" ? "units.gal" : "units.L")}
+            optionLabel={(option) =>
+              t(option === "gal" ? "units.gal" : "units.L")
+            }
             options={VOLUME_UNITS}
             value={data.inputs.volumeUnits}
           />
         </InputRow>
       </CalculatorField>
       <CalculatorField hint={sugarBreak} label={t("nuteSgLabel")}>
-        <DecimalInput label={t("nuteSgLabel")} onChangeText={(value) => dispatch({ type: "setSg", value })} value={localizeDecimalText(locale, data.inputs.sg)} />
+        <DecimalInput
+          label={t("nuteSgLabel")}
+          onChangeText={(value) => dispatch({ type: "setSg", value })}
+          value={localizeDecimalText(locale, data.inputs.sg)}
+        />
       </CalculatorField>
       {offsetField}
     </>
@@ -197,7 +274,10 @@ export function YeastFields({ calc }: Props) {
   const { data, dispatch, yeasts, brands, yeastCatalog } = calc;
   const [strainQuery, setStrainQuery] = useState("");
   const brandYeasts = useMemo(
-    () => yeasts.filter((yeast) => yeast.brand === data.selected.yeastBrand).sort((a, b) => a.name.localeCompare(b.name)),
+    () =>
+      yeasts
+        .filter((yeast) => yeast.brand === data.selected.yeastBrand)
+        .sort((a, b) => a.name.localeCompare(b.name)),
     [yeasts, data.selected.yeastBrand]
   );
   const strainMatches = useMemo(() => {
@@ -205,7 +285,11 @@ export function YeastFields({ calc }: Props) {
     if (!query) return [];
     return yeasts
       .filter((yeast) => yeast.name.toLowerCase().includes(query))
-      .sort((a, b) => Number(b.brand === data.selected.yeastBrand) - Number(a.brand === data.selected.yeastBrand))
+      .sort(
+        (a, b) =>
+          Number(b.brand === data.selected.yeastBrand) -
+          Number(a.brand === data.selected.yeastBrand)
+      )
       .slice(0, MAX_STRAIN_MATCHES);
   }, [yeasts, strainQuery, data.selected.yeastBrand]);
 
@@ -220,7 +304,9 @@ export function YeastFields({ calc }: Props) {
           <CalculatorField label={t("yeastBrand")}>
             <ChoiceMenu
               label={t("yeastBrand")}
-              onChange={(brand) => dispatch({ type: "setYeastBrand", brand, yeasts })}
+              onChange={(brand) =>
+                dispatch({ type: "setYeastBrand", brand, yeasts })
+              }
               optionLabel={(brand) => brand}
               options={brands}
               value={data.selected.yeastBrand}
@@ -258,7 +344,11 @@ export function YeastFields({ calc }: Props) {
                       dispatch({ type: "selectYeast", yeast });
                       setStrainQuery("");
                     }}
-                    style={({ pressed }) => [styles.match, index > 0 && styles.matchDivider, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.match,
+                      index > 0 && styles.matchDivider,
+                      pressed && styles.pressed
+                    ]}
                   >
                     <Text style={styles.matchName}>{yeast.name}</Text>
                     <Text style={styles.matchBrand}>{yeast.brand}</Text>
@@ -272,7 +362,9 @@ export function YeastFields({ calc }: Props) {
       <CalculatorField label={t("n2Requirement.label")}>
         <Chips
           label={t("n2Requirement.label")}
-          onChange={(value) => dispatch({ type: "setNitrogenRequirement", value })}
+          onChange={(value) =>
+            dispatch({ type: "setNitrogenRequirement", value })
+          }
           optionLabel={(option) => t(`n2Requirement.${NITROGEN_KEYS[option]}`)}
           options={NITROGEN}
           value={data.selected.nitrogenRequirement}
@@ -300,12 +392,18 @@ export function NutrientSelectionFields({ calc }: Props) {
         <View style={styles.panel}>
           <Text style={styles.panelTitle}>{t("other.detailsHeading")}</Text>
           {presetCatalog.data && presetCatalog.data.data.length > 0 ? (
-            <CalculatorField hint={t("other.nutrientPresetHelp")} label={t("mobileTools.nutrients.presets")}>
+            <CalculatorField
+              hint={t("other.nutrientPresetHelp")}
+              label={t("mobileTools.nutrients.presets")}
+            >
               <Chips
                 label={t("mobileTools.nutrients.presets")}
                 onChange={(name) => {
-                  const preset = presetCatalog.data!.data.find((item) => item.name === name);
-                  if (preset) dispatch({ type: "selectOtherNutrientPreset", preset });
+                  const preset = presetCatalog.data!.data.find(
+                    (item) => item.name === name
+                  );
+                  if (preset)
+                    dispatch({ type: "selectOtherNutrientPreset", preset });
                 }}
                 optionLabel={(name) => name}
                 options={presetCatalog.data.data.map((preset) => preset.name)}
@@ -316,21 +414,32 @@ export function NutrientSelectionFields({ calc }: Props) {
           <CalculatorField label={t("mobileTools.nutrients.otherName")}>
             <TextField
               accessibilityLabel={t("mobileTools.nutrients.otherName")}
-              onChangeText={(value) => dispatch({ type: "setOtherNutrientName", value })}
+              onChangeText={(value) =>
+                dispatch({ type: "setOtherNutrientName", value })
+              }
               placeholder={t("other.label")}
               value={data.settings.other.name}
             />
           </CalculatorField>
-          <CalculatorField label={`${t("other.yanContribution")} (${t("PPM")} / ${t("units.gpl")})`}>
+          <CalculatorField
+            label={`${t("other.yanContribution")} (${t("PPM")} / ${t("units.gpl")})`}
+          >
             <DecimalInput
               label={t("other.yanContribution")}
-              onChangeText={(value) => dispatch({ type: "setOtherYanContribution", value })}
-              value={localizeDecimalText(locale, data.settings.yanContribution.other)}
+              onChangeText={(value) =>
+                dispatch({ type: "setOtherYanContribution", value })
+              }
+              value={localizeDecimalText(
+                locale,
+                data.settings.yanContribution.other
+              )}
             />
           </CalculatorField>
           <CalculatorSwitch
             label={t("other.organicMultiplier")}
-            onValueChange={(value) => dispatch({ type: "setOtherUsesOrganicMultiplier", value })}
+            onValueChange={(value) =>
+              dispatch({ type: "setOtherUsesOrganicMultiplier", value })
+            }
             value={data.settings.other.usesOrganicMultiplier}
           />
           <CalculatorNote>{t("other.organicMultiplierHelp")}</CalculatorNote>
@@ -339,7 +448,9 @@ export function NutrientSelectionFields({ calc }: Props) {
       <CalculatorField label={t("numberOfAdditions")}>
         <DecimalInput
           label={t("numberOfAdditions")}
-          onChangeText={(value) => dispatch({ type: "setNumberOfAdditions", value })}
+          onChangeText={(value) =>
+            dispatch({ type: "setNumberOfAdditions", value })
+          }
           value={data.inputs.numberOfAdditions}
         />
       </CalculatorField>
@@ -358,10 +469,14 @@ export function NutrientSettingsFields({ calc }: Props) {
           <Text style={styles.panelTitle}>{nutrientName(key)}</Text>
           <InputRow>
             <Grow>
-              <CalculatorNote>{t("nuteResults.sideLabels.maxGpl")}</CalculatorNote>
+              <CalculatorNote>
+                {t("nuteResults.sideLabels.maxGpl")}
+              </CalculatorNote>
               <DecimalInput
                 label={`${nutrientName(key)}, ${t("nuteResults.sideLabels.maxGpl")}`}
-                onChangeText={(value) => dispatch({ type: "setMaxGpl", key, value })}
+                onChangeText={(value) =>
+                  dispatch({ type: "setMaxGpl", key, value })
+                }
                 value={localizeDecimalText(locale, data.settings.maxGpl[key])}
               />
             </Grow>
@@ -369,17 +484,29 @@ export function NutrientSettingsFields({ calc }: Props) {
               <CalculatorNote>{t("other.yanContribution")}</CalculatorNote>
               <DecimalInput
                 label={`${nutrientName(key)}, ${t("other.yanContribution")}`}
-                onChangeText={(value) => dispatch({ type: "setYanContribution", key, value })}
-                value={localizeDecimalText(locale, data.settings.yanContribution[key])}
+                onChangeText={(value) =>
+                  dispatch({ type: "setYanContribution", key, value })
+                }
+                value={localizeDecimalText(
+                  locale,
+                  data.settings.yanContribution[key]
+                )}
               />
             </Grow>
           </InputRow>
           {data.adjustments.adjustAllowed ? (
-            <CalculatorField label={`${t("other.settingsProvidedYan")} (${t("PPM")})`}>
+            <CalculatorField
+              label={`${t("other.settingsProvidedYan")} (${t("PPM")})`}
+            >
               <DecimalInput
                 label={`${nutrientName(key)}, ${t("other.settingsProvidedYan")}`}
-                onChangeText={(value) => dispatch({ type: "setProvidedYanPpm", key, value })}
-                value={localizeDecimalText(locale, data.adjustments.providedYanPpm[key])}
+                onChangeText={(value) =>
+                  dispatch({ type: "setProvidedYanPpm", key, value })
+                }
+                value={localizeDecimalText(
+                  locale,
+                  data.adjustments.providedYanPpm[key]
+                )}
               />
             </CalculatorField>
           ) : (
@@ -421,10 +548,19 @@ export function GoFermFields({ calc }: Props) {
         />
       </CalculatorField>
       {data.inputs.yeastAmountTouched ? (
-        <Button label={t("tipText.yeastAmountAuto")} onPress={() => dispatch({ type: "resetYeastAmountAuto" })} />
+        <Button
+          label={t("tipText.yeastAmountAuto")}
+          onPress={() => dispatch({ type: "resetYeastAmountAuto" })}
+        />
       ) : (
         <CalculatorNote>
-          {t("mobileTools.nutrients.yeastAuto", { amount: calculatorInputText(locale, parseNumber(data.inputs.yeastAmountG) || 0, 2) })}
+          {t("mobileTools.nutrients.yeastAuto", {
+            amount: calculatorInputText(
+              locale,
+              parseNumber(data.inputs.yeastAmountG) || 0,
+              2
+            )
+          })}
         </CalculatorNote>
       )}
     </>
@@ -433,13 +569,39 @@ export function GoFermFields({ calc }: Props) {
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
-    matches: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, overflow: "hidden" },
-    match: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", minHeight: 48, paddingHorizontal: spacing.lg },
+    matches: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      overflow: "hidden"
+    },
+    match: {
+      alignItems: "center",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      minHeight: 48,
+      paddingHorizontal: spacing.lg
+    },
     matchDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
-    matchName: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    matchName: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     matchBrand: { color: colors.textMuted, fontSize: typography.size.caption },
-    panel: { borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
-    panelTitle: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    panel: {
+      borderColor: colors.border,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      gap: spacing.md,
+      padding: spacing.lg
+    },
+    panelTitle: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     settingRow: { gap: spacing.sm },
     pressed: { opacity: 0.7 }
   });

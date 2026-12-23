@@ -1,7 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { TextField } from "@/components/text-field";
-import { CalculatorField, CalculatorNote, CalculatorSwitch } from "@/components/calculator-ui";
+import {
+  CalculatorField,
+  CalculatorNote,
+  CalculatorSwitch
+} from "@/components/calculator-ui";
 
 import { BuilderText } from "./builder-ui";
 import type { RecipeDetails } from "./recipe-builder-provider";
@@ -29,7 +33,10 @@ export function RecipeDetailsFields({
   const { t } = useTranslation();
   return (
     <>
-      <CalculatorField label={nameLabel} warning={problem === "nameRequired" ? t("nameRequired") : null}>
+      <CalculatorField
+        label={nameLabel}
+        warning={problem === "nameRequired" ? t("nameRequired") : null}
+      >
         <TextField
           accessibilityLabel={nameLabel}
           editable={!disabled}
@@ -44,7 +51,13 @@ export function RecipeDetailsFields({
         onValueChange={(next) => onChange({ private: next })}
         value={details.private}
       />
-      <CalculatorNote>{t(details.private ? "mobileRecipes.save.privateHint" : "mobileRecipes.save.publicHint")}</CalculatorNote>
+      <CalculatorNote>
+        {t(
+          details.private
+            ? "mobileRecipes.save.privateHint"
+            : "mobileRecipes.save.publicHint"
+        )}
+      </CalculatorNote>
       {details.private ? null : (
         <>
           <CalculatorSwitch
@@ -53,7 +66,9 @@ export function RecipeDetailsFields({
             onValueChange={(next) => onChange({ notify: next })}
             value={details.notify}
           />
-          <CalculatorNote>{t("mobileRecipes.save.activityEmailsHint")}</CalculatorNote>
+          <CalculatorNote>
+            {t("mobileRecipes.save.activityEmailsHint")}
+          </CalculatorNote>
         </>
       )}
     </>
@@ -61,12 +76,14 @@ export function RecipeDetailsFields({
 }
 
 /** Why the last save did not happen, other than a missing name; the draft is still on the device. */
-export function RecipeSaveProblemText({ problem }: { problem: RecipeSaveProblem | null }) {
+export function RecipeSaveProblemText({
+  problem
+}: {
+  problem: RecipeSaveProblem | null;
+}) {
   const { t } = useTranslation();
   if (!problem || problem === "nameRequired") return null;
   return (
-    <BuilderText kind="error">
-      {t(recipeSaveFailureKey(problem))}
-    </BuilderText>
+    <BuilderText kind="error">{t(recipeSaveFailureKey(problem))}</BuilderText>
   );
 }

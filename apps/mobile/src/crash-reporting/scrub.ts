@@ -48,7 +48,12 @@ export function redactUrl(url: string): string {
 
 // Console output can echo anything the app logged; touches carry
 // accessibility labels, which include brew and recipe names.
-const DROPPED_CATEGORIES = new Set(["console", "touch", "ui.click", "ui.input"]);
+const DROPPED_CATEGORIES = new Set([
+  "console",
+  "touch",
+  "ui.click",
+  "ui.input"
+]);
 const HTTP_CATEGORIES = new Set(["xhr", "fetch", "http"]);
 const KEPT_HTTP_DATA = ["method", "status_code"];
 
@@ -69,7 +74,8 @@ export function scrubBreadcrumb<T extends Breadcrumb>(breadcrumb: T): T | null {
       for (const key of KEPT_HTTP_DATA) {
         if (key in scrubbed.data) data[key] = scrubbed.data[key];
       }
-      if (typeof scrubbed.data.url === "string") data.url = redactUrl(scrubbed.data.url);
+      if (typeof scrubbed.data.url === "string")
+        data.url = redactUrl(scrubbed.data.url);
       scrubbed.data = data;
     } else {
       // Route params can carry typed text, so navigation keeps paths only.
@@ -100,7 +106,9 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
     scrubbed.exception = {
       ...scrubbed.exception,
       values: scrubbed.exception.values.map((value) =>
-        typeof value.value === "string" ? { ...value, value: redactText(value.value) } : value
+        typeof value.value === "string"
+          ? { ...value, value: redactText(value.value) }
+          : value
       )
     };
   }

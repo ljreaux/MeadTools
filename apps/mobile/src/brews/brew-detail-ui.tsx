@@ -4,7 +4,12 @@ import { useState } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { DisclosureIcon } from "@/components/disclosure-icon";
 import { Pressable } from "@/components/pressable";
@@ -13,7 +18,15 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 type SymbolName = SymbolViewProps["name"];
 
 /** A 44 pt icon button for the brew header, labeled for screen readers. */
-export function BrewIconButton({ icon, label, onPress }: { icon: SymbolName; label: string; onPress: () => void }) {
+export function BrewIconButton({
+  icon,
+  label,
+  onPress
+}: {
+  icon: SymbolName;
+  label: string;
+  onPress: () => void;
+}) {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   return (
@@ -30,7 +43,15 @@ export function BrewIconButton({ icon, label, onPress }: { icon: SymbolName; lab
 }
 
 /** A smaller, secondary action with an icon, such as hydrometer readings. */
-export function BrewQuickAction({ icon, label, onPress }: { icon: SymbolName; label: string; onPress: () => void }) {
+export function BrewQuickAction({
+  icon,
+  label,
+  onPress
+}: {
+  icon: SymbolName;
+  label: string;
+  onPress: () => void;
+}) {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   return (
@@ -63,14 +84,19 @@ export function BrewWarnings({ warnings }: { warnings: string[] }) {
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
-        style={({ pressed }) => [styles.warningsHeader, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.warningsHeader,
+          pressed && styles.pressed
+        ]}
       >
         <AppSymbol
           name={{ ios: "exclamationmark.triangle", android: "warning" }}
           size={18}
           tintColor={colors.warning}
         />
-        <Text style={styles.warningsTitle}>{`${t("brews.warnings")} · ${warnings.length}`}</Text>
+        <Text
+          style={styles.warningsTitle}
+        >{`${t("brews.warnings")} · ${warnings.length}`}</Text>
         <DisclosureIcon open={open} />
       </Pressable>
       {open
@@ -89,7 +115,13 @@ export function BrewWarnings({ warnings }: { warnings: string[] }) {
  * Reminders that went off and still need attention, as one row that opens
  * into them; closed by default so it doesn't crowd the brew.
  */
-export function BrewPassedReminders({ count, children }: { count: number; children: React.ReactNode }) {
+export function BrewPassedReminders({
+  count,
+  children
+}: {
+  count: number;
+  children: React.ReactNode;
+}) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -102,10 +134,19 @@ export function BrewPassedReminders({ count, children }: { count: number; childr
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
-        style={({ pressed }) => [styles.warningsHeader, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.warningsHeader,
+          pressed && styles.pressed
+        ]}
       >
-        <AppSymbol name={{ ios: "bell.badge", android: "notifications_active" }} size={18} tintColor={colors.accent} />
-        <Text style={styles.warningsTitle}>{t("mobileReminders.passed", { count })}</Text>
+        <AppSymbol
+          name={{ ios: "bell.badge", android: "notifications_active" }}
+          size={18}
+          tintColor={colors.accent}
+        />
+        <Text style={styles.warningsTitle}>
+          {t("mobileReminders.passed", { count })}
+        </Text>
         <DisclosureIcon open={open} />
       </Pressable>
       {open ? <View style={styles.passedList}>{children}</View> : null}
@@ -114,20 +155,37 @@ export function BrewPassedReminders({ count, children }: { count: number; childr
 }
 
 /** A public brew's tabs; the brewer's own brew starts with its stage. */
-export const PUBLIC_BREW_TABS = ["timeline", "charts", "photos", "details"] as const;
+export const PUBLIC_BREW_TABS = [
+  "timeline",
+  "charts",
+  "photos",
+  "details"
+] as const;
 export const BREW_TABS = ["stage", ...PUBLIC_BREW_TABS] as const;
 export type BrewTab = (typeof BREW_TABS)[number];
 export type PublicBrewTab = (typeof PUBLIC_BREW_TABS)[number];
 
 /** Tabs for the brew's stage, history and details; `tabs` leaves some out. */
-export function BrewTabs<T extends BrewTab>({ tabs, value, onChange }: { tabs: readonly T[]; value: T; onChange: (tab: T) => void }) {
+export function BrewTabs<T extends BrewTab>({
+  tabs,
+  value,
+  onChange
+}: {
+  tabs: readonly T[];
+  value: T;
+  onChange: (tab: T) => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   // Large text takes two rows, so the labels stay whole.
   const wrap = useWindowDimensions().fontScale >= 1.35;
   return (
-    <View accessibilityLabel={t("mobileBrews.tabs.label")} accessibilityRole="tablist" style={[styles.tabs, wrap && styles.tabsWrap]}>
+    <View
+      accessibilityLabel={t("mobileBrews.tabs.label")}
+      accessibilityRole="tablist"
+      style={[styles.tabs, wrap && styles.tabsWrap]}
+    >
       {tabs.map((tab) => {
         const selected = tab === value;
         return (
@@ -136,7 +194,11 @@ export function BrewTabs<T extends BrewTab>({ tabs, value, onChange }: { tabs: r
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(tab)}
-            style={[styles.tab, wrap && styles.tabWrap, selected && styles.tabSelected]}
+            style={[
+              styles.tab,
+              wrap && styles.tabWrap,
+              selected && styles.tabSelected
+            ]}
           >
             <Text
               adjustsFontSizeToFit
@@ -178,7 +240,12 @@ function createStyles(colors: typeof colorThemes.light) {
       paddingHorizontal: spacing.md,
       width: "40%"
     },
-    quickText: { color: colors.text, flexShrink: 1, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
+    quickText: {
+      color: colors.text,
+      flexShrink: 1,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
+    },
     warnings: {
       backgroundColor: colors.surface,
       borderColor: colors.warning,
@@ -190,11 +257,33 @@ function createStyles(colors: typeof colorThemes.light) {
     },
     passed: { borderColor: colors.accent },
     passedList: { gap: spacing.md, paddingBottom: spacing.md },
-    warningsHeader: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
-    warningsTitle: { color: colors.text, flex: 1, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    warningRow: { flexDirection: "row", gap: spacing.sm, paddingBottom: spacing.sm },
-    warningBullet: { color: colors.warning, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    warningText: { color: colors.text, flex: 1, fontSize: typography.size.body },
+    warningsHeader: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.sm,
+      minHeight: 44
+    },
+    warningsTitle: {
+      color: colors.text,
+      flex: 1,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
+    warningRow: {
+      flexDirection: "row",
+      gap: spacing.sm,
+      paddingBottom: spacing.sm
+    },
+    warningBullet: {
+      color: colors.warning,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
+    warningText: {
+      color: colors.text,
+      flex: 1,
+      fontSize: typography.size.body
+    },
     tabs: {
       borderColor: colors.border,
       borderRadius: radii.md,
@@ -202,12 +291,23 @@ function createStyles(colors: typeof colorThemes.light) {
       flexDirection: "row",
       overflow: "hidden"
     },
-    tab: { alignItems: "center", backgroundColor: colors.surface, flex: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.xs },
+    tab: {
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      flex: 1,
+      justifyContent: "center",
+      minHeight: 44,
+      paddingHorizontal: spacing.xs
+    },
     tabsWrap: { flexWrap: "wrap" },
     // A percentage width, as for the actions above.
     tabWrap: { flex: undefined, flexGrow: 1, width: "33%" },
     tabSelected: { backgroundColor: colors.accent },
-    tabText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
+    tabText: {
+      color: colors.text,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
+    },
     tabTextSelected: { color: colors.onAccent },
     pressed: { opacity: 0.6 }
   });

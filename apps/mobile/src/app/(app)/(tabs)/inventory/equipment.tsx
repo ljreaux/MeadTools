@@ -32,10 +32,20 @@ export default function EquipmentScreen() {
   // the list's heading.
   return (
     <>
-      <Stack.Screen options={{ title: mode === "split" ? "" : t("equipment.title") }} />
-      {mode === "split"
-        ? <SplitPlaceholder message={data?.can_manage ? t("mobileInventory.equipmentSplitPlaceholder") : ""} />
-        : <EquipmentList />}
+      <Stack.Screen
+        options={{ title: mode === "split" ? "" : t("equipment.title") }}
+      />
+      {mode === "split" ? (
+        <SplitPlaceholder
+          message={
+            data?.can_manage
+              ? t("mobileInventory.equipmentSplitPlaceholder")
+              : ""
+          }
+        />
+      ) : (
+        <EquipmentList />
+      )}
     </>
   );
 }
@@ -54,27 +64,59 @@ export function EquipmentList() {
     void refetch().finally(() => setPulling(false));
   };
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<(typeof equipmentFilters)[number]>("all");
-  useFocusEffect(useCallback(() => { void refetch({ cancelRefetch: false }); }, [refetch]));
+  const [filter, setFilter] =
+    useState<(typeof equipmentFilters)[number]>("all");
+  useFocusEffect(
+    useCallback(() => {
+      void refetch({ cancelRefetch: false });
+    }, [refetch])
+  );
   const needle = search.trim().toLocaleLowerCase(i18n.language);
   const equipment = data?.equipment;
-  const groups = useMemo(() => groupEquipment(equipment ?? []).filter(({ item, units }) => (
-    (filter === "all" || item.type === filter) && units.some((unit) =>
-      [unit.name, unit.label, unit.notes, unit.brew?.name, unit.brew?.recipe_name]
-        .some((text) => text?.toLocaleLowerCase(i18n.language).includes(needle))
-    )
-  )), [equipment, filter, needle, i18n.language]);
+  const groups = useMemo(
+    () =>
+      groupEquipment(equipment ?? []).filter(
+        ({ item, units }) =>
+          (filter === "all" || item.type === filter) &&
+          units.some((unit) =>
+            [
+              unit.name,
+              unit.label,
+              unit.notes,
+              unit.brew?.name,
+              unit.brew?.recipe_name
+            ].some((text) =>
+              text?.toLocaleLowerCase(i18n.language).includes(needle)
+            )
+          )
+      ),
+    [equipment, filter, needle, i18n.language]
+  );
   const open = useCallback(
-    (groupId: string) => openItem({ pathname: "/inventory/equipment/[groupId]", params: { groupId } }),
+    (groupId: string) =>
+      openItem({
+        pathname: "/inventory/equipment/[groupId]",
+        params: { groupId }
+      }),
     [openItem]
   );
-  const renderItem = useCallback(({ item }: { item: EquipmentGroup }) => <EquipmentRow group={item} onPress={open} />, [open]);
+  const renderItem = useCallback(
+    ({ item }: { item: EquipmentGroup }) => (
+      <EquipmentRow group={item} onPress={open} />
+    ),
+    [open]
+  );
 
   const loaded = loadState({ data, error });
   if (loaded === "failed" || isPending || data?.can_manage !== true) {
     return (
       <CalculatorScreen>
-        <CollectionGate error={loaded === "failed"} pending={isPending} allowed={data?.can_manage === true} retry={() => void refetch()}>
+        <CollectionGate
+          error={loaded === "failed"}
+          pending={isPending}
+          allowed={data?.can_manage === true}
+          retry={() => void refetch()}
+        >
           {null}
         </CollectionGate>
       </CalculatorScreen>
@@ -96,14 +138,31 @@ export function EquipmentList() {
       onRefresh={pullToRefresh}
       ListHeaderComponent={
         <View style={listStyles.header}>
-          {loaded === "stale" ? <StaleNotice retry={() => void refetch()} /> : null}
-          <Button label={t("equipment.add")} onPress={() => open("new")} primary />
+          {loaded === "stale" ? (
+            <StaleNotice retry={() => void refetch()} />
+          ) : null}
+          <Button
+            label={t("equipment.add")}
+            onPress={() => open("new")}
+            primary
+          />
           {data.equipment.length ? (
             <>
-              <TextField accessibilityLabel={t("equipment.search")} placeholder={t("equipment.search")}
-                value={search} onChangeText={setSearch} autoCorrect={false} clearButtonMode="while-editing" />
-              <Segmented label={t("equipment.filter")} options={equipmentFilters} value={filter}
-                onChange={setFilter} optionLabel={(value) => t(`equipment.filters.${value}`)} />
+              <TextField
+                accessibilityLabel={t("equipment.search")}
+                placeholder={t("equipment.search")}
+                value={search}
+                onChangeText={setSearch}
+                autoCorrect={false}
+                clearButtonMode="while-editing"
+              />
+              <Segmented
+                label={t("equipment.filter")}
+                options={equipmentFilters}
+                value={filter}
+                onChange={setFilter}
+                optionLabel={(value) => t(`equipment.filters.${value}`)}
+              />
             </>
           ) : (
             <StockCard>
@@ -113,13 +172,20 @@ export function EquipmentList() {
           )}
         </View>
       }
-      ListEmptyComponent={data.equipment.length ? <StockText kind="muted">{t("equipment.noMatches")}</StockText> : null}
+      ListEmptyComponent={
+        data.equipment.length ? (
+          <StockText kind="muted">{t("equipment.noMatches")}</StockText>
+        ) : null
+      }
     />
   );
 }
 
 /** A piece of equipment as a compact row: name and how many, then its size and the brews using it. */
-const EquipmentRow = memo(function EquipmentRow({ group, onPress }: {
+const EquipmentRow = memo(function EquipmentRow({
+  group,
+  onPress
+}: {
   group: EquipmentGroup;
   onPress: (groupId: string) => void;
 }) {
@@ -130,30 +196,54 @@ const EquipmentRow = memo(function EquipmentRow({ group, onPress }: {
   const { id, item, units, total, available } = group;
   const selected = id === selectedId;
   const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
-  const count = item.type === "vessel"
-    ? t("mobileInventory.availableOf", { available, total })
-    : total > 1 ? t("mobileInventory.equipmentCount", { count: total }) : null;
+  const count =
+    item.type === "vessel"
+      ? t("mobileInventory.availableOf", { available, total })
+      : total > 1
+        ? t("mobileInventory.equipmentCount", { count: total })
+        : null;
   const detail = [
     t(item.type === "vessel" ? "equipment.vessel" : "equipment.tool"),
-    item.capacity ? `${number.format(item.capacity.value)} ${t(`equipment.units.${item.capacity.unit}`)}` : null
-  ].filter(Boolean).join(" · ");
-  const brews = units.flatMap(({ brew }) => brew ? [brewLabel(brew, t("equipment.untitledBrew"))] : []);
+    item.capacity
+      ? `${number.format(item.capacity.value)} ${t(`equipment.units.${item.capacity.unit}`)}`
+      : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const brews = units.flatMap(({ brew }) =>
+    brew ? [brewLabel(brew, t("equipment.untitledBrew"))] : []
+  );
 
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={() => onPress(id)}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={() => onPress(id)}
       style={({ pressed }) => [
         styles.card,
         listStyles.row,
         selected && [listStyles.selected, { borderColor: colors.accent }],
         pressed && styles.dim
-      ]}>
+      ]}
+    >
       <View style={listStyles.top}>
-        <Text numberOfLines={2} style={[styles.body, styles.heading, listStyles.name]}>{item.name}</Text>
-        {count ? <Text style={[styles.body, listStyles.count]}>{count}</Text> : null}
+        <Text
+          numberOfLines={2}
+          style={[styles.body, styles.heading, listStyles.name]}
+        >
+          {item.name}
+        </Text>
+        {count ? (
+          <Text style={[styles.body, listStyles.count]}>{count}</Text>
+        ) : null}
       </View>
-      <Text style={[styles.body, styles.muted, listStyles.detail]}>{detail}</Text>
+      <Text style={[styles.body, styles.muted, listStyles.detail]}>
+        {detail}
+      </Text>
       {brews.length ? (
-        <Text numberOfLines={2} style={[styles.body, listStyles.detail]}>{t("mobileInventory.inBrew", { name: brews.join(", ") })}</Text>
+        <Text numberOfLines={2} style={[styles.body, listStyles.detail]}>
+          {t("mobileInventory.inBrew", { name: brews.join(", ") })}
+        </Text>
       ) : null}
     </Pressable>
   );
@@ -164,9 +254,18 @@ const listStyles = StyleSheet.create({
   header: { gap: spacing.md, marginBottom: spacing.xs },
   row: { gap: spacing.xs, paddingVertical: spacing.md },
   // A thicker border, with the padding taking up the difference.
-  selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },
+  selected: {
+    borderWidth: 2,
+    paddingHorizontal: spacing.lg - 1,
+    paddingVertical: spacing.md - 1
+  },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   name: { flex: 1 },
-  count: { flexShrink: 0, fontVariant: ["tabular-nums"], fontWeight: typography.weight.bold, maxWidth: "50%" },
+  count: {
+    flexShrink: 0,
+    fontVariant: ["tabular-nums"],
+    fontWeight: typography.weight.bold,
+    maxWidth: "50%"
+  },
   detail: { fontSize: typography.size.caption }
 });

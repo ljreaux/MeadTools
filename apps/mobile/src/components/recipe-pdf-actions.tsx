@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
 import { useNavigation } from "expo-router";
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { spacing } from "@meadtools/design-tokens";
@@ -63,13 +70,17 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
 
     try {
       const language = i18n.resolvedLanguage ?? i18n.language;
-      const locale = language.toLowerCase().split("-")[0] === "de" ? "de" : "en";
+      const locale =
+        language.toLowerCase().split("-")[0] === "de" ? "de" : "en";
       const { filename, base64 } = await api.getRecipePdf(recipeId, locale);
       if (!navigation.isFocused()) return;
       pdfReady = true;
 
       const androidPrint = action === "print" && Platform.OS === "android";
-      directory = new Directory(Paths.cache, androidPrint ? "recipe-android-print" : `recipe-pdf-${randomUUID()}`);
+      directory = new Directory(
+        Paths.cache,
+        androidPrint ? "recipe-android-print" : `recipe-pdf-${randomUUID()}`
+      );
       // Keep at most one Android print file. The system reads it after the
       // native call returns, so replace it on the next print, not at handoff.
       if (androidPrint && directory.exists) directory.delete();
@@ -90,16 +101,22 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
         }
       } else {
         const { isAvailableAsync, shareAsync } = await import("expo-sharing");
-        if (!await isAvailableAsync()) {
+        if (!(await isAvailableAsync())) {
           setMessage("mobileRecipes.sharePdfUnavailable");
           return;
         }
         if (navigation.isFocused()) {
-          await shareAsync(file.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
+          await shareAsync(file.uri, {
+            mimeType: "application/pdf",
+            UTI: "com.adobe.pdf"
+          });
         }
       }
     } catch (error) {
-      const code = error && typeof error === "object" && "code" in error ? error.code : null;
+      const code =
+        error && typeof error === "object" && "code" in error
+          ? error.code
+          : null;
       // iOS reports dismissing the print sheet without printing as incomplete.
       if (action !== "print" || code !== "ERR_PRINT_INCOMPLETE") {
         setMessage(pdfReady ? errorLabels[action] : "PDF.downloadErrorTitle");
@@ -112,30 +129,40 @@ export function RecipePdfActions({ recipeId }: { recipeId: number }) {
 
   return (
     <View style={pdfStyles.container}>
-        <MenuButton
-          wide
-          title={t("PDF.title")}
-          label={running ? t("PDF.generating") : t("mobileRecipes.pdfMenu")}
-          disabled={running !== null}
-          actions={(["view", "share", "print"] as const).map((action) => ({
-            label: t(labels[action]),
-            onPress: () => void run(action)
-          }))}
-        />
-        {running ? <ActivityIndicator color={colors.accent} /> : null}
-      {message ? <Text accessibilityRole="alert" style={styles.body}>{t(message)}</Text> : null}
+      <MenuButton
+        wide
+        title={t("PDF.title")}
+        label={running ? t("PDF.generating") : t("mobileRecipes.pdfMenu")}
+        disabled={running !== null}
+        actions={(["view", "share", "print"] as const).map((action) => ({
+          label: t(labels[action]),
+          onPress: () => void run(action)
+        }))}
+      />
+      {running ? <ActivityIndicator color={colors.accent} /> : null}
+      {message ? (
+        <Text accessibilityRole="alert" style={styles.body}>
+          {t(message)}
+        </Text>
+      ) : null}
       {preview ? (
         <Modal animationType="slide" onRequestClose={() => setPreview(null)}>
           <SafeAreaProvider>
-            <SafeAreaView style={[pdfStyles.viewer, { backgroundColor: colors.background }]}>
+            <SafeAreaView
+              style={[pdfStyles.viewer, { backgroundColor: colors.background }]}
+            >
               <View style={pdfStyles.toolbar}>
-                <Text accessibilityRole="header" style={styles.title}>{t("PDF.title")}</Text>
+                <Text accessibilityRole="header" style={styles.title}>
+                  {t("PDF.title")}
+                </Text>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setPreview(null)}
                   style={[styles.action, pdfStyles.close]}
                 >
-                  <Text style={[styles.heading, { color: colors.accent }]}>{t("PDF.closePreview")}</Text>
+                  <Text style={[styles.heading, { color: colors.accent }]}>
+                    {t("PDF.closePreview")}
+                  </Text>
                 </Pressable>
               </View>
               <preview.Renderer

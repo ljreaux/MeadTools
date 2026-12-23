@@ -16,14 +16,14 @@ Having access doesn’t give anyone credits. Paid Premium includes 1,000 credits
 
 Defaults are in `apps/web/lib/ai/chat-config.ts`. Each can be overridden with an env var (`CHATBOT_MAX_TOOL_CALLS`, `CHATBOT_MAX_PROVIDER_CALLS`, `CHATBOT_MAX_OUTPUT_TOKENS`, `CHATBOT_MAX_TOTAL_OUTPUT_TOKENS`, `CHATBOT_MAX_TOTAL_PROVIDER_TOKENS`, `CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS`), but overrides are clamped to safe ranges.
 
-| Limit | Default |
-| --- | --- |
-| Model | `gpt-5.6-luna` (`CHATBOT_OPENAI_MODEL`), medium reasoning (`CHATBOT_REASONING_EFFORT`) |
-| Tool calls per turn | 12 |
-| Model calls per turn | 14 |
-| Output tokens per call / per turn | 4,000 / 8,000 |
-| Total model tokens per turn | 130,000 |
-| Model input | 160,000 characters |
+| Limit                             | Default                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| Model                             | `gpt-5.6-luna` (`CHATBOT_OPENAI_MODEL`), medium reasoning (`CHATBOT_REASONING_EFFORT`) |
+| Tool calls per turn               | 12                                                                                     |
+| Model calls per turn              | 14                                                                                     |
+| Output tokens per call / per turn | 4,000 / 8,000                                                                          |
+| Total model tokens per turn       | 130,000                                                                                |
+| Model input                       | 160,000 characters                                                                     |
 
 A turn that reaches the total token limit makes one last call without tools, so the assistant answers from the lookups and calculations it already has and names anything it didn’t check. Those results aren’t saved between turns, so without that call the work would be lost. This means usage can go past the limit by one call.
 
@@ -52,12 +52,12 @@ Each client shrinks the photo and sends it as `forwardedProps.photo` (`chatPhoto
 3. **Answer from the notes.** The chat model gets the notes as text and never sees the photo, in that turn or later ones. Numbers too uncertain to use are left out of what it’s given.
 4. **Save.** The notes are saved on the message in `chat_messages.photo_notes`. The photo is stored after the answer is saved, so a storage problem can’t lose the answer.
 
-| The reader says | What happens |
-| --- | --- |
-| Known reading or other brewing photo | The chat model answers. The user has to confirm any number before it’s used |
-| Unclear | The chat model asks one short question |
-| Not brewing | The photo isn’t described or stored. A brewing question is still answered. Otherwise the user gets a fixed reply |
-| Notes can’t be used | Same as above, with a reply asking for a better photo |
+| The reader says                      | What happens                                                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Known reading or other brewing photo | The chat model answers. The user has to confirm any number before it’s used                                      |
+| Unclear                              | The chat model asks one short question                                                                           |
+| Not brewing                          | The photo isn’t described or stored. A brewing question is still answered. Otherwise the user gets a fixed reply |
+| Notes can’t be used                  | Same as above, with a reply asking for a better photo                                                            |
 
 When the reader found numbers, the finished turn includes `photoChecks`. Both apps show them in a card where the user corrects or confirms them, or picks the scale if it wasn’t clear. That sends an ordinary message, so any value used is one the user sent. Picking the scale doesn’t confirm a number, so the assistant asks for that next. A confirmed juice label goes through `calculate_juice_sugar`, and its Brix replaces the catalog’s in a recipe. The card isn’t saved, but the notes are. After a reload, the user can answer the assistant’s question in the message box instead.
 

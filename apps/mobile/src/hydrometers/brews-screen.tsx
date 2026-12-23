@@ -22,9 +22,17 @@ import { isConnectionError } from "@/api/errors";
 import { CalculatorSwitch, Segmented } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useApiClient, useSession } from "@/providers/app-providers";
-import { StockCard, StockLinkGroup, StockLinkRow, StockText } from "@/inventory/stock-ui";
+import {
+  StockCard,
+  StockLinkGroup,
+  StockLinkRow,
+  StockText
+} from "@/inventory/stock-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
+import {
+  useContentWidth,
+  useScrollContentWidth
+} from "@/layout/use-content-width";
 import {
   HydrometerActionButton,
   HydrometerChoiceSheet,
@@ -44,8 +52,12 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
   const { brews, devices } = useHydrometerCollections();
   const action = useHydrometerAction();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"active" | "completed" | "all">("active");
-  const [sheet, setSheet] = useState<"rename" | "recipe" | "device" | null>(null);
+  const [status, setStatus] = useState<"active" | "completed" | "all">(
+    "active"
+  );
+  const [sheet, setSheet] = useState<"rename" | "recipe" | "device" | null>(
+    null
+  );
   const [notice, setNotice] = useState<
     | "linked"
     | "importFailed"
@@ -76,7 +88,8 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
     search
   );
   const disabled = action.busy || !action.online;
-  const expired = brews.error instanceof MeadToolsApiError && brews.error.status === 401;
+  const expired =
+    brews.error instanceof MeadToolsApiError && brews.error.status === 401;
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
 
   function runLink(deviceId: string) {
@@ -93,10 +106,12 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
               const result = await action.run(() =>
                 linkHydrometerWithUnassignedLogs({
                   attach: () => api.attachHydrometerDevice(brewId!, deviceId),
-                  importLogs: () => api.importUnassignedHydrometerLogs(brewId!, deviceId)
+                  importLogs: () =>
+                    api.importUnassignedHydrometerLogs(brewId!, deviceId)
                 })
               );
-              if (result) setNotice(result.value.imported ? "linked" : "importFailed");
+              if (result)
+                setNotice(result.value.imported ? "linked" : "importFailed");
             })();
           }
         }
@@ -121,8 +136,12 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
             )}
           </Text>
           <HydrometerActionButton
-            label={t(expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh")}
-            onPress={() => void (expired ? signOut({ expired: true }) : brews.refetch())}
+            label={t(
+              expired ? "mobileBrews.signInAgain" : "mobileHydrometers.refresh"
+            )}
+            onPress={() =>
+              void (expired ? signOut({ expired: true }) : brews.refetch())
+            }
           />
         </>
       )}
@@ -178,15 +197,31 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="link"
-            onPress={() => router.push({ pathname: "/tools/hydrometers/brews/[brewId]", params: { brewId: item.id } })}
+            onPress={() =>
+              router.push({
+                pathname: "/tools/hydrometers/brews/[brewId]",
+                params: { brewId: item.id }
+              })
+            }
             style={({ pressed }) => [
               styles.card,
               styles.brewRow,
-              { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.55 : 1 }
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                opacity: pressed ? 0.55 : 1
+              }
             ]}
           >
-            <Text style={[styles.label, styles.grow, { color: colors.text }]}>{item.name}</Text>
-            <Text importantForAccessibility="no" style={[styles.arrow, { color: colors.textMuted }]}>›</Text>
+            <Text style={[styles.label, styles.grow, { color: colors.text }]}>
+              {item.name}
+            </Text>
+            <Text
+              importantForAccessibility="no"
+              style={[styles.arrow, { color: colors.textMuted }]}
+            >
+              ›
+            </Text>
           </Pressable>
         )}
       />
@@ -194,7 +229,9 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
 
   const snapshotName = brew!.recipe_snapshot?.name;
   const recipeName =
-    typeof snapshotName === "string" ? snapshotName : t("mobileHydrometers.lifecycle.linkedRecipe");
+    typeof snapshotName === "string"
+      ? snapshotName
+      : t("mobileHydrometers.lifecycle.linkedRecipe");
   return (
     <FlatList
       data={linked}
@@ -210,35 +247,65 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
       refreshing={brews.isRefetching || devices.isRefetching}
       ListHeaderComponent={
         <View style={styles.section}>
-          <Stack.Screen options={{ title: brew!.name?.trim() || t("mobileHydrometers.unnamedBrew") }} />
+          <Stack.Screen
+            options={{
+              title: brew!.name?.trim() || t("mobileHydrometers.unnamedBrew")
+            }}
+          />
           <StockCard>
             <StockText kind="heading">
-              {t(brew!.end_date ? "mobileHydrometers.lifecycle.completed" : "mobileHydrometers.lifecycle.active")}
+              {t(
+                brew!.end_date
+                  ? "mobileHydrometers.lifecycle.completed"
+                  : "mobileHydrometers.lifecycle.active"
+              )}
             </StockText>
             <StockText kind="muted">
               {[
-                t("mobileBrews.started", { date: date.format(new Date(brew!.start_date)) }),
-                brew!.end_date ? t("mobileBrews.list.ended", { date: date.format(new Date(brew!.end_date)) }) : null
-              ].filter(Boolean).join(" · ")}
+                t("mobileBrews.started", {
+                  date: date.format(new Date(brew!.start_date))
+                }),
+                brew!.end_date
+                  ? t("mobileBrews.list.ended", {
+                      date: date.format(new Date(brew!.end_date))
+                    })
+                  : null
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </StockText>
-            <StockText>{brew!.recipe_id ? recipeName : t("mobileHydrometers.lifecycle.noRecipe")}</StockText>
+            <StockText>
+              {brew!.recipe_id
+                ? recipeName
+                : t("mobileHydrometers.lifecycle.noRecipe")}
+            </StockText>
           </StockCard>
           <View style={styles.actions}>
             <HydrometerActionButton
               grow
               primary
               label={t("mobileHydrometers.readings")}
-              onPress={() => router.push({ pathname: "/hydrometer-readings", params: { brewId } })}
+              onPress={() =>
+                router.push({
+                  pathname: "/hydrometer-readings",
+                  params: { brewId }
+                })
+              }
             />
             <HydrometerActionButton
               grow
               label={t("mobileHydrometers.openBrew")}
-              onPress={() => router.push({ pathname: "/brews/[id]", params: { id: brewId } })}
+              onPress={() =>
+                router.push({ pathname: "/brews/[id]", params: { id: brewId } })
+              }
             />
           </View>
           <HydrometerNotice failure={action.failure} offline={!action.online} />
           {notice ? (
-            <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ color: colors.text }}
+            >
               {t(`mobileHydrometers.lifecycle.notices.${notice}`)}
             </Text>
           ) : null}
@@ -249,7 +316,9 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
             onValueChange={(value) => {
               setAlertsDraft(value);
               void (async () => {
-                await action.run(() => api.setHydrometerBrewAlerts(brewId, value));
+                await action.run(() =>
+                  api.setHydrometerBrewAlerts(brewId, value)
+                );
                 setAlertsDraft(null);
               })();
             }}
@@ -287,7 +356,10 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
               onPress={() => void devices.refetch()}
             />
           ) : null}
-          <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.label, { color: colors.text }]}
+          >
             {t("mobileHydrometers.lifecycle.linkedDevices")}
           </Text>
         </View>
@@ -305,38 +377,73 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
         <StockLinkGroup>
           <StockLinkRow
             first
-            label={device.device_name?.trim() || t("mobileHydrometers.unnamedDevice")}
-            onPress={() => router.push({ pathname: "/tools/hydrometers/[deviceId]", params: { deviceId: device.id } })}
+            label={
+              device.device_name?.trim() || t("mobileHydrometers.unnamedDevice")
+            }
+            onPress={() =>
+              router.push({
+                pathname: "/tools/hydrometers/[deviceId]",
+                params: { deviceId: device.id }
+              })
+            }
           />
+          <StockLinkRow
+            label={t("mobileHydrometers.lifecycle.importLogs")}
+            disabled={disabled}
+            onPress={() => {
+              void (async () => {
+                const result = await action.run(() =>
+                  api.importUnassignedHydrometerLogs(brewId, device.id)
+                );
+                if (result) setNotice("imported");
+              })();
+            }}
+          />
+          <StockLinkRow
+            label={t("mobileHydrometers.lifecycle.unlink")}
+            disabled={disabled}
+            onPress={() =>
+              Alert.alert(
+                t("mobileHydrometers.lifecycle.unlink"),
+                t("mobileHydrometers.lifecycle.unlinkConfirm"),
+                [
+                  { text: t("cancel"), style: "cancel" },
+                  {
+                    text: t("mobileHydrometers.lifecycle.unlink"),
+                    onPress: () => {
+                      void (async () => {
+                        const result = await action.run(() =>
+                          api.unlinkHydrometerDevice(brewId, device.id)
+                        );
+                        if (result) setNotice("unlinked");
+                      })();
+                    }
+                  }
+                ]
+              )
+            }
+          />
+          {!brew!.end_date ? (
             <StockLinkRow
-              label={t("mobileHydrometers.lifecycle.importLogs")}
-              disabled={disabled}
-              onPress={() => {
-                void (async () => {
-                  const result = await action.run(() =>
-                    api.importUnassignedHydrometerLogs(brewId, device.id)
-                  );
-                  if (result) setNotice("imported");
-                })();
-              }}
-            />
-            <StockLinkRow
-              label={t("mobileHydrometers.lifecycle.unlink")}
+              label={t("mobileHydrometers.lifecycle.end")}
               disabled={disabled}
               onPress={() =>
                 Alert.alert(
-                  t("mobileHydrometers.lifecycle.unlink"),
-                  t("mobileHydrometers.lifecycle.unlinkConfirm"),
+                  t("mobileHydrometers.lifecycle.end"),
+                  t("mobileHydrometers.lifecycle.endConfirm", {
+                    device:
+                      device.device_name ?? t("mobileHydrometers.unnamedDevice")
+                  }),
                   [
                     { text: t("cancel"), style: "cancel" },
                     {
-                      text: t("mobileHydrometers.lifecycle.unlink"),
+                      text: t("mobileHydrometers.lifecycle.end"),
                       onPress: () => {
                         void (async () => {
                           const result = await action.run(() =>
-                            api.unlinkHydrometerDevice(brewId, device.id)
+                            api.endHydrometerBrew(brewId, device.id)
                           );
-                          if (result) setNotice("unlinked");
+                          if (result) setNotice("ended");
                         })();
                       }
                     }
@@ -344,34 +451,7 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
                 )
               }
             />
-            {!brew!.end_date ? (
-              <StockLinkRow
-                label={t("mobileHydrometers.lifecycle.end")}
-                disabled={disabled}
-                onPress={() =>
-                  Alert.alert(
-                    t("mobileHydrometers.lifecycle.end"),
-                    t("mobileHydrometers.lifecycle.endConfirm", {
-                      device: device.device_name ?? t("mobileHydrometers.unnamedDevice")
-                    }),
-                    [
-                      { text: t("cancel"), style: "cancel" },
-                      {
-                        text: t("mobileHydrometers.lifecycle.end"),
-                        onPress: () => {
-                          void (async () => {
-                            const result = await action.run(() =>
-                              api.endHydrometerBrew(brewId, device.id)
-                            );
-                            if (result) setNotice("ended");
-                          })();
-                        }
-                      }
-                    ]
-                  )
-                }
-              />
-            ) : null}
+          ) : null}
         </StockLinkGroup>
       )}
       ListFooterComponent={
@@ -386,7 +466,9 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
               onClose={() => setSheet(null)}
               onSubmit={(name) => {
                 void (async () => {
-                  const result = await action.run(() => api.renameHydrometerBrew(brewId, name));
+                  const result = await action.run(() =>
+                    api.renameHydrometerBrew(brewId, name)
+                  );
                   if (result) {
                     setSheet(null);
                     setNotice("renamed");
@@ -401,11 +483,13 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
               loading={recipes.isPending}
               error={recipes.isError}
               onRetry={() => void recipes.refetch()}
-              choices={(recipes.isError ? [] : (recipes.data ?? [])).map((recipe) => ({
-                id: String(recipe.id),
-                name: recipe.name,
-                disabled: recipe.id === brew!.recipe_id
-              }))}
+              choices={(recipes.isError ? [] : (recipes.data ?? [])).map(
+                (recipe) => ({
+                  id: String(recipe.id),
+                  name: recipe.name,
+                  disabled: recipe.id === brew!.recipe_id
+                })
+              )}
               onClose={() => setSheet(null)}
               onChoose={(id) => {
                 setSheet(null);
@@ -436,14 +520,18 @@ export function HydrometerBrewsScreen({ brewId }: { brewId?: string }) {
               loading={devices.isPending}
               error={devices.isError}
               onRetry={() => void devices.refetch()}
-              choices={linkableHydrometerDevices(ownedDevices, brewId).map((device) => ({
-                id: device.id,
-                name: device.device_name?.trim() || t("mobileHydrometers.unnamedDevice"),
-                disabled: device.brew_id === brewId,
-                description: device.brew_id
-                  ? t("mobileHydrometers.lifecycle.alreadyLinked")
-                  : t("mobileHydrometers.noBrew")
-              }))}
+              choices={linkableHydrometerDevices(ownedDevices, brewId).map(
+                (device) => ({
+                  id: device.id,
+                  name:
+                    device.device_name?.trim() ||
+                    t("mobileHydrometers.unnamedDevice"),
+                  disabled: device.brew_id === brewId,
+                  description: device.brew_id
+                    ? t("mobileHydrometers.lifecycle.alreadyLinked")
+                    : t("mobileHydrometers.noBrew")
+                })
+              )}
               onClose={() => setSheet(null)}
               onChoose={runLink}
             />
@@ -458,7 +546,12 @@ const styles = StyleSheet.create({
   section: { gap: spacing.md },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   label: { fontSize: typography.size.body, fontWeight: typography.weight.bold },
-  card: { borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
+  card: {
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    gap: spacing.md,
+    padding: spacing.lg
+  },
   brewRow: { alignItems: "center", flexDirection: "row" },
   grow: { flex: 1 },
   arrow: { fontSize: typography.size.title - 4 }

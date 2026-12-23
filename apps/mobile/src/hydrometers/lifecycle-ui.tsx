@@ -67,9 +67,17 @@ export function HydrometerChoiceSheet({
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const [search, setSearch] = useState("");
-  const filtered = useMemo(() => searchHydrometerChoices(choices, search), [choices, search]);
+  const filtered = useMemo(
+    () => searchHydrometerChoices(choices, search),
+    [choices, search]
+  );
   return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <FlatList
           data={error ? [] : filtered}
@@ -81,7 +89,14 @@ export function HydrometerChoiceSheet({
           ListHeaderComponent={
             <View style={styles.section}>
               <View style={styles.sheetHeading}>
-                <Text accessibilityRole="header" style={[styles.title, styles.sheetTitle, { color: colors.text }]}>
+                <Text
+                  accessibilityRole="header"
+                  style={[
+                    styles.title,
+                    styles.sheetTitle,
+                    { color: colors.text }
+                  ]}
+                >
                   {title}
                 </Text>
                 <Button label={t("cancel")} onPress={onClose} />
@@ -102,7 +117,9 @@ export function HydrometerChoiceSheet({
               <View style={styles.section}>
                 <Text style={{ color: colors.textMuted }}>
                   {t(
-                    error ? "mobileHydrometers.errorBody" : "mobileHydrometers.lifecycle.noChoices"
+                    error
+                      ? "mobileHydrometers.errorBody"
+                      : "mobileHydrometers.lifecycle.noChoices"
                   )}
                 </Text>
                 {error ? (
@@ -122,12 +139,20 @@ export function HydrometerChoiceSheet({
               onPress={() => onChoose(item.id)}
               style={({ pressed }) => [
                 styles.choice,
-                { backgroundColor: colors.surface, borderColor: colors.border, opacity: item.disabled || pressed ? 0.5 : 1 }
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  opacity: item.disabled || pressed ? 0.5 : 1
+                }
               ]}
             >
-              <Text style={[styles.label, { color: colors.text }]}>{item.name}</Text>
+              <Text style={[styles.label, { color: colors.text }]}>
+                {item.name}
+              </Text>
               {item.description ? (
-                <Text style={{ color: colors.textMuted }}>{item.description}</Text>
+                <Text style={{ color: colors.textMuted }}>
+                  {item.description}
+                </Text>
               ) : null}
             </Pressable>
           )}
@@ -169,12 +194,19 @@ export function HydrometerNameSheet({
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <CalculatorScreen>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: colors.text }]}
+          >
             {title}
           </Text>
           <CalculatorField
             label={t("mobileHydrometers.lifecycle.brewName")}
-            hint={validName ? undefined : t("mobileHydrometers.lifecycle.nameRequired")}
+            hint={
+              validName
+                ? undefined
+                : t("mobileHydrometers.lifecycle.nameRequired")
+            }
           >
             <TextField
               accessibilityLabel={t("mobileHydrometers.lifecycle.brewName")}
@@ -207,9 +239,17 @@ export function HydrometerNameSheet({
 const styles = StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.md },
   section: { gap: spacing.md },
-  sheetHeading: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  sheetHeading: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm
+  },
   sheetTitle: { flexGrow: 1, flexShrink: 1 },
-  title: { fontSize: typography.size.title, fontWeight: typography.weight.bold },
+  title: {
+    fontSize: typography.size.title,
+    fontWeight: typography.weight.bold
+  },
   label: { fontSize: typography.size.body, fontWeight: typography.weight.bold },
   choice: {
     borderWidth: 1,

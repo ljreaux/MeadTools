@@ -29,7 +29,12 @@ import { normalizeApiOrigin } from "@/outbox/entry-outbox-record";
 import { createExpoDocumentFileSystem } from "@/outbox/expo-outbox-file-system";
 import { useSession } from "@/providers/app-providers";
 
-import { keepNewRecipeDraft, readKeptDraft, readNewRecipeDraft, takeOverDraft } from "./draft-handover";
+import {
+  keepNewRecipeDraft,
+  readKeptDraft,
+  readNewRecipeDraft,
+  takeOverDraft
+} from "./draft-handover";
 import { builderUnitDefaults } from "./recipe-builder-units";
 import {
   createRecipeDraftStore,
@@ -46,7 +51,9 @@ const reducer = (state: RecipeBuilderState, action: RecipeBuilderAction) =>
 
 let sharedStore: RecipeDraftStore | null = null;
 const draftStore = () =>
-  (sharedStore ??= createRecipeDraftStore(createExpoDocumentFileSystem("meadtools-recipe-drafts")));
+  (sharedStore ??= createRecipeDraftStore(
+    createExpoDocumentFileSystem("meadtools-recipe-drafts")
+  ));
 
 /** Waits this long after the last edit before writing the draft. */
 const SAVE_DELAY_MS = 400;
@@ -111,7 +118,10 @@ type RecipeBuilderContextValue = {
    * brewer left off; otherwise `resolve` fetches or reads the draft. A failed
    * `resolve` leaves the builder as it was and rejects.
    */
-  openDraft: (key: string, resolve: () => Promise<OpenedRecipeDraft>) => Promise<void>;
+  openDraft: (
+    key: string,
+    resolve: () => Promise<OpenedRecipeDraft>
+  ) => Promise<void>;
   /**
    * Leaves the saved recipe or opened draft for the new-recipe draft.
    * Unsaved changes, or the draft's kept copy, are dropped unless
@@ -130,12 +140,16 @@ type RecipeBuilderContextValue = {
   currentSession: () => number;
 };
 
-const RecipeBuilderContext = createContext<RecipeBuilderContextValue | null>(null);
+const RecipeBuilderContext = createContext<RecipeBuilderContextValue | null>(
+  null
+);
 
 const blankDraft = () =>
-  selectRecipeBuilderView(createRecipeBuilderState(deps, deviceUnitDefaults())).data;
+  selectRecipeBuilderView(createRecipeBuilderState(deps, deviceUnitDefaults()))
+    .data;
 
-const deviceUnitDefaults = () => builderUnitDefaults(Localization.getLocales()[0]?.measurementSystem);
+const deviceUnitDefaults = () =>
+  builderUnitDefaults(Localization.getLocales()[0]?.measurementSystem);
 
 /**
  * Holds the recipe builder, shared by every builder screen in the Recipes
@@ -162,7 +176,10 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
     setOwner(account);
     if (persist) setReady(false);
   }
-  const [choice, setChoice] = useState<{ guest: RecipeBuilderData; account: RecipeBuilderData } | null>(null);
+  const [choice, setChoice] = useState<{
+    guest: RecipeBuilderData;
+    account: RecipeBuilderData;
+  } | null>(null);
 
   const [target, setTarget] = useState<RecipeBuilderTarget>({ kind: "new" });
   const view = selectRecipeBuilderView(state);
@@ -174,7 +191,10 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     targetRef.current = target;
   }, [target]);
-  const pending = useRef<{ timer: ReturnType<typeof setTimeout>; save: () => Promise<void> } | null>(null);
+  const pending = useRef<{
+    timer: ReturnType<typeof setTimeout>;
+    save: () => Promise<void>;
+  } | null>(null);
   // The last write, so a handover never overtakes one still on its way.
   const writing = useRef<Promise<void>>(Promise.resolve());
   const flush = useCallback(() => {
@@ -192,18 +212,34 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!persist || !ready) return;
     const store = draftStore();
-    const save = target.kind === "new"
-      ? () => store.write(account, draft).catch(() => {})
-      : target.kind === "draft"
-        ? () => store.writeDraft(account, target.key, { details: target.details, data: draft }).catch(() => {})
-        : isDirty
-        ? () => store.writeEdit(account, target.recipeId, { data: draft, ...target.details }).catch(() => {})
-        : () => store.clearEdit(account, target.recipeId).catch(() => {});
+    const save =
+      target.kind === "new"
+        ? () => store.write(account, draft).catch(() => {})
+        : target.kind === "draft"
+          ? () =>
+              store
+                .writeDraft(account, target.key, {
+                  details: target.details,
+                  data: draft
+                })
+                .catch(() => {})
+          : isDirty
+            ? () =>
+                store
+                  .writeEdit(account, target.recipeId, {
+                    data: draft,
+                    ...target.details
+                  })
+                  .catch(() => {})
+            : () => store.clearEdit(account, target.recipeId).catch(() => {});
     if (pending.current) clearTimeout(pending.current.timer);
-    pending.current = { save, timer: setTimeout(() => {
-      pending.current = null;
-      writing.current = save();
-    }, SAVE_DELAY_MS) };
+    pending.current = {
+      save,
+      timer: setTimeout(() => {
+        pending.current = null;
+        writing.current = save();
+      }, SAVE_DELAY_MS)
+    };
   }, [account, draft, isDirty, persist, ready, target]);
 
   // Leaving the app or the account saves at once.
@@ -217,7 +253,10 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
     };
   }, [flush]);
 
-  const reset = useCallback(() => dispatch({ type: "reset", unitDefaults: deviceUnitDefaults() }), []);
+  const reset = useCallback(
+    () => dispatch({ type: "reset", unitDefaults: deviceUnitDefaults() }),
+    []
+  );
 
   // Opening another recipe while one is loading keeps only the latest.
   const loadId = useRef(0);
@@ -231,20 +270,27 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
   const newRecipeOwner = useRef<RecipeDraftOwner | null>(null);
 
   /** Opens the new recipe kept for the current owner, or a fresh one. */
-  const loadNewRecipe = useCallback(async (id: number) => {
-    const reading = ownerRef.current;
-    // Without a read, keep what is on screen rather than blocking the builder.
-    const kept = await readNewRecipeDraft(draftStore(), reading, blankDraft()).catch(() => null);
-    if (id !== loadId.current) return;
-    if (kept?.kind === "choose") {
-      setChoice({ guest: kept.guest, account: kept.account });
-      return;
-    }
-    if (kept?.data) dispatch({ type: "hydrate", data: kept.data });
-    else if (kept) reset();
-    newRecipeOwner.current = reading;
-    setReady(true);
-  }, [reset]);
+  const loadNewRecipe = useCallback(
+    async (id: number) => {
+      const reading = ownerRef.current;
+      // Without a read, keep what is on screen rather than blocking the builder.
+      const kept = await readNewRecipeDraft(
+        draftStore(),
+        reading,
+        blankDraft()
+      ).catch(() => null);
+      if (id !== loadId.current) return;
+      if (kept?.kind === "choose") {
+        setChoice({ guest: kept.guest, account: kept.account });
+        return;
+      }
+      if (kept?.data) dispatch({ type: "hydrate", data: kept.data });
+      else if (kept) reset();
+      newRecipeOwner.current = reading;
+      setReady(true);
+    },
+    [reset]
+  );
 
   // On opening, and again when signing in: the signed-out edits are written
   // first, so the account takes over the latest ones.
@@ -272,47 +318,63 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
     };
   }, [account, flush, loadNewRecipe, persist]);
 
-  const keepDraft = useCallback((kept: "guest" | "account") => {
-    if (!choice) return;
-    const id = loadId.current;
-    void keepNewRecipeDraft(draftStore(), account, choice[kept]).catch(() => {}).then(() => {
-      if (id !== loadId.current) return;
-      dispatch({ type: "hydrate", data: choice[kept] });
-      newRecipeOwner.current = account;
-      setChoice(null);
-      setReady(true);
-    });
-  }, [account, choice]);
+  const keepDraft = useCallback(
+    (kept: "guest" | "account") => {
+      if (!choice) return;
+      const id = loadId.current;
+      void keepNewRecipeDraft(draftStore(), account, choice[kept])
+        .catch(() => {})
+        .then(() => {
+          if (id !== loadId.current) return;
+          dispatch({ type: "hydrate", data: choice[kept] });
+          newRecipeOwner.current = account;
+          setChoice(null);
+          setReady(true);
+        });
+    },
+    [account, choice]
+  );
 
-  const startEditing = useCallback(async (recipe: EditableRecipe) => {
-    void flush();
-    const id = ++loadId.current;
-    const { id: recipeId, ...saved } = recipe;
-    setReady(false);
-    setChoice(null);
-    opening.current = true;
-    const kept = persist
-      ? await draftStore().readEdit(account, recipeId).catch(() => null)
-      : null;
-    if (id !== loadId.current) return;
-    opening.current = false;
-    const current = kept ?? saved;
-    dispatch({ type: "hydrate", data: current.data });
-    if (kept) dispatch({ type: "markDirty" });
-    setTarget({
-      kind: "edit",
-      recipeId,
-      details: { name: current.name, private: current.private, notify: current.notify },
-      saved,
-      restored: kept !== null
-    });
-    session.current = id;
-    setReady(true);
-  }, [account, flush, persist]);
+  const startEditing = useCallback(
+    async (recipe: EditableRecipe) => {
+      void flush();
+      const id = ++loadId.current;
+      const { id: recipeId, ...saved } = recipe;
+      setReady(false);
+      setChoice(null);
+      opening.current = true;
+      const kept = persist
+        ? await draftStore()
+            .readEdit(account, recipeId)
+            .catch(() => null)
+        : null;
+      if (id !== loadId.current) return;
+      opening.current = false;
+      const current = kept ?? saved;
+      dispatch({ type: "hydrate", data: current.data });
+      if (kept) dispatch({ type: "markDirty" });
+      setTarget({
+        kind: "edit",
+        recipeId,
+        details: {
+          name: current.name,
+          private: current.private,
+          notify: current.notify
+        },
+        saved,
+        restored: kept !== null
+      });
+      session.current = id;
+      setReady(true);
+    },
+    [account, flush, persist]
+  );
 
   const setDetails = useCallback((patch: Partial<RecipeDetails>) => {
     setTarget((current) =>
-      current.kind === "edit" ? { ...current, details: { ...current.details, ...patch } } : current
+      current.kind === "edit"
+        ? { ...current, details: { ...current.details, ...patch } }
+        : current
     );
     dispatch({ type: "markDirty" });
   }, []);
@@ -336,7 +398,14 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
     if (unchanged) dispatch({ type: "markSaved" });
     setTarget((target) =>
       target.kind === "edit"
-        ? { ...target, details: unchanged ? { ...target.details, name: saved.name } : target.details, saved, restored: false }
+        ? {
+            ...target,
+            details: unchanged
+              ? { ...target.details, name: saved.name }
+              : target.details,
+            saved,
+            restored: false
+          }
         : target
     );
   }, []);
@@ -347,83 +416,135 @@ export function RecipeBuilderProvider({ children }: PropsWithChildren) {
     dispatch({ type: "hydrate", data: saved.data });
     setTarget({
       ...target,
-      details: { name: saved.name, private: saved.private, notify: saved.notify },
+      details: {
+        name: saved.name,
+        private: saved.private,
+        notify: saved.notify
+      },
       restored: false
     });
   }, [target]);
 
-  const openDraft = useCallback(async (key: string, resolve: () => Promise<OpenedRecipeDraft>) => {
-    void flush();
-    const id = ++loadId.current;
-    setReady(false);
-    setChoice(null);
-    opening.current = true;
-    try {
-      const kept = persist ? await readKeptDraft(draftStore(), account, key) : null;
-      const opened = kept ?? (await resolve());
-      if (id !== loadId.current) return;
-      dispatch({ type: "hydrate", data: opened.data });
-      setTarget({ kind: "draft", key, details: opened.details });
-      session.current = id;
-      opening.current = false;
-      setReady(true);
-    } catch (error) {
-      if (id === loadId.current) {
+  const openDraft = useCallback(
+    async (key: string, resolve: () => Promise<OpenedRecipeDraft>) => {
+      void flush();
+      const id = ++loadId.current;
+      setReady(false);
+      setChoice(null);
+      opening.current = true;
+      try {
+        const kept = persist
+          ? await readKeptDraft(draftStore(), account, key)
+          : null;
+        const opened = kept ?? (await resolve());
+        if (id !== loadId.current) return;
+        dispatch({ type: "hydrate", data: opened.data });
+        setTarget({ kind: "draft", key, details: opened.details });
+        session.current = id;
         opening.current = false;
-        // A link that opened the app can fail before the new recipe was read.
-        if (persist && targetRef.current.kind === "new" && newRecipeOwner.current !== ownerRef.current) {
-          await loadNewRecipe(id);
-        } else {
-          setReady(true);
+        setReady(true);
+      } catch (error) {
+        if (id === loadId.current) {
+          opening.current = false;
+          // A link that opened the app can fail before the new recipe was read.
+          if (
+            persist &&
+            targetRef.current.kind === "new" &&
+            newRecipeOwner.current !== ownerRef.current
+          ) {
+            await loadNewRecipe(id);
+          } else {
+            setReady(true);
+          }
+        }
+        throw error;
+      }
+    },
+    [account, flush, loadNewRecipe, persist]
+  );
+
+  const stopEditing = useCallback(
+    (options?: { keepChanges?: boolean; session?: number }) => {
+      const target = targetRef.current;
+      if (target.kind === "new") return;
+      if (options?.session !== undefined && options.session !== session.current)
+        return;
+      targetRef.current = { kind: "new" };
+      session.current = ++loadId.current;
+      opening.current = false;
+      if (options?.keepChanges) {
+        void flush();
+      } else {
+        if (pending.current) clearTimeout(pending.current.timer);
+        pending.current = null;
+        if (persist) {
+          const store = draftStore();
+          void (
+            target.kind === "edit"
+              ? store.clearEdit(account, target.recipeId)
+              : store.clearDraft(account, target.key)
+          ).catch(() => {});
         }
       }
-      throw error;
-    }
-  }, [account, flush, loadNewRecipe, persist]);
-
-  const stopEditing = useCallback((options?: { keepChanges?: boolean; session?: number }) => {
-    const target = targetRef.current;
-    if (target.kind === "new") return;
-    if (options?.session !== undefined && options.session !== session.current) return;
-    targetRef.current = { kind: "new" };
-    session.current = ++loadId.current;
-    opening.current = false;
-    if (options?.keepChanges) {
-      void flush();
-    } else {
-      if (pending.current) clearTimeout(pending.current.timer);
-      pending.current = null;
-      if (persist) {
-        const store = draftStore();
-        void (target.kind === "edit" ? store.clearEdit(account, target.recipeId) : store.clearDraft(account, target.key))
-          .catch(() => {});
+      setTarget({ kind: "new" });
+      if (!persist) {
+        reset();
+        return;
       }
-    }
-    setTarget({ kind: "new" });
-    if (!persist) {
-      reset();
-      return;
-    }
-    // Back to the new-recipe draft, as it was left.
-    setReady(false);
-    void loadNewRecipe(loadId.current);
-  }, [account, flush, loadNewRecipe, persist, reset]);
+      // Back to the new-recipe draft, as it was left.
+      setReady(false);
+      void loadNewRecipe(loadId.current);
+    },
+    [account, flush, loadNewRecipe, persist, reset]
+  );
 
   const isEditingNow = useCallback(() => targetRef.current.kind === "edit", []);
   const currentSession = useCallback(() => session.current, []);
 
   const value = useMemo(
     () => ({
-      state, view, dispatch, ready, draftChoice: choice ? { keep: keepDraft } : null, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow,
+      state,
+      view,
+      dispatch,
+      ready,
+      draftChoice: choice ? { keep: keepDraft } : null,
+      reset,
+      target,
+      startEditing,
+      setDetails,
+      markSaved,
+      discardChanges,
+      openDraft,
+      stopEditing,
+      isEditingNow,
       currentSession
     }),
-    [state, view, ready, choice, keepDraft, reset, target, startEditing, setDetails, markSaved, discardChanges, openDraft, stopEditing, isEditingNow, currentSession]
+    [
+      state,
+      view,
+      ready,
+      choice,
+      keepDraft,
+      reset,
+      target,
+      startEditing,
+      setDetails,
+      markSaved,
+      discardChanges,
+      openDraft,
+      stopEditing,
+      isEditingNow,
+      currentSession
+    ]
   );
   return <RecipeBuilderContext value={value}>{children}</RecipeBuilderContext>;
 }
 
 export function useRecipeBuilder() {
   const value = use(RecipeBuilderContext);
-  if (!value) throw new Error("useRecipeBuilder must be used inside RecipeBuilderProvider");
+  if (!value)
+    throw new Error(
+      "useRecipeBuilder must be used inside RecipeBuilderProvider"
+    );
   return value;
 }

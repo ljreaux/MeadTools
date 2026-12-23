@@ -10,39 +10,39 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
+  DialogTitle
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupInput,
+  InputGroupInput
 } from "@/components/ui/input-group";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectValue
 } from "@/components/ui/select";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import {
   Popover,
   PopoverContent,
-  PopoverTrigger,
+  PopoverTrigger
 } from "@/components/ui/popover";
 import {
   Message as ChatMessageRow,
   MessageContent as ChatMessageContent,
-  MessageFooter,
+  MessageFooter
 } from "@/components/ui/message";
 import {
   MessageScroller,
@@ -50,11 +50,11 @@ import {
   MessageScrollerContent,
   MessageScrollerItem,
   MessageScrollerProvider,
-  MessageScrollerViewport,
+  MessageScrollerViewport
 } from "@/components/ui/message-scroller";
 import {
   ChatMessagePhoto,
-  type ChatMessagePhotoSource,
+  type ChatMessagePhotoSource
 } from "@/components/chat/ChatMessagePhoto";
 import { PhotoReadingCard } from "@/components/chat/PhotoReadingCard";
 import Header from "@/components/account/header";
@@ -69,7 +69,7 @@ import { useChatAccess } from "@/hooks/reactQuery/useChatAccess";
 import { useCreditAccount } from "@/hooks/reactQuery/useCreditAccount";
 import {
   PHONE_MEDIA_QUERY,
-  useFullscreenChatViewport,
+  useFullscreenChatViewport
 } from "@/hooks/useFullscreenChatViewport";
 import { prepareBrewImage } from "@/lib/brews/prepareBrewImage";
 import { qk } from "@/lib/db/queryKeys";
@@ -77,7 +77,7 @@ import { cn } from "@/lib/utils";
 import { isRecipeData } from "@/types/recipeData";
 import {
   formatChatSessionMarkdown,
-  type ChatSessionMessage,
+  type ChatSessionMessage
 } from "@/lib/ai/chat-export";
 import { withoutLegacyData } from "@/lib/ai/chat-request-body";
 import type { ChatToolEvent } from "@/lib/ai/chat-service";
@@ -90,13 +90,13 @@ import type {
   CreateChatConversationResponse,
   UpdateChatConversationResponse,
   ChatPhotoErrorResponse,
-  ChatPhotoUpload,
+  ChatPhotoUpload
 } from "@meadtools/api-contract/contracts";
 import { BrewImageError } from "@meadtools/brew-domain/images";
 import {
   buildRecipeDraftInputSchema,
   defaultRecipeDraftName,
-  type BuildRecipeDraftInput,
+  type BuildRecipeDraftInput
 } from "@meadtools/recipe-workflows";
 import {
   brewActionEntryInput,
@@ -109,14 +109,14 @@ import {
   type ChatTurnResult,
   CHAT_TURN_CREDIT_WARNING_CREDITS,
   CHAT_TURN_PREAUTHORIZATION_CREDITS,
-  latestRetryableUserMessageId,
+  latestRetryableUserMessageId
 } from "@meadtools/chat-domain";
 import type { RecipeDataV2 } from "@meadtools/schemas";
 import type { BrewActionProposal } from "@meadtools/brew-domain/action-proposal";
 import {
   fetchServerSentEvents,
   type UIMessage as TanStackUIMessage,
-  useChat,
+  useChat
 } from "@tanstack/ai-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -140,7 +140,7 @@ import {
   Send,
   Trash2,
   WalletCards,
-  X,
+  X
 } from "lucide-react";
 import Fuse from "fuse.js";
 import Link from "next/link";
@@ -155,7 +155,7 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
+  useState
 } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -191,7 +191,7 @@ export default function RecipeChat({
   fullscreen = false,
   onClose,
   onToggleFullscreen,
-  embedded = false,
+  embedded = false
 }: RecipeChatProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -255,7 +255,7 @@ export default function RecipeChat({
   const [savedDraftName, setSavedDraftName] = useState("");
   const [saveAsPrivate, setSaveAsPrivate] = useState(true);
   const [confirmedBrewActions, setConfirmedBrewActions] = useState<Set<string>>(
-    () => new Set(),
+    () => new Set()
   );
   /** One entry ID per proposal, so trying again can't add the entry twice. */
   const brewActionEntryIdsRef = useRef(new Map<string, string>());
@@ -267,7 +267,7 @@ export default function RecipeChat({
   const sendingPhotoRef = useRef<ChatPhotoUpload | undefined>(undefined);
   const sendingTextRef = useRef("");
   const photoErrorRef = useRef<ChatPhotoErrorResponse["code"] | undefined>(
-    undefined,
+    undefined
   );
   /** Kept so a failed turn can be retried with its photo in this session. */
   const sentPhotosRef = useRef(new Map<string, ChatPhotoUpload>());
@@ -285,7 +285,7 @@ export default function RecipeChat({
   const tanStackMessagesRef = useRef<TanStackUIMessage[]>([]);
   const activeRecipeDataRef = useRef<RecipeDataV2 | undefined>(undefined);
   const recipeDraftInputRef = useRef<BuildRecipeDraftInput | undefined>(
-    undefined,
+    undefined
   );
   const createRecipeMutation = useCreateRecipeMutation();
   const createBrewEntryMutation = useCreateBrewEntry();
@@ -304,7 +304,7 @@ export default function RecipeChat({
   // only becomes full screen on phones.
   useFullscreenChatViewport(rootRef, {
     enabled: fullscreen || embedded,
-    mediaQuery: fullscreen ? undefined : PHONE_MEDIA_QUERY,
+    mediaQuery: fullscreen ? undefined : PHONE_MEDIA_QUERY
   });
 
   tokenRef.current = token;
@@ -324,7 +324,7 @@ export default function RecipeChat({
               await response
                 .clone()
                 .json()
-                .catch(() => null),
+                .catch(() => null)
             );
             if (refusal.success) photoErrorRef.current = refusal.data.code;
           }
@@ -336,7 +336,7 @@ export default function RecipeChat({
               error?: string;
             } | null;
             threadAtCapacityRef.current = Boolean(
-              payload?.error?.includes("reached its message or content limit"),
+              payload?.error?.includes("reached its message or content limit")
             );
           }
           if (response.status === 402) {
@@ -367,10 +367,10 @@ export default function RecipeChat({
             : {}),
           ...(recipeDraftInputRef.current
             ? { recipeDraftInput: recipeDraftInputRef.current }
-            : {}),
-        },
+            : {})
+        }
       })),
-    [],
+    []
   );
 
   const {
@@ -378,7 +378,7 @@ export default function RecipeChat({
     sendMessage,
     setMessages,
     stop,
-    isLoading: isSubmitting,
+    isLoading: isSubmitting
   } = useChat({
     connection,
     queue: "drop",
@@ -389,7 +389,7 @@ export default function RecipeChat({
         if (preview.data.type === "answer_reset") setAnswerPreview("");
         else {
           const delta = preview.data.delta;
-          setAnswerPreview(current => current + delta);
+          setAnswerPreview((current) => current + delta);
         }
         return;
       }
@@ -410,7 +410,9 @@ export default function RecipeChat({
         setSavedDraftName("");
       } else {
         if (draft) setActiveRecipeData(draft);
-        const plan = buildRecipeDraftInputSchema.safeParse(result.recipeDraftInput);
+        const plan = buildRecipeDraftInputSchema.safeParse(
+          result.recipeDraftInput
+        );
         if (plan.success) setRecipeDraftInput(plan.data);
       }
       const conversationTitle = result.conversationTitle;
@@ -419,8 +421,8 @@ export default function RecipeChat({
           current.map((conversation) =>
             conversation.id === conversationIdRef.current
               ? { ...conversation, title: conversationTitle }
-              : conversation,
-          ),
+              : conversation
+          )
         );
         setActiveConversationSummary((current) => {
           if (!current || current.id !== conversationIdRef.current)
@@ -451,7 +453,7 @@ export default function RecipeChat({
         toast({
           title: t("chatbotTest.insufficientCredits"),
           description: creditError,
-          variant: "destructive",
+          variant: "destructive"
         });
         return;
       }
@@ -460,7 +462,7 @@ export default function RecipeChat({
     onFinish: () => {
       setAnswerPreview("");
       void queryClient.invalidateQueries({ queryKey: qk.creditAccount });
-    },
+    }
   });
   tanStackMessagesRef.current = tanStackMessages;
 
@@ -480,7 +482,7 @@ export default function RecipeChat({
     if (!messageId) return;
     setPersistedMessageStatuses((current) => ({
       ...current,
-      [messageId]: "failed",
+      [messageId]: "failed"
     }));
   }
 
@@ -492,7 +494,7 @@ export default function RecipeChat({
     const messageId = clientMessageIdRef.current;
     const text = sendingTextRef.current;
     setMessages(
-      tanStackMessagesRef.current.filter((message) => message.id !== messageId),
+      tanStackMessagesRef.current.filter((message) => message.id !== messageId)
     );
     setInput((current) => (current.trim() ? current : text));
     setPhoto(sendingPhotoRef.current);
@@ -513,8 +515,8 @@ export default function RecipeChat({
         cause instanceof BrewImageError && cause.code === "IMAGE_TOO_LARGE";
       setError(
         t(
-          `chatbotTest.photo.errors.${tooLarge ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO"}`,
-        ),
+          `chatbotTest.photo.errors.${tooLarge ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO"}`
+        )
       );
     } finally {
       setIsPreparingPhoto(false);
@@ -525,7 +527,7 @@ export default function RecipeChat({
 
   function onInputPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
     const file = [...event.clipboardData.files].find((item) =>
-      item.type.startsWith("image/"),
+      item.type.startsWith("image/")
     );
     // Copied text can come with a picture of itself; keep the text.
     if (!file || !photosEnabled || event.clipboardData.getData("text/plain"))
@@ -542,7 +544,7 @@ export default function RecipeChat({
     toast({
       title: t("chatbotTest.chatLimitReached"),
       description: t("chatbotTest.errors.threadCapacity"),
-      variant: "destructive",
+      variant: "destructive"
     });
   }
 
@@ -552,7 +554,7 @@ export default function RecipeChat({
     setError(undefined);
     try {
       const response = await fetch(`/api/chat/conversations/${id}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
       });
       const payload = (await response.json().catch(() => null)) as
         | ChatConversationThreadResponse
@@ -565,25 +567,25 @@ export default function RecipeChat({
       }
       const recipeData = payload.latestDraft?.recipeData;
       const draftInput = buildRecipeDraftInputSchema.safeParse(
-        payload.latestDraft?.recipeDraftInput,
+        payload.latestDraft?.recipeDraftInput
       );
       conversationIdRef.current = payload.conversation.id;
       setConversationId(payload.conversation.id);
       setActiveConversationSummary(payload.conversation);
       setConversations((current) => {
         const exists = current.some(
-          (conversation) => conversation.id === payload.conversation.id,
+          (conversation) => conversation.id === payload.conversation.id
         );
         if (!exists) return [payload.conversation, ...current];
         return current.map((conversation) =>
           conversation.id === payload.conversation.id
             ? payload.conversation
-            : conversation,
+            : conversation
         );
       });
       setMessages(persistedMessagesToTanStack(payload.messages));
       setPersistedMessageStatuses(
-        statusesFromPersistedMessages(payload.messages),
+        statusesFromPersistedMessages(payload.messages)
       );
       setMessagePhotos(photosFromPersistedMessages(payload.messages));
       setThreadNextBeforeSequence(payload.nextBeforeSequence);
@@ -612,9 +614,11 @@ export default function RecipeChat({
     if (options?.query) searchParams.set("query", options.query);
     if (options?.state) searchParams.set("state", options.state);
     const response = await fetch(`/api/chat/conversations?${searchParams}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined
     });
-    const payload = (await response.json().catch(() => null)) as Partial<ChatConversationsResponse> | null;
+    const payload = (await response
+      .json()
+      .catch(() => null)) as Partial<ChatConversationsResponse> | null;
     if (!response.ok || !payload?.conversations) {
       throw new Error("Unable to load chat conversations.");
     }
@@ -624,8 +628,8 @@ export default function RecipeChat({
       return [
         ...current,
         ...payload.conversations!.filter(
-          (conversation) => !existing.has(conversation.id),
-        ),
+          (conversation) => !existing.has(conversation.id)
+        )
       ];
     });
     setConversationNextCursor(payload.nextCursor ?? null);
@@ -639,7 +643,7 @@ export default function RecipeChat({
     try {
       const response = await fetch(
         `/api/chat/conversations/${conversationId}?beforeSequence=${threadNextBeforeSequence}`,
-        { headers: token ? { Authorization: `Bearer ${token}` } : undefined },
+        { headers: token ? { Authorization: `Bearer ${token}` } : undefined }
       );
       const payload = (await response
         .json()
@@ -648,15 +652,15 @@ export default function RecipeChat({
         throw new Error("Unable to load older chat messages.");
       setMessages([
         ...persistedMessagesToTanStack(payload.messages),
-        ...tanStackMessagesRef.current,
+        ...tanStackMessagesRef.current
       ]);
       setPersistedMessageStatuses((current) => ({
         ...current,
-        ...statusesFromPersistedMessages(payload.messages),
+        ...statusesFromPersistedMessages(payload.messages)
       }));
       setMessagePhotos((current) => ({
         ...current,
-        ...photosFromPersistedMessages(payload.messages),
+        ...photosFromPersistedMessages(payload.messages)
       }));
       setThreadNextBeforeSequence(payload.nextBeforeSequence);
     } catch {
@@ -672,11 +676,13 @@ export default function RecipeChat({
       method: "POST",
       headers: {
         "content-type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
-      body: JSON.stringify({}),
+      body: JSON.stringify({})
     });
-    const payload = (await response.json().catch(() => null)) as Partial<CreateChatConversationResponse> | null;
+    const payload = (await response
+      .json()
+      .catch(() => null)) as Partial<CreateChatConversationResponse> | null;
     if (!response.ok || !payload?.conversation) {
       throw new Error("Unable to create chat conversation.");
     }
@@ -729,9 +735,7 @@ export default function RecipeChat({
         append: true,
         cursor: conversationNextCursor,
         ...(historyQuery.trim() ? { query: historyQuery.trim() } : {}),
-        ...(historyStatusFilter === "all"
-          ? {}
-          : { state: historyStatusFilter }),
+        ...(historyStatusFilter === "all" ? {} : { state: historyStatusFilter })
       });
     } catch {
       setError(t("chatbotTest.errors.threadFailed"));
@@ -742,7 +746,7 @@ export default function RecipeChat({
 
   async function updateConversation(
     target: ChatConversation,
-    update: { title?: string; state?: "active" | "archived" },
+    update: { title?: string; state?: "active" | "archived" }
   ) {
     setIsUpdatingConversation(true);
     try {
@@ -750,18 +754,20 @@ export default function RecipeChat({
         method: "PATCH",
         headers: {
           "content-type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
-        body: JSON.stringify(update),
+        body: JSON.stringify(update)
       });
-      const payload = (await response.json().catch(() => null)) as Partial<UpdateChatConversationResponse> | null;
+      const payload = (await response
+        .json()
+        .catch(() => null)) as Partial<UpdateChatConversationResponse> | null;
       if (!response.ok || !payload?.conversation) {
         throw new Error("Unable to update chat conversation.");
       }
       setConversations((current) =>
         current.map((conversation) =>
-          conversation.id === target.id ? payload.conversation! : conversation,
-        ),
+          conversation.id === target.id ? payload.conversation! : conversation
+        )
       );
       if (target.id === conversationId) {
         setActiveConversationSummary(payload.conversation);
@@ -786,11 +792,11 @@ export default function RecipeChat({
     try {
       const response = await fetch(`/api/chat/conversations/${target.id}`, {
         method: "DELETE",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
       });
       if (!response.ok) throw new Error("Unable to delete chat conversation.");
       setConversations((current) =>
-        current.filter((conversation) => conversation.id !== target.id),
+        current.filter((conversation) => conversation.id !== target.id)
       );
       if (target.id === conversationId) {
         startNewConversation();
@@ -830,9 +836,7 @@ export default function RecipeChat({
     const timeout = window.setTimeout(() => {
       void loadRecentConversations({
         ...(historyQuery.trim() ? { query: historyQuery.trim() } : {}),
-        ...(historyStatusFilter === "all"
-          ? {}
-          : { state: historyStatusFilter }),
+        ...(historyStatusFilter === "all" ? {} : { state: historyStatusFilter })
       }).catch(() => setError(t("chatbotTest.errors.threadFailed")));
     }, 200);
     return () => window.clearTimeout(timeout);
@@ -846,21 +850,21 @@ export default function RecipeChat({
         turnResults,
         t("additionalLinks.wiki"),
         persistedMessageStatuses,
-        messagePhotos,
+        messagePhotos
       ),
-    [messagePhotos, persistedMessageStatuses, tanStackMessages, t, turnResults],
+    [messagePhotos, persistedMessageStatuses, tanStackMessages, t, turnResults]
   );
 
   const latestUsage = useMemo(
     () => [...messages].reverse().find((message) => message.usage)?.usage,
-    [messages],
+    [messages]
   );
   const popupLayout = compact || fullscreen;
   const activeConversation =
     activeConversationSummary?.id === conversationId
       ? activeConversationSummary
       : conversations.find(
-          (conversation) => conversation.id === conversationId,
+          (conversation) => conversation.id === conversationId
         );
   const activeConversationTitle =
     activeConversation?.title ?? t("chatbotTest.newChat");
@@ -868,7 +872,7 @@ export default function RecipeChat({
 
   const retryableMessageId = useMemo(
     () => latestRetryableUserMessageId(messages),
-    [messages],
+    [messages]
   );
   /** Only for the newest answer: later messages supersede it. */
   const photoChecks = useMemo(() => {
@@ -894,14 +898,14 @@ export default function RecipeChat({
     return sendChatText(
       message.content,
       "retry",
-      sentPhotosRef.current.get(message.id),
+      sentPhotosRef.current.get(message.id)
     );
   }
 
   async function sendChatText(
     content: string,
     origin: "composer" | "retry" | "photoCheck",
-    upload?: ChatPhotoUpload,
+    upload?: ChatPhotoUpload
   ) {
     if ((!content && !upload) || isSubmitting) return;
 
@@ -940,7 +944,7 @@ export default function RecipeChat({
         sentPhotosRef.current.set(clientMessageId, upload);
         setMessagePhotos((current) => ({
           ...current,
-          [clientMessageId]: { status: "local", src: photoDataUrl(upload) },
+          [clientMessageId]: { status: "local", src: photoDataUrl(upload) }
         }));
       }
       handedToChat = true;
@@ -985,7 +989,9 @@ export default function RecipeChat({
     // the media query, which some touch devices (and the iOS Simulator)
     // answer as if a mouse were present.
     const lastPointer = inputPointerTypeRef.current;
-    const touchTyping = lastPointer ? lastPointer !== "mouse" : !hasFinePointer();
+    const touchTyping = lastPointer
+      ? lastPointer !== "mouse"
+      : !hasFinePointer();
     if (touchTyping) return;
     event.preventDefault();
     void submitMessage();
@@ -999,7 +1005,7 @@ export default function RecipeChat({
 
   function openSaveDraft() {
     setSavedDraftName(
-      defaultRecipeDraftName({ recipeDraftInput, recipeData: activeRecipeData }),
+      defaultRecipeDraftName({ recipeDraftInput, recipeData: activeRecipeData })
     );
     setSaveDialogOpen(true);
   }
@@ -1009,7 +1015,7 @@ export default function RecipeChat({
       toast({
         title: t("errorLabel"),
         description: t("chatbotTest.errors.saveFailed"),
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
@@ -1018,7 +1024,7 @@ export default function RecipeChat({
       toast({
         title: t("errorLabel"),
         description: t("nameRequired"),
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
@@ -1028,7 +1034,7 @@ export default function RecipeChat({
         name,
         dataV2: activeRecipeData,
         private: saveAsPrivate,
-        activityEmailsEnabled: false,
+        activityEmailsEnabled: false
       });
       toast({ description: t("chatbotTest.saveDraftSuccess") });
       setSaveDialogOpen(false);
@@ -1037,14 +1043,14 @@ export default function RecipeChat({
       toast({
         title: t("errorLabel"),
         description: t("chatbotTest.errors.saveFailed"),
-        variant: "destructive",
+        variant: "destructive"
       });
     }
   }
 
   async function confirmBrewAction(
     actionId: string,
-    proposal: BrewActionProposal,
+    proposal: BrewActionProposal
   ) {
     const entryIds = brewActionEntryIdsRef.current;
     const entryId = entryIds.get(actionId) ?? crypto.randomUUID();
@@ -1052,7 +1058,7 @@ export default function RecipeChat({
     try {
       await createBrewEntryMutation.mutateAsync({
         brewId: proposal.target.brewId,
-        input: brewActionEntryInput(proposal, entryId),
+        input: brewActionEntryInput(proposal, entryId)
       });
       setConfirmedBrewActions((current) => new Set(current).add(actionId));
       toast({ description: t("chatbotTest.brewActionSaved") });
@@ -1060,7 +1066,7 @@ export default function RecipeChat({
       toast({
         title: t("errorLabel"),
         description: t("chatbotTest.errors.brewActionFailed"),
-        variant: "destructive",
+        variant: "destructive"
       });
     }
   }
@@ -1074,7 +1080,7 @@ export default function RecipeChat({
       }
       copyResetTimeoutRef.current = window.setTimeout(
         () => setCopiedMessageId(undefined),
-        1_500,
+        1_500
       );
     } catch {
       setError(t("chatbotTest.errors.copyFailed"));
@@ -1088,13 +1094,13 @@ export default function RecipeChat({
         formatChatSessionMarkdown({
           messages: messages.map((message) => ({
             ...message,
-            content: message.content || "(Photo)",
+            content: message.content || "(Photo)"
           })),
           exportedAt,
-          model,
-        }),
+          model
+        })
       ],
-      { type: "text/markdown;charset=utf-8" },
+      { type: "text/markdown;charset=utf-8" }
     );
     const downloadUrl = URL.createObjectURL(file);
     const downloadLink = document.createElement("a");
@@ -1275,8 +1281,7 @@ export default function RecipeChat({
               onSelect={selectConversation}
               onToggleArchived={(conversation) =>
                 void updateConversation(conversation, {
-                  state:
-                    conversation.state === "active" ? "archived" : "active",
+                  state: conversation.state === "active" ? "archived" : "active"
                 })
               }
               popupLayout={popupLayout}
@@ -1383,8 +1388,8 @@ export default function RecipeChat({
                       ) : (
                         messages.map((message) => {
                           const proposal =
-                            message.role === "assistant"
-                              && turnResults[message.id]
+                            message.role === "assistant" &&
+                            turnResults[message.id]
                               ? brewActionFromTurn(turnResults[message.id])
                               : undefined;
                           return (
@@ -1403,46 +1408,50 @@ export default function RecipeChat({
                                     <ChatMessagePhoto photo={message.photo} />
                                   ) : null}
                                   {message.content ? (
-                                  <Bubble
-                                    align={
-                                      message.role === "user" ? "end" : "start"
-                                    }
-                                    className="group/bubble"
-                                    variant={
-                                      message.role === "user"
-                                        ? "default"
-                                        : "outline"
-                                    }
-                                  >
-                                    <BubbleContent className="pr-9">
-                                      <MessageResponse>
-                                        {message.content}
-                                      </MessageResponse>
-                                    </BubbleContent>
-                                    <Button
-                                      aria-label={
-                                        copiedMessageId === message.id
-                                          ? t("chatbotTest.copiedMessage")
-                                          : t("chatbotTest.copyMessage")
+                                    <Bubble
+                                      align={
+                                        message.role === "user"
+                                          ? "end"
+                                          : "start"
                                       }
-                                      className="absolute right-1 top-1 opacity-0 transition-opacity group-hover/bubble:opacity-100 group-focus-within/bubble:opacity-100 focus-visible:opacity-100"
-                                      onClick={() => void copyMessage(message)}
-                                      size="icon-xs"
-                                      title={
-                                        copiedMessageId === message.id
-                                          ? t("chatbotTest.copiedMessage")
-                                          : t("chatbotTest.copyMessage")
+                                      className="group/bubble"
+                                      variant={
+                                        message.role === "user"
+                                          ? "default"
+                                          : "outline"
                                       }
-                                      type="button"
-                                      variant="ghost"
                                     >
-                                      {copiedMessageId === message.id ? (
-                                        <CopyCheck />
-                                      ) : (
-                                        <Copy />
-                                      )}
-                                    </Button>
-                                  </Bubble>
+                                      <BubbleContent className="pr-9">
+                                        <MessageResponse>
+                                          {message.content}
+                                        </MessageResponse>
+                                      </BubbleContent>
+                                      <Button
+                                        aria-label={
+                                          copiedMessageId === message.id
+                                            ? t("chatbotTest.copiedMessage")
+                                            : t("chatbotTest.copyMessage")
+                                        }
+                                        className="absolute right-1 top-1 opacity-0 transition-opacity group-hover/bubble:opacity-100 group-focus-within/bubble:opacity-100 focus-visible:opacity-100"
+                                        onClick={() =>
+                                          void copyMessage(message)
+                                        }
+                                        size="icon-xs"
+                                        title={
+                                          copiedMessageId === message.id
+                                            ? t("chatbotTest.copiedMessage")
+                                            : t("chatbotTest.copyMessage")
+                                        }
+                                        type="button"
+                                        variant="ghost"
+                                      >
+                                        {copiedMessageId === message.id ? (
+                                          <CopyCheck />
+                                        ) : (
+                                          <Copy />
+                                        )}
+                                      </Button>
+                                    </Bubble>
                                   ) : null}
                                   {!compact &&
                                   message.tools &&
@@ -1471,7 +1480,7 @@ export default function RecipeChat({
                                       ) : message.id === retryableMessageId ? (
                                         <Button
                                           aria-label={t(
-                                            "chatbotTest.retryMessage",
+                                            "chatbotTest.retryMessage"
                                           )}
                                           className="h-7 px-2"
                                           disabled={!canRetry}
@@ -1502,7 +1511,7 @@ export default function RecipeChat({
                                   {proposal ? (
                                     <BrewActionProposalCard
                                       confirmed={confirmedBrewActions.has(
-                                        message.id,
+                                        message.id
                                       )}
                                       isConfirming={
                                         createBrewEntryMutation.isPending
@@ -1510,7 +1519,7 @@ export default function RecipeChat({
                                       onConfirm={() =>
                                         void confirmBrewAction(
                                           message.id,
-                                          proposal,
+                                          proposal
                                         )
                                       }
                                       proposal={proposal}
@@ -1526,13 +1535,19 @@ export default function RecipeChat({
                       {isSubmitting && answerPreview ? (
                         <MessageScrollerItem messageId="recipe-answer-preview">
                           <Bubble align="start" variant="outline">
-                            <BubbleContent><MessageResponse>{answerPreview}</MessageResponse></BubbleContent>
+                            <BubbleContent>
+                              <MessageResponse>{answerPreview}</MessageResponse>
+                            </BubbleContent>
                           </Bubble>
                         </MessageScrollerItem>
                       ) : null}
                       {isSubmitting ? (
                         <MessageScrollerItem messageId="recipe-research-status">
-                          <ToolActivityMarker tools={toolActivity} hasAnswerPreview={Boolean(answerPreview)} t={t} />
+                          <ToolActivityMarker
+                            tools={toolActivity}
+                            hasAnswerPreview={Boolean(answerPreview)}
+                            t={t}
+                          />
                         </MessageScrollerItem>
                       ) : null}
                       {toolActivity.length > 0 ? (
@@ -1553,7 +1568,7 @@ export default function RecipeChat({
                     onClick={() => {
                       if (activeConversation) {
                         void updateConversation(activeConversation, {
-                          state: "active",
+                          state: "active"
                         });
                       }
                     }}
@@ -1568,7 +1583,9 @@ export default function RecipeChat({
               ) : (
                 <form
                   className={
-                    popupLayout ? "mt-3 space-y-3" : "mt-5 space-y-3 max-sm:mt-2"
+                    popupLayout
+                      ? "mt-3 space-y-3"
+                      : "mt-5 space-y-3 max-sm:mt-2"
                   }
                   onSubmit={onSubmit}
                 >
@@ -1659,28 +1676,30 @@ export default function RecipeChat({
                           </Button>
                         </>
                       ) : (
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            aria-disabled="true"
-                            aria-label={t("chatbotTest.attachmentsComingSoon")}
-                            className="text-muted-foreground opacity-50"
-                            size="icon"
-                            title={t("chatbotTest.attachmentsComingSoon")}
-                            type="button"
-                            variant="ghost"
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              aria-disabled="true"
+                              aria-label={t(
+                                "chatbotTest.attachmentsComingSoon"
+                              )}
+                              className="text-muted-foreground opacity-50"
+                              size="icon"
+                              title={t("chatbotTest.attachmentsComingSoon")}
+                              type="button"
+                              variant="ghost"
+                            >
+                              <Paperclip />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            align="end"
+                            className="w-auto max-w-64 px-3 py-2 text-sm"
+                            side="top"
                           >
-                            <Paperclip />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          align="end"
-                          className="w-auto max-w-64 px-3 py-2 text-sm"
-                          side="top"
-                        >
-                          {t("chatbotTest.attachmentsComingSoon")}
-                        </PopoverContent>
-                      </Popover>
+                            {t("chatbotTest.attachmentsComingSoon")}
+                          </PopoverContent>
+                        </Popover>
                       )}
                       {isSubmitting ? (
                         <Button
@@ -1729,7 +1748,7 @@ export default function RecipeChat({
                       ? t("chatbotTest.errors.negativeCreditBalance")
                       : creditBalanceBelowPreauthorization
                         ? t("chatbotTest.errors.belowPreauthorization", {
-                            credits: CHAT_TURN_PREAUTHORIZATION_CREDITS,
+                            credits: CHAT_TURN_PREAUTHORIZATION_CREDITS
                           })
                         : error}
                     {typeof (
@@ -1739,7 +1758,7 @@ export default function RecipeChat({
                           credits: (
                             availableCredits ??
                             insufficientCredits?.availableCredits
-                          )?.toLocaleString(),
+                          )?.toLocaleString()
                         })}`
                       : ""}
                   </p>
@@ -1883,7 +1902,7 @@ export default function RecipeChat({
               onClick={() => {
                 if (!renamingConversation) return;
                 void updateConversation(renamingConversation, {
-                  title: conversationTitleInput.trim(),
+                  title: conversationTitleInput.trim()
                 });
               }}
               type="button"
@@ -1943,12 +1962,12 @@ function hasFinePointer(): boolean {
 }
 
 function persistedMessagesToTanStack(
-  messages: PersistedChatMessage[],
+  messages: PersistedChatMessage[]
 ): TanStackUIMessage[] {
   return messages.map((message) => ({
     id: message.id,
     role: message.role,
-    parts: [{ type: "text", content: message.content }],
+    parts: [{ type: "text", content: message.content }]
   })) as TanStackUIMessage[];
 }
 
@@ -1957,20 +1976,20 @@ function photoDataUrl(photo: ChatPhotoUpload): string {
 }
 
 function photosFromPersistedMessages(
-  messages: PersistedChatMessage[],
+  messages: PersistedChatMessage[]
 ): Record<string, ChatMessagePhotoSource> {
   return Object.fromEntries(
     messages.flatMap((message) =>
-      message.photo ? [[message.id, message.photo]] : [],
-    ),
+      message.photo ? [[message.id, message.photo]] : []
+    )
   );
 }
 
 function statusesFromPersistedMessages(
-  messages: PersistedChatMessage[],
+  messages: PersistedChatMessage[]
 ): Record<string, PersistedChatMessage["status"]> {
   return Object.fromEntries(
-    messages.map((message) => [message.id, message.status]),
+    messages.map((message) => [message.id, message.status])
   );
 }
 
@@ -1978,7 +1997,7 @@ function ChatCreditBalance({
   availableCredits,
   insufficient,
   isLoading,
-  t,
+  t
 }: {
   availableCredits: number | undefined;
   insufficient: boolean;
@@ -1988,7 +2007,7 @@ function ChatCreditBalance({
   const label = isLoading
     ? t("credits.available")
     : t("chatbotTest.availableCredits", {
-        credits: (availableCredits ?? 0).toLocaleString(),
+        credits: (availableCredits ?? 0).toLocaleString()
       });
   return (
     <p
@@ -2001,7 +2020,7 @@ function ChatCreditBalance({
           : !isLoading &&
               (availableCredits ?? 0) <= CHAT_TURN_CREDIT_WARNING_CREDITS
             ? "text-warning"
-            : "text-muted-foreground",
+            : "text-muted-foreground"
       )}
       title={label}
     >
@@ -2013,7 +2032,7 @@ function ChatCreditBalance({
 
 function creditErrorMessage(
   credits: { availableCredits?: number },
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: (key: string, options?: Record<string, unknown>) => string
 ): string {
   return typeof credits.availableCredits === "number" &&
     credits.availableCredits < 0
@@ -2033,7 +2052,7 @@ function ChatThreadHeader({
   onNew,
   title,
   trailingPhoneActions,
-  t,
+  t
 }: {
   disabled: boolean;
   leadingPhoneAction?: ReactNode;
@@ -2108,7 +2127,7 @@ function ChatHistoryPanel({
   statusFilter,
   setQuery,
   setStatusFilter,
-  t,
+  t
 }: {
   activeConversationId: string | undefined;
   activeConversationTitle: string;
@@ -2133,13 +2152,13 @@ function ChatHistoryPanel({
   const matchingConversations = useMemo(() => {
     const byStatus = conversations.filter(
       (conversation) =>
-        statusFilter === "all" || conversation.state === statusFilter,
+        statusFilter === "all" || conversation.state === statusFilter
     );
     if (!query.trim()) return byStatus;
     return new Fuse(byStatus, {
       keys: ["title"],
       threshold: 0.4,
-      ignoreLocation: true,
+      ignoreLocation: true
     })
       .search(query)
       .map((result) => result.item);
@@ -2350,7 +2369,7 @@ function formatConversationDate(value: string): string {
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat(undefined, {
     month: "short",
-    day: "numeric",
+    day: "numeric"
   }).format(date);
 }
 
@@ -2367,7 +2386,7 @@ function BrewActionProposalCard({
   confirmed,
   isConfirming,
   onConfirm,
-  proposal,
+  proposal
 }: {
   confirmed: boolean;
   isConfirming: boolean;
@@ -2419,14 +2438,17 @@ function BrewActionProposalCard({
 function ToolActivityMarker({
   tools,
   hasAnswerPreview,
-  t,
+  t
 }: {
   tools: ToolActivity[];
   hasAnswerPreview: boolean;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
   const progress = chatProgress(tools, hasAnswerPreview);
-  const activityKey = progress.phase === "working" ? toolActivityKey(progress.toolName) : undefined;
+  const activityKey =
+    progress.phase === "working"
+      ? toolActivityKey(progress.toolName)
+      : undefined;
   const message = activityKey
     ? t(`chatbotTest.${activityKey}`)
     : progress.phase === "recovering"
@@ -2435,9 +2457,15 @@ function ToolActivityMarker({
         ? t("chatbotTest.toolActivityWriting")
         : t("chatbotTest.toolActivityRunning");
 
-  const current = [...tools].reverse().find(tool => tool.status === "running") ?? tools.at(-1);
+  const current =
+    [...tools].reverse().find((tool) => tool.status === "running") ??
+    tools.at(-1);
   const specific = current?.detail?.subject
-    ? t("chatbotTest.progressSubject", { activity: message, subject: current.detail.subject }) : message;
+    ? t("chatbotTest.progressSubject", {
+        activity: message,
+        subject: current.detail.subject
+      })
+    : message;
   return (
     <Bubble align="start" variant="outline">
       <BubbleContent className="px-3 py-2">
@@ -2446,7 +2474,11 @@ function ToolActivityMarker({
           <MarkerContent className="shimmer">{specific}</MarkerContent>
         </Marker>
         {progress.phase === "recovering" && current?.detail?.issue ? (
-          <p className="mt-1 text-sm">{t(`chatbotTest.progressIssue_${current.detail.issue}`, { status: current.detail.httpStatus ?? "" })}</p>
+          <p className="mt-1 text-sm">
+            {t(`chatbotTest.progressIssue_${current.detail.issue}`, {
+              status: current.detail.httpStatus ?? ""
+            })}
+          </p>
         ) : null}
       </BubbleContent>
     </Bubble>
@@ -2458,7 +2490,7 @@ function displayMessagesFromTanStack(
   turnResults: Record<string, ChatTurnResult>,
   wikiLabel: string,
   persistedMessageStatuses: Record<string, PersistedChatMessage["status"]>,
-  messagePhotos: Record<string, ChatMessagePhotoSource>,
+  messagePhotos: Record<string, ChatMessagePhotoSource>
 ): ChatMessage[] {
   return messages.flatMap((message) => {
     if (message.role !== "user" && message.role !== "assistant") return [];
@@ -2480,14 +2512,14 @@ function displayMessagesFromTanStack(
         ...(result
           ? {
               tools: result.toolResults.map(({ toolName }) => toolName),
-              usage: result.usage,
+              usage: result.usage
             }
           : {}),
         ...(persistedMessageStatuses[message.id]
           ? { status: persistedMessageStatuses[message.id] }
           : {}),
-        ...(photo ? { photo } : {}),
-      },
+        ...(photo ? { photo } : {})
+      }
     ];
   });
 }
@@ -2500,7 +2532,7 @@ function displayMessagesFromTanStack(
 function appendFetchedWikiSource(
   content: string,
   toolResults: ChatTurnResult["toolResults"] | undefined,
-  wikiLabel: string,
+  wikiLabel: string
 ): string {
   const sourceUrl = fetchedWikiSourceUrl(toolResults);
   if (!sourceUrl || content.includes(sourceUrl)) return content;
@@ -2508,7 +2540,7 @@ function appendFetchedWikiSource(
 }
 
 function fetchedWikiSourceUrl(
-  toolResults: ChatTurnResult["toolResults"] | undefined,
+  toolResults: ChatTurnResult["toolResults"] | undefined
 ): string | undefined {
   if (!toolResults) return undefined;
   for (const toolResult of [...toolResults].reverse()) {
@@ -2544,21 +2576,24 @@ function isChatTurnEvent(value: unknown): value is ChatToolEvent {
 
 function applyToolEvent(
   event: ChatToolEvent,
-  setToolActivity: (
-    action: (current: ToolActivity[]) => ToolActivity[],
-  ) => void,
+  setToolActivity: (action: (current: ToolActivity[]) => ToolActivity[]) => void
 ) {
   const parsedDetail = chatToolProgressDetailSchema.safeParse(event.detail);
   const detail = parsedDetail.success ? parsedDetail.data : undefined;
   if (event.type === "tool_call") {
     setToolActivity((current) => [
       ...current,
-      { id: crypto.randomUUID(), name: event.toolName, status: "running", detail },
+      {
+        id: crypto.randomUUID(),
+        name: event.toolName,
+        status: "running",
+        detail
+      }
     ]);
     return;
   }
   setToolActivity((current) =>
-    markToolComplete(current, event.toolName, event.status, detail),
+    markToolComplete(current, event.toolName, event.status, detail)
   );
 }
 
@@ -2566,19 +2601,21 @@ function markToolComplete(
   tools: ToolActivity[],
   toolName: string,
   status: unknown,
-  detail?: ChatToolProgressDetail,
+  detail?: ChatToolProgressDetail
 ): ToolActivity[] {
   const nextStatus: ToolActivity["status"] = status === "ok" ? "ok" : "error";
   const toolIndex = tools.map((tool) => tool.name).lastIndexOf(toolName);
   if (toolIndex === -1) return tools;
 
   return tools.map((tool, index) =>
-    index === toolIndex ? { ...tool, status: nextStatus, detail: { ...tool.detail, ...detail } } : tool,
+    index === toolIndex
+      ? { ...tool, status: nextStatus, detail: { ...tool.detail, ...detail } }
+      : tool
   );
 }
 
 function recipeDataFrom(
-  toolResults: ChatTurnResult["toolResults"],
+  toolResults: ChatTurnResult["toolResults"]
 ): RecipeDataV2 | undefined {
   for (const toolResult of [...toolResults].reverse()) {
     if (!isRecord(toolResult.result) || toolResult.result.status !== "ok")
@@ -2599,33 +2636,88 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-
 function toolActivityKey(name: string): string | undefined {
   if (["list_recipes", "get_recipe"].includes(name)) return "progressRecipe";
-  if (["list_brews", "get_brew", "get_brew_timeline", "get_brew_sensor_history", "summarize_brew_sensor_history"].includes(name)) return "progressBrew";
-  if (["build_recipe_draft", "calculate_gravity_target", "evaluate_recipe", "explain_recipe"].includes(name)) return "progressCalculation";
-  if (["search_wiki", "fetch_wiki_page"].includes(name)) return "progressSources";
-  if (["search_ingredients", "search_additives", "search_yeasts"].includes(name)) return "progressCatalog";
+  if (
+    [
+      "list_brews",
+      "get_brew",
+      "get_brew_timeline",
+      "get_brew_sensor_history",
+      "summarize_brew_sensor_history"
+    ].includes(name)
+  )
+    return "progressBrew";
+  if (
+    [
+      "build_recipe_draft",
+      "calculate_gravity_target",
+      "evaluate_recipe",
+      "explain_recipe"
+    ].includes(name)
+  )
+    return "progressCalculation";
+  if (["search_wiki", "fetch_wiki_page"].includes(name))
+    return "progressSources";
+  if (
+    ["search_ingredients", "search_additives", "search_yeasts"].includes(name)
+  )
+    return "progressCatalog";
   if (name === "read_photo") return "progressPhoto";
   if (name === "record_recipe_plan") return "progressPlan";
   if (name === "prepare_brew_action") return "progressProposal";
   return undefined;
 }
 
-
-function ToolActivitySteps({ tools, t }: { tools: ToolActivity[]; t: (key: string, values?: Record<string, string | number>) => string }) {
+function ToolActivitySteps({
+  tools,
+  t
+}: {
+  tools: ToolActivity[];
+  t: (key: string, values?: Record<string, string | number>) => string;
+}) {
   return (
     <details className="rounded-md border px-3 py-2 text-sm">
-      <summary className="cursor-pointer">{t("chatbotTest.progressDetailsTitle")}</summary>
+      <summary className="cursor-pointer">
+        {t("chatbotTest.progressDetailsTitle")}
+      </summary>
       <ol className="mt-2 space-y-3">
-        {tools.map(tool => (
+        {tools.map((tool) => (
           <li key={tool.id}>
-            <p className="font-medium">{t(`chatbotTest.${toolActivityKey(tool.name) ?? "toolActivityRunning"}`)}</p>
+            <p className="font-medium">
+              {t(
+                `chatbotTest.${toolActivityKey(tool.name) ?? "toolActivityRunning"}`
+              )}
+            </p>
             {tool.detail?.subject ? <p>{tool.detail.subject}</p> : null}
-            <p className="text-xs text-muted-foreground">{t(`chatbotTest.${tool.detail?.cached ? "progressReused" : tool.status === "running" ? "progressInFlight" : tool.status === "error" ? "progressIssue" : "progressComplete"}`)}</p>
-            {tool.detail?.count !== undefined ? <p>{t("chatbotTest.progressResultCount", { count: tool.detail.count })}</p> : null}
-            {tool.detail?.issue ? <p>{t(`chatbotTest.progressIssue_${tool.detail.issue}`, { status: tool.detail.httpStatus ?? "" })}</p> : null}
-            {tool.detail?.missing?.length ? <p>{t("chatbotTest.progressMissing", { fields: tool.detail.missing.map(field => t(`chatbotTest.progressField_${field}`)).join(", ") })}</p> : null}
+            <p className="text-xs text-muted-foreground">
+              {t(
+                `chatbotTest.${tool.detail?.cached ? "progressReused" : tool.status === "running" ? "progressInFlight" : tool.status === "error" ? "progressIssue" : "progressComplete"}`
+              )}
+            </p>
+            {tool.detail?.count !== undefined ? (
+              <p>
+                {t("chatbotTest.progressResultCount", {
+                  count: tool.detail.count
+                })}
+              </p>
+            ) : null}
+            {tool.detail?.issue ? (
+              <p>
+                {t(`chatbotTest.progressIssue_${tool.detail.issue}`, {
+                  status: tool.detail.httpStatus ?? ""
+                })}
+              </p>
+            ) : null}
+            {tool.detail?.missing?.length ? (
+              <p>
+                {t("chatbotTest.progressMissing", {
+                  fields: tool.detail.missing
+                    .map((field) => t(`chatbotTest.progressField_${field}`))
+                    .join(", ")
+                })}
+              </p>
+            ) : null}
           </li>
         ))}
       </ol>

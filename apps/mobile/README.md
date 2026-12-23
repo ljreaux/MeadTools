@@ -121,24 +121,25 @@ GitHub settings before branch pushes can start workflows automatically.
   [monthly gate](../../docs/maintainer/monthly-release-gate.md) checks that the
   PR’s Mobile build decision matches the `build-mobile-production` label.
   Dispatch is still a separate step.
+
 - Production iOS builds require Apple Developer Program membership and signing
   credentials; preview Simulator builds do not.
 
 ### Profiles and environments
 
-| Profile | For | MeadTools server | iOS result |
-| --- | --- | --- | --- |
-| `development-simulator` | Local work through Metro | `preview` environment | Simulator |
-| `preview` | Checking merged work | preview.meadtools.com | Simulator |
-| `production` | Testers and the stores | meadtools.com | Real devices, through TestFlight |
+| Profile                 | For                      | MeadTools server      | iOS result                       |
+| ----------------------- | ------------------------ | --------------------- | -------------------------------- |
+| `development-simulator` | Local work through Metro | `preview` environment | Simulator                        |
+| `preview`               | Checking merged work     | preview.meadtools.com | Simulator                        |
+| `production`            | Testers and the stores   | meadtools.com         | Real devices, through TestFlight |
 
 Each EAS environment (`development`, `preview`, `production`) holds its own values:
 
-| Variable | Needed for |
-| --- | --- |
-| `EXPO_PUBLIC_MEADTOOLS_API_URL` | A server other than meadtools.com |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google sign-in; production iOS builds fail without the iOS one |
-| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | [Crash reports](../../docs/developer/mobile-crash-reports.md) and readable stack traces |
+| Variable                                                                                                       | Needed for                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_MEADTOOLS_API_URL`                                                                                | A server other than meadtools.com                                                       |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google sign-in; production iOS builds fail without the iOS one                          |
+| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                  | [Crash reports](../../docs/developer/mobile-crash-reports.md) and readable stack traces |
 
 EAS keeps the signing credentials: the Android upload key and Play service
 account, and the iOS distribution certificate, provisioning profile and App
@@ -236,6 +237,7 @@ from Metro and ignore it.
 
   Production updates go through the dispatch-only production workflow above.
   `eas update:rollback` and `eas channel:pause` stop a bad update.
+
 - **Updating builds made with `--local`.** The production workflow only finds
   builds made on EAS. For a local build it would start new builds, so publish
   the update from `apps/mobile` instead, with the same approval as a workflow
@@ -255,6 +257,7 @@ from Metro and ignore it.
 
   The update only reaches builds whose fingerprint matches this checkout. Once
   EAS has made production builds, use the workflow again.
+
 - **Testing an update locally.** EAS builds get their channel from `eas.json`;
   a local build needs a temporary `updates.requestHeaders` entry of
   `{"expo-channel-name": "preview"}` in `app.json`. Build a Release

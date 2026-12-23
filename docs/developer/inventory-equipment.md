@@ -16,15 +16,15 @@ Routes still check that every item belongs to the caller.
 
 ## Modules
 
-| File | What it does |
-| --- | --- |
-| `quantity.ts` | Unit conversion. Mass converts to mass and volume to volume, never between the two, since honey density varies. |
-| `stock-matching.ts` | Matches a recipe or brew line to a stock item. Category, compatible units and reconciliation status filter candidates before name matching ranks them. |
-| `consumption.ts`, `brew-usage.ts` | Deductions from brew entries, including corrections when an entry’s amount changes |
-| `bottling.ts`, `finished-mead.ts` | Packaging deductions and finished bottle counts by size |
-| `costing.ts`, `recipe-costing.ts` | Weighted average cost and recipe and brew cost estimates. See [Find the cost of a batch](../guides/costs.md). |
-| `equipment.ts`, `equipment-groups.ts`, `brew-containers.ts` | Vessels, counts and which brews they’re assigned to |
-| `collection-transfer.ts`, `stock-transfer.ts` | Spreadsheet import and export. See [Inventory collection workbooks](inventory-transfers.md). |
+| File                                                        | What it does                                                                                                                                           |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `quantity.ts`                                               | Unit conversion. Mass converts to mass and volume to volume, never between the two, since honey density varies.                                        |
+| `stock-matching.ts`                                         | Matches a recipe or brew line to a stock item. Category, compatible units and reconciliation status filter candidates before name matching ranks them. |
+| `consumption.ts`, `brew-usage.ts`                           | Deductions from brew entries, including corrections when an entry’s amount changes                                                                     |
+| `bottling.ts`, `finished-mead.ts`                           | Packaging deductions and finished bottle counts by size                                                                                                |
+| `costing.ts`, `recipe-costing.ts`                           | Weighted average cost and recipe and brew cost estimates. See [Find the cost of a batch](../guides/costs.md).                                          |
+| `equipment.ts`, `equipment-groups.ts`, `brew-containers.ts` | Vessels, counts and which brews they’re assigned to                                                                                                    |
+| `collection-transfer.ts`, `stock-transfer.ts`               | Spreadsheet import and export. See [Inventory collection workbooks](inventory-transfers.md).                                                           |
 
 ## Matching packaging
 

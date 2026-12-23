@@ -1,6 +1,20 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode
+} from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { listedRecipeGravities } from "@meadtools/core/recipe";
@@ -42,7 +56,10 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
 
   // Search after a pause in typing; the keyboard's search key searches at once.
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(publicRecipeSearch(input)), PUBLIC_RECIPES_SEARCH_DELAY_MS);
+    const timer = setTimeout(
+      () => setSearch(publicRecipeSearch(input)),
+      PUBLIC_RECIPES_SEARCH_DELAY_MS
+    );
     return () => clearTimeout(timer);
   }, [input]);
   useEffect(() => {
@@ -52,7 +69,11 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
   const recipes = useInfiniteQuery({
     queryKey: ["public-recipes", search],
     queryFn: ({ pageParam }) =>
-      api.listPublicRecipes({ page: pageParam, limit: PUBLIC_RECIPES_PAGE_SIZE, query: search }),
+      api.listPublicRecipes({
+        page: pageParam,
+        limit: PUBLIC_RECIPES_PAGE_SIZE,
+        query: search
+      }),
     initialPageParam: 1,
     getNextPageParam: nextPublicRecipePage
   });
@@ -61,11 +82,18 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
   const total = pages?.[0]?.totalCount ?? 0;
   const searching = search !== "";
   const loadMore = () => {
-    if (recipes.hasNextPage && !recipes.isFetchingNextPage && !recipes.isFetchNextPageError) {
+    if (
+      recipes.hasNextPage &&
+      !recipes.isFetchingNextPage &&
+      !recipes.isFetchNextPageError
+    ) {
       void recipes.fetchNextPage();
     }
   };
-  const renderItem = useCallback(({ item }: { item: PublicRecipe }) => <PublicRecipeRow recipe={item} />, []);
+  const renderItem = useCallback(
+    ({ item }: { item: PublicRecipe }) => <PublicRecipeRow recipe={item} />,
+    []
+  );
   const searchLabel = t("mobileCommunity.search");
 
   return (
@@ -74,7 +102,11 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
       data={items}
       keyExtractor={(recipe) => String(recipe.id)}
       onLayout={contentWidth.onLayout}
-      contentContainerStyle={[styles.content, listStyles.content, contentWidth.style]}
+      contentContainerStyle={[
+        styles.content,
+        listStyles.content,
+        contentWidth.style
+      ]}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       keyboardShouldPersistTaps="handled"
@@ -89,7 +121,9 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
       initialNumToRender={10}
       windowSize={9}
       ListHeaderComponent={
-        <View style={[listStyles.controls, { backgroundColor: colors.background }]}>
+        <View
+          style={[listStyles.controls, { backgroundColor: colors.background }]}
+        >
           {header}
           <TextField
             accessibilityLabel={searchLabel}
@@ -105,7 +139,12 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
           {/* An empty result explains itself below, without a "0 matches" line. */}
           {total ? (
             <Text accessibilityLiveRegion="polite" style={styles.caption}>
-              {t(searching ? "mobileCommunity.matchCount" : "mobileCommunity.publicCount", { count: total })}
+              {t(
+                searching
+                  ? "mobileCommunity.matchCount"
+                  : "mobileCommunity.publicCount",
+                { count: total }
+              )}
             </Text>
           ) : null}
         </View>
@@ -126,18 +165,31 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
           <RecipeLoadStatus
             loading={recipes.isPending}
             error={recipes.error}
-            message={t(recipes.isError ? "mobileCommunity.listError" : "mobileCommunity.empty")}
+            message={t(
+              recipes.isError
+                ? "mobileCommunity.listError"
+                : "mobileCommunity.empty"
+            )}
             retry={() => void recipes.refetch()}
           />
         )
       }
       ListFooterComponent={
         recipes.isFetchingNextPage ? (
-          <ActivityIndicator accessibilityLabel={t("mobileCommunity.loadingMore")} color={colors.accent} style={listStyles.footer} />
+          <ActivityIndicator
+            accessibilityLabel={t("mobileCommunity.loadingMore")}
+            color={colors.accent}
+            style={listStyles.footer}
+          />
         ) : recipes.isFetchNextPageError ? (
           <View style={[styles.card, listStyles.footer]}>
-            <Text accessibilityRole="alert" style={styles.body}>{t("mobileCommunity.loadMoreError")}</Text>
-            <Button label={t("mobileBrews.retry")} onPress={() => void recipes.fetchNextPage()} />
+            <Text accessibilityRole="alert" style={styles.body}>
+              {t("mobileCommunity.loadMoreError")}
+            </Text>
+            <Button
+              label={t("mobileBrews.retry")}
+              onPress={() => void recipes.fetchNextPage()}
+            />
           </View>
         ) : null
       }
@@ -146,27 +198,46 @@ export function PublicRecipeList({ header }: { header: ReactNode }) {
   );
 }
 
-const PublicRecipeRow = memo(function PublicRecipeRow({ recipe }: { recipe: PublicRecipe }) {
+const PublicRecipeRow = memo(function PublicRecipeRow({
+  recipe
+}: {
+  recipe: PublicRecipe;
+}) {
   const { t, i18n } = useTranslation();
   const { colors, styles } = useRecipeStyles();
   const { open, selectedId } = useSplitLayout();
   const selected = String(recipe.id) === selectedId;
   const name = recipe.name.trim() || t("untitledRecipe");
-  const byLine = t("byUser", { public_username: publicRecipeAuthor(recipe) ?? t("mobileCommunity.anonymous") });
+  const byLine = t("byUser", {
+    public_username:
+      publicRecipeAuthor(recipe) ?? t("mobileCommunity.anonymous")
+  });
   const { og, fg } = listedRecipeGravities(recipe);
-  const gravity = (value: number) => formatCalculatorResult(i18n.language, value, 3, true);
+  const gravity = (value: number) =>
+    formatCalculatorResult(i18n.language, value, 3, true);
   const gravities = [
     og !== null ? t("mobileRecipes.rowOg", { value: gravity(og) }) : null,
     fg !== null ? t("mobileCommunity.rowFg", { value: gravity(fg) }) : null
-  ].filter(Boolean).join(" · ");
-  const rating = ratingSummaryLabel(t, i18n.language, recipe.averageRating, recipe.numberOfRatings);
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const rating = ratingSummaryLabel(
+    t,
+    i18n.language,
+    recipe.averageRating,
+    recipe.numberOfRatings
+  );
 
   return (
     <Pressable
-      accessibilityLabel={[name, byLine, rating, gravities].filter(Boolean).join(", ")}
+      accessibilityLabel={[name, byLine, rating, gravities]
+        .filter(Boolean)
+        .join(", ")}
       accessibilityRole="link"
       accessibilityState={{ selected }}
-      onPress={() => open({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })}
+      onPress={() =>
+        open({ pathname: "/recipes/[id]", params: { id: String(recipe.id) } })
+      }
       style={({ pressed }) => [
         styles.card,
         listStyles.row,
@@ -175,28 +246,63 @@ const PublicRecipeRow = memo(function PublicRecipeRow({ recipe }: { recipe: Publ
       ]}
     >
       {recipe.cover_image_id ? (
-        <RecipeCoverThumbnail coverId={recipe.cover_image_id} publicView recipeId={recipe.id} />
+        <RecipeCoverThumbnail
+          coverId={recipe.cover_image_id}
+          publicView
+          recipeId={recipe.id}
+        />
       ) : null}
       <View style={listStyles.rowText}>
-        <Text numberOfLines={2} style={styles.heading}>{name}</Text>
-        <Text numberOfLines={1} style={styles.caption}>{byLine}</Text>
+        <Text numberOfLines={2} style={styles.heading}>
+          {name}
+        </Text>
+        <Text numberOfLines={1} style={styles.caption}>
+          {byLine}
+        </Text>
         <View style={listStyles.meta}>
-          <RatingMugs average={recipe.averageRating} count={recipe.numberOfRatings} />
+          <RatingMugs
+            average={recipe.averageRating}
+            count={recipe.numberOfRatings}
+          />
           {gravities ? <Text style={styles.caption}>{gravities}</Text> : null}
         </View>
       </View>
-      <Text importantForAccessibility="no" style={[styles.heading, { color: colors.textMuted }]}>›</Text>
+      <Text
+        importantForAccessibility="no"
+        style={[styles.heading, { color: colors.textMuted }]}
+      >
+        ›
+      </Text>
     </Pressable>
   );
 });
 
 const listStyles = StyleSheet.create({
   content: { gap: spacing.sm, paddingTop: 0 },
-  controls: { gap: spacing.sm, paddingBottom: spacing.sm, paddingTop: spacing.lg },
+  controls: {
+    gap: spacing.sm,
+    paddingBottom: spacing.sm,
+    paddingTop: spacing.lg
+  },
   footer: { marginVertical: spacing.md },
-  row: { alignItems: "center", flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    paddingVertical: spacing.md
+  },
   // A thicker border, with the padding taking up the difference.
-  selected: { borderWidth: 2, paddingHorizontal: spacing.lg - 1, paddingVertical: spacing.md - 1 },
+  selected: {
+    borderWidth: 2,
+    paddingHorizontal: spacing.lg - 1,
+    paddingVertical: spacing.md - 1
+  },
   rowText: { flex: 1, gap: spacing.xs },
-  meta: { alignItems: "center", columnGap: spacing.md, flexDirection: "row", flexWrap: "wrap", rowGap: spacing.xs }
+  meta: {
+    alignItems: "center",
+    columnGap: spacing.md,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    rowGap: spacing.xs
+  }
 });

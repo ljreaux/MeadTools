@@ -16,7 +16,11 @@ import {
 } from "./lifecycle-ui";
 import { useHydrometerAction, useHydrometerCollections } from "./use-lifecycle";
 
-export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceResponse }) {
+export function HydrometerDeviceActions({
+  device
+}: {
+  device: HydrometerDeviceResponse;
+}) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const api = useApiClient();
@@ -54,10 +58,12 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
               const result = await action.run(() =>
                 linkHydrometerWithUnassignedLogs({
                   attach: () => api.attachHydrometerDevice(brewId, device.id),
-                  importLogs: () => api.importUnassignedHydrometerLogs(brewId, device.id)
+                  importLogs: () =>
+                    api.importUnassignedHydrometerLogs(brewId, device.id)
                 })
               );
-              if (result) setNotice(result.value.imported ? "linked" : "importFailed");
+              if (result)
+                setNotice(result.value.imported ? "linked" : "importFailed");
             })();
           }
         }
@@ -100,7 +106,10 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
                       onPress: () => {
                         void (async () => {
                           const result = await action.run(() =>
-                            api.unlinkHydrometerDevice(device.brew_id!, device.id)
+                            api.unlinkHydrometerDevice(
+                              device.brew_id!,
+                              device.id
+                            )
                           );
                           if (result) setNotice("unlinked");
                         })();
@@ -118,7 +127,10 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
               onPress={() => {
                 void (async () => {
                   const result = await action.run(() =>
-                    api.importUnassignedHydrometerLogs(device.brew_id!, device.id)
+                    api.importUnassignedHydrometerLogs(
+                      device.brew_id!,
+                      device.id
+                    )
                   );
                   if (result) setNotice("imported");
                 })();
@@ -157,7 +169,9 @@ export function HydrometerDeviceActions({ device }: { device: HydrometerDeviceRe
           onClose={() => setSheet(null)}
           onSubmit={(name) => {
             void (async () => {
-              const result = await action.run(() => api.startHydrometerBrew(device.id, name));
+              const result = await action.run(() =>
+                api.startHydrometerBrew(device.id, name)
+              );
               if (result) {
                 setSheet(null);
                 setNotice("started");

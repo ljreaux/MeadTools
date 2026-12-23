@@ -4,8 +4,16 @@ import { useState } from "react";
 import { ActivityIndicator, Modal, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import type { ChatMessagePhotoResponse, ChatPhotoUpload } from "@meadtools/api-contract/contracts";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import type {
+  ChatMessagePhotoResponse,
+  ChatPhotoUpload
+} from "@meadtools/api-contract/contracts";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 import { AppSymbol } from "@/components/app-symbol";
 import { Button } from "@/components/button";
 import { Pressable } from "@/components/pressable";
@@ -17,7 +25,11 @@ export function photoDataUri(photo: ChatPhotoUpload) {
 }
 
 /** Links last 60 seconds and are never stored, so each is reused for less than that. */
-function useChatPhotoUrl(photoId: string | undefined, variant: "image" | "thumbnail", enabled = true) {
+function useChatPhotoUrl(
+  photoId: string | undefined,
+  variant: "image" | "thumbnail",
+  enabled = true
+) {
   const api = useApiClient();
   const { session } = useSession();
   return useQuery({
@@ -35,7 +47,13 @@ function useChatPhotoUrl(photoId: string | undefined, variant: "image" | "thumbn
  * The photo sent with a message: the saved copy, or the one this screen has
  * just sent while the server hasn't saved it. Opens full size.
  */
-export function ChatMessagePhoto({ saved, sent }: { saved?: ChatMessagePhotoResponse | null; sent?: ChatPhotoUpload }) {
+export function ChatMessagePhoto({
+  saved,
+  sent
+}: {
+  saved?: ChatMessagePhotoResponse | null;
+  sent?: ChatPhotoUpload;
+}) {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const insets = useSafeAreaInsets();
@@ -50,33 +68,98 @@ export function ChatMessagePhoto({ saved, sent }: { saved?: ChatMessagePhotoResp
   const fullSource = local ?? full.data?.url;
   const notSaved = saved?.status === "not_saved";
 
-  if (!photo && !local) return notSaved ? <PhotoNote text={t("chatbotTest.photo.notSaved")} /> : null;
+  if (!photo && !local)
+    return notSaved ? (
+      <PhotoNote text={t("chatbotTest.photo.notSaved")} />
+    ) : null;
   if (thumbnail.isError || (source && failedUrl === source)) {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={t("brewImages.retry")}
-        onPress={() => { setFailedUrl(null); void thumbnail.refetch(); }}>
-        <PhotoNote text={`${t("chatbotTest.photo.unavailable")} · ${t("brewImages.retry")}`} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("brewImages.retry")}
+        onPress={() => {
+          setFailedUrl(null);
+          void thumbnail.refetch();
+        }}
+      >
+        <PhotoNote
+          text={`${t("chatbotTest.photo.unavailable")} · ${t("brewImages.retry")}`}
+        />
       </Pressable>
     );
   }
   return (
     <>
-      <Pressable accessibilityRole="imagebutton" accessibilityLabel={t("chatbotTest.photo.open")} onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.thumbnail, photo && { aspectRatio: Math.max(0.6, Math.min(1.8, photo.width / photo.height)) }, pressed && styles.dim]}>
+      <Pressable
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t("chatbotTest.photo.open")}
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [
+          styles.thumbnail,
+          photo && {
+            aspectRatio: Math.max(
+              0.6,
+              Math.min(1.8, photo.width / photo.height)
+            )
+          },
+          pressed && styles.dim
+        ]}
+      >
         {source ? (
-          <Image source={{ uri: source }} style={styles.fill} contentFit="cover" cachePolicy="none" onError={() => setFailedUrl(source)} />
-        ) : <ActivityIndicator accessibilityLabel={t("chatbotTest.photo.loading")} color={colors.accent} />}
+          <Image
+            source={{ uri: source }}
+            style={styles.fill}
+            contentFit="cover"
+            cachePolicy="none"
+            onError={() => setFailedUrl(source)}
+          />
+        ) : (
+          <ActivityIndicator
+            accessibilityLabel={t("chatbotTest.photo.loading")}
+            color={colors.accent}
+          />
+        )}
       </Pressable>
       {notSaved ? <PhotoNote text={t("chatbotTest.photo.notSaved")} /> : null}
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View style={[styles.viewer, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
+      <Modal
+        visible={open}
+        animationType="slide"
+        onRequestClose={() => setOpen(false)}
+      >
+        <View
+          style={[
+            styles.viewer,
+            {
+              paddingTop: insets.top + spacing.md,
+              paddingBottom: insets.bottom + spacing.md
+            }
+          ]}
+        >
           <View style={styles.viewerPhoto}>
             {fullSource ? (
-              <Image accessible accessibilityLabel={t("chatbotTest.photo.alt")} source={{ uri: fullSource }} style={styles.fill} contentFit="contain" cachePolicy="none" />
-            ) : full.isError ? <Text style={styles.noteText}>{t("chatbotTest.photo.unavailable")}</Text>
-              : <ActivityIndicator accessibilityLabel={t("chatbotTest.photo.loading")} color={colors.accent} />}
+              <Image
+                accessible
+                accessibilityLabel={t("chatbotTest.photo.alt")}
+                source={{ uri: fullSource }}
+                style={styles.fill}
+                contentFit="contain"
+                cachePolicy="none"
+              />
+            ) : full.isError ? (
+              <Text style={styles.noteText}>
+                {t("chatbotTest.photo.unavailable")}
+              </Text>
+            ) : (
+              <ActivityIndicator
+                accessibilityLabel={t("chatbotTest.photo.loading")}
+                color={colors.accent}
+              />
+            )}
           </View>
-          <Button label={t("mobileBrews.photos.close")} onPress={() => setOpen(false)} />
+          <Button
+            label={t("mobileBrews.photos.close")}
+            onPress={() => setOpen(false)}
+          />
         </View>
       </Modal>
     </>
@@ -86,20 +169,51 @@ export function ChatMessagePhoto({ saved, sent }: { saved?: ChatMessagePhotoResp
 function PhotoNote({ text }: { text: string }) {
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
-  return <View style={styles.note}>
-    <AppSymbol name={{ ios: "photo", android: "hide_image" }} size={14} tintColor={colors.textMuted} />
-    <Text style={styles.noteText}>{text}</Text>
-  </View>;
+  return (
+    <View style={styles.note}>
+      <AppSymbol
+        name={{ ios: "photo", android: "hide_image" }}
+        size={14}
+        tintColor={colors.textMuted}
+      />
+      <Text style={styles.noteText}>{text}</Text>
+    </View>
+  );
 }
 
 function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
-    thumbnail: { width: 180, aspectRatio: 1, borderRadius: radii.lg, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+    thumbnail: {
+      width: 180,
+      aspectRatio: 1,
+      borderRadius: radii.lg,
+      overflow: "hidden",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border
+    },
     fill: { width: "100%", height: "100%" },
     dim: { opacity: 0.6 },
-    viewer: { flex: 1, gap: spacing.md, paddingHorizontal: spacing.lg, backgroundColor: colors.background },
+    viewer: {
+      flex: 1,
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+      backgroundColor: colors.background
+    },
     viewerPhoto: { flex: 1, alignItems: "center", justifyContent: "center" },
-    note: { flexDirection: "row", alignItems: "center", gap: spacing.xs, minHeight: 32, paddingHorizontal: spacing.md, borderRadius: radii.md, borderWidth: 1, borderStyle: "dashed", borderColor: colors.border },
+    note: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.xs,
+      minHeight: 32,
+      paddingHorizontal: spacing.md,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderColor: colors.border
+    },
     noteText: { color: colors.textMuted, fontSize: typography.size.caption }
   });
 }

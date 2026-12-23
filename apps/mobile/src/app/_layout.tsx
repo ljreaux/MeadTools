@@ -80,7 +80,8 @@ function RootLayout() {
     // Android's per-app language setting doesn't send expo-localization's
     // change event, so read the language again on coming back from Settings.
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void changeToDeviceLanguage(getLocales()[0]?.languageCode);
+      if (state === "active")
+        void changeToDeviceLanguage(getLocales()[0]?.languageCode);
     });
     return () => subscription.remove();
   }, [i18nReady, deviceLanguageCode]);

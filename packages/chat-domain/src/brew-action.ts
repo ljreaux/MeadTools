@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   brewActionStages,
-  type BrewActionProposal,
+  type BrewActionProposal
 } from "@meadtools/brew-domain/action-proposal";
 
 const actionEntryBaseSchema = z.object({
@@ -64,10 +64,10 @@ export const brewActionProposalSchema = z.object({
   kind: z.literal("create_brew_entry"),
   target: z.object({
     brewId: z.string().min(1),
-    brewLabel: z.string(),
+    brewLabel: z.string()
   }),
   summary: z.string(),
-  entry: brewActionEntrySchema,
+  entry: brewActionEntrySchema
 });
 
 /**
@@ -77,7 +77,7 @@ export const brewActionProposalSchema = z.object({
  */
 export function brewActionEntryInput(
   proposal: BrewActionProposal,
-  clientEntryId: string,
+  clientEntryId: string
 ) {
   return { ...proposal.entry, client_entry_id: clientEntryId };
 }

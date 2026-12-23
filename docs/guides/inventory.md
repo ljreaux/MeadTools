@@ -12,11 +12,11 @@ In the app, start typing the name and tap a match to link it to the catalog, or 
 
 When the quantity changes, choose the action that matches what happened. Each example starts with 3 kg of honey.
 
-| What happened | Choose | Enter | New balance |
-| --- | --- | --- | --- |
-| You bought 2 kg more | Add more | 2 kg | 5 kg |
-| You used 2 kg | Record use | 2 kg | 1 kg |
-| You weighed the remaining honey and found 2 kg | Correct quantity | 2 kg | 2 kg |
+| What happened                                  | Choose           | Enter | New balance |
+| ---------------------------------------------- | ---------------- | ----- | ----------- |
+| You bought 2 kg more                           | Add more         | 2 kg  | 5 kg        |
+| You used 2 kg                                  | Record use       | 2 kg  | 1 kg        |
+| You weighed the remaining honey and found 2 kg | Correct quantity | 2 kg  | 2 kg        |
 
 If you recorded the honey in a brew, check **History** before recording a separate use. The brew may already have deducted it. To track what you paid, see [Find the cost of a batch](costs.md).
 

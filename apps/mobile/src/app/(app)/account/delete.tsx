@@ -8,20 +8,33 @@ import type { AccountDeletionSummaryResponse } from "@meadtools/api-contract";
 import { MeadToolsApiError } from "@meadtools/api-client";
 
 import { Button } from "@/components/button";
-import { AccountScrollScreen, createAccountStyles } from "@/account/account-sections";
+import {
+  AccountScrollScreen,
+  createAccountStyles
+} from "@/account/account-sections";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { discardAccountOutbox } from "@/outbox/entry-outbox-provider";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
 /** The warnings for what deleting the account removes or ends. */
-function deletionWarnings(summary: AccountDeletionSummaryResponse, t: TFunction, language: string) {
+function deletionWarnings(
+  summary: AccountDeletionSummaryResponse,
+  t: TFunction,
+  language: string
+) {
   return [
     t("accountDeletion.self.removes"),
     summary.premiumPaidThrough
-      ? t("accountDeletion.self.premium", { date: new Date(summary.premiumPaidThrough).toLocaleDateString(language) })
+      ? t("accountDeletion.self.premium", {
+          date: new Date(summary.premiumPaidThrough).toLocaleDateString(
+            language
+          )
+        })
       : null,
     summary.hasStripeSubscription ? t("accountDeletion.self.stripe") : null,
-    summary.creditBalance > 0 ? t("accountDeletion.self.credits", { count: summary.creditBalance }) : null,
+    summary.creditBalance > 0
+      ? t("accountDeletion.self.credits", { count: summary.creditBalance })
+      : null,
     summary.hasKofiLink ? t("accountDeletion.self.kofi") : null
   ].filter((warning): warning is string => Boolean(warning));
 }
@@ -52,7 +65,9 @@ export default function DeleteAccountScreen() {
 
   // After the link is sent, check again each time the app returns: once the
   // account is gone, its requests are refused.
-  const accountGone = summary.error instanceof MeadToolsApiError && [401, 404].includes(summary.error.status);
+  const accountGone =
+    summary.error instanceof MeadToolsApiError &&
+    [401, 404].includes(summary.error.status);
   useEffect(() => {
     if (!send.isSuccess) return;
     const subscription = AppState.addEventListener("change", (state) => {
@@ -65,7 +80,8 @@ export default function DeleteAccountScreen() {
     void discardAccountOutbox(userId).finally(() => void signOut());
   }, [accountGone, signOut, userId]);
 
-  const sendStatus = send.error instanceof MeadToolsApiError ? send.error.status : null;
+  const sendStatus =
+    send.error instanceof MeadToolsApiError ? send.error.status : null;
   const sendError =
     sendStatus === 403
       ? t("accountDeletion.self.protected")
@@ -77,22 +93,36 @@ export default function DeleteAccountScreen() {
   return (
     <AccountScrollScreen queryKeys={["account-deletion-summary"]}>
       <View style={styles.card}>
-        <Text accessibilityRole="header" style={styles.email}>{t("accountDeletion.self.dialogTitle")}</Text>
-        {summary.isPending ? <ActivityIndicator color={colors.accent} accessibilityLabel={t("accountDeletion.self.loading")} /> : null}
+        <Text accessibilityRole="header" style={styles.email}>
+          {t("accountDeletion.self.dialogTitle")}
+        </Text>
+        {summary.isPending ? (
+          <ActivityIndicator
+            color={colors.accent}
+            accessibilityLabel={t("accountDeletion.self.loading")}
+          />
+        ) : null}
         {summary.isError && !accountGone ? (
-          <Text accessibilityRole="alert" style={styles.error}>{t("accountDeletion.self.error")}</Text>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t("accountDeletion.self.error")}
+          </Text>
         ) : null}
         {data ? (
           <View style={styles.field}>
             {deletionWarnings(data, t, i18n.language).map((warning) => (
-              <Text key={warning} style={styles.settingLabel}>{`• ${warning}`}</Text>
+              <Text
+                key={warning}
+                style={styles.settingLabel}
+              >{`• ${warning}`}</Text>
             ))}
           </View>
         ) : null}
         {data && data.publicRecipeCount > 0 && !send.isSuccess ? (
           <View style={styles.field}>
             <View style={styles.avatarSetting}>
-              <Text style={[styles.settingLabel, styles.identity]}>{t("accountDeletion.self.recipesKeep")}</Text>
+              <Text style={[styles.settingLabel, styles.identity]}>
+                {t("accountDeletion.self.recipesKeep")}
+              </Text>
               <Switch
                 accessibilityLabel={t("accountDeletion.self.recipesKeep")}
                 style={{ alignSelf: "center" }}
@@ -103,19 +133,27 @@ export default function DeleteAccountScreen() {
             <Text style={styles.label}>
               {keepPublicRecipes
                 ? t("accountDeletion.self.recipesKeepNote")
-                : t("accountDeletion.self.mobileRecipesDeleted", { count: data.publicRecipeCount })}
+                : t("accountDeletion.self.mobileRecipesDeleted", {
+                    count: data.publicRecipeCount
+                  })}
             </Text>
           </View>
         ) : null}
         {data && !data.canDelete ? (
-          <Text accessibilityRole="alert" style={styles.error}>{t("accountDeletion.self.protected")}</Text>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t("accountDeletion.self.protected")}
+          </Text>
         ) : null}
         {send.isSuccess ? (
           <Text accessibilityLiveRegion="polite" style={styles.settingLabel}>
             {t("accountDeletion.self.sent", { email: send.data.email })}
           </Text>
         ) : null}
-        {send.isError ? <Text accessibilityRole="alert" style={styles.error}>{sendError}</Text> : null}
+        {send.isError ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {sendError}
+          </Text>
+        ) : null}
         {data && !send.isSuccess ? (
           <Button
             busy={send.isPending}

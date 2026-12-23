@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { BrewImageError } from "@meadtools/brew-domain/images";
-import { pickPhoto, type PhotoSource, type PreparedPhoto } from "@/photos/pick-photo";
+import {
+  pickPhoto,
+  type PhotoSource,
+  type PreparedPhoto
+} from "@/photos/pick-photo";
 
 /** The photo waiting in a message box, and how it got there. */
 export function useChatPhoto() {
@@ -16,13 +20,26 @@ export function useChatPhoto() {
       if (picked === "denied") setErrorKey("mobileChat.cameraDenied");
       else if (picked) setPhoto(picked);
     } catch (error) {
-      const tooLarge = error instanceof BrewImageError && error.code === "IMAGE_TOO_LARGE";
-      setErrorKey(`chatbotTest.photo.errors.${tooLarge ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO"}`);
+      const tooLarge =
+        error instanceof BrewImageError && error.code === "IMAGE_TOO_LARGE";
+      setErrorKey(
+        `chatbotTest.photo.errors.${tooLarge ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO"}`
+      );
     } finally {
       setPreparing(false);
     }
   }
 
-  return { photo, setPhoto, preparing, errorKey, pick, remove: () => { setPhoto(undefined); setErrorKey(null); } };
+  return {
+    photo,
+    setPhoto,
+    preparing,
+    errorKey,
+    pick,
+    remove: () => {
+      setPhoto(undefined);
+      setErrorKey(null);
+    }
+  };
 }
 export type ChatPhotoDraft = ReturnType<typeof useChatPhoto>;

@@ -15,8 +15,14 @@ test("a downloaded update is named by the random end of its ID", () => {
   );
   // Two updates published seconds apart share their time-ordered start.
   assert.notEqual(
-    runningUpdateLabel({ updateId: "01a29583-1111-7000-8000-000000000001", isEmbeddedLaunch: false }),
-    runningUpdateLabel({ updateId: "01a29583-2222-7000-8000-000000000002", isEmbeddedLaunch: false })
+    runningUpdateLabel({
+      updateId: "01a29583-1111-7000-8000-000000000001",
+      isEmbeddedLaunch: false
+    }),
+    runningUpdateLabel({
+      updateId: "01a29583-2222-7000-8000-000000000002",
+      isEmbeddedLaunch: false
+    })
   );
 });
 
@@ -28,7 +34,10 @@ test("the code embedded in the build and development builds show no update", () 
     }),
     null
   );
-  assert.equal(runningUpdateLabel({ updateId: null, isEmbeddedLaunch: false }), null);
+  assert.equal(
+    runningUpdateLabel({ updateId: null, isEmbeddedLaunch: false }),
+    null
+  );
 });
 
 test("the version names the store build when there is one", () => {

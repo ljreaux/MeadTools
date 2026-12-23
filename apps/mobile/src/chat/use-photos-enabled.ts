@@ -11,11 +11,25 @@ import { useApiClient } from "@/providers/app-providers";
 export function usePhotosEnabled(userId: number) {
   const api = useApiClient();
   const client = useQueryClient();
-  const access = useQuery({ queryKey: ["chat-access", userId], queryFn: () => api.getChatAccess(), staleTime: 5_000, retry: false });
-  useFocusEffect(useCallback(() => {
-    let current = true;
-    api.getChatAccess().then((status) => { if (current) client.setQueryData(["chat-access", userId], status); }, () => {});
-    return () => { current = false; };
-  }, [api, client, userId]));
+  const access = useQuery({
+    queryKey: ["chat-access", userId],
+    queryFn: () => api.getChatAccess(),
+    staleTime: 5_000,
+    retry: false
+  });
+  useFocusEffect(
+    useCallback(() => {
+      let current = true;
+      api.getChatAccess().then(
+        (status) => {
+          if (current) client.setQueryData(["chat-access", userId], status);
+        },
+        () => {}
+      );
+      return () => {
+        current = false;
+      };
+    }, [api, client, userId])
+  );
   return access.data?.photosEnabled ?? false;
 }

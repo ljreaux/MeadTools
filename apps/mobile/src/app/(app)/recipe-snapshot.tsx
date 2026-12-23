@@ -1,7 +1,13 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
@@ -10,7 +16,12 @@ import {
   recipeSnapshotContentKey,
   recipeSnapshotDiffers
 } from "@meadtools/brew-domain/recipe-snapshot-diff";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
@@ -71,7 +82,9 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
     return (
       <View style={styles.centered}>
         {brewQuery.isError || (brew && !snapshot) ? (
-          <Text accessibilityRole="alert" style={styles.body}>{t("brews.snapshot.unavailable")}</Text>
+          <Text accessibilityRole="alert" style={styles.body}>
+            {t("brews.snapshot.unavailable")}
+          </Text>
         ) : (
           <ActivityIndicator color={colors.accent} />
         )}
@@ -79,8 +92,12 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
     );
   }
 
-  const differs = Boolean(source.data && recipeSnapshotDiffers(snapshot, source.data));
-  const changes = source.data ? recipeSnapshotChanges(snapshot, source.data) : [];
+  const differs = Boolean(
+    source.data && recipeSnapshotDiffers(snapshot, source.data)
+  );
+  const changes = source.data
+    ? recipeSnapshotChanges(snapshot, source.data)
+    : [];
   const busy = update.isPending;
   const canUpdate = differs && online && !busy && !source.isFetching;
 
@@ -91,7 +108,9 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
     try {
       await update.mutateAsync();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["brew", session?.id, brewId] }),
+        queryClient.invalidateQueries({
+          queryKey: ["brew", session?.id, brewId]
+        }),
         queryClient.invalidateQueries({ queryKey: ["brews", session?.id] }),
         queryClient.invalidateQueries({ queryKey: ["recipe", session?.id] })
       ]);
@@ -107,31 +126,47 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
   }
 
   return (
-    <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic">
-      <Text accessibilityRole="header" style={styles.title}>{t("brews.snapshot.confirmTitle")}</Text>
+    <ScrollView
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[styles.content, contentWidth.style]}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      <Text accessibilityRole="header" style={styles.title}>
+        {t("brews.snapshot.confirmTitle")}
+      </Text>
       <Text style={styles.body}>{t("brews.snapshot.warning")}</Text>
       <Text style={styles.body}>{t("brews.snapshot.entriesRemain")}</Text>
 
       {source.isError ? (
         <Text accessibilityRole="alert" style={styles.notice}>
-          {isConnectionError(source.error) ? t("mobileBrews.snapshot.offline") : t("brews.snapshot.unavailable")}
+          {isConnectionError(source.error)
+            ? t("mobileBrews.snapshot.offline")
+            : t("brews.snapshot.unavailable")}
         </Text>
       ) : !differs ? (
         <Text style={styles.notice}>{t("brews.snapshot.upToDate")}</Text>
       ) : changes.length > 0 ? (
         <View accessibilityRole="list" style={styles.card}>
-          <Text style={styles.label}>{t("brews.snapshot.changedSections")}</Text>
+          <Text style={styles.label}>
+            {t("brews.snapshot.changedSections")}
+          </Text>
           {changes.map((change) => (
             <Text key={change} style={styles.item}>
               {"• "}
-              {t(change === "name" ? "brews.snapshot.name" : `brews.snapshot.sections.${change}`)}
+              {t(
+                change === "name"
+                  ? "brews.snapshot.name"
+                  : `brews.snapshot.sections.${change}`
+              )}
             </Text>
           ))}
         </View>
       ) : null}
 
       {!online ? (
-        <Text accessibilityRole="alert" style={styles.notice}>{t("mobileBrews.snapshot.needsConnection")}</Text>
+        <Text accessibilityRole="alert" style={styles.notice}>
+          {t("mobileBrews.snapshot.needsConnection")}
+        </Text>
       ) : null}
       {failure ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -150,11 +185,18 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
       <Button
         busy={busy}
         disabled={!canUpdate}
-        label={busy ? t("mobileBrews.settings.saving") : t("brews.snapshot.confirm")}
+        label={
+          busy ? t("mobileBrews.settings.saving") : t("brews.snapshot.confirm")
+        }
         onPress={() => void confirm()}
         primary
       />
-      <Button disabled={busy} label={t("cancel")} onPress={() => router.back()} plain />
+      <Button
+        disabled={busy}
+        label={t("cancel")}
+        onPress={() => router.back()}
+        plain
+      />
     </ScrollView>
   );
 }
@@ -169,9 +211,17 @@ function createStyles(colors: typeof colorThemes.light) {
       justifyContent: "center",
       padding: spacing.xl
     },
-    title: { color: colors.text, fontSize: typography.size.title, fontWeight: typography.weight.bold },
+    title: {
+      color: colors.text,
+      fontSize: typography.size.title,
+      fontWeight: typography.weight.bold
+    },
     body: { color: colors.textMuted, fontSize: typography.size.body },
-    label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    label: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     item: { color: colors.text, fontSize: typography.size.body },
     card: {
       backgroundColor: colors.surface,
@@ -190,6 +240,10 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       padding: spacing.md
     },
-    error: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold }
+    error: {
+      color: colors.error,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    }
   });
 }

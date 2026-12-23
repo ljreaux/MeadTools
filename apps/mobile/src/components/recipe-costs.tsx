@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { InventoryCostSummary, PublicCostSummary } from "@meadtools/api-contract/contracts";
+import type {
+  InventoryCostSummary,
+  PublicCostSummary
+} from "@meadtools/api-contract/contracts";
 import { VOLUME_TO_L } from "@meadtools/core/recipe";
 
 import { Button } from "@/components/button";
@@ -31,18 +34,26 @@ export function RecipeCosts({ recipeId }: { recipeId: number }) {
 
   return (
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {title}
+      </Text>
       {costs.isPending ? (
         <ActivityIndicator color={colors.accent} accessibilityLabel={title} />
       ) : costs.isError ? (
         <>
-          <Text accessibilityRole="alert" style={styles.body}>{t("inventoryCosts.loadError")}</Text>
+          <Text accessibilityRole="alert" style={styles.body}>
+            {t("inventoryCosts.loadError")}
+          </Text>
           <Button label={t("PDF.retry")} onPress={refresh} />
         </>
       ) : costs.data ? (
         <>
           <RecipeCostSummary summary={costs.data} />
-          <Button disabled={costs.isFetching} label={t("inventoryCosts.refresh")} onPress={refresh} />
+          <Button
+            disabled={costs.isFetching}
+            label={t("inventoryCosts.refresh")}
+            onPress={refresh}
+          />
         </>
       ) : (
         <Text style={styles.muted}>{t("inventoryCosts.premiumHelp")}</Text>
@@ -56,7 +67,9 @@ function RecipeCostSummary({ summary }: { summary: InventoryCostSummary }) {
   const { styles } = useRecipeStyles();
 
   if (!summary.lines.length) {
-    return <Text style={styles.muted}>{t("inventoryCosts.noRecipeLines")}</Text>;
+    return (
+      <Text style={styles.muted}>{t("inventoryCosts.noRecipeLines")}</Text>
+    );
   }
 
   return (
@@ -107,8 +120,12 @@ function PublicCostCard({
   if (!summary.data) return null;
   return (
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>{t("inventoryCosts.publicTitle")}</Text>
-      <Text style={styles.muted}>{t(`inventoryCosts.basis.${summary.data.basis}`)}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {t("inventoryCosts.publicTitle")}
+      </Text>
+      <Text style={styles.muted}>
+        {t(`inventoryCosts.basis.${summary.data.basis}`)}
+      </Text>
       <CostTotals summary={summary.data} />
       <Text style={styles.muted}>{t("inventoryCosts.publicHelp")}</Text>
     </View>
@@ -118,33 +135,47 @@ function PublicCostCard({
 function CostTotals({
   summary
 }: {
-  summary: Pick<PublicCostSummary, "totals" | "complete" | "mixed_currencies" | "per_liter" | "volume_liters">;
+  summary: Pick<
+    PublicCostSummary,
+    "totals" | "complete" | "mixed_currencies" | "per_liter" | "volume_liters"
+  >;
 }) {
   const { t, i18n } = useTranslation();
   const { styles } = useRecipeStyles();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const { money } = useCostFormat();
-  const currency = summary.totals.length === 1 ? summary.totals[0].currency : null;
+  const currency =
+    summary.totals.length === 1 ? summary.totals[0].currency : null;
   const status = summary.complete
-    ? summary.totals.length ? "complete" : "allExcluded"
-    : summary.mixed_currencies ? "mixedCurrencies" : "incomplete";
+    ? summary.totals.length
+      ? "complete"
+      : "allExcluded"
+    : summary.mixed_currencies
+      ? "mixedCurrencies"
+      : "incomplete";
 
   return (
     <>
       {summary.totals.length ? (
         summary.totals.map(({ amount, currency }) => (
-          <Text key={currency} style={styles.title}>{money(amount, currency)}</Text>
+          <Text key={currency} style={styles.title}>
+            {money(amount, currency)}
+          </Text>
         ))
       ) : (
         <Text style={styles.heading}>{t("inventoryCosts.noTotal")}</Text>
       )}
       <Text style={styles.body}>{t(`inventoryCosts.${status}`)}</Text>
-      {currency && summary.per_liter !== null && summary.volume_liters !== null ? (
+      {currency &&
+      summary.per_liter !== null &&
+      summary.volume_liters !== null ? (
         <Text style={styles.muted}>
           {t("inventoryCosts.perVolume", {
             perLiter: money(summary.per_liter, currency),
             perGallon: money(summary.per_liter * VOLUME_TO_L.gal, currency),
-            liters: numberFormat(locale, { maximumFractionDigits: 3 }).format(summary.volume_liters)
+            liters: numberFormat(locale, { maximumFractionDigits: 3 }).format(
+              summary.volume_liters
+            )
           })}
         </Text>
       ) : null}

@@ -6,12 +6,12 @@ When MeadTools Mobile is installed, tapping a MeadTools website link opens the m
 
 Each path also works under a language prefix such as `/de`.
 
-| Website path | App screen |
-| --- | --- |
-| `/brews/<id>` (printed QR codes) and `/account/brews/<id>` | The brew |
-| `/recipes/<id>` | The recipe: your own, or another brewer's public recipe |
-| `/recipes/<id>/brews/<brew-id>` | A public brew |
-| `/recipe-draft#…` | The recipe draft from chat or MCP ([draft handoff](mcp-recipe-draft-handoff.md)) |
+| Website path                                               | App screen                                                                       |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `/brews/<id>` (printed QR codes) and `/account/brews/<id>` | The brew                                                                         |
+| `/recipes/<id>`                                            | The recipe: your own, or another brewer's public recipe                          |
+| `/recipes/<id>/brews/<brew-id>`                            | A public brew                                                                    |
+| `/recipe-draft#…`                                          | The recipe draft from chat or MCP ([draft handoff](mcp-recipe-draft-handoff.md)) |
 
 Every other page stays on the website. `/account/brews/new` and the hydrometer link page under a brew are left out on purpose.
 
@@ -23,11 +23,11 @@ Brew, recipe and public brew screens have an identity per ID (`getId` in their s
 
 The paths are in three places; change them together:
 
-| File | What it does |
-| --- | --- |
-| `apps/web/lib/app-links.ts` | Serves `/.well-known/apple-app-site-association` (the iOS path list) and `/.well-known/assetlinks.json` (Android) |
-| `apps/mobile/app.config.ts` (`withAppLinks`) | iOS associated domain and Android intent filters, built into the native app |
-| `apps/mobile/src/linking/app-links.ts` | Maps a tapped link to an app route, through `src/app/+native-intent.tsx` |
+| File                                         | What it does                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `apps/web/lib/app-links.ts`                  | Serves `/.well-known/apple-app-site-association` (the iOS path list) and `/.well-known/assetlinks.json` (Android) |
+| `apps/mobile/app.config.ts` (`withAppLinks`) | iOS associated domain and Android intent filters, built into the native app                                       |
+| `apps/mobile/src/linking/app-links.ts`       | Maps a tapped link to an app route, through `src/app/+native-intent.tsx`                                          |
 
 iOS reads the web's file when the app is installed or updated, so a change to the path list reaches existing installs only after that. Android's intent filters change only with a new build.
 
