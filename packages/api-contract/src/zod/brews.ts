@@ -94,11 +94,17 @@ export const brewEntriesByStageResponseSchema = z.object({
   stage: brewStageResponseSchema,
   entries: z.array(brewEntryResponseSchema),
 });
+export const brewLinkedDeviceResponseSchema = z.object({
+  id: z.string(),
+  device_name: z.string().nullable(),
+});
 export const brewResponseSchema = brewListItemObjectSchema
   .omit({ requested_email_alerts: true })
   .extend({
     requested_email_alerts: z.boolean(),
     recipe_snapshot: brewRecipeSnapshotResponseSchema.nullable(),
+    /** Hydrometers attached to this brew. Older servers leave this out. */
+    linked_devices: z.array(brewLinkedDeviceResponseSchema).optional(),
     entries: z.array(brewEntryResponseSchema),
     entries_by_stage: z.array(brewEntriesByStageResponseSchema),
   });

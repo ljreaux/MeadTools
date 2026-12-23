@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const bjcpRulesVersion = "2026.8";
+export const bjcpRulesVersion = "2026.9";
 export const bjcpGroupSchema = z.enum([
     "pome", "grape", "berry", "stone", "fruit", "spice", "vegetable", "malt", "hops", "experimental",
 ]);

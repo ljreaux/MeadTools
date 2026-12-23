@@ -1,3 +1,12 @@
+import type {
+  GoFermType,
+  NitrogenRequirement,
+  NutrientDataV2,
+  NutrientKey,
+  NutrientSchedule,
+  NutrientVolumeUnit
+} from "@meadtools/schemas/nutrient";
+
 import { toBrix } from "./gravity";
 import { parseNumber } from "./numeric";
 import { KG_TO_WEIGHT, type NormalizedIngredientLine } from "./recipe";
@@ -16,57 +25,15 @@ export function estimatePrimaryFruitYanOffset(
 }
 
 
-export type NutrientVolumeUnit = "gal" | "liter";
-export type GoFermType = "Go-Ferm" | "protect" | "sterol-flash" | "none";
-export type NitrogenRequirement =
-  | "Very Low"
-  | "Low"
-  | "Medium"
-  | "High"
-  | "Very High";
-export type NutrientScheduleType =
-  | "tbe"
-  | "tosna"
-  | "justK"
-  | "dap"
-  | "oAndk"
-  | "oAndDap"
-  | "kAndDap"
-  | "other";
-export type NutrientKey = "fermO" | "fermK" | "dap" | "other";
+export type {
+  GoFermType,
+  NitrogenRequirement,
+  NutrientKey,
+  NutrientVolumeUnit
+} from "@meadtools/schemas/nutrient";
+export type NutrientScheduleType = NutrientSchedule;
 export type SelectedNutrients = Record<NutrientKey, boolean>;
-
-export type NutrientData = {
-  version: 2;
-  inputs: {
-    volume: string;
-    volumeUnits: NutrientVolumeUnit;
-    sg: string;
-    offsetPpm: string;
-    numberOfAdditions: string;
-    goFermType: GoFermType;
-    yeastAmountG: string;
-    yeastAmountTouched: boolean;
-  };
-  selected: {
-    yeastBrand: string;
-    yeastStrain: string;
-    yeastId?: number;
-    nitrogenRequirement: NitrogenRequirement;
-    schedule: NutrientScheduleType;
-    selectedNutrients: SelectedNutrients;
-  };
-  settings: {
-    yanContribution: Record<NutrientKey, string>;
-    maxGpl: Record<NutrientKey, string>;
-    maxGplTouched: boolean;
-    other: { name: string; usesOrganicMultiplier: boolean };
-  };
-  adjustments: {
-    adjustAllowed: boolean;
-    providedYanPpm: Record<NutrientKey, string>;
-  };
-};
+export type NutrientData = NutrientDataV2;
 
 export type NutrientDerivedState = {
   targetYanPpm: number;

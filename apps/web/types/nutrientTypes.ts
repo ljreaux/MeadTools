@@ -1,33 +1,16 @@
 /** Catalog types for the yeast list and nutrient presets. */
-export type YeastBrand =
-  | "Lalvin"
-  | "Fermentis"
-  | "Mangrove Jack"
-  | "Red Star"
-  | "Other";
+import type {
+  NutrientPresetResponse,
+  YeastBrandResponse,
+  YeastNitrogenRequirementResponse,
+  YeastResponse
+} from "@meadtools/api-contract/contracts";
 
-export type NitrogenRequirement =
-  | "Very Low"
-  | "Low"
-  | "Medium"
-  | "High"
-  | "Very High";
+export type YeastBrand = YeastBrandResponse;
+
+export type NitrogenRequirement = YeastNitrogenRequirementResponse;
 
 // Yeast data model (for each yeast)
-export type Yeast = {
-  id: number;
-  brand: YeastBrand;
-  name: string;
-  nitrogen_requirement: NitrogenRequirement;
-  tolerance: string;
-  low_temp: string;
-  high_temp: string;
-};
+export type Yeast = YeastResponse;
 
-export type NutrientPreset = {
-  id: string;
-  name: string;
-  yan_ppm_per_gpl: number;
-  max_gpl: number | null;
-  organic_multiplier: boolean;
-};
+export type NutrientPreset = NutrientPresetResponse;

@@ -23,7 +23,7 @@ export function useAuth() {
     accessTokenSnapshot !== HYDRATING_ACCESS_TOKEN;
   const accessToken = hasHydratedCredentialState ? accessTokenSnapshot : null;
 
-  const nextAuthAccessToken = (session as any)?.accessToken ?? null;
+  const nextAuthAccessToken = session?.accessToken ?? null;
 
   const enabled =
     hasHydratedCredentialState &&

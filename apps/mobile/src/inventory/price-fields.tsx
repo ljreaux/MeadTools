@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-domain";
+import { compatibleQuantityUnits, inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-domain";
 
 import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
@@ -10,7 +10,7 @@ import { useApiClient } from "@/providers/app-providers";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
 import { ChoiceMenu, UnitPicker } from "@/recipes/line-menu";
 
-import { priceUnits, type PriceDraft } from "./price-draft";
+import type { PriceDraft } from "./price-draft";
 import { StockLinkGroup, StockLinkRow, StockText } from "./stock-ui";
 import { useInventoryChange } from "./use-inventory-change";
 
@@ -67,7 +67,7 @@ export function StockPriceFields({ currency, stockUnit, draft, required, disable
   onChange: (value: PriceDraft) => void;
 }) {
   const { t } = useTranslation();
-  const units: readonly QuantityUnit[] = priceUnits(stockUnit);
+  const units: readonly QuantityUnit[] = compatibleQuantityUnits(stockUnit);
   const currentUnit = units.includes(draft.perUnit) ? draft.perUnit : stockUnit;
   if (!currency) return <CurrencySetup disabled={disabled} required={required} />;
   const paidLabel = `${t(required ? "inventoryCosts.priceRequired" : "inventoryCosts.priceOptional")} · ${currency}`;

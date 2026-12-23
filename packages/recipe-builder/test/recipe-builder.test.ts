@@ -455,6 +455,18 @@ describe("additives", () => {
     assert.equal(line.amountTouched, false);
   });
 
+  it("accepts the numeric dosage the catalog API sends", () => {
+    const { state, apply } = setup();
+    const pick = (dosage: number | string) =>
+      apply(state, {
+        type: "additive/setName",
+        lineId: "line-3",
+        name: "Tannin",
+        catalogItem: { id: "a1", name: "Tannin", dosage, unit: "tsp" }
+      }).additives[0]!.amount;
+    assert.equal(pick(0.5), pick("0.5"));
+  });
+
   it("only renames for custom text", () => {
     const { state, apply } = setup();
     const next = apply(state, { type: "additive/setName", lineId: "line-3", name: "Oak" });

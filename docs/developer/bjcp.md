@@ -2,16 +2,18 @@
 
 The [style helper](https://style-help.meadtools.com) is a separate React and Vite app in `apps/bjcp-helper`. It has two forms: the 2026 form (`Helper2026.tsx`) and the 2015 wizard (`LegacyHelper.tsx`, loaded on demand). It talks to the MeadTools API for the ingredient catalog and the anonymous chat, and does everything else in the browser.
 
-## Two classifiers
+## Two classifiers, one set of rules
 
-The style rules exist in two places, and it matters which one you change.
+The 2026 rules that pick a style are in `packages/bjcp-domain/src/style-rules.ts`. Two classifiers call them:
 
 | Classifier | Used by | Location |
 | --- | --- | --- |
 | `classifyMead` | The helper’s 2026 form, in the browser | `apps/bjcp-helper/src/lib/mead2026/classify.ts` |
 | `classifyBjcpMead` | `POST /api/bjcp/classify`, hosted chat and the MCP `classify_bjcp_mead` tool | `packages/bjcp-domain/src/classify.ts` |
 
-Both read style codes and names from `bjcpStyles` in `@meadtools/bjcp-domain`. A rule change, such as how a spirit addition affects the M4C category, usually needs to be made in both. Add a case to each test suite.
+Each one turns its own input into the facts the rules need, then writes its own questions and entry text. The form accepts longer lists and names than the API does, so it doesn’t call `classifyBjcpMead` directly.
+
+Make a rule change in `style-rules.ts`, raise `bjcpRulesVersion` and add a case to the package’s tests. `apps/bjcp-helper/tests/shared-domain.test.ts` checks that both classifiers suggest the same style.
 
 The 2015 wizard has its own rules for the older edition. Don’t route its answers through the 2026 classifier.
 

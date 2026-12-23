@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const baselineCanonicalSha256 =
-  "1a20b4810937dd7fe30d03d1067fc2f4123b9c131584312638a9b89e010d7774";
+  "3dbb80f8fa622fc595a4bd89ec10ea6e71badfce845b90ad3bd6094635d3bb17";
 const retainedHistoricalPathsCanonicalSha256 =
   "04af6c89cd661d8d14053ee217d9121e02a835ba0241109c2bb55b21ec2d347e";
 

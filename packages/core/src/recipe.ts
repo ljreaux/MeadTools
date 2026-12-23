@@ -1,19 +1,10 @@
+import type { VolumeUnit, WeightUnit } from "@meadtools/schemas/recipe";
+
 import { blendValues } from "./blend";
 import { toSG } from "./gravity";
 import { isValidNumber, parseNumber } from "./numeric";
 
-export type WeightUnit = "kg" | "g" | "lb" | "oz";
-export type VolumeUnit =
-  | "L"
-  | "mL"
-  | "gal"
-  | "qt"
-  | "pt"
-  | "fl_oz"
-  | "imp_gal"
-  | "imp_qt"
-  | "imp_pt"
-  | "imp_fl_oz";
+export type { VolumeUnit, WeightUnit } from "@meadtools/schemas/recipe";
 
 export type BlendInput = {
   sg: number;

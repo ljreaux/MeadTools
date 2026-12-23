@@ -20,6 +20,9 @@
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
+  "dependencies": {
+    "@meadtools/schemas": "*"
+  },
   "devDependencies": {
     "@types/node": "^20.17.14",
     "tsx": "^4.19.2",

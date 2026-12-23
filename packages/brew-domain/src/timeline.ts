@@ -1,3 +1,5 @@
+import { isSystemEntry } from "./entry-data";
+import { isBrewStage } from "./entry-stages";
 import type { BrewViewDetail, BrewViewEntry, BrewStage } from "./projection";
 
 export type BrewTimelineDetail =
@@ -16,11 +18,6 @@ export type BrewTimelineItem = Pick<BrewViewEntry<unknown>, "id" | "datetime" | 
 
 type TimelineBrew<TData> = Pick<BrewViewDetail<unknown, TData>, "entries" | "entries_by_stage">;
 
-const stages = new Set<BrewStage>([
-  "PLANNED", "PRIMARY", "SECONDARY", "BULK_AGE", "STABILIZED",
-  "BACKSWEETENED", "PACKAGED", "COMPLETE"
-]);
-
 function object(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? value as Record<string, unknown>
@@ -36,9 +33,7 @@ function nonempty(value: unknown): string | null {
 }
 
 function stage(value: unknown): BrewStage | null {
-  return typeof value === "string" && stages.has(value as BrewStage)
-    ? value as BrewStage
-    : null;
+  return isBrewStage(value) ? value : null;
 }
 
 /** What an entry recorded, whether it is saved or still a draft. */
@@ -108,10 +103,7 @@ export function projectBrewTimeline<TData>(brew: TimelineBrew<TData>): BrewTimel
   }
 
   return brew.entries
-    .filter((entry) => {
-      const data = object(entry.data);
-      return data.hidden !== true && data.source !== "nutrient_basis" && data.source !== "abv_estimate";
-    })
+    .filter((entry) => !isSystemEntry(entry))
     .map((entry) => ({
       id: entry.id,
       datetime: entry.datetime,

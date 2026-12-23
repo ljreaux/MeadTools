@@ -194,6 +194,40 @@ For published operations, match nearby routes' OpenAPI comment formatting,
 schema names, and parameter and response conventions. Verify the publication
 decision in the generated spec.
 
+## Shared logic and types
+
+Web, Mobile, the BJCP helper, chat and MCP must give the same answer. Core logic
+therefore lives in `packages/*`, even when only one app needs it today.
+
+- Core logic is anything that decides a fact about a recipe, brew, stock item,
+  entry or credit: calculations, unit conversions, defaults, validation limits,
+  stage and entry rules, which reading counts, and reading or building stored
+  JSON. Apps keep display, layout, text, navigation, form text parsing, database
+  access and device features.
+- Before writing a helper or type in an app, search the packages for it.
+  `docs/developer/workspaces.md` lists what each one owns. If it exists, use it.
+  If it exists in another app, move it to a package and use it from both.
+- If two apps disagree about a rule, don't keep both. Pick the correct one, put
+  it in the package with a test, and say in the handoff what changes for users.
+- Describe stored recipe and nutrient data only in `packages/schemas`. Other
+  packages and apps take their types from there.
+- Packages can't import React, Next.js, Prisma or app code. Pass in what they
+  need (`npm run check:package-boundaries`).
+
+### Server replies
+
+- Type every server reply, in any app, with the types from
+  `@meadtools/api-contract/contracts`. Do not describe a reply by hand, type it
+  as `any`, or keep a local copy of a shared type. A local name may alias a
+  shared type (`export type Brew = HydrometerBrewResponse`).
+- If a shared type is missing or doesn't match what the server sends, correct
+  the schema in `packages/api-contract/src/zod/` instead of working around it
+  in the app. Mobile checks replies against these schemas while it runs, and
+  must keep working with the server that is live now: add new reply fields as
+  optional and never make an existing field stricter.
+- On the web, import these as types only. Don't add runtime schema checks to
+  replies that aren't checked today; a mismatch would then break the page.
+
 ## Database changes
 
 - Every production schema change needs a reviewed Prisma migration under

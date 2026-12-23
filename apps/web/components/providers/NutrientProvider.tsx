@@ -11,7 +11,7 @@ import type { NutrientData, NutrientKey } from "@/types/nutrientData";
 import { initialNutrientData } from "@/types/nutrientData";
 import { useYeastsQuery } from "@/hooks/reactQuery/useYeastsQuery";
 import { useNutrientPresetsQuery } from "@/hooks/reactQuery/useNutrientPresetsQuery";
-import type { NutrientPreset } from "@/types/nutrientTypes";
+import type { NutrientPreset, Yeast } from "@/types/nutrientTypes";
 import {
   applyNutrientAction,
   calculateNutrientDerivedState,
@@ -27,12 +27,7 @@ type NutrientUI = {
   derived: NutrientDerivedState;
 
   catalog: {
-    yeastList: {
-      id: number | string;
-      brand: string;
-      name: string;
-      nitrogen_requirement?: NutrientData["selected"]["nitrogenRequirement"];
-    }[]; // replace with your Yeast type
+    yeastList: Yeast[];
     loadingYeasts: boolean;
     brands: string[];
     nutrientPresetList: NutrientPreset[];
@@ -46,7 +41,7 @@ type NutrientUI = {
     setOffsetPpm: (v: string) => void;
     setYeastBrand: (brand: string) => void; // will auto-pick first strain + sync nitrogen
     setYeastStrain: (strain: string) => void; // will sync brand/id/nitrogen
-    selectYeast: (yeast: any) => void; // one-shot (best for SearchableInput onSelect)
+    selectYeast: (yeast: Extract<NutrientAction, { type: "selectYeast" }>["yeast"]) => void; // one-shot (best for SearchableInput onSelect)
     setNitrogenRequirement: (
       v: NutrientData["selected"]["nitrogenRequirement"]
     ) => void;

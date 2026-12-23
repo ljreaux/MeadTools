@@ -1,16 +1,13 @@
-export type ChatSession = {
-  token: string;
-  expiresAt: string;
-  remainingTurns: number;
-};
-export type ChatRequest = { requestId: string; message: string };
-export type ChatAnswer = {
-  requestId: string;
-  answer: string;
-  questions: string[];
-  usage: { remainingTurns: number };
-  expiresAt: string;
-};
+import type {
+  BjcpChatSessionResponse,
+  BjcpChatTurnRequestBody,
+  BjcpChatTurnResponse
+} from "@meadtools/api-contract/contracts";
+
+export type ChatSession = BjcpChatSessionResponse;
+export type ChatRequest = BjcpChatTurnRequestBody;
+/** The parts of the reply the chat shows and checks. */
+export type ChatAnswer = Omit<BjcpChatTurnResponse, "classification">;
 
 export class ChatRequestError extends Error {
   readonly status: number;

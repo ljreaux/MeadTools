@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { recipeDataV2Schema } from "@meadtools/schemas";
+import { publicBrewDetailResponseSchema, publicBrewListItemResponseSchema } from "./brews";
 import { apiErrorResponseSchema } from "./catalog";
 
 const adminFailure = <T extends string>(values: [T, ...T[]]) =>
@@ -38,6 +39,7 @@ export const adminRecipeListItemResponseSchema = z.object({
   private: z.boolean(),
   lastActivityEmailAt: z.string().nullable(),
   activityEmailsEnabled: z.boolean(),
+  cover_image_id: z.string().uuid().nullable().optional(),
   users: z
     .object({
       public_username: z.string().nullable(),
@@ -119,8 +121,42 @@ export const createBjcpIngredientRequestBodySchema = z.object({
   category: z.string().nullable().optional(),
   value: z.string().nullable().optional(),
 });
+/** Existing entries are skipped, so the reply is how many were added. */
+export const createBjcpIngredientResponseSchema = z.object({
+  count: z.number(),
+});
 export const createBjcpIngredientFailureErrorResponseSchema =
   apiErrorResponseSchema;
+
+export const adminSummaryResponseSchema = z.object({
+  users: z.number(),
+  brews: z.number(),
+  activeBrews: z.number(),
+  recipes: z.number(),
+  privateRecipes: z.number(),
+  yeasts: z.number(),
+  ingredients: z.number(),
+  additives: z.number(),
+});
+/** Admins see any brew in the shape a public brew is shared in. */
+export const adminBrewListItemResponseSchema = publicBrewListItemResponseSchema;
+export const adminBrewDetailResponseSchema = publicBrewDetailResponseSchema;
+export const adminBrewsPageResponseSchema = z.object({
+  brews: z.array(adminBrewListItemResponseSchema),
+  totalCount: z.number(),
+  totalPages: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+export const rebuildEstimatedAbvResponseSchema = z.object({
+  scope: z.enum(["brew", "all"]),
+  dryRun: z.boolean(),
+  total: z.number(),
+  processed: z.number(),
+  remaining: z.number(),
+  /** Pass this back to continue; null once every brew is done. */
+  nextCursor: z.string().nullable(),
+});
 
 export const chatAccessModeSchema = z.enum([
   "beta_allowlist",

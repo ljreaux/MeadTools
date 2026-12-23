@@ -1,5 +1,6 @@
 "use client";
 
+import type { LoginSuccessResponse } from "@meadtools/api-contract/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { setStoredAccessToken } from "@/lib/auth/client-token";
@@ -33,7 +34,8 @@ export function useLoginWithCredentials() {
         );
       }
 
-      const { accessToken, role, id } = await res.json();
+      const { accessToken, role, id } =
+        (await res.json()) as LoginSuccessResponse;
 
       if (!accessToken) {
         throw new Error("Login succeeded without returning an access token.");

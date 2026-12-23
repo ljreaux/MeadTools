@@ -1,4 +1,4 @@
-import { RecipeApiResponse } from "@/hooks/reactQuery/useRecipeQuery";
+import type { AccountInfoResponse } from "@meadtools/api-contract/contracts";
 
 export type AuthUser = {
   id: string | number;
@@ -7,21 +7,7 @@ export type AuthUser = {
   public_username?: string | null;
 };
 
-export type AccountUser = {
-  id: number;
-  google_id: string | null;
-  hydro_token: string | null;
-  public_username: string | null;
-  email: string;
-  role?: string | null;
-  isGoogleUser: boolean;
-  show_google_avatar: boolean;
-};
-
-export type AccountInfo = {
-  user: AccountUser;
-  recipes: RecipeApiResponse[];
-};
+export type AccountInfo = AccountInfoResponse;
 
 export async function fetchAccountInfo(
   token: string | null,
@@ -40,7 +26,7 @@ export async function fetchAccountInfo(
     throw new Error("Failed to fetch user data");
   }
 
-  const data = await res.json();
+  const data = (await res.json()) as AccountInfoResponse;
 
   return {
     id: data.user.id,

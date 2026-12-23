@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  L_PER_GAL,
   PRIMING_CO2_RANGE,
   PRIMING_TEMPERATURE_RANGE,
   primingSugarOptions,
@@ -81,9 +82,9 @@ const usePrimingSugar = () => {
       onValueChange: (val: string) => {
         setVolumeUnits(val as "gal" | "lit");
         if (volumeUnits === "lit") {
-          setVolume((parseNumber(volume) / 3.78541).toString());
+          setVolume((parseNumber(volume) / L_PER_GAL).toString());
         } else {
-          setVolume((parseNumber(volume) * 3.78541).toString());
+          setVolume((parseNumber(volume) * L_PER_GAL).toString());
         }
       },
       value: volumeUnits

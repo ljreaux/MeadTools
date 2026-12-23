@@ -1,6 +1,7 @@
 "use client";
 
-import { columns, Yeast } from "./columns";
+import type { Yeast } from "@/types/nutrientTypes";
+import { columns } from "./columns";
 import { DataTable } from "../ui/data-table";
 
 export default function YeastTable({ data }: { data: Yeast[] }) {

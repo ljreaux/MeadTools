@@ -103,10 +103,6 @@ export async function registerDevice({
     throw new Error("Failed to register device");
   }
 }
-export function calcGravity([a, b, c, d]: number[], angle: number) {
-  return a * Math.pow(angle, 3) + b * Math.pow(angle, 2) + c * angle + d;
-}
-
 export async function updateBrewGravity(brewId: string, gravity: number) {
   try {
     return await prisma.brews.update({
@@ -427,7 +423,7 @@ export async function updateLog(
   raw: Partial<LogType>
 ) {
   // Build a clean `data` object for Prisma
-  const data: any = {};
+  const data: Prisma.logsUpdateInput = {};
 
   // Numeric fields that might come in as strings
   const numericFields: (keyof LogType)[] = [
@@ -454,13 +450,13 @@ export async function updateLog(
         continue;
       }
 
-      data[key] = num;
+      Object.assign(data, { [key]: num });
       continue;
     }
 
     // Map TS `dateTime` -> DB `datetime`
     if (key === "dateTime") {
-      const d = new Date(value as any);
+      const d = new Date(value);
       if (!Number.isNaN(d.getTime())) {
         data.datetime = d;
       }
@@ -480,7 +476,7 @@ export async function updateLog(
     }
 
     // Any other safe scalar fields could be passed through here if you add them
-    data[key] = value;
+    Object.assign(data, { [key]: value });
   }
 
   if (Object.keys(data).length === 0) {
@@ -684,7 +680,7 @@ export async function addRecipeToBrew(
         id: recipe.id,
         name: recipe.name,
         version: recipe.version,
-        dataV2: recipe.dataV2 as any,
+        dataV2: recipe.dataV2,
         snapshottedAt: new Date().toISOString(),
         source: "hydrometer_link" // optional, but useful
       };

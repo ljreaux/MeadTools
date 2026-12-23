@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import type { RequestPasswordResetSuccessResponse } from "@meadtools/api-contract/contracts";
 import { Input } from "@/components/ui/input";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,9 @@ async function requestPasswordReset(email: string) {
     body: JSON.stringify({ email })
   });
 
-  const result = await res.json();
+  const result = (await res.json()) as RequestPasswordResetSuccessResponse & {
+    error?: string;
+  };
 
   if (!res.ok) {
     throw new Error(result.error || "Failed to send reset link.");

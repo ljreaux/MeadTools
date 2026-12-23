@@ -3,6 +3,7 @@ import { calcABV } from "@meadtools/core/gravity";
 import { parseNumber } from "@meadtools/core/numeric";
 import type { NutrientKey } from "@meadtools/core/nutrients";
 
+import { newestFirst } from "./entry-data";
 import type { BrewPackagingData } from "./entry-payload";
 import { calculateGoFermFromYeastAmount, getNutrientRows, nutrientLabels } from "./planned-additions";
 import type { AdditiveLine, IngredientLine, NoteLine } from "./recipe-snapshot";
@@ -77,15 +78,9 @@ export function buildNoteLines(notes: NoteLine[]) {
   return notes.map((note) => ({ note, text: getNoteText(note) })).filter((item) => item.text.length > 0);
 }
 
-function time(value?: string | null) {
-  if (!value) return 0;
-  const parsed = new Date(value).getTime();
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 export function latestLoggedItem<T extends { datetime?: string | null; createdAt?: string | null }>(items?: T[]) {
   if (!items?.length) return null;
-  return [...items].sort((a, b) => time(b.datetime ?? b.createdAt) - time(a.datetime ?? a.createdAt))[0];
+  return newestFirst(items)[0];
 }
 
 /** A recipe line's planned amount as a number, in the unit of its basis. */
@@ -424,11 +419,6 @@ export type StageBrew = {
 
 function positiveVolume(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
-}
-
-/** The newest entries first, by time and then by creation. */
-function newestFirst<T extends { datetime?: string | null; createdAt?: string | null }>(items: T[]) {
-  return [...items].sort((a, b) => time(b.datetime ?? b.createdAt) - time(a.datetime ?? a.createdAt));
 }
 
 export const SUPPLEMENTAL_GRAM_THRESHOLD = 0.01;

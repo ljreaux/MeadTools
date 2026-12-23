@@ -1,4 +1,4 @@
-import type { RecipeUnitDefaults, VolumeUnit, WeightUnit } from "@meadtools/recipe-builder";
+import { recipeUnitDefaults, type RecipeUnitDefaults, type VolumeUnit, type WeightUnit } from "@meadtools/recipe-builder";
 
 /** The recipe-wide units the web builder offers. */
 export const DEFAULT_WEIGHT_UNITS = ["lb", "kg"] as const satisfies readonly WeightUnit[];
@@ -25,5 +25,5 @@ export const LINE_VOLUME_UNITS = [
  * builder offers no imperial default.
  */
 export function builderUnitDefaults(measurementSystem: string | null | undefined): RecipeUnitDefaults {
-  return measurementSystem === "metric" ? { weight: "kg", volume: "L" } : { weight: "lb", volume: "gal" };
+  return recipeUnitDefaults(measurementSystem === "metric");
 }

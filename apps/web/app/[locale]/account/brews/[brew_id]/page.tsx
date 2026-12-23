@@ -1,5 +1,6 @@
 "use client";
 
+import { HISTORY_FILTER_TYPES, type HistoryFilter } from "@/components/brews/historyFilters";
 import { buildBrewAddition } from "@meadtools/brew-domain/planned-additions";
 import { EditableCover } from "@/components/brews/RecordCover";
 import { BrewCostPanel } from "@/components/account/InventoryCostSummary";
@@ -65,12 +66,23 @@ import {
   AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 import { BREW_ENTRY_TYPE, BREW_STAGE, GRAVITY_UNITS, type BrewStage, type GravityUnit } from "@/lib/brewEnums";
-import { BrewAdditionData, BrewPackagingData, GravityReadingRole, entryPayload } from "@/lib/utils/entryPayload";
+import { type BrewAdditionComponent, BrewAdditionData, BrewPackagingData, GravityReadingRole, entryPayload } from "@/lib/utils/entryPayload";
 import { useCreateBrewEntry, useDeleteBrewEntry, usePatchBrewEntry } from "@/hooks/reactQuery/useCreateBrewEntry";
 import { L_TO_VOLUME, VOLUME_TO_L } from "@meadtools/core/recipe";
-import { calcABV, refractometerCorrectedSg, toBrix, toSG } from "@meadtools/core/gravity";
+import { calcABV, toBrix, toSG } from "@meadtools/core/gravity";
+import {
+  brewEntryData,
+  entryTime,
+  isHiddenEntry,
+  latestGravityReading,
+  newestFirst,
+  type BrewEntryData
+} from "@meadtools/brew-domain/entry-data";
+import type { TemperatureUnit } from "@meadtools/brew-domain/projection";
+import { canCorrectRefractometer, gravityReadingDisplay, readGravity } from "@meadtools/brew-domain/gravity-reading";
 import { isValidNumber, normalizeNumberString, parseNumber } from "@/lib/utils/validateInput";
 import { buildBrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
+import { isCompatibleRecipeDataSnapshot } from "@/types/recipeData";
 import { formatBrixDisplay, formatSgAsBrixDisplay, formatSgDisplay } from "@/lib/utils/gravityFormatting";
 import TooltipHelper from "@/components/Tooltips";
 import {
@@ -85,19 +97,10 @@ import {
 } from "@/components/brews/stages/additionDialogShared";
 
 type HistoryView = "stages" | "metrics" | "charts" | "photos";
-type HistoryFilter = "readings" | "additions" | "volume" | "notes" | "stageChanges" | "packaging";
 type HistorySortOrder = "oldest" | "newest";
 type BrewT = ReturnType<typeof useTranslation>["t"];
 
 const BREW_STAGE_ORDER = Object.values(BREW_STAGE);
-const HISTORY_FILTER_TYPES: Record<HistoryFilter, string[]> = {
-  readings: [BREW_ENTRY_TYPE.GRAVITY, BREW_ENTRY_TYPE.TEMPERATURE, BREW_ENTRY_TYPE.PH],
-  additions: [BREW_ENTRY_TYPE.ADDITION],
-  volume: [BREW_ENTRY_TYPE.VOLUME],
-  notes: [BREW_ENTRY_TYPE.NOTE, BREW_ENTRY_TYPE.TASTING, BREW_ENTRY_TYPE.ISSUE],
-  stageChanges: [BREW_ENTRY_TYPE.STAGE_CHANGE],
-  packaging: [BREW_ENTRY_TYPE.PACKAGING]
-};
 const METRIC_ENTRY_TYPES = new Set<string>([
   BREW_ENTRY_TYPE.GRAVITY,
   BREW_ENTRY_TYPE.TEMPERATURE,
@@ -198,12 +201,9 @@ export default function BrewPageClient() {
     return t(`brewStage.${stage}`, stage);
   };
 
-  const getEntryTime = (entry: AccountBrewEntry) => {
-    const time = new Date(entry.datetime).getTime();
-    return Number.isFinite(time) ? time : 0;
-  };
+  const getEntryTime = (entry: AccountBrewEntry) => entryTime(entry.datetime);
 
-  const getVisibleEntries = (entries: AccountBrewEntry[]) => entries.filter((entry) => !(entry.data as any)?.hidden);
+  const getVisibleEntries = (entries: AccountBrewEntry[]) => entries.filter((entry) => !isHiddenEntry(entry));
 
   const sortEntriesForHistory = (entries: AccountBrewEntry[], order: HistorySortOrder) =>
     [...entries].sort((a, b) =>
@@ -227,9 +227,7 @@ export default function BrewPageClient() {
     (data?.bottleRows ?? []).reduce((sum, row) => sum + row.quantity, 0);
 
   const formatGravityEntry = (entry: AccountBrewEntry) => {
-    const role = (entry.data as any)?.readingRole;
-    const source = (entry.data as any)?.source;
-    const display = (entry.data as any)?.display;
+    const { readingRole: role, source, display } = brewEntryData(entry);
     const label = role === "OG" ? "OG" : role === "FG" ? "FG" : "SG";
     const brixDetail =
       display?.enteredUnit === GRAVITY_UNITS.BRIX &&
@@ -250,7 +248,7 @@ export default function BrewPageClient() {
     const name = nameKey ? t(nameKey, data.name) : getBrewItemLabel(t, data.name);
     const components = Array.isArray(data.meta?.components)
       ? data.meta.components
-          .map((component: any) => {
+          .map((component: BrewAdditionComponent) => {
             const componentName = getBrewItemLabel(t, component?.name ?? component?.key ?? "");
             const componentAmount =
               typeof component?.amount === "number" && Number.isFinite(component.amount)
@@ -338,8 +336,9 @@ export default function BrewPageClient() {
     if (entry.type === BREW_ENTRY_TYPE.TEMPERATURE && entry.temperature != null) {
       return `${t("temperature", "Temperature")}: ${formatTemperature(entry.temperature, entry.temp_units)}`;
     }
-    if (entry.type === BREW_ENTRY_TYPE.PH && typeof (entry.data as any)?.ph === "number") {
-      return `pH: ${normalizeNumberString(Number((entry.data as any).ph), 2, i18n.resolvedLanguage)}`;
+    const { ph } = brewEntryData(entry);
+    if (entry.type === BREW_ENTRY_TYPE.PH && typeof ph === "number") {
+      return `pH: ${normalizeNumberString(ph, 2, i18n.resolvedLanguage)}`;
     }
     if (entry.type === BREW_ENTRY_TYPE.ADDITION) return formatAdditionEntry(entry);
     if (entry.type === BREW_ENTRY_TYPE.VOLUME) return formatVolumeEntry(entry);
@@ -513,27 +512,12 @@ export default function BrewPageClient() {
     setTimelineOpenStage(defaultTimelineStage);
   }, [defaultTimelineStage]);
 
-  const latestGravityEntry = useMemo(() => {
-    const entries = brew?.entries ?? [];
+  const latestGravityEntry = useMemo(() => latestGravityReading(brew?.entries ?? []), [brew?.entries]);
 
-    return entries
-      .filter(
-        (entry) =>
-          typeof entry.gravity === "number" &&
-          Number.isFinite(entry.gravity) &&
-          !(entry.data as any)?.hidden &&
-          (entry.data as any)?.source !== "nutrient_basis"
-      )
-      .sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime())[0];
-  }, [brew?.entries]);
-
-  const latestEntry = useMemo(() => {
-    const entries = brew?.entries ?? [];
-
-    return entries
-      .filter((entry) => !(entry.data as any)?.hidden)
-      .sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime())[0];
-  }, [brew?.entries]);
+  const latestEntry = useMemo(
+    () => newestFirst((brew?.entries ?? []).filter((entry) => !isHiddenEntry(entry)))[0],
+    [brew?.entries]
+  );
 
   const displayLatestGravity = latestGravityEntry?.gravity ?? brew?.latest_gravity;
   const displayActualOg = brewRecipe.actual.originalGravity?.gravity ?? null;
@@ -753,8 +737,9 @@ export default function BrewPageClient() {
   }
 
   useEffect(() => {
-    if (brew?.recipe_snapshot?.dataV2) {
-      hydrate(brew.recipe_snapshot.dataV2);
+    const snapshotData = brew?.recipe_snapshot?.dataV2;
+    if (isCompatibleRecipeDataSnapshot(snapshotData)) {
+      hydrate(snapshotData);
       return;
     }
     reset();
@@ -1561,8 +1546,8 @@ function EditBrewEntryDialog({
     note?: string | null;
     gravity?: number | null;
     temperature?: number | null;
-    temp_units?: any | null;
-    data?: any | null;
+    temp_units?: TemperatureUnit | null;
+    data?: Record<string, unknown> | null;
   }) => Promise<void>;
   onDelete: (entryId: string, inventory?: BrewInventorySelection) => Promise<void>;
 }) {
@@ -1575,7 +1560,7 @@ function EditBrewEntryDialog({
   const [applyRefractometerCorrection, setApplyRefractometerCorrection] = useState(false);
   const [correctionFactor, setCorrectionFactor] = useState("1");
   const [temperature, setTemperature] = useState("");
-  const [tempUnits, setTempUnits] = useState("F");
+  const [tempUnits, setTempUnits] = useState<TemperatureUnit>("F");
   const [ph, setPh] = useState("");
   const [additionName, setAdditionName] = useState("");
   const [additionAmount, setAdditionAmount] = useState("");
@@ -1595,7 +1580,7 @@ function EditBrewEntryDialog({
     Array<{ label: string; quantity: string; sizeLiters: string }>
   >([]);
   const [isSaving, setIsSaving] = useState(false);
-  const stockChoice = useBrewStockChoice(entry?.type === BREW_ENTRY_TYPE.ADDITION ? { ...(entry.data as object), name: additionName, amount: additionComponents.length ? additionComponents.reduce((sum,c)=>sum+parseNumber(c.amount),0) : parseNumber(additionAmount), unit: additionUnit, meta: { ...((entry.data as any)?.meta ?? {}), components: additionComponents.map(component=>({...component,amount:parseNumber(component.amount)})) } } : entry?.type === BREW_ENTRY_TYPE.PACKAGING ? { ...(entry.data as object), bottleRows: packagingRows.map(row=>({...row,quantity:parseNumber(row.quantity),sizeLiters:parseNumber(row.sizeLiters)})) } : null, entry?.id, entry?.type);
+  const stockChoice = useBrewStockChoice(entry?.type === BREW_ENTRY_TYPE.ADDITION ? { ...(entry.data as object), name: additionName, amount: additionComponents.length ? additionComponents.reduce((sum,c)=>sum+parseNumber(c.amount),0) : parseNumber(additionAmount), unit: additionUnit, meta: { ...brewEntryData(entry).meta, components: additionComponents.map(component=>({...component,amount:parseNumber(component.amount)})) } } : entry?.type === BREW_ENTRY_TYPE.PACKAGING ? { ...(entry.data as object), bottleRows: packagingRows.map(row=>({...row,quantity:parseNumber(row.quantity),sizeLiters:parseNumber(row.sizeLiters)})) } : null, entry?.id, entry?.type);
 
 
   useEffect(() => {
@@ -1604,7 +1589,7 @@ function EditBrewEntryDialog({
     setDatetime(Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate);
     setTitle(entry.title ?? "");
     setNote(entry.note ?? "");
-    const gravityDisplay = (entry.data as any)?.display;
+    const { display: gravityDisplay, ph: loggedPh } = brewEntryData(entry);
     const enteredUnit = gravityDisplay?.enteredUnit === GRAVITY_UNITS.BRIX ? GRAVITY_UNITS.BRIX : GRAVITY_UNITS.SG;
     setGravityUnit(enteredUnit);
     setGravity(
@@ -1625,7 +1610,7 @@ function EditBrewEntryDialog({
     );
     setTemperature(entry.temperature != null ? String(entry.temperature) : "");
     setTempUnits(entry.temp_units ?? "F");
-    setPh(typeof (entry.data as any)?.ph === "number" ? String((entry.data as any).ph) : "");
+    setPh(typeof loggedPh === "number" ? String(loggedPh) : "");
 
     const addition = entry.data as Partial<BrewAdditionData> | null;
     setAdditionName(addition?.name ? getBrewItemLabel(t, addition.name) : entry.title ? translateTimelineTitle(t, entry.title) : "");
@@ -1636,7 +1621,7 @@ function EditBrewEntryDialog({
     setAdditionComponents(
       Array.isArray(addition?.meta?.components)
         ? addition.meta.components
-            .map((component: any) => ({
+            .map((component: BrewAdditionComponent) => ({
               key: String(component?.key ?? ""),
               name: String(component?.name ?? component?.key ?? ""),
               amount:
@@ -1649,7 +1634,7 @@ function EditBrewEntryDialog({
         : []
     );
 
-    const volumeData = entry.data as any;
+    const volumeData = brewEntryData(entry);
     const packagingData = entry.data as Partial<BrewPackagingData> | null;
     setVolume(
       typeof volumeData?.displayValue === "number"
@@ -1674,28 +1659,18 @@ function EditBrewEntryDialog({
 
   const isStageChange = entry.type === BREW_ENTRY_TYPE.STAGE_CHANGE;
   const canDelete = !isStageChange;
-  const hasCorrectionOg =
-    typeof correctionOg === "number" &&
-    Number.isFinite(correctionOg) &&
-    correctionOg > 1;
-  const canApplyRefractometerCorrection =
-    gravityUnit === GRAVITY_UNITS.BRIX && hasCorrectionOg;
-  const gravityPreview = (() => {
-    if (entry.type !== BREW_ENTRY_TYPE.GRAVITY) return null;
-    const enteredValue = Number(gravity);
-    if (!Number.isFinite(enteredValue)) return null;
-    if (gravityUnit === GRAVITY_UNITS.SG) return enteredValue;
-    const factor = Number(correctionFactor);
-    if (applyRefractometerCorrection && hasCorrectionOg) {
-      if (!Number.isFinite(factor) || factor <= 0) return null;
-      return refractometerCorrectedSg(toBrix(correctionOg!), enteredValue, factor);
-    }
-    return toSG(enteredValue);
-  })();
-  const withoutVersion = (data: any) => {
-    const rest = { ...(data ?? {}) };
-    delete rest.v;
-    return rest;
+  const canApplyRefractometerCorrection = canCorrectRefractometer(gravityUnit, correctionOg);
+  const gravityReading = readGravity(Number(gravity), gravityUnit, {
+    apply: applyRefractometerCorrection,
+    factor: Number(correctionFactor),
+    originalGravity: correctionOg
+  });
+  const gravityPreview = entry.type === BREW_ENTRY_TYPE.GRAVITY ? (gravityReading?.sg ?? null) : null;
+  // Older entries carry a data version that is no longer written.
+  const withoutVersion = (stored: AccountBrewEntry): BrewEntryData => {
+    const data: BrewEntryData & { v?: unknown } = { ...brewEntryData(stored) };
+    delete data.v;
+    return data;
   };
 
   const buildPatch = () => {
@@ -1706,8 +1681,8 @@ function EditBrewEntryDialog({
       note?: string | null;
       gravity?: number | null;
       temperature?: number | null;
-      temp_units?: any | null;
-      data?: any | null;
+      temp_units?: TemperatureUnit | null;
+      data?: Record<string, unknown> | null;
     } = {
       datetime: datetime.toISOString(),
       note: note.trim() || null
@@ -1721,43 +1696,9 @@ function EditBrewEntryDialog({
     }
 
     if (entry.type === BREW_ENTRY_TYPE.GRAVITY) {
-      const enteredValue = Number(gravity);
-      if (!Number.isFinite(enteredValue)) throw new Error("Invalid gravity");
-      const factor = Number(correctionFactor);
-      if (
-        gravityUnit === GRAVITY_UNITS.BRIX &&
-        applyRefractometerCorrection &&
-        (!Number.isFinite(factor) || factor <= 0)
-      ) {
-        throw new Error("Invalid correction factor");
-      }
-      const sg =
-        gravityUnit === GRAVITY_UNITS.SG
-          ? enteredValue
-          : applyRefractometerCorrection && hasCorrectionOg
-            ? refractometerCorrectedSg(toBrix(correctionOg!), enteredValue, factor)
-            : toSG(enteredValue);
-      patch.gravity = sg;
-      patch.data = {
-        ...withoutVersion(entry.data),
-        display: {
-          enteredValue,
-          enteredUnit: gravityUnit,
-          convertedGravity: sg,
-          refractometerCorrectionApplied:
-            gravityUnit === GRAVITY_UNITS.BRIX && applyRefractometerCorrection,
-          correctionFactor:
-            gravityUnit === GRAVITY_UNITS.BRIX && applyRefractometerCorrection
-              ? factor
-              : undefined,
-          ogUsed:
-            gravityUnit === GRAVITY_UNITS.BRIX &&
-            applyRefractometerCorrection &&
-            hasCorrectionOg
-              ? correctionOg!
-              : undefined
-        }
-      };
+      if (!gravityReading) throw new Error("Invalid gravity or correction factor");
+      patch.gravity = gravityReading.sg;
+      patch.data = { ...withoutVersion(entry), display: gravityReadingDisplay(gravityReading) };
       return patch;
     }
 
@@ -1773,7 +1714,7 @@ function EditBrewEntryDialog({
       const n = Number(ph);
       if (!Number.isFinite(n)) throw new Error("Invalid pH");
       patch.title = title.trim() || "pH reading";
-      patch.data = { ...withoutVersion(entry.data), ph: n };
+      patch.data = { ...withoutVersion(entry), ph: n };
       return patch;
     }
 
@@ -1791,12 +1732,12 @@ function EditBrewEntryDialog({
       );
       const amount = additionComponents.length ? componentTotal : additionAmount.trim() ? parseNumber(additionAmount) : undefined;
       if (amount !== undefined && !Number.isFinite(amount)) throw new Error("Invalid amount");
-      const existingMeta = ((entry.data as any) ?? {}).meta ?? {};
+      const existingMeta = brewEntryData(entry).meta ?? {};
       if (!validPacketWeight) throw new Error(t("brews.yeast.packetWeightRequired"));
       const nextNameKey =
-        typeof existingMeta.nameKey === "string" ? existingMeta.nameKey : getBrewItemKey(existingMeta.plannedName ?? additionName);
+        typeof existingMeta.nameKey === "string" ? existingMeta.nameKey : getBrewItemKey(typeof existingMeta.plannedName === "string" ? existingMeta.plannedName : additionName);
       const nextData = {
-        ...withoutVersion(entry.data),
+        ...withoutVersion(entry),
         name: additionName.trim(),
         amount,
         unit: additionUnit.trim() || undefined,
@@ -1822,7 +1763,7 @@ function EditBrewEntryDialog({
     if (entry.type === BREW_ENTRY_TYPE.VOLUME) {
       const n = Number(volume);
       if (!Number.isFinite(n) || n <= 0) throw new Error("Invalid volume");
-      const previous = withoutVersion(entry.data);
+      const previous = withoutVersion(entry);
       const previousUnit = previous.displayUnit ?? volumeUnit;
       const liters = volumeUnit in VOLUME_TO_L ? n * VOLUME_TO_L[volumeUnit as keyof typeof VOLUME_TO_L] : previous.liters;
       patch.data = {
@@ -1837,7 +1778,7 @@ function EditBrewEntryDialog({
     if (entry.type === BREW_ENTRY_TYPE.PACKAGING) {
       const n = Number(volume);
       if (!Number.isFinite(n) || n <= 0) throw new Error("Invalid packaged volume");
-      const previous = withoutVersion(entry.data);
+      const previous = withoutVersion(entry);
       const previousUnit = previous.displayUnit ?? volumeUnit;
       const liters =
         volumeUnit in VOLUME_TO_L
@@ -2028,7 +1969,7 @@ function EditBrewEntryDialog({
               </div>
               <div className="space-y-2">
                 <Label>{t("UNITS", "Units")}</Label>
-                <Select value={tempUnits} onValueChange={setTempUnits}>
+                <Select value={tempUnits} onValueChange={(value) => setTempUnits(value as TemperatureUnit)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>

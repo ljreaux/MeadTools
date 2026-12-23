@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import type { ContactSuccessResponse } from "@meadtools/api-contract/contracts";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -28,7 +29,9 @@ const ContactUs = ({ purpose = "contact" }: { purpose?: "contact" | "account-del
         body: JSON.stringify(payload)
       });
 
-      const result = await res.json();
+      const result = (await res.json()) as ContactSuccessResponse & {
+    error?: string;
+  };
 
       if (!res.ok) {
         throw new Error(result.error || "Failed to send message.");
