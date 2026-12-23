@@ -1,0 +1,45 @@
+name: Quality label changes
+
+# Quality reads labels when it runs. Rerun it only when a label it uses changes,
+# so other labels neither restart it nor cancel a run in progress.
+on:
+  pull_request:
+    types: [labeled, unlabeled]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    name: Rerun Quality for changed labels
+    # Fork tokens are read-only, so a fork PR needs a manual rerun.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["skip-web-check","skip-mobile-check","bug-fix-only","hotfix-ready","policy-ready","publication-ready","build-mobile-production"]'), github.event.label.name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Several labels added together cause one rerun.
+    concurrency:
+      group: quality-labels-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Rerun the latest Quality run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          sleep 15
+          run_id="$(gh run list --workflow quality.yml --event pull_request --branch "$HEAD_BRANCH" --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -z "$run_id" ]; then
+            echo "No Quality run exists for this commit yet. It will read the current labels when it starts."
+            exit 0
+          fi
+          run_status() { gh run view "$run_id" --json status --jq .status; }
+          if [ "$(run_status)" != completed ]; then
+            # The run can finish before the cancellation arrives.
+            gh run cancel "$run_id" || true
+            until [ "$(run_status)" = completed ]; do sleep 5; done
+          fi
+          gh run rerun "$run_id"

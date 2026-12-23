@@ -88,8 +88,8 @@ test("Mobile job skips only for reviewed release-process labels without a Mobile
   // Translate the GitHub expression into JS over a label set.
   const source = condition
     .replace("needs.impact.outputs.mobile == 'true'", "affected")
-    .replaceAll(/contains\(github\.event\.pull_request\.labels\.\*\.name, '([a-z-]+)'\)/g, "labels.has('$1')");
-  assert.doesNotMatch(source, /github|contains/);
+    .replaceAll(/contains\(fromJSON\(needs\.impact\.outputs\.labels\), '([a-z-]+)'\)/g, "labels.has('$1')");
+  assert.doesNotMatch(source, /github|contains|needs/);
   const runs = new Function("affected", "labels", `return ${source};`);
   const run = (...names) => runs(true, new Set(names));
   assert.equal(run(), true);
@@ -104,6 +104,23 @@ test("Mobile job skips only for reviewed release-process labels without a Mobile
   for (const skip of [["bug-fix-only", "hotfix-ready"], ["policy-ready"], ["publication-ready"]])
     assert.equal(run(...skip, "build-mobile-production"), true, skip.join("+"));
   assert.equal(run("skip-mobile-check", "build-mobile-production"), false);
+});
+
+test("a label change reruns Quality exactly when Quality uses that label", () => {
+  const quality = readFileSync(".github/workflows/quality.yml", "utf8");
+  const relabel = readFileSync(".github/workflows/quality-labels.yml", "utf8");
+  const used = new Set([...quality.matchAll(/outputs\.labels\), '([a-z-]+)'\)/g)].map((match) => match[1]));
+  const watched = JSON.parse(relabel.match(/fromJSON\('(\[.+?\])'\)/)[1]);
+  assert.deepEqual([...watched].sort(), [...used].sort());
+  assert.doesNotMatch(quality, /types: \[.*labeled/);
+  assert.doesNotMatch(quality, /pull_request\.labels/);
+});
+
+test("installs without package scripts never fill the shared dependency cache", () => {
+  const action = readFileSync(".github/actions/setup-workspace/action.yml", "utf8");
+  const save = action.slice(action.indexOf("- name: Save installed dependencies"));
+  assert.match(save, /inputs\.ignore-scripts != 'true'/);
+  assert.doesNotMatch(action, /^\s*restore-keys:/m);
 });
 
 test("moving source out of a mobile workspace retains its deletion path", () => {

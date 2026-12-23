@@ -2,7 +2,8 @@ name: Quality
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    # Label changes are handled by quality-labels.yml.
+    types: [opened, synchronize, reopened]
   push:
     branches:
       - main
@@ -25,11 +26,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-workspace
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --legacy-peer-deps --ignore-scripts
+          ignore-scripts: "true"
       - run: npm run docs:check
       - name: List affected documentation
         if: github.event_name == 'pull_request'
@@ -53,7 +52,11 @@ jobs:
     name: Determine affected apps
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
+      labels: ${{ steps.labels.outputs.labels }}
       web: ${{ steps.impact.outputs.web }}
       mobile: ${{ steps.impact.outputs.mobile }}
       bjcp-helper: ${{ steps.impact.outputs.bjcp-helper }}
@@ -63,6 +66,24 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Read current PR labels
+        id: labels
+        # A rerun keeps its original event, so read labels live. If GitHub
+        # can't be reached, assume no labels and run every affected check.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          labels='[]'
+          if [ -n "$PR_NUMBER" ]; then
+            if current="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '[.labels[].name]')"; then
+              labels="$current"
+            else
+              echo "::warning::Could not read PR labels. Running every affected check."
+            fi
+          fi
+          echo "labels=${labels}" >> "$GITHUB_OUTPUT"
 
       - name: Test impact and workflow regression rules
         run: npm run test:workflows
@@ -75,12 +96,47 @@ jobs:
           APP_IMPACT_DEFER_FOR_WEBLATE: ${{ github.ref == 'refs/heads/preview' }}
         run: node scripts/app-impact.mjs --quality --github-output
 
-  test:
-    name: Typecheck, test, and verify OpenAPI
+  static:
+    name: Typecheck and verify generated files
     needs: impact
-    # Add the skip-web-check label to bypass this one job for a PR. Pushes to
-    # preview/main intentionally ignore PR-only overrides.
-    if: needs.impact.outputs.web == 'true' && !contains(github.event.pull_request.labels.*.name, 'skip-web-check')
+    # The skip-web-check label skips this job and the test job for a PR. Pushes
+    # to preview/main intentionally ignore PR-only overrides.
+    if: needs.impact.outputs.web == 'true' && !contains(fromJSON(needs.impact.outputs.labels), 'skip-web-check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Regenerate inferred API contract types
+        run: npm run contracts:generate
+
+      - name: Verify inferred API contract types are committed
+        run: git diff --exit-code -- packages/api-contract/src/contracts.ts packages/api-contract/src/zod/openapi-aliases.ts
+
+      - name: Typecheck workspaces
+        run: npm run typecheck
+
+      - name: Verify shared package boundaries
+        run: npm run check:package-boundaries
+
+      - name: Verify database diagrams and migration fingerprint
+        run: npm run db:erd:check && npm run test:erd
+
+      - name: Regenerate OpenAPI document
+        run: npm run openapi:generate
+
+      - name: Verify generated OpenAPI is committed
+        run: git diff --exit-code -- apps/web/public/openapi.json
+
+  test:
+    name: Run tests and verify PostgreSQL
+    needs: impact
+    if: needs.impact.outputs.web == 'true' && !contains(fromJSON(needs.impact.outputs.labels), 'skip-web-check')
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -103,29 +159,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+      - name: Set up workspace
+        uses: ./.github/actions/setup-workspace
 
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
-
-      - name: Regenerate inferred API contract types
-        run: npm run contracts:generate
-
-      - name: Verify inferred API contract types are committed
-        run: git diff --exit-code -- packages/api-contract/src/contracts.ts packages/api-contract/src/zod/openapi-aliases.ts
-
-      - name: Typecheck workspaces
-        run: npm run typecheck
-
-      - name: Verify shared package boundaries
-        run: npm run check:package-boundaries
-
-      - name: Verify database diagrams and migration fingerprint
-        run: npm run db:erd:check && npm run test:erd
+      - name: Generate Prisma client
+        run: npm run prisma:generate --workspace @meadtools/web
 
       - name: Run test suites
         run: npm test
@@ -202,12 +240,6 @@ jobs:
           npx prisma migrate deploy --config prisma.test.config.ts
           npm run test:chat-photos-postgres
 
-      - name: Regenerate OpenAPI document
-        run: npm run openapi:generate
-
-      - name: Verify generated OpenAPI is committed
-        run: git diff --exit-code -- apps/web/public/openapi.json
-
   mobile:
     name: Typecheck and export mobile
     # Validate only changes consumed by Mobile; release builds use a separate gate.
@@ -216,7 +248,7 @@ jobs:
     # to preview/main intentionally ignore PR-only overrides. Reviewed hotfix,
     # policy and publication PRs release no Mobile build; the trusted gate
     # limits policy/publication diffs to release-policy files or dated notes.
-    if: needs.impact.outputs.mobile == 'true' && !contains(github.event.pull_request.labels.*.name, 'skip-mobile-check') && !(!contains(github.event.pull_request.labels.*.name, 'build-mobile-production') && ((contains(github.event.pull_request.labels.*.name, 'bug-fix-only') && contains(github.event.pull_request.labels.*.name, 'hotfix-ready')) || contains(github.event.pull_request.labels.*.name, 'policy-ready') || contains(github.event.pull_request.labels.*.name, 'publication-ready')))
+    if: needs.impact.outputs.mobile == 'true' && !contains(fromJSON(needs.impact.outputs.labels), 'skip-mobile-check') && !(!contains(fromJSON(needs.impact.outputs.labels), 'build-mobile-production') && ((contains(fromJSON(needs.impact.outputs.labels), 'bug-fix-only') && contains(fromJSON(needs.impact.outputs.labels), 'hotfix-ready')) || contains(fromJSON(needs.impact.outputs.labels), 'policy-ready') || contains(fromJSON(needs.impact.outputs.labels), 'publication-ready')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -224,14 +256,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+      - name: Set up workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Typecheck mobile app
         run: npm run mobile:typecheck
@@ -265,13 +291,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+      - name: Set up workspace
+        uses: ./.github/actions/setup-workspace
       - name: Typecheck helper
         run: npm run typecheck --workspace @meadtools/bjcp-helper
       - name: Lint helper

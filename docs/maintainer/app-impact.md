@@ -20,6 +20,19 @@ They don’t run for documentation-only changes, locale-only changes, or package
 
 **Verify MeadTools Docs** runs on every PR and on pushes to `main` and `preview`, whatever the app impact. It runs `docs:check` and uploads the built reader and ERD as an artifact.
 
+## Web jobs
+
+Web checks are split into two jobs that run side by side:
+
+- **Typecheck and verify generated files** covers typecheck, package boundaries, database diagrams, API contract types and OpenAPI.
+- **Run tests and verify PostgreSQL** runs every test suite, then the migration, billing and privacy checks against a disposable database.
+
+## Installed dependencies
+
+Every job that needs packages uses `.github/actions/setup-workspace`. It restores `node_modules` when the lockfile and every `package.json` match a saved copy, and runs `npm ci` otherwise. The docs job installs without package scripts, so it can restore the saved copy but never saves one.
+
+If a saved copy is broken, raise `v1` in the cache key in that action to start fresh.
+
 ## Deploy builds are separate
 
 The same script also decides deploy builds for Vercel and EAS preview (`scripts/eas-preview-build-gate.mjs`). Those follow different rules. In particular, a `preview` push that changes English strings waits for Weblate’s German commit before building. See [Translations](translation-workflow.md). Quality CI doesn’t wait. It checks source changes right away.

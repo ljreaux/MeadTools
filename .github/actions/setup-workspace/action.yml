@@ -1,0 +1,46 @@
+name: Set up workspace
+description: Install Node.js and restore node_modules, or run npm ci when no exact match is cached
+
+inputs:
+  ignore-scripts:
+    description: Install without package scripts. The result is never saved, because other jobs need those scripts to have run.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    # Every manifest is in the key, so a package.json that disagrees with the
+    # lockfile still reaches npm ci and fails there. There are no restore-keys:
+    # a partial match could leave stale packages behind.
+    - name: Restore installed dependencies
+      id: modules
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: node-modules-v1-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json', 'package.json', '.npmrc', 'apps/*/package.json', 'packages/*/package.json') }}
+
+    - name: Install dependencies
+      if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        IGNORE_SCRIPTS: ${{ inputs.ignore-scripts }}
+      run: npm ci --legacy-peer-deps --no-audit --no-fund --ignore-scripts="$IGNORE_SCRIPTS"
+
+    # Save now, before later steps generate a Prisma client or build caches.
+    - name: Save installed dependencies
+      if: steps.modules.outputs.cache-hit != 'true' && inputs.ignore-scripts != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: ${{ steps.modules.outputs.cache-primary-key }}
