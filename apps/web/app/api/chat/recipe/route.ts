@@ -349,8 +349,8 @@ export async function POST(request: NextRequest) {
         : undefined,
     ]);
     const reservation = reserveCreditsForBoundedChatTurn({
-      // The loop stops before its next request once this threshold is reached,
-      // so one final bounded completion may extend beyond it.
+      // Once this threshold is reached the loop makes at most one more request,
+      // without tools, to answer from what it has. Usage can extend beyond it.
       maxProviderTokens: config.maxTotalProviderTokens + config.maxOutputTokens,
       includesTitleGeneration: shouldGenerateTitle,
       pricing: creditPricing.pricing,

@@ -1,4 +1,5 @@
 import type { BjcpCatalogLookup } from "@meadtools/recipe-agent";
+import { missingWaterMessage, withoutUnstatedRecipeValues } from "./recipe-check";
 import { DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS, DEFAULT_MAX_TOTAL_PROVIDER_TOKENS } from "./chat-config";
 import {
   executeHostedAgentTool,
@@ -244,8 +245,16 @@ export async function runChatTurn(options: {
     options.maxProviderInputCharacters ?? DEFAULT_MAX_PROVIDER_INPUT_CHARACTERS;
   const maxTotalProviderTokens = options.maxTotalProviderTokens ?? DEFAULT_MAX_TOTAL_PROVIDER_TOKENS;
 
+  // Lookups and calculations aren't saved between turns, so a turn that reaches
+  // the token limit gets one last call, without tools, to answer from them.
+  let finishing = false;
+
   while (true) {
-    if (usage.totalTokens >= maxTotalProviderTokens) {
+    if (usage.totalTokens >= maxTotalProviderTokens && !finishing && toolResults.length > 0) {
+      finishing = true;
+      messages.push({ role: "system", content: finishFromResultsInstruction });
+    }
+    if (usage.totalTokens >= maxTotalProviderTokens && !finishing) {
       return resultForSafetyLimit({
         provider,
         usage,
@@ -255,7 +264,7 @@ export async function runChatTurn(options: {
         toolResults,
         recipeDraftInput,
         message:
-          "I reached the safe provider-token limit for this turn. Please send a short follow-up so I can continue from the details already gathered.",
+          turnTooLongAnswer,
       });
     }
     if (usage.requestIds.length >= maxProviderCalls) {
@@ -268,7 +277,7 @@ export async function runChatTurn(options: {
         toolResults,
         recipeDraftInput,
         message:
-          "I reached the safe provider-call limit for this turn. Please send a short follow-up with the remaining recipe detail or a narrower process question.",
+          turnTooLongAnswer,
       });
     }
     const toolChoice = toolCalls >= options.maxToolCalls ? "none" : "auto";
@@ -283,11 +292,11 @@ export async function runChatTurn(options: {
         toolResults,
         recipeDraftInput,
         message:
-          "I reached the safe output limit for this turn. Please send a short follow-up so I can continue from the recipe details already gathered.",
+          turnTooLongAnswer,
       });
     }
     const tools =
-      toolCalls < options.maxToolCalls
+      !finishing && toolCalls < options.maxToolCalls
         ? hostedAgentToolDefinitions
             .filter((tool) => !categoryRequest || bjcpCategoryReadToolNames.includes(tool.name))
             .filter((tool) => !isMcpAccountReadTool(tool.name) || options.accountReadAdapter)
@@ -321,7 +330,11 @@ export async function runChatTurn(options: {
       // Tool-bearing recipe turns need enough deliberate reasoning to carry
       // catalog results into the next structured call. The compact title path
       // remains tool-free and explicitly uses no reasoning.
-      reasoningEffort: tools ? (options.reasoningEffort ?? "low") : undefined,
+      reasoningEffort: tools
+        ? (options.reasoningEffort ?? "low")
+        : finishing
+          ? "low"
+          : undefined,
       maxOutputTokens: Math.min(
         options.maxOutputTokens,
         remainingOutputTokens,
@@ -340,13 +353,17 @@ export async function runChatTurn(options: {
       }),
     );
 
-    const calls = completion.message.tool_calls ?? [];
+    const calls = finishing ? [] : (completion.message.tool_calls ?? []);
     if (calls.length === 0) {
       if (completionWasTruncated(completion, options.maxOutputTokens)) {
         return resultForTruncatedResponse({ provider, usage, model, toolCalls, startedAt, toolResults, recipeDraftInput });
       }
       return {
-        answer: completion.message.content?.trim() || "I could not produce a response for that request.",
+        answer:
+          completion.message.content?.trim() ||
+          (finishing
+            ? turnTooLongAnswer
+            : "I could not produce a response for that request."),
         toolResults,
         recipeDraftInput,
         usage: usageSnapshot({ usage, provider, model, toolCalls, startedAt }),
@@ -363,6 +380,13 @@ export async function runChatTurn(options: {
       options.onEvent?.({ type: "tool_call", toolName: call.function.name, detail: describeChatToolProgress(call.function.name, progressInput) });
       const toolExecution = cached ?? await executeToolCall({
         call,
+        conversation: [
+          ...options.request.messages.map((message) => message.content),
+          // Saved and public records can state a recipe's numbers too.
+          ...toolResults
+            .filter(({ toolName }) => toolName.startsWith("get_"))
+            .map(({ result }) => JSON.stringify(result)),
+        ],
         activeRecipeData,
         accountReadAdapter: options.accountReadAdapter,
         publicReadAdapter: options.publicReadAdapter,
@@ -395,12 +419,27 @@ export async function runChatTurn(options: {
       toolResults.push({ toolName: call.function.name, result });
 
       // Return the actual result; the model chooses its next tool or final answer.
-      messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
+      // A repeated catalog search would only add the same long list again.
+      messages.push({
+        role: "tool",
+        tool_call_id: call.id,
+        content: JSON.stringify(
+          cached && isWholeCatalogRead(call.function.name, progressInput)
+            ? { status: "ok", message: "This is the same complete list you already have above. Use that one." }
+            : result,
+        ),
+      });
 
     }
   }
 }
 
+
+const turnTooLongAnswer =
+  "This took more steps than I can fit in one reply, so I couldn’t finish it. Ask for one part at a time, such as just the gravity and ABV.";
+
+const finishFromResultsInstruction =
+  "You can’t look up or calculate anything else in this reply. Answer the brewer now, using only the results above. Lead with what they asked for. If something they asked for wasn’t checked, name it in one short sentence and don’t estimate it. Don’t mention limits, tokens or tools.";
 
 function initialMessages(request: ChatRequest): ChatMessage[] {
   const selection = request.selectedAccountContext;
@@ -439,6 +478,7 @@ function initialMessages(request: ChatRequest): ChatMessage[] {
 
 async function executeToolCall(options: {
   call: ChatToolCall;
+  conversation: string[];
   activeRecipeData: RecipeDataV2 | undefined;
   accountReadAdapter: AccountReadAdapter | undefined;
   publicReadAdapter: PublicReadAdapter | undefined;
@@ -487,6 +527,17 @@ async function executeToolCall(options: {
     };
   }
 
+  let removedInputs: string[] = [];
+  if (toolName === "evaluate_recipe") {
+    const checked = withoutUnstatedRecipeValues(input, options.conversation);
+    input = checked.input;
+    removedInputs = checked.removed;
+    // The model rereads its own call, so an invented value must go from there
+    // too. Otherwise it can still be quoted as something the brewer wrote.
+    if (removedInputs.length > 0)
+      options.call.function.arguments = JSON.stringify(input);
+  }
+
   let validatedRecipeDraftInput: BuildRecipeDraftInput | undefined;
   if (toolName === "record_recipe_plan") {
     const plan = isRecord(input) ? input.plan : undefined;
@@ -516,6 +567,22 @@ async function executeToolCall(options: {
     accountReadAdapter: options.accountReadAdapter,
     publicReadAdapter: options.publicReadAdapter,
   });
+  if (toolName === "evaluate_recipe") {
+    const missingWater = missingWaterMessage(input, execution, options.conversation);
+    if (missingWater) {
+      return { execution: { status: "missing_input", message: missingWater } };
+    }
+    if (removedInputs.length > 0) {
+      return {
+        execution: {
+          ...execution,
+          removedInputs,
+          message:
+            "The brewer never gave a value for removedInputs, so none was used. Don't say the recipe states one.",
+        },
+      };
+    }
+  }
   return { execution, recipeDraftInput: validatedRecipeDraftInput };
 }
 
@@ -720,10 +787,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** These return every entry, so a different search text gets the same list. */
+function isWholeCatalogRead(toolName: string, input: unknown): boolean {
+  return (
+    toolName === "search_additives" ||
+    (toolName === "search_ingredients" && !(isRecord(input) && "edition" in input))
+  );
+}
+
 function cacheableReadKey(call: ChatToolCall): string | undefined {
   if (!isMcpAccountReadTool(call.function.name) && !["search_ingredients", "search_additives", "search_yeasts", "search_wiki", "fetch_wiki_page"].includes(call.function.name)) return undefined;
   try {
     const input = JSON.parse(call.function.arguments);
+    if (isWholeCatalogRead(call.function.name, input)) return call.function.name;
     const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) : isRecord(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
     return JSON.stringify([call.function.name, canonical(input)]);
   } catch { return undefined; }

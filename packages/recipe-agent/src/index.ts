@@ -376,7 +376,7 @@ export type CatalogAgentToolExecution =
 export const ingredientSearchAgentTool = {
   name: "search_ingredients" as const,
   description:
-    "For BJCP classification, pass edition=2026 and optional query/limit to discover BJCP UUIDs and versioned groups (not brewing integer IDs). With empty input, return the complete compact MeadTools ingredient catalog (under 200 entries) with canonical name, category, catalog ID, and Brix. Use it once before drafting with a named fermentable ingredient other than water or honey. Do not use it for culinary or process additions such as spices, vanilla, cocoa nibs, oak, tea, tannin, enzymes, or finings. Choose the best semantic match yourself from the returned list, including plural, regional, or descriptive wording, and use its returned values exactly.",
+    "For any recipe, call with empty input {} to return the complete compact MeadTools ingredient catalog (under 200 entries) with canonical name, category, catalog ID, and Brix. Use it once before drafting or checking a recipe with a named fermentable ingredient other than water or honey. Only for BJCP classification, pass edition=2026 and optional query/limit to discover BJCP UUIDs and versioned groups (not brewing integer IDs); those results have no Brix. Do not use it for culinary or process additions such as spices, vanilla, cocoa nibs, oak, tea, tannin, enzymes, or finings. Choose the best semantic match yourself from the returned list, including plural, regional, or descriptive wording, and use its returned values exactly.",
   inputSchema: ingredientCatalogInputSchema
 };
 
