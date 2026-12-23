@@ -1,6 +1,8 @@
 import "server-only";
 
 import {
+  assertNonNegativeBigInt,
+  assertNonNegativeInteger,
   assertSufficientCredits,
   availableCreditsFromLedger,
   reservationCreditsDelta,
@@ -915,16 +917,6 @@ function assertMatchingSettlement(
     entry.provider_cost_picousd !== options.providerCostPicousd
   ) {
     throw new CreditLedgerIdempotencyConflictError();
-  }
-}
-
-function assertNonNegativeBigInt(value: bigint, label: string): void {
-  if (value < BigInt(0)) throw new RangeError(`${label} cannot be negative.`);
-}
-
-function assertNonNegativeInteger(value: number, label: string): void {
-  if (!Number.isSafeInteger(value) || value < 0) {
-    throw new RangeError(`${label} must be a non-negative safe integer.`);
   }
 }
 

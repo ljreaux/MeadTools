@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { BjcpIngredientsResponse } from "@meadtools/api-contract/contracts";
 import type { Ingredient } from "./useMeadStyle";
 import { apiBaseUrl } from "@/lib/api";
 
@@ -10,7 +11,11 @@ export const useIngredients = () => {
       if (!res.ok) {
         throw new Error("Failed to fetch ingredient data");
       }
-      return res.json();
+      const catalog = (await res.json()) as BjcpIngredientsResponse;
+      return catalog.filter(
+        (row): row is typeof row & Ingredient =>
+          !!row.label && !!row.value && !!row.category
+      );
     },
   });
 };

@@ -18,6 +18,7 @@
     "./credits": "./src/zod/credits.ts",
     "./premium": "./src/zod/premium.ts",
     "./mcp": "./src/zod/mcp.ts",
+    "./oauth": "./src/zod/oauth.ts",
     "./release-emails": "./src/zod/release-emails.ts",
     "./recipes": "./src/zod/recipes.ts",
     "./routes": "./src/zod/routes.ts",

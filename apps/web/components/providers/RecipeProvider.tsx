@@ -15,6 +15,7 @@ import {
 import {
   applyRecipeBuilderAction,
   createRecipeBuilderState,
+  recipeUnitDefaults,
   selectRecipeBuilderView,
   type RecipeBuilderAction,
   type RecipeBuilderData,
@@ -160,14 +161,6 @@ type NoteGroupApi = {
 
 type PreferredUnits = "US" | "METRIC";
 
-function preferredToUnitDefaults(
-  preferred: PreferredUnits | null
-): RecipeUnitDefaults {
-  return preferred === "METRIC"
-    ? { weight: "kg", volume: "L" }
-    : { weight: "lb", volume: "gal" };
-}
-
 const builderDeps: RecipeBuilderDeps = { createLineId: genLineId };
 
 function recipeReducer(state: RecipeBuilderState, action: RecipeBuilderAction) {
@@ -196,7 +189,7 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const preferred = localStorage.getItem("units") as PreferredUnits | null;
-      setPreferredDefaults(preferredToUnitDefaults(preferred));
+      setPreferredDefaults(recipeUnitDefaults(preferred === "METRIC"));
     } catch {
       // ignore
     }

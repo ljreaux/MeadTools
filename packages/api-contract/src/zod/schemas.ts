@@ -6,6 +6,7 @@ export * from "./chat";
 export * from "./credits";
 export * from "./premium";
 export * from "./mcp";
+export * from "./oauth";
 export * from "./auth";
 export * from "./recipes";
 export * from "./brews";

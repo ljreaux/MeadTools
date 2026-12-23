@@ -103,11 +103,29 @@ export const recipeDataV2Schema = z.object({
     .optional()
 });
 
+/**
+ * The stored recipe: only what the brewer entered. OG, ABV, offsets and so on
+ * are calculated from it. Every app and package uses these types.
+ */
 export type RecipeDataV2 = z.infer<typeof recipeDataV2Schema>;
+export type RecipeData = RecipeDataV2;
+export type RecipeUnitDefaults = z.infer<typeof recipeUnitDefaultsSchema>;
+export type RecipeLossAdjustment = z.infer<typeof recipeLossAdjustmentSchema>;
+/** `lineId` is made on the client; `basis` says which amount the brewer set. */
 export type IngredientLine = z.infer<typeof ingredientLineSchema>;
+export type IngredientLineAmounts = z.infer<typeof ingredientLineAmountsSchema>;
+/** Whether the ingredient was picked from the catalog or typed. */
+export type IngredientRef = z.infer<typeof ingredientReferenceSchema>;
+export type AmountInput<U extends string> = { value: string; unit: U };
+/** `amountTouched` means the brewer typed the amount. */
 export type AdditiveLine = z.infer<typeof additiveLineSchema>;
+export type AdditiveAmountDim = z.infer<typeof additiveAmountDimSchema>;
+export type Stabilizers = z.infer<typeof stabilizersSchema>;
+export type StabilizerType = Stabilizers["type"];
 export type NoteLine = z.infer<typeof noteLineSchema>;
+export type Notes = z.infer<typeof notesSchema>;
 export type WeightUnit = z.infer<typeof weightUnitSchema>;
+/** `gal`, `qt`, `pt` and `fl_oz` are US measures. */
 export type VolumeUnit = z.infer<typeof volumeUnitSchema>;
 
 export function isRecipeDataV2(value: unknown): value is RecipeDataV2 {

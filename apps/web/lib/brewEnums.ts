@@ -16,18 +16,9 @@ export const BREW_STAGE = {
 
 export type BrewStage = (typeof BREW_STAGE)[keyof typeof BREW_STAGE];
 
-// The web tracker uses six panels. Stabilized and backsweetened brews remain
-// in the bulk-aging panel while their actual stage is shown in the heading.
-export type BrewTrackerStage = Exclude<
-  BrewStage,
-  "STABILIZED" | "BACKSWEETENED"
->;
-
-export function getBrewTrackerStage(stage: BrewStage): BrewTrackerStage {
-  return stage === "STABILIZED" || stage === "BACKSWEETENED"
-    ? "BULK_AGE"
-    : stage;
-}
+// The web tracker uses six panels, shared with Mobile.
+export { trackerStage as getBrewTrackerStage } from "@meadtools/brew-domain/stage-flow";
+export type { TrackerStage as BrewTrackerStage } from "@meadtools/brew-domain/stage-flow";
 
 export const BREW_ENTRY_TYPE = {
   NOTE: "NOTE",

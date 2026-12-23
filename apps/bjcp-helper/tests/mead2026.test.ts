@@ -86,6 +86,10 @@ describe("BJCP 2026 classification", () => {
     );
   });
 
+  test("a vegetable is not a supporting bochet addition", () => {
+    expect(classify(["vegetable"], { character: "bochet" }).code).toBe("M4F");
+  });
+
   test("Polish text declares variety without repeating separately selected attributes", () => {
     const result = classify(["hops", "pome"], {
       character: "polish",

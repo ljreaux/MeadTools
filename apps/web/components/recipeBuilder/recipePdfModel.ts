@@ -3,6 +3,7 @@ import lodash from "lodash";
 
 import type { RecipeDerivedState, RecipeStabilizerResults } from "@meadtools/core/derived";
 import { calcSb } from "@meadtools/core/gravity";
+import { toCelsius } from "@meadtools/core/temperature";
 import type { RecipeDataV2 } from "@meadtools/schemas";
 import {
   calculateEffectiveNutrientData,
@@ -183,7 +184,7 @@ export function createRecipePdfModel({
         ? fahrenheit
         : parseNumber(String(fahrenheit ?? ""));
     if (!Number.isFinite(parsed)) return undefined;
-    return Math.round(isMetric ? (parsed - 32) * (5 / 9) : parsed);
+    return Math.round(isMetric ? toCelsius(parsed) : parsed);
   };
 
   const lowTemp = toTemperature(yeast?.low_temp);

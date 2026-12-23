@@ -71,6 +71,14 @@ export type BrewAdditionData = {
   meta?: Record<string, unknown>;
 };
 
+/** One part of an addition logged together, in its `meta.components`. */
+export type BrewAdditionComponent = {
+  key?: string;
+  name?: string;
+  amount?: number;
+  unit?: string;
+};
+
 export type BrewRecipeNoteData = {
   source: "recipe_primary_note" | "recipe_secondary_note";
   recipeNoteId: string;

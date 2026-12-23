@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-domain";
+import { compatibleQuantityUnits, inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-domain";
 
 import { CalculatorField, Chips } from "@/components/calculator-ui";
 
-import { priceUnits, type PriceDraft } from "./price-draft";
+import { type PriceDraft } from "./price-draft";
 import { StockButton, StockCard, StockInput, StockText } from "./stock-ui";
 
 const commonCurrencies = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD"];
@@ -49,7 +49,7 @@ export function StockPriceFields({ currency, stockUnit, draft, required, disable
   onCurrency: () => void;
 }) {
   const { t } = useTranslation();
-  const units: readonly QuantityUnit[] = priceUnits(stockUnit);
+  const units: readonly QuantityUnit[] = compatibleQuantityUnits(stockUnit);
   const currentUnit = units.includes(draft.perUnit) ? draft.perUnit : stockUnit;
   return (
     <StockCard>

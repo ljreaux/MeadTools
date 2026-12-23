@@ -17,12 +17,12 @@ Packages are plain TypeScript with no React, Next.js or Prisma imports, so web, 
 | Package | Owns |
 | --- | --- |
 | `core` | Brewing math: gravity, ABV, nutrients, stabilizers, blending, transfer loss, the standalone calculators |
-| `recipe-builder` | Recipe builder state and transforms: scaling, primary targets, unit changes |
+| `recipe-builder` | Recipe builder state and transforms: default units, scaling, primary targets, unit changes |
 | `recipe-workflows` | Multi-step recipe tasks shared by chat and MCP, such as building a draft from a description |
-| `schemas` | Zod schemas for stored recipe and nutrient JSON |
-| `brew-domain` | Brew stages, timeline, entry payloads, recipe snapshots, QR destinations, hydrometer setup text |
+| `schemas` | Zod schemas for stored recipe and nutrient JSON, and the types every other package uses for them |
+| `brew-domain` | Brew stages and which entries belong to them, reading entry data, which OG and latest gravity count, gravity readings and refractometer correction, ABV estimates, timeline, entry payloads, recipe snapshots, hydrometer chart data, QR destinations, hydrometer setup text |
 | `inventory-domain` | Stock quantities, unit conversion, matching, deductions, finished mead, equipment, spreadsheet import |
-| `bjcp-domain` | BJCP style classification for both editions |
+| `bjcp-domain` | The 2026 BJCP style rules, styles and Polish varieties |
 | `chat-domain` | Chat message types and the streaming event format |
 | `recipe-agent` | Tool definitions and policy for hosted chat and the MCP server |
 | `wiki-knowledge` | The bundled wiki search catalog and page fetching |
@@ -32,6 +32,12 @@ Packages are plain TypeScript with no React, Next.js or Prisma imports, so web, 
 | `api-client` | Typed HTTP client used by mobile |
 | `design-tokens` | Colors, spacing and type shared by web and mobile |
 | `i18n` | English strings and translations |
+
+## What belongs in a package
+
+Core logic goes in a package, even if only one app uses it today: calculations, unit conversions, defaults, limits, stage and entry rules, and reading or building stored JSON. Two apps with their own copy eventually disagree. Mobile once used a brew’s earliest original gravity reading while the website used the latest, so the same refractometer reading could be saved as two different gravities.
+
+Apps keep what’s specific to them: layout, text, navigation, parsing what someone typed, database queries and device features. For example, `readGravity` in `brew-domain` converts and corrects a gravity reading. Each app’s form turns its own text field into a number first and chooses its own error message.
 
 ## Where a change usually goes
 

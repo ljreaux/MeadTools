@@ -2,10 +2,20 @@
 import {
   useInfiniteQuery,
   useMutation,
-  useQueryClient
+  useQueryClient,
+  type InfiniteData
 } from "@tanstack/react-query";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
 import { qk } from "@/lib/db/queryKeys";
+import type {
+  CreateRecipeCommentResponse,
+  DeleteRecipeCommentResponse,
+  RecipeCommentListItemResponse,
+  RecipeCommentsPageResponse,
+  UpdateRecipeCommentResponse,
+} from "@meadtools/api-contract/contracts";
+
+type CommentPages = InfiniteData<RecipeCommentsPageResponse, string | null>;
 
 /**
  * Paginated top-level comments (parent_id IS NULL)
@@ -25,7 +35,7 @@ export function useComments(
       ).then(async (r) => {
         const j = await r.json().catch(() => null);
         if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`);
-        return j;
+        return j as RecipeCommentsPageResponse;
       }),
     getNextPageParam: (last) => last.nextCursor
   });
@@ -53,7 +63,7 @@ export function useCommentThread(
       ).then(async (r) => {
         const j = await r.json().catch(() => null);
         if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`);
-        return j;
+        return j as RecipeCommentsPageResponse;
       }),
     getNextPageParam: (last) => last.nextCursor,
     enabled
@@ -69,7 +79,7 @@ export function useCreateComment(recipeId: number) {
 
   return useMutation({
     mutationFn: (body: { comment: string; parent_id?: string | null }) =>
-      fetchWithAuth<{ comment: any }>(`/api/recipes/${recipeId}/comments`, {
+      fetchWithAuth<CreateRecipeCommentResponse>(`/api/recipes/${recipeId}/comments`, {
         method: "POST",
         body: JSON.stringify({
           comment: body.comment,
@@ -81,11 +91,11 @@ export function useCreateComment(recipeId: number) {
       // Cancel all comment queries for this recipe
       await qc.cancelQueries({ queryKey: baseKey, exact: false });
 
-      const prevEntries = qc.getQueriesData<any>({
+      const prevEntries = qc.getQueriesData<CommentPages>({
         queryKey: baseKey
       });
 
-      const optimistic = {
+      const optimistic: RecipeCommentListItemResponse = {
         id: `temp-${Date.now()}`,
         recipe_id: recipeId,
         user_id: 0,
@@ -121,9 +131,9 @@ export function useCreateComment(recipeId: number) {
 
         // 2) Reply (to root OR to a reply)
         if (vars.parent_id) {
-          let nextPages = data.pages.map((page: any) => ({
+          let nextPages = data.pages.map((page) => ({
             ...page,
-            data: page.data.map((c: any) =>
+            data: page.data.map((c) =>
               // bump reply_count on *any* comment that is the parent
               c.id === vars.parent_id
                 ? { ...c, reply_count: (c.reply_count ?? 0) + 1 }
@@ -181,21 +191,21 @@ export function useUpdateComment(recipeId: number) {
 
   return useMutation({
     mutationFn: (vars: { id: string; comment: string }) =>
-      fetchWithAuth<{ comment: any }>(`/api/comments/${vars.id}`, {
+      fetchWithAuth<UpdateRecipeCommentResponse>(`/api/comments/${vars.id}`, {
         method: "PATCH",
         body: JSON.stringify({ comment: vars.comment })
       }),
 
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: baseKey, exact: false });
-      const prevEntries = qc.getQueriesData<any>({ queryKey: baseKey });
+      const prevEntries = qc.getQueriesData<CommentPages>({ queryKey: baseKey });
 
       for (const [key, data] of prevEntries) {
         if (!data?.pages) continue;
 
-        const nextPages = data.pages.map((page: any) => ({
+        const nextPages = data.pages.map((page) => ({
           ...page,
-          data: page.data.map((c: any) =>
+          data: page.data.map((c) =>
             c.id === vars.id
               ? {
                   ...c,
@@ -235,20 +245,20 @@ export function useDeleteComment(recipeId: number) {
 
   return useMutation({
     mutationFn: (vars: { id: string }) =>
-      fetchWithAuth<{ deleted: boolean }>(`/api/comments/${vars.id}`, {
+      fetchWithAuth<DeleteRecipeCommentResponse>(`/api/comments/${vars.id}`, {
         method: "DELETE"
       }),
 
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: baseKey, exact: false });
-      const prevEntries = qc.getQueriesData<any>({ queryKey: baseKey });
+      const prevEntries = qc.getQueriesData<CommentPages>({ queryKey: baseKey });
 
       for (const [key, data] of prevEntries) {
         if (!data?.pages) continue;
 
-        const nextPages = data.pages.map((page: any) => ({
+        const nextPages = data.pages.map((page) => ({
           ...page,
-          data: page.data.map((c: any) =>
+          data: page.data.map((c) =>
             c.id === vars.id
               ? { ...c, deleted_at: new Date().toISOString() }
               : c

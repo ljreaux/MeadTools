@@ -25,7 +25,9 @@ import {
   yeastPitchName,
   type YeastPitchUnit
 } from "@meadtools/brew-domain";
+import { originalGravityReading } from "@meadtools/brew-domain/entry-data";
 import type { GravityEntryUnit, GravityReadingRole } from "@meadtools/brew-domain/entry-payload";
+import { canCorrectRefractometer } from "@meadtools/brew-domain/gravity-reading";
 import type { NitrogenRequirement, NutrientYeastOption } from "@meadtools/core/nutrients";
 import { toBrix } from "@meadtools/core/gravity";
 import type { VolumeUnit } from "@meadtools/core/recipe";
@@ -68,9 +70,7 @@ import { useBrewEntryOutbox, useBrewEntryOutboxRecords } from "@/outbox/entry-ou
 import type { EnqueueEntryInput } from "@/outbox/entry-outbox-record";
 import {
   buildGravityEnqueueInput,
-  canCorrectRefractometer,
   convertGravityText,
-  findOriginalGravity,
   GRAVITY_INPUT_RANGES,
   validateGravityInput
 } from "@/outbox/gravity-entry-form";
@@ -237,7 +237,7 @@ export default function AddEntryScreen() {
   // The brew's recorded OG, including an OG queued on this device.
   const originalGravity = useMemo(() => {
     const cached = queryClient.getQueryData<BrewResponse>(["brew", session?.id, brewId]);
-    return findOriginalGravity([
+    return originalGravityReading([
       ...(cached?.entries ?? []),
       ...queuedRecords.map((record) => ({
         type: record.request.type,
@@ -245,7 +245,7 @@ export default function AddEntryScreen() {
         gravity: record.request.gravity ?? null,
         data: record.request.data ?? null
       }))
-    ]);
+    ])?.gravity ?? null;
   }, [brewId, queryClient, queuedRecords, session?.id]);
   const correctionAvailable = role !== "OG" && canCorrectRefractometer(gravityUnit, originalGravity);
   const ogSuggestion = useMemo(

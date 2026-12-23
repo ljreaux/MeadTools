@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
 import { qk } from "@/lib/db/queryKeys";
 import { Yeast } from "@/types/nutrientTypes";
+import { NITROGEN_REQUIREMENT_ORDER } from "@meadtools/core/yeasts";
 
 interface Props {
   yeast: Yeast;
@@ -41,7 +42,6 @@ const BRAND_OPTIONS = [
   "Fermentis",
   "Other"
 ];
-const NITROGEN_OPTIONS = ["Low", "Medium", "High", "Very High"];
 
 export default function YeastEditForm({ yeast }: Props) {
   const { toast } = useToast();
@@ -162,7 +162,7 @@ export default function YeastEditForm({ yeast }: Props) {
             <SelectValue placeholder="Select nitrogen level" />
           </SelectTrigger>
           <SelectContent>
-            {NITROGEN_OPTIONS.map((option) => (
+            {NITROGEN_REQUIREMENT_ORDER.map((option) => (
               <SelectItem key={option} value={option}>
                 {option}
               </SelectItem>

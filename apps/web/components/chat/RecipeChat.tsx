@@ -81,10 +81,18 @@ import {
   type ChatSessionMessage,
 } from "@/lib/ai/chat-export";
 import { withoutLegacyData } from "@/lib/ai/chat-request-body";
-import type { ChatToolEvent } from "@/lib/ai/chat-service";
+import type {
+  ChatToolEvent,
+  ChatTurnResult as ServerChatTurnResult
+} from "@/lib/ai/chat-service";
 import { chatPhotoErrorResponseSchema } from "@meadtools/api-contract/chat";
 import type {
-  ChatMessagePhotoResponse,
+  ChatConversationResponse,
+  ChatConversationsResponse,
+  ChatConversationThreadResponse,
+  ChatMessageResponse,
+  CreateChatConversationResponse,
+  UpdateChatConversationResponse,
   ChatPhotoErrorResponse,
   ChatPhotoUpload,
 } from "@meadtools/api-contract/contracts";
@@ -158,26 +166,10 @@ type ChatMessage = ChatSessionMessage & {
   photo?: ChatMessagePhotoSource;
 };
 
-type ChatTurnUsage = {
-  provider: "openai";
-  model: string;
-  inputTokens: number;
-  outputTokens: number;
-  totalTokens: number;
-  cachedInputTokens: number;
-  requestIds: string[];
-  toolCalls: number;
-  latencyMs: number;
-};
-
-type ChatTurnResult = {
-  answer: string;
-  toolResults: Array<{ toolName: string; result: unknown }>;
-  recipeDraftInput?: BuildRecipeDraftInput;
-  clearRecipeDraft?: boolean;
+/** The server's turn result. `photoChecks` is checked before it is shown. */
+type ChatTurnResult = Omit<ServerChatTurnResult, "photoChecks"> & {
   conversationTitle?: string;
   photoChecks?: unknown;
-  usage: ChatTurnUsage;
 };
 
 type ToolActivity = {
@@ -187,33 +179,11 @@ type ToolActivity = {
   detail?: ChatToolProgressDetail;
 };
 
-type ChatConversation = {
-  id: string;
-  title: string;
-  state: "active" | "archived";
-  messageCount: number;
-  lastActivityAt: string;
-};
+type ChatConversation = ChatConversationResponse;
 
 type ChatHistoryStatusFilter = "all" | "active" | "archived";
 
-type PersistedChatMessage = {
-  id: string;
-  role: "user" | "assistant";
-  status: "pending" | "complete" | "failed" | "cancelled";
-  content: string;
-  photo?: ChatMessagePhotoResponse | null;
-};
-
-type ChatThreadResponse = {
-  conversation: ChatConversation;
-  messages: PersistedChatMessage[];
-  nextBeforeSequence: number | null;
-  latestDraft: {
-    recipeDraftInput: unknown;
-    recipeData: unknown;
-  } | null;
-};
+type PersistedChatMessage = ChatMessageResponse;
 
 type RecipeChatProps = {
   compact?: boolean;
@@ -588,7 +558,7 @@ export default function RecipeChat({
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       const payload = (await response.json().catch(() => null)) as
-        | ChatThreadResponse
+        | ChatConversationThreadResponse
         | {
             error?: string;
           }
@@ -647,10 +617,7 @@ export default function RecipeChat({
     const response = await fetch(`/api/chat/conversations?${searchParams}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
-    const payload = (await response.json().catch(() => null)) as {
-      conversations?: ChatConversation[];
-      nextCursor?: string | null;
-    } | null;
+    const payload = (await response.json().catch(() => null)) as Partial<ChatConversationsResponse> | null;
     if (!response.ok || !payload?.conversations) {
       throw new Error("Unable to load chat conversations.");
     }
@@ -679,7 +646,7 @@ export default function RecipeChat({
       );
       const payload = (await response
         .json()
-        .catch(() => null)) as ChatThreadResponse | null;
+        .catch(() => null)) as ChatConversationThreadResponse | null;
       if (!response.ok || !payload)
         throw new Error("Unable to load older chat messages.");
       setMessages([
@@ -712,9 +679,7 @@ export default function RecipeChat({
       },
       body: JSON.stringify({}),
     });
-    const payload = (await response.json().catch(() => null)) as {
-      conversation?: ChatConversation;
-    } | null;
+    const payload = (await response.json().catch(() => null)) as Partial<CreateChatConversationResponse> | null;
     if (!response.ok || !payload?.conversation) {
       throw new Error("Unable to create chat conversation.");
     }
@@ -792,9 +757,7 @@ export default function RecipeChat({
         },
         body: JSON.stringify(update),
       });
-      const payload = (await response.json().catch(() => null)) as {
-        conversation?: ChatConversation;
-      } | null;
+      const payload = (await response.json().catch(() => null)) as Partial<UpdateChatConversationResponse> | null;
       if (!response.ok || !payload?.conversation) {
         throw new Error("Unable to update chat conversation.");
       }

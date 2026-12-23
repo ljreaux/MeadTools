@@ -56,7 +56,7 @@ interface Recipe {
   numberOfRatings?: number;
 
   // ✅ new
-  dataV2?: RecipeData;
+  dataV2?: RecipeData | null;
 }
 
 function getOgFg(recipe: Recipe) {

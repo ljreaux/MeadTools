@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-export const usePagination = (itemsPerPage: number, items: any[]) => {
+export const usePagination = <T,>(itemsPerPage: number, items: T[]) => {
   const [currentPage, setCurrentPage] = useState(0); // 0-based
   const [perPage, setPerPage] = useState(itemsPerPage);
 

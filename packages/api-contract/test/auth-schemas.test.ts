@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   accountInfoResponseSchema,
+  accountRecipeResponseSchema,
   loginSuccessResponseSchema,
   refreshTokenFailureErrorResponseSchema,
   registerRequestBodySchema,
@@ -108,4 +109,14 @@ test("account schema accepts current nullable and legacy recipe fields", () => {
     }).success,
     true
   );
+});
+
+test("recipe list items keep the selected cover when the server sends one", () => {
+  const cover = accountRecipeResponseSchema.pick({ cover_image_id: true });
+  const cover_image_id = "00000000-0000-4000-8000-000000000001";
+
+  assert.deepEqual(cover.parse({ cover_image_id }), { cover_image_id });
+  assert.equal(cover.safeParse({ cover_image_id: null }).success, true);
+  assert.equal(cover.safeParse({}).success, true);
+  assert.equal(cover.safeParse({ cover_image_id: "cover" }).success, false);
 });

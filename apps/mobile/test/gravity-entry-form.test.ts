@@ -2,17 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { entryPayload } from "@meadtools/brew-domain/entry-payload";
+import { canCorrectRefractometer, type GravityReading } from "@meadtools/brew-domain/gravity-reading";
 import { refractometerCorrectedSg, toBrix, toSG } from "@meadtools/core/gravity";
 
 import {
   buildGravityEnqueueInput,
-  canCorrectRefractometer,
   convertGravityText,
-  findOriginalGravity,
   isIncompleteDecimal,
   parseDecimalInput,
-  validateGravityInput,
-  type GravityReading
+  validateGravityInput
 } from "../src/outbox/gravity-entry-form";
 import { createOutboxRecord, type EnqueueEntryInput } from "../src/outbox/entry-outbox-record";
 
@@ -156,24 +154,6 @@ test("an OG reading uses the shared OG title and role", () => {
   const body = sentBody(buildGravityEnqueueInput({ brewId: "brew-1", reading, role: "OG", note: "", measuredAt: MEASURED_AT }));
   assert.equal(body.title, "Original gravity");
   assert.equal((body.data as { readingRole: string }).readingRole, "OG");
-});
-
-test("the brew's OG is the earliest visible OG-role reading, like the web", () => {
-  const gravity = (_label: string, datetime: string, value: number, data: Record<string, unknown>) => ({
-    type: "GRAVITY", datetime, gravity: value, data
-  });
-  assert.equal(
-    findOriginalGravity([
-      gravity("late", "2026-11-03T00:00:00.000Z", 1.11, { readingRole: "OG" }),
-      gravity("hidden", "2026-10-30T00:00:00.000Z", 1.2, { readingRole: "OG", hidden: true }),
-      gravity("basis", "2026-10-30T00:00:00.000Z", 1.19, { readingRole: "OG", source: "nutrient_basis" }),
-      gravity("general", "2026-10-29T00:00:00.000Z", 1.05, { readingRole: "GENERAL" }),
-      gravity("early", "2026-11-01T00:00:00.000Z", 1.1, { readingRole: "OG" }),
-      { type: "NOTE", datetime: "2026-10-01T00:00:00.000Z", gravity: null, data: null }
-    ]),
-    1.1
-  );
-  assert.equal(findOriginalGravity([]), null);
 });
 
 test("an empty note is sent as null", () => {

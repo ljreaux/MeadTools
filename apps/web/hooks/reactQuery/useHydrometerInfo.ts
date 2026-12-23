@@ -3,23 +3,16 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/db/queryKeys";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type {
+  HydrometerAccountResponse,
+  HydrometerDeviceResponse,
+  HydrometerTokenResponse,
+} from "@meadtools/api-contract/contracts";
 
-export type Device = {
-  id: string;
-  device_name: string | null;
-  brew_id: string | null;
-  recipe_id: number | null;
-  coefficients: number[];
-  brews: {
-    id: string;
-    name: string | null;
-  } | null;
-};
+export type Device = HydrometerDeviceResponse;
 
-export type HydrometerInfo = {
-  hydro_token?: string | null;
-  devices?: Device[];
-};
+// Partial: generating a token can create this cache entry before it loads.
+export type HydrometerInfo = Partial<HydrometerAccountResponse>;
 
 export function useHydrometerInfo() {
   const fetchWithAuth = useFetchWithAuth();
@@ -27,7 +20,7 @@ export function useHydrometerInfo() {
   return useQuery<HydrometerInfo>({
     queryKey: qk.hydrometerInfo,
     queryFn: async () => {
-      return await fetchWithAuth<HydrometerInfo>("/api/hydrometer");
+      return await fetchWithAuth<HydrometerAccountResponse>("/api/hydrometer");
     },
 
     staleTime: 5 * 60 * 1000
@@ -40,7 +33,7 @@ export function useGenerateHydrometerToken() {
 
   return useMutation({
     mutationFn: async () => {
-      const res = await fetchWithAuth<{ token: string }>(
+      const res = await fetchWithAuth<HydrometerTokenResponse>(
         "/api/hydrometer/token",
         {
           method: "POST",

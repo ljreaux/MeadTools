@@ -29,6 +29,9 @@ import {
   additivesFetchErrorResponseSchema,
   additivesResponseSchema,
   adminAuthErrorResponseSchema,
+  adminBrewDetailResponseSchema,
+  adminBrewListItemResponseSchema,
+  adminBrewsPageResponseSchema,
   adminChatUsageDailyRowSchema,
   adminChatUsageModelRowSchema,
   adminChatUsageQueryParamsSchema,
@@ -45,6 +48,7 @@ import {
   adminRecipesFetchErrorResponseSchema,
   adminRecipesPageResponseSchema,
   adminRecipesQueryParamsSchema,
+  adminSummaryResponseSchema,
   adminUserDeleteErrorResponseSchema,
   adminUserFetchErrorResponseSchema,
   adminUserListItemResponseSchema,
@@ -119,6 +123,7 @@ import {
   brewInventoryPathParamsSchema,
   brewInventorySelectionSchema,
   brewInventoryUseSchema,
+  brewLinkedDeviceResponseSchema,
   brewListItemResponseSchema,
   brewMetadataInventoryErrorResponseSchema,
   brewMetadataValidationErrorResponseSchema,
@@ -171,6 +176,7 @@ import {
   createAdditiveValidationErrorResponseSchema,
   createBjcpIngredientFailureErrorResponseSchema,
   createBjcpIngredientRequestBodySchema,
+  createBjcpIngredientResponseSchema,
   createBrewEntryBatchRequestBodySchema,
   createBrewEntryRequestBodySchema,
   createBrewEntryResponseSchema,
@@ -352,6 +358,8 @@ import {
   nutrientSelectedResponseSchema,
   nutrientSettingsResponseSchema,
   nutrientVolumeUnitSchema,
+  oauthConsentResponseSchema,
+  oauthDecisionResponseSchema,
   premiumAccessResponseSchema,
   premiumCheckoutRequestBodySchema,
   premiumCheckoutResponseSchema,
@@ -389,6 +397,7 @@ import {
   rateRecipeRequestBodySchema,
   rateRecipeResponseSchema,
   rateRecipeValidationErrorResponseSchema,
+  rebuildEstimatedAbvResponseSchema,
   recipeAmountInputResponseSchema,
   recipeCommentAuthorResponseSchema,
   recipeCommentListItemResponseSchema,
@@ -551,6 +560,9 @@ export const AdditivesFetchErrorResponse = additivesFetchErrorResponseSchema;
 export const AdditivesResponse = additivesResponseSchema;
 export const AdditiveUnitResponse = additiveUnitResponseSchema;
 export const AdminAuthErrorResponse = adminAuthErrorResponseSchema;
+export const AdminBrewDetailResponse = adminBrewDetailResponseSchema;
+export const AdminBrewListItemResponse = adminBrewListItemResponseSchema;
+export const AdminBrewsPageResponse = adminBrewsPageResponseSchema;
 export const AdminChatUsageDailyRow = adminChatUsageDailyRowSchema;
 export const AdminChatUsageModelRow = adminChatUsageModelRowSchema;
 export const AdminChatUsageQueryParams = adminChatUsageQueryParamsSchema;
@@ -567,6 +579,7 @@ export const AdminRecipeListItemResponse = adminRecipeListItemResponseSchema;
 export const AdminRecipesFetchErrorResponse = adminRecipesFetchErrorResponseSchema;
 export const AdminRecipesPageResponse = adminRecipesPageResponseSchema;
 export const AdminRecipesQueryParams = adminRecipesQueryParamsSchema;
+export const AdminSummaryResponse = adminSummaryResponseSchema;
 export const AdminUserDeleteErrorResponse = adminUserDeleteErrorResponseSchema;
 export const AdminUserFetchErrorResponse = adminUserFetchErrorResponseSchema;
 export const AdminUserListItemResponse = adminUserListItemResponseSchema;
@@ -641,6 +654,7 @@ export const BrewInventoryOutcome = brewInventoryOutcomeSchema;
 export const BrewInventoryPathParams = brewInventoryPathParamsSchema;
 export const BrewInventorySelection = brewInventorySelectionSchema;
 export const BrewInventoryUse = brewInventoryUseSchema;
+export const BrewLinkedDeviceResponse = brewLinkedDeviceResponseSchema;
 export const BrewListItemResponse = brewListItemResponseSchema;
 export const BrewMetadataInventoryErrorResponse = brewMetadataInventoryErrorResponseSchema;
 export const BrewMetadataValidationErrorResponse = brewMetadataValidationErrorResponseSchema;
@@ -693,6 +707,7 @@ export const CreateAdditiveRequestBody = createAdditiveRequestBodySchema;
 export const CreateAdditiveValidationErrorResponse = createAdditiveValidationErrorResponseSchema;
 export const CreateBjcpIngredientFailureErrorResponse = createBjcpIngredientFailureErrorResponseSchema;
 export const CreateBjcpIngredientRequestBody = createBjcpIngredientRequestBodySchema;
+export const CreateBjcpIngredientResponse = createBjcpIngredientResponseSchema;
 export const CreateBrewEntryBatchRequestBody = createBrewEntryBatchRequestBodySchema;
 export const CreateBrewEntryRequestBody = createBrewEntryRequestBodySchema;
 export const CreateBrewEntryResponse = createBrewEntryResponseSchema;
@@ -874,6 +889,8 @@ export const NutrientScheduleType = nutrientScheduleTypeSchema;
 export const NutrientSelectedResponse = nutrientSelectedResponseSchema;
 export const NutrientSettingsResponse = nutrientSettingsResponseSchema;
 export const NutrientVolumeUnit = nutrientVolumeUnitSchema;
+export const OauthConsentResponse = oauthConsentResponseSchema;
+export const OauthDecisionResponse = oauthDecisionResponseSchema;
 export const PremiumAccessResponse = premiumAccessResponseSchema;
 export const PremiumCheckoutRequestBody = premiumCheckoutRequestBodySchema;
 export const PremiumCheckoutResponse = premiumCheckoutResponseSchema;
@@ -911,6 +928,7 @@ export const RateRecipeFailureErrorResponse = rateRecipeFailureErrorResponseSche
 export const RateRecipeRequestBody = rateRecipeRequestBodySchema;
 export const RateRecipeResponse = rateRecipeResponseSchema;
 export const RateRecipeValidationErrorResponse = rateRecipeValidationErrorResponseSchema;
+export const RebuildEstimatedAbvResponse = rebuildEstimatedAbvResponseSchema;
 export const RecipeAmountInputResponse = recipeAmountInputResponseSchema;
 export const RecipeCommentAuthorResponse = recipeCommentAuthorResponseSchema;
 export const RecipeCommentListItemResponse = recipeCommentListItemResponseSchema;

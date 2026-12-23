@@ -103,7 +103,7 @@ function SaveNew() {
     };
 
     try {
-      await createRecipeMutation.mutateAsync(body as any);
+      await createRecipeMutation.mutateAsync(body);
 
       toast({ description: t("recipeSuccess") });
       router.push("/account");
