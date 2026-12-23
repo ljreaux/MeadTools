@@ -29,6 +29,14 @@ MeadTools saves the conversation in its own database and sends `store: false` to
 
 Changing the model needs a matching pricing row in `credit_pricing_versions` and an evaluation run. Evaluations against a real model cost money, so get approval first.
 
+### Photo reader
+
+Users can’t attach photos yet. The reader for them exists, but no route calls it, and credits can’t yet price two models in one turn.
+
+`readChatPhoto` in `apps/web/lib/ai/photo-reader.ts` makes one call that turns a photo into structured notes. The chat model will answer from those notes and never receive the photo. The notes format, and the rules for when a reading can be offered to the user, are in `packages/chat-domain/src/photo.ts`. The instructions are in `packages/recipe-agent/src/photo-reader.ts`. MCP doesn’t use any of this.
+
+If the model returns unusable notes, the result still includes its token usage, because the call was paid for.
+
 ## Conversations
 
 Limits are in `packages/chat-domain/src/index.ts`:

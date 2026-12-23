@@ -242,3 +242,4 @@ export const chatToolProgressDetailSchema = z.object({
 }).strict();
 export type ChatToolProgressDetail = z.infer<typeof chatToolProgressDetailSchema>;
 export { describeChatToolProgress } from "./tool-progress";
+export * from "./photo";

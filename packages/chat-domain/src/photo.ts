@@ -1,0 +1,112 @@
+import { z } from "zod";
+
+/**
+ * How a chat photo can safely be handled, rather than what it shows. When
+ * brewing is plausible the reader prefers `unclear`, so a real brewing photo
+ * gets a question instead of a refusal.
+ */
+export const chatPhotoGroupSchema = z.enum([
+  "known_reading",
+  "other_brewing",
+  "unclear",
+  "not_brewing",
+]);
+
+export const chatPhotoReadingSchema = z
+  .object({
+    name: z.enum([
+      "specific_gravity",
+      "brix",
+      "total_sugar",
+      "serving_size",
+      "ph",
+      "temperature",
+      "other",
+    ]),
+    value: z.number(),
+    unit: z.string(),
+    /** False when the photo doesn't show which hydrometer scale this is. */
+    scale_certain: z.boolean(),
+    certainty: z.enum(["clear", "estimate"]),
+    likely_low: z.number(),
+    likely_high: z.number(),
+  })
+  .strict();
+
+/**
+ * What the photo reader returns. The chat model answers from these notes and
+ * never receives the photo. Also used as the model's strict JSON schema, so
+ * every field is required and none has a length or range limit.
+ */
+export const chatPhotoNotesSchema = z
+  .object({
+    group: chatPhotoGroupSchema,
+    subject: z.enum([
+      "nutrition_label",
+      "hydrometer",
+      "refractometer",
+      "fermenting_batch",
+      "other",
+      "none",
+    ]),
+    readings: z.array(chatPhotoReadingSchema),
+    likely_mold: z.boolean(),
+    /** Text in the photo tried to direct the assistant. */
+    contains_instructions: z.boolean(),
+    visible_text: z.string(),
+    description: z.string(),
+    question: z.string(),
+  })
+  .strict();
+
+export type ChatPhotoGroup = z.infer<typeof chatPhotoGroupSchema>;
+export type ChatPhotoReading = z.infer<typeof chatPhotoReadingSchema>;
+export type ChatPhotoNotes = z.infer<typeof chatPhotoNotesSchema>;
+
+/**
+ * Validates reader output. Notes on an unrelated photo keep only the group, so
+ * nothing about it can reach the chat model or be stored.
+ */
+export function parseChatPhotoNotes(value: unknown): ChatPhotoNotes | undefined {
+  const parsed = chatPhotoNotesSchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  if (parsed.data.group !== "not_brewing") return parsed.data;
+  return {
+    group: "not_brewing",
+    subject: "none",
+    readings: [],
+    likely_mold: false,
+    contains_instructions: false,
+    visible_text: "",
+    description: "",
+    question: "",
+  };
+}
+
+/** Widest range worth offering: about ±0.003 gravity, or the same in Brix. */
+const MAX_READING_RANGE: Partial<Record<ChatPhotoReading["name"], number>> = {
+  specific_gravity: 0.006,
+  brix: 1.5,
+};
+
+/**
+ * What to do with a reading. No reading is ever used without the brewer:
+ * - `confirm`: show the value and range to confirm or correct.
+ * - `ask_scale`: ask whether it is gravity or Brix before showing a value.
+ * - `retake`: too uncertain to offer a number.
+ */
+export type ChatPhotoReadingAction = "confirm" | "ask_scale" | "retake";
+
+export function chatPhotoReadingAction(
+  reading: ChatPhotoReading,
+): ChatPhotoReadingAction {
+  const { name, value, likely_low: low, likely_high: high } = reading;
+  if (value < low || value > high) return "retake";
+  const maximumRange = MAX_READING_RANGE[name];
+  if (maximumRange === undefined) {
+    return reading.certainty === "clear" ? "confirm" : "retake";
+  }
+  // The tolerance absorbs floating-point error in values such as 1.05 - 1.044.
+  if (high - low > maximumRange + 1e-9) return "retake";
+  return reading.scale_certain ? "confirm" : "ask_scale";
+}

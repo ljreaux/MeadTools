@@ -983,3 +983,5 @@ export {
 export { isExplicitlyUnrelatedBrewingRequest } from "./brewing-scope";
 
 export * from "./reading-evidence";
+
+export { photoReaderInstructions, photoReaderRequest } from "./photo-reader";
