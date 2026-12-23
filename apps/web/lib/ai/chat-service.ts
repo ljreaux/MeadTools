@@ -422,11 +422,15 @@ function initialMessages(request: ChatRequest): ChatMessage[] {
       }),
     ].join("\n") },
     ...recipeMessagesSinceLastDraftReset(request.messages).map(
-      (message): ChatMessage =>
+      (message, index, sent): ChatMessage =>
         message.role === "user" && message.photo !== undefined
           ? {
               role: "user",
-              content: messageWithPhotoNotes(message.content, message.photo),
+              content: messageWithPhotoNotes(
+                message.content,
+                message.photo,
+                index < sent.length - 1,
+              ),
             }
           : { role: message.role, content: message.content },
     ),

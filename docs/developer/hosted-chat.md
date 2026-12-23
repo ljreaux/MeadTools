@@ -47,7 +47,7 @@ The client shrinks the photo and sends it as `forwardedProps.photo` (`chatPhotoU
 | Not brewing | The photo isn’t described or stored. A brewing question is still answered. Otherwise the user gets a fixed reply |
 | Notes can’t be used | Same as above, with a reply asking for a better photo |
 
-When the reader found numbers, the finished turn includes `photoChecks`. The web chat shows them in a card where the user corrects or confirms them, or picks the scale if it wasn’t clear. That sends an ordinary message, so any value used is one the user sent. The card isn’t saved, but the notes are. After a reload, the user can answer the assistant’s question in the message box instead.
+When the reader found numbers, the finished turn includes `photoChecks`. The web chat shows them in a card where the user corrects or confirms them, or picks the scale if it wasn’t clear. That sends an ordinary message, so any value used is one the user sent. Picking the scale doesn’t confirm a number, so the assistant asks for that next. A confirmed juice label goes through `calculate_juice_sugar`, and its Brix replaces the catalog’s in a recipe. The card isn’t saved, but the notes are. After a reload, the user can answer the assistant’s question in the message box instead.
 
 The reader’s call is charged in every one of these cases, because it was paid for.
 

@@ -181,9 +181,13 @@ test("uncertain readings reach the chat model with the right rule", async () => 
   ] })), { inputTokens: 2_000, outputTokens: 500 });
   await send(who, "gravity?");
   const text = lastPrompt().at(-1).content;
-  assert.match(text, /"use":"ask_scale","value":1.0234/);
+  assert.match(text, /"name":"hydrometer","use":"ask_scale"\}/);
+  assert.doesNotMatch(text, /1\.0234/, "the scale is asked for before a value is given");
   assert.match(text, /"use":"retake"\}/);
   assert.doesNotMatch(text, /1\.0777|1\.09/, "a number too uncertain to offer is never passed on");
+  await send(who, "The scale is specific gravity");
+  const earlier = lastPrompt().find(({ content }) => content.startsWith("gravity?"));
+  assert.match(earlier.content, /"use":"ask_scale","value":1\.0234/);
 });
 
 test("an off-topic photo is charged for its read but not described or kept", async () => {
