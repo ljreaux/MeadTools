@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   CHAT_PHOTO_LIMITS,
+  chatPhotoCheckSchema,
+  chatPhotoChecks,
   chatPhotoReadingAction,
   checkChatPhotoAllowance,
   parseChatPhotoNotes,
@@ -104,4 +106,19 @@ test("photo limits name the limit that was reached", () => {
   assert.doesNotThrow(() =>
     checkChatPhotoAllowance({ ...input, storedBytes: CHAT_PHOTO_LIMITS.accountBytes - 1_000 }),
   );
+});
+
+test("the brewer is asked to check only the numbers that may be used", () => {
+  const hidden = { ...gravity, value: 1.065, likely_low: 1.055, likely_high: 1.075 };
+  const brix: ChatPhotoReading = {
+    ...gravity, name: "brix", unit: "°Bx", value: 22.6, likely_low: 22, likely_high: 23, scale_certain: false,
+  };
+  const checks = chatPhotoChecks({ ...notes, readings: [gravity, hidden, brix] });
+  // No number is shown while the scale is unknown.
+  assert.deepEqual(checks, [
+    { action: "confirm", name: "specific_gravity", unit: "", value: 1.048, low: 1.046, high: 1.051 },
+    { action: "ask_scale", name: "brix", unit: "°Bx" },
+  ]);
+  assert.deepEqual(chatPhotoCheckSchema.array().parse(checks), checks);
+  assert.deepEqual(chatPhotoChecks({ ...notes, group: "unclear" }), []);
 });

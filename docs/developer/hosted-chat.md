@@ -31,9 +31,9 @@ Changing the model needs a matching pricing row in `credit_pricing_versions` and
 
 ### Photos
 
-A user can attach one photo to a message, with or without text. It’s off until an admin turns it on in **Admin → Chat access**. That takes effect right away, with no env var or deploy. Neither the web nor the mobile app has a way to send one yet. `GET /api/chat/access` returns `photosEnabled`, so a client knows whether to offer it.
+A user can attach one photo to a message, with or without text. It’s off until an admin turns it on in **Admin → Chat access**. That takes effect right away, with no env var or deploy. The web chat has a paperclip for it, and pasting an image works too. The mobile app has no way to send one yet. `GET /api/chat/access` returns `photosEnabled`, so a client knows whether to offer it.
 
-The client sends the photo as `forwardedProps.photo` (`chatPhotoUploadSchema`). A photo turn then runs in this order:
+The client shrinks the photo and sends it as `forwardedProps.photo` (`chatPhotoUploadSchema`). TanStack AI also copies `forwardedProps` into a legacy `data` field, so the web app removes that copy (`apps/web/lib/ai/chat-request-body.ts`). Otherwise the photo is sent twice and the request is too large. A photo turn then runs in this order:
 
 1. **Check for free.** The photo is resized, its metadata is removed and the photo limits are checked. A refused photo returns a `code`, costs nothing and isn’t added to the conversation. A clearly unrelated request is also refused here, before the photo is read.
 2. **Read it once.** `gpt-6.2-sol` turns the photo into structured notes (`apps/web/lib/ai/photo-reader.ts`). It needs its own pricing row. Without one, photo turns fail before spending anything.
@@ -46,6 +46,8 @@ The client sends the photo as `forwardedProps.photo` (`chatPhotoUploadSchema`). 
 | Unclear | The chat model asks one short question |
 | Not brewing | The photo isn’t described or stored. A brewing question is still answered. Otherwise the user gets a fixed reply |
 | Notes can’t be used | Same as above, with a reply asking for a better photo |
+
+When the reader found numbers, the finished turn includes `photoChecks`. The web chat shows them in a card where the user corrects or confirms them, or picks the scale if it wasn’t clear. That sends an ordinary message, so any value used is one the user sent. The card isn’t saved, but the notes are. After a reload, the user can answer the assistant’s question in the message box instead.
 
 The reader’s call is charged in every one of these cases, because it was paid for.
 

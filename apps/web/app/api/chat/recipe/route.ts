@@ -5,6 +5,7 @@ import {
 } from "@tanstack/ai";
 import {
   ChatPhotoError,
+  chatPhotoChecks,
   failedProviderReservationAction,
   quoteCreditsForChatUsage,
   reserveCreditsForBoundedChatTurn,
@@ -653,9 +654,14 @@ export async function POST(request: NextRequest) {
               : {}),
           }),
         );
-        return titleResult
-          ? { ...result, conversationTitle: titleResult.title }
-          : result;
+        const photoChecks = turnPhoto?.notes
+          ? chatPhotoChecks(turnPhoto.notes)
+          : [];
+        return {
+          ...result,
+          ...(photoChecks.length ? { photoChecks } : {}),
+          ...(titleResult ? { conversationTitle: titleResult.title } : {}),
+        };
       } catch (error) {
         console.error("Hosted chatbot turn failed.", {
           requestId,

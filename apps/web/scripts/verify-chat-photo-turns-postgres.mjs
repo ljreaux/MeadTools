@@ -130,6 +130,8 @@ test("a photo turn reads once, answers from notes, bills both models and saves t
   const turn = await send(who, "What's my gravity?");
   assert.equal(turn.answer, "I read about 1.050. Is that right?");
   assert.equal(kinds(), "reader,chat,title");
+  const { photoChecks } = turn.events.find((event) => event.name === "recipe.turn").value.result;
+  assert.deepEqual(photoChecks.map(({ action, name, value }) => [action, name, value]), [["confirm", "specific_gravity", 1.05]]);
   const read = calls[0].request.messages.at(-1);
   assert.match(read.content, /What's my gravity/);
   assert.equal((await sharp(Buffer.from(read.images[0].base64, "base64")).metadata()).format, "webp");
