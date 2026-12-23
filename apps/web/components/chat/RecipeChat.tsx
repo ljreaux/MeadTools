@@ -52,6 +52,11 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
+import {
+  ChatMessagePhoto,
+  type ChatMessagePhotoSource,
+} from "@/components/chat/ChatMessagePhoto";
+import { PhotoReadingCard } from "@/components/chat/PhotoReadingCard";
 import Header from "@/components/account/header";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -61,11 +66,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useCreateBrewEntry } from "@/hooks/reactQuery/useCreateBrewEntry";
 import type { CreateBrewEntryInput } from "@/hooks/reactQuery/useAccountBrews";
 import { useCreateRecipeMutation } from "@/hooks/reactQuery/useRecipeQuery";
+import { useChatAccess } from "@/hooks/reactQuery/useChatAccess";
 import { useCreditAccount } from "@/hooks/reactQuery/useCreditAccount";
 import {
   PHONE_MEDIA_QUERY,
   useFullscreenChatViewport,
 } from "@/hooks/useFullscreenChatViewport";
+import { prepareBrewImage } from "@/lib/brews/prepareBrewImage";
 import { qk } from "@/lib/db/queryKeys";
 import { cn } from "@/lib/utils";
 import { isRecipeData } from "@/types/recipeData";
@@ -73,7 +80,15 @@ import {
   formatChatSessionMarkdown,
   type ChatSessionMessage,
 } from "@/lib/ai/chat-export";
+import { withoutLegacyData } from "@/lib/ai/chat-request-body";
 import type { ChatToolEvent } from "@/lib/ai/chat-service";
+import { chatPhotoErrorResponseSchema } from "@meadtools/api-contract/chat";
+import type {
+  ChatMessagePhotoResponse,
+  ChatPhotoErrorResponse,
+  ChatPhotoUpload,
+} from "@meadtools/api-contract/contracts";
+import { BrewImageError } from "@meadtools/brew-domain/images";
 import {
   buildRecipeDraftInputSchema,
   defaultRecipeDraftName,
@@ -81,6 +96,7 @@ import {
 } from "@meadtools/recipe-workflows";
 import {
   chatAnswerEventSchema,
+  chatPhotoCheckSchema,
   chatProgress,
   chatToolProgressDetailSchema,
   type ChatToolProgressDetail,
@@ -123,7 +139,9 @@ import Fuse from "fuse.js";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
 import {
+  type ClipboardEvent,
   FormEvent,
   KeyboardEvent,
   type ReactNode,
@@ -137,6 +155,7 @@ import { useTranslation } from "react-i18next";
 type ChatMessage = ChatSessionMessage & {
   id: string;
   status?: PersistedChatMessage["status"];
+  photo?: ChatMessagePhotoSource;
 };
 
 type ChatTurnUsage = {
@@ -157,6 +176,7 @@ type ChatTurnResult = {
   recipeDraftInput?: BuildRecipeDraftInput;
   clearRecipeDraft?: boolean;
   conversationTitle?: string;
+  photoChecks?: unknown;
   usage: ChatTurnUsage;
 };
 
@@ -182,6 +202,7 @@ type PersistedChatMessage = {
   role: "user" | "assistant";
   status: "pending" | "complete" | "failed" | "cancelled";
   content: string;
+  photo?: ChatMessagePhotoResponse | null;
 };
 
 type ChatThreadResponse = {
@@ -219,6 +240,14 @@ export default function RecipeChat({
   const canUseChat = Boolean(token) || authStatus === "authenticated";
   const showAdminDiagnostics = user?.role === "admin";
   const [input, setInput] = useState("");
+  const photosEnabled = useChatAccess().data?.photosEnabled ?? false;
+  const [photo, setPhoto] = useState<ChatPhotoUpload>();
+  const [isPreparingPhoto, setIsPreparingPhoto] = useState(false);
+  /** Photos in the transcript, keyed by message ID. */
+  const [messagePhotos, setMessagePhotos] = useState<
+    Record<string, ChatMessagePhotoSource>
+  >({});
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [conversationId, setConversationId] = useState<string>();
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeConversationSummary, setActiveConversationSummary] =
@@ -269,6 +298,14 @@ export default function RecipeChat({
   const tokenRef = useRef<string | null>(null);
   const conversationIdRef = useRef<string | undefined>(undefined);
   const clientMessageIdRef = useRef<string | undefined>(undefined);
+  /** The photo in the current request, and why the server refused it. */
+  const sendingPhotoRef = useRef<ChatPhotoUpload | undefined>(undefined);
+  const sendingTextRef = useRef("");
+  const photoErrorRef = useRef<ChatPhotoErrorResponse["code"] | undefined>(
+    undefined,
+  );
+  /** Kept so a failed turn can be retried with its photo in this session. */
+  const sentPhotosRef = useRef(new Map<string, ChatPhotoUpload>());
   /** "touch", "pen" or "mouse" from the last press on the message box. */
   const inputPointerTypeRef = useRef<string | undefined>(undefined);
   const threadAtCapacityRef = useRef(false);
@@ -315,8 +352,17 @@ export default function RecipeChat({
         ...(tokenRef.current
           ? { headers: { Authorization: `Bearer ${tokenRef.current}` } }
           : {}),
-        fetchClient: async (...args) => {
-          const response = await fetch(...args);
+        fetchClient: async (url, init) => {
+          const response = await fetch(url, withoutLegacyData(init));
+          if (!response.ok && sendingPhotoRef.current) {
+            const refusal = chatPhotoErrorResponseSchema.safeParse(
+              await response
+                .clone()
+                .json()
+                .catch(() => null),
+            );
+            if (refusal.success) photoErrorRef.current = refusal.data.code;
+          }
           if (response.status === 409) {
             const payload = (await response
               .clone()
@@ -347,6 +393,9 @@ export default function RecipeChat({
             : {}),
           ...(clientMessageIdRef.current
             ? { clientMessageId: clientMessageIdRef.current }
+            : {}),
+          ...(sendingPhotoRef.current
+            ? { photo: sendingPhotoRef.current }
             : {}),
           ...(activeRecipeDataRef.current
             ? { activeRecipeData: activeRecipeDataRef.current }
@@ -418,6 +467,10 @@ export default function RecipeChat({
     },
     onError: () => {
       setAnswerPreview("");
+      if (photoErrorRef.current) {
+        returnRefusedPhoto(photoErrorRef.current);
+        return;
+      }
       markLatestUserMessageFailed();
       if (threadAtCapacityRef.current) {
         showThreadCapacity();
@@ -462,6 +515,56 @@ export default function RecipeChat({
       ...current,
       [messageId]: "failed",
     }));
+  }
+
+  /**
+   * The server refused the photo before saving anything, so the message goes
+   * back to the composer instead of staying in the transcript as failed.
+   */
+  function returnRefusedPhoto(code: ChatPhotoErrorResponse["code"]) {
+    const messageId = clientMessageIdRef.current;
+    const text = sendingTextRef.current;
+    setMessages(
+      tanStackMessagesRef.current.filter((message) => message.id !== messageId),
+    );
+    setInput((current) => (current.trim() ? current : text));
+    setPhoto(sendingPhotoRef.current);
+    setError(t(`chatbotTest.photo.errors.${code}`));
+    if (code === "PHOTOS_UNAVAILABLE") {
+      void queryClient.invalidateQueries({ queryKey: qk.chatAccess });
+    }
+  }
+
+  async function choosePhoto(file: File | undefined) {
+    if (!file) return;
+    setIsPreparingPhoto(true);
+    setError(undefined);
+    try {
+      setPhoto(await prepareBrewImage(file));
+    } catch (cause) {
+      const tooLarge =
+        cause instanceof BrewImageError && cause.code === "IMAGE_TOO_LARGE";
+      setError(
+        t(
+          `chatbotTest.photo.errors.${tooLarge ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO"}`,
+        ),
+      );
+    } finally {
+      setIsPreparingPhoto(false);
+      // Lets the same file be chosen again.
+      if (photoInputRef.current) photoInputRef.current.value = "";
+    }
+  }
+
+  function onInputPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const file = [...event.clipboardData.files].find((item) =>
+      item.type.startsWith("image/"),
+    );
+    // Copied text can come with a picture of itself; keep the text.
+    if (!file || !photosEnabled || event.clipboardData.getData("text/plain"))
+      return;
+    event.preventDefault();
+    void choosePhoto(file);
   }
 
   function showThreadCapacity() {
@@ -515,6 +618,7 @@ export default function RecipeChat({
       setPersistedMessageStatuses(
         statusesFromPersistedMessages(payload.messages),
       );
+      setMessagePhotos(photosFromPersistedMessages(payload.messages));
       setThreadNextBeforeSequence(payload.nextBeforeSequence);
       setThreadAtCapacity(false);
       threadAtCapacityRef.current = false;
@@ -586,6 +690,10 @@ export default function RecipeChat({
         ...current,
         ...statusesFromPersistedMessages(payload.messages),
       }));
+      setMessagePhotos((current) => ({
+        ...current,
+        ...photosFromPersistedMessages(payload.messages),
+      }));
       setThreadNextBeforeSequence(payload.nextBeforeSequence);
     } catch {
       setError(t("chatbotTest.errors.threadFailed"));
@@ -625,6 +733,9 @@ export default function RecipeChat({
     setActiveConversationSummary(undefined);
     setMessages([]);
     setPersistedMessageStatuses({});
+    setMessagePhotos({});
+    setPhoto(undefined);
+    sentPhotosRef.current.clear();
     setTurnResults({});
     setActiveRecipeData(undefined);
     setRecipeDraftInput(undefined);
@@ -775,8 +886,9 @@ export default function RecipeChat({
         turnResults,
         t("additionalLinks.wiki"),
         persistedMessageStatuses,
+        messagePhotos,
       ),
-    [persistedMessageStatuses, tanStackMessages, t, turnResults],
+    [messagePhotos, persistedMessageStatuses, tanStackMessages, t, turnResults],
   );
 
   const latestUsage = useMemo(
@@ -798,6 +910,14 @@ export default function RecipeChat({
     () => latestRetryableUserMessageId(messages),
     [messages],
   );
+  /** Only for the newest answer: later messages supersede it. */
+  const photoChecks = useMemo(() => {
+    const latest = messages.at(-1);
+    const checks = chatPhotoCheckSchema
+      .array()
+      .safeParse(latest ? turnResults[latest.id]?.photoChecks : undefined);
+    return checks.success ? checks.data : [];
+  }, [messages, turnResults]);
   const canRetry =
     canUseChat &&
     !isSubmitting &&
@@ -807,17 +927,26 @@ export default function RecipeChat({
     !creditBalanceBelowPreauthorization;
 
   function submitMessage() {
-    return sendChatText(input.trim(), "composer");
+    if (isPreparingPhoto) return;
+    return sendChatText(input.trim(), "composer", photo);
   }
 
   /** Resends a failed turn's text as a new turn with a new client message ID. */
   function retryMessage(message: ChatMessage) {
     if (!canRetry) return;
-    return sendChatText(message.content, "retry");
+    return sendChatText(
+      message.content,
+      "retry",
+      sentPhotosRef.current.get(message.id),
+    );
   }
 
-  async function sendChatText(content: string, origin: "composer" | "retry") {
-    if (!content || isSubmitting) return;
+  async function sendChatText(
+    content: string,
+    origin: "composer" | "retry" | "photoCheck",
+    upload?: ChatPhotoUpload,
+  ) {
+    if ((!content && !upload) || isSubmitting) return;
 
     if (!canUseChat) {
       setError(t("chatbotTest.errors.noToken"));
@@ -830,7 +959,13 @@ export default function RecipeChat({
       return;
     }
 
-    if (origin === "composer") setInput("");
+    if (origin === "composer") {
+      setInput("");
+      setPhoto(undefined);
+    }
+    sendingPhotoRef.current = upload;
+    sendingTextRef.current = content;
+    photoErrorRef.current = undefined;
     setError(undefined);
     setInsufficientCredits(undefined);
     insufficientCreditsRef.current = undefined;
@@ -844,6 +979,13 @@ export default function RecipeChat({
       await ensureConversation();
       const clientMessageId = crypto.randomUUID();
       clientMessageIdRef.current = clientMessageId;
+      if (upload) {
+        sentPhotosRef.current.set(clientMessageId, upload);
+        setMessagePhotos((current) => ({
+          ...current,
+          [clientMessageId]: { status: "local", src: photoDataUrl(upload) },
+        }));
+      }
       handedToChat = true;
       // The live message shares the server's idempotency ID, so a failure
       // can be pinned to exactly this turn.
@@ -853,6 +995,7 @@ export default function RecipeChat({
       // Nothing reached the transcript, so give the brewer their text back.
       if (!handedToChat && origin === "composer") {
         setInput((current) => (current.trim() ? current : content));
+        setPhoto(upload);
       }
       if (threadAtCapacityRef.current) {
         showThreadCapacity();
@@ -865,6 +1008,7 @@ export default function RecipeChat({
       }
     } finally {
       clientMessageIdRef.current = undefined;
+      sendingPhotoRef.current = undefined;
     }
   }
 
@@ -982,7 +1126,10 @@ export default function RecipeChat({
     const file = new Blob(
       [
         formatChatSessionMarkdown({
-          messages,
+          messages: messages.map((message) => ({
+            ...message,
+            content: message.content || "(Photo)",
+          })),
           exportedAt,
           model,
         }),
@@ -1293,6 +1440,10 @@ export default function RecipeChat({
                                 }
                               >
                                 <ChatMessageContent>
+                                  {message.photo ? (
+                                    <ChatMessagePhoto photo={message.photo} />
+                                  ) : null}
+                                  {message.content ? (
                                   <Bubble
                                     align={
                                       message.role === "user" ? "end" : "start"
@@ -1333,6 +1484,7 @@ export default function RecipeChat({
                                       )}
                                     </Button>
                                   </Bubble>
+                                  ) : null}
                                   {!compact &&
                                   message.tools &&
                                   message.tools.length > 0 ? (
@@ -1352,7 +1504,12 @@ export default function RecipeChat({
                                       <span className="text-destructive">
                                         {t("chatbotTest.interruptedMessage")}
                                       </span>
-                                      {message.id === retryableMessageId ? (
+                                      {message.id === retryableMessageId &&
+                                      message.photo?.status === "not_saved" ? (
+                                        <span className="text-muted-foreground">
+                                          {t("chatbotTest.photo.sendAgain")}
+                                        </span>
+                                      ) : message.id === retryableMessageId ? (
                                         <Button
                                           aria-label={t(
                                             "chatbotTest.retryMessage",
@@ -1372,6 +1529,16 @@ export default function RecipeChat({
                                         </Button>
                                       ) : null}
                                     </MessageFooter>
+                                  ) : null}
+                                  {message.id === messages.at(-1)?.id &&
+                                  photoChecks.length > 0 ? (
+                                    <PhotoReadingCard
+                                      checks={photoChecks}
+                                      disabled={!canRetry}
+                                      onSend={(content) =>
+                                        void sendChatText(content, "photoCheck")
+                                      }
+                                    />
                                   ) : null}
                                   {proposal ? (
                                     <BrewActionProposalCard
@@ -1446,11 +1613,47 @@ export default function RecipeChat({
                   }
                   onSubmit={onSubmit}
                 >
+                  {photo || isPreparingPhoto ? (
+                    <div className="flex items-center gap-3 rounded-md border p-2 text-sm">
+                      {photo ? (
+                        <Image
+                          alt={t("chatbotTest.photo.preview")}
+                          className="size-14 shrink-0 rounded object-cover"
+                          height={56}
+                          src={photoDataUrl(photo)}
+                          unoptimized
+                          width={56}
+                        />
+                      ) : null}
+                      <p
+                        className="min-w-0 flex-1 text-xs text-muted-foreground"
+                        role="status"
+                      >
+                        {isPreparingPhoto
+                          ? t("chatbotTest.photo.preparing")
+                          : t("chatbotTest.photo.help")}
+                      </p>
+                      {photo ? (
+                        <Button
+                          aria-label={t("chatbotTest.photo.remove")}
+                          disabled={isPreparingPhoto}
+                          onClick={() => setPhoto(undefined)}
+                          size="icon"
+                          title={t("chatbotTest.photo.remove")}
+                          type="button"
+                          variant="ghost"
+                        >
+                          <X />
+                        </Button>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <Textarea
                     aria-label={t("chatbotTest.inputLabel")}
                     disabled={isSubmitting}
                     onChange={(event) => setInput(event.currentTarget.value)}
                     onKeyDown={onInputKeyDown}
+                    onPaste={onInputPaste}
                     onPointerDown={(event) => {
                       inputPointerTypeRef.current = event.pointerType;
                     }}
@@ -1472,8 +1675,31 @@ export default function RecipeChat({
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      {/* Placeholder until image attachments ship. It looks
-                          disabled but stays tappable, so phones can show why. */}
+                      {photosEnabled ? (
+                        <>
+                          <input
+                            accept="image/jpeg,image/png,image/webp"
+                            aria-label={t("chatbotTest.photo.attach")}
+                            className="hidden"
+                            onChange={(event) =>
+                              void choosePhoto(event.currentTarget.files?.[0])
+                            }
+                            ref={photoInputRef}
+                            type="file"
+                          />
+                          <Button
+                            aria-label={t("chatbotTest.photo.attach")}
+                            disabled={isSubmitting || isPreparingPhoto}
+                            onClick={() => photoInputRef.current?.click()}
+                            size="icon"
+                            title={t("chatbotTest.photo.attach")}
+                            type="button"
+                            variant="ghost"
+                          >
+                            <Paperclip />
+                          </Button>
+                        </>
+                      ) : (
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -1496,6 +1722,7 @@ export default function RecipeChat({
                           {t("chatbotTest.attachmentsComingSoon")}
                         </PopoverContent>
                       </Popover>
+                      )}
                       {isSubmitting ? (
                         <Button
                           onClick={cancelRequest}
@@ -1508,7 +1735,8 @@ export default function RecipeChat({
                       ) : (
                         <Button
                           disabled={
-                            !input.trim() ||
+                            (!input.trim() && !photo) ||
+                            isPreparingPhoto ||
                             !canUseChat ||
                             creditBalanceBelowPreauthorization
                           }
@@ -1763,6 +1991,20 @@ function persistedMessagesToTanStack(
     role: message.role,
     parts: [{ type: "text", content: message.content }],
   })) as TanStackUIMessage[];
+}
+
+function photoDataUrl(photo: ChatPhotoUpload): string {
+  return `data:${photo.content_type};base64,${photo.base64}`;
+}
+
+function photosFromPersistedMessages(
+  messages: PersistedChatMessage[],
+): Record<string, ChatMessagePhotoSource> {
+  return Object.fromEntries(
+    messages.flatMap((message) =>
+      message.photo ? [[message.id, message.photo]] : [],
+    ),
+  );
 }
 
 function statusesFromPersistedMessages(
@@ -2257,6 +2499,7 @@ function displayMessagesFromTanStack(
   turnResults: Record<string, ChatTurnResult>,
   wikiLabel: string,
   persistedMessageStatuses: Record<string, PersistedChatMessage["status"]>,
+  messagePhotos: Record<string, ChatMessagePhotoSource>,
 ): ChatMessage[] {
   return messages.flatMap((message) => {
     if (message.role !== "user" && message.role !== "assistant") return [];
@@ -2264,7 +2507,8 @@ function displayMessagesFromTanStack(
       .flatMap((part) => (part.type === "text" ? [part.content] : []))
       .join("\n")
       .trim();
-    if (!content) return [];
+    const photo = messagePhotos[message.id];
+    if (!content && !photo) return [];
     const result = turnResults[message.id];
     return [
       {
@@ -2283,6 +2527,7 @@ function displayMessagesFromTanStack(
         ...(persistedMessageStatuses[message.id]
           ? { status: persistedMessageStatuses[message.id] }
           : {}),
+        ...(photo ? { photo } : {}),
       },
     ];
   });
@@ -2451,9 +2696,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function toolActivityKey(name: string): string | undefined {
   if (["list_recipes", "get_recipe"].includes(name)) return "progressRecipe";
   if (["list_brews", "get_brew", "get_brew_timeline", "get_brew_sensor_history", "summarize_brew_sensor_history"].includes(name)) return "progressBrew";
-  if (["build_recipe_draft", "calculate_gravity_target", "explain_recipe"].includes(name)) return "progressCalculation";
+  if (["build_recipe_draft", "calculate_gravity_target", "evaluate_recipe", "explain_recipe"].includes(name)) return "progressCalculation";
   if (["search_wiki", "fetch_wiki_page"].includes(name)) return "progressSources";
   if (["search_ingredients", "search_additives", "search_yeasts"].includes(name)) return "progressCatalog";
+  if (name === "read_photo") return "progressPhoto";
   if (name === "record_recipe_plan") return "progressPlan";
   if (name === "prepare_brew_action") return "progressProposal";
   return undefined;

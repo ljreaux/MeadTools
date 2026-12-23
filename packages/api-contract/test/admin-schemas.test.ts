@@ -69,6 +69,11 @@ test("chat beta access schemas preserve explicit grants and the global rollout m
     { mode: "all_active_users" },
   );
   assert.deepEqual(
+    updateChatAccessAdministrationRequestBodySchema.parse({ photosEnabled: true }),
+    { photosEnabled: true },
+  );
+  assert.equal(updateChatAccessAdministrationRequestBodySchema.safeParse({}).success, false);
+  assert.deepEqual(
     createChatAccessGrantRequestBodySchema.parse({ userId: 24 }),
     { userId: 24 },
   );
@@ -88,6 +93,8 @@ test("chat beta access schemas preserve explicit grants and the global rollout m
     }),
     {
       chatEnabled: true,
+      // Older servers leave this out.
+      photosEnabled: false,
       mode: "beta_allowlist",
       granted: true,
       paymentRestricted: false,

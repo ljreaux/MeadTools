@@ -60,13 +60,21 @@ export async function getActiveCreditPricing(options: {
     model: version.model,
     version: version.version,
     effectiveAt: version.effective_at,
-    pricing: {
-      uncachedInputPicousdPerMillionTokens:
-        version.uncached_input_picousd_per_million_tokens,
-      cachedInputPicousdPerMillionTokens:
-        version.cached_input_picousd_per_million_tokens,
-      outputPicousdPerMillionTokens: version.output_picousd_per_million_tokens,
-    },
+    pricing: modelTokenPricing(version),
+  };
+}
+
+export function modelTokenPricing(version: {
+  uncached_input_picousd_per_million_tokens: bigint;
+  cached_input_picousd_per_million_tokens: bigint;
+  output_picousd_per_million_tokens: bigint;
+}): ModelTokenPricing {
+  return {
+    uncachedInputPicousdPerMillionTokens:
+      version.uncached_input_picousd_per_million_tokens,
+    cachedInputPicousdPerMillionTokens:
+      version.cached_input_picousd_per_million_tokens,
+    outputPicousdPerMillionTokens: version.output_picousd_per_million_tokens,
   };
 }
 

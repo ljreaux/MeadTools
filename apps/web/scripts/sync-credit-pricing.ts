@@ -5,6 +5,7 @@ import {
   initialOpenAIGpt54MiniPricing,
   initialOpenAIGpt56LunaPricing,
   initialOpenAIGpt6LunaPricing,
+  initialOpenAIGpt62SolPricing,
 } from "../lib/billing/credit-pricing";
 
 async function main() {
@@ -13,6 +14,7 @@ async function main() {
     initialOpenAIGpt54MiniPricing,
     initialOpenAIGpt56LunaPricing,
     initialOpenAIGpt6LunaPricing,
+    initialOpenAIGpt62SolPricing,
   ]) {
     await prisma.credit_pricing_versions.upsert({
       where: {

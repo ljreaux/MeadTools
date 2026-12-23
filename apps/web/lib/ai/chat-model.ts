@@ -1,9 +1,17 @@
 export type ChatProvider = "fireworks" | "openai";
 
 export type ChatMessage =
-  | { role: "system" | "user"; content: string }
+  | { role: "system"; content: string }
+  | { role: "user"; content: string; images?: ChatImage[] }
   | { role: "assistant"; content: string | null; tool_calls?: ChatToolCall[] }
   | { role: "tool"; tool_call_id: string; content: string };
+
+/** Image bytes sent inline. Remote URLs are not supported. */
+export type ChatImage = {
+  mediaType: "image/webp" | "image/jpeg" | "image/png";
+  base64: string;
+  detail: "low" | "high";
+};
 
 export type ChatToolCall = {
   id: string;

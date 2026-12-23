@@ -1,137 +1,170 @@
-<svg width="1511pt" height="1172pt"
- viewBox="0.00 0.00 1511.00 1172.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Chat &amp; model usage"><metadata>{&quot;schema&quot;:&quot;2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586&quot;,&quot;migrations&quot;:&quot;73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198&quot;}</metadata>
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 1143.2)">
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-1143.2 1482.17,-1143.2 1482.17,28.8 -28.8,28.8"/>
+<svg width="1513pt" height="1551pt"
+ viewBox="0.00 0.00 1513.00 1551.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Chat &amp; model usage"><metadata>{&quot;schema&quot;:&quot;9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b&quot;,&quot;migrations&quot;:&quot;08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f&quot;}</metadata>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 1521.8)">
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-1521.8 1484.01,-1521.8 1484.01,28.8 -28.8,28.8"/>
 <!-- chat_access_grants&#45;&gt;users -->
 <g id="fk_chat_access_grants_user" class="edge">
 <title>chat_access_grants:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_chat_access_grants_user"><a xlink:title="chat_access_grants (user_id) &#45;&gt; users (id); 0..1 child / 1 parent; delete: Restrict; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1049.31,-964.6C1130.75,-964.6 1396.37,-964.6 1396.37,-964.6 1396.37,-964.6 1396.37,-757.17 1396.37,-757.17"/>
-<polygon fill="#64748b" stroke="#64748b" points="1398.64,-757.17 1396.37,-750.67 1394.09,-757.17 1398.64,-757.17"/>
+<path fill="none" stroke="#64748b" d="M1051.15,-579.2C1132.6,-579.2 1398.21,-579.2 1398.21,-579.2 1398.21,-579.2 1398.21,-963.51 1398.21,-963.51"/>
+<polygon fill="#64748b" stroke="#64748b" points="1395.94,-963.51 1398.21,-970.01 1400.49,-963.52 1395.94,-963.51"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="1404.82" y="-764.58" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="1067.43" y="-953.45" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="1389.76" y="-950.7" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="1069.27" y="-568.05" font-family="Arial" font-size="9.00">0..1</text>
 </g>
 <!-- chat_access_settings&#45;&gt;users -->
 <g id="fk_chat_access_settings_updated_by" class="edge">
 <title>chat_access_settings:f_updated_by_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_chat_access_settings_updated_by"><a xlink:title="chat_access_settings (updated_by_user_id) &#45;&gt; users (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1018.55,-761.6C1018.55,-761.6 1333.63,-761.6 1333.63,-761.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="1333.63,-763.88 1340.13,-761.6 1333.63,-759.33 1333.63,-763.88"/>
+<path fill="none" stroke="#64748b" d="M1020.4,-1138.2C1026.21,-1138.2 1398.21,-1138.2 1398.21,-1138.2 1398.21,-1138.2 1398.21,-979.73 1398.21,-979.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="1400.49,-979.73 1398.21,-973.23 1395.94,-979.73 1400.49,-979.73"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="1323.52" y="-767.35" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="1036.68" y="-750.45" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="1406.66" y="-987.15" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="1038.53" y="-1127.05" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_conversations&#45;&gt;users -->
 <g id="fk_chat_conversations_user" class="edge">
 <title>chat_conversations:f_user_id&#45;&gt;users:f_id</title>
 <g id="a_fk_chat_conversations_user"><a xlink:title="chat_conversations (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M1017.34,-557.6C1023.17,-557.6 1396.37,-557.6 1396.37,-557.6 1396.37,-557.6 1396.37,-740.85 1396.37,-740.85"/>
-<polygon fill="#64748b" stroke="#64748b" points="1394.09,-740.85 1396.37,-747.35 1398.64,-740.85 1394.09,-740.85"/>
+<path fill="none" stroke="#64748b" d="M1019.18,-971.7C1019.18,-971.7 1335.4,-971.7 1335.4,-971.7"/>
+<polygon fill="#64748b" stroke="#64748b" points="1335.4,-973.98 1341.9,-971.7 1335.4,-969.43 1335.4,-973.98"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="1387.92" y="-728.04" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="1035.47" y="-546.45" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="1325.29" y="-977.45" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="1037.3" y="-960.55" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_drafts&#45;&gt;chat_conversations -->
 <g id="fk_chat_drafts_conversation" class="edge">
 <title>chat_drafts:f_conversation_id&#45;&gt;chat_conversations:f_id</title>
 <g id="a_fk_chat_drafts_conversation"><a xlink:title="chat_drafts (conversation_id) &#45;&gt; chat_conversations (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M725.64,-469.4C725.64,-469.4 1009.1,-469.4 1009.1,-469.4"/>
-<polygon fill="#64748b" stroke="#64748b" points="1009.1,-471.68 1015.6,-469.4 1009.1,-467.13 1009.1,-471.68"/>
+<path fill="none" stroke="#64748b" d="M703.84,-707.5C703.84,-707.5 1011.04,-707.5 1011.04,-707.5"/>
+<polygon fill="#64748b" stroke="#64748b" points="1011.04,-709.78 1017.54,-707.5 1011.04,-705.23 1011.04,-709.78"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="998.99" y="-475.15" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="743.77" y="-458.25" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="1000.93" y="-713.25" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="721.97" y="-696.35" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_drafts&#45;&gt;recipes -->
 <g id="fk_chat_drafts_saved_recipe" class="edge">
 <title>chat_drafts:f_saved_recipe_id&#45;&gt;recipes:f_id</title>
 <g id="a_fk_chat_drafts_saved_recipe"><a xlink:title="chat_drafts (saved_recipe_id) &#45;&gt; recipes (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M702.01,-355.3C702.01,-355.3 1080.99,-355.3 1080.99,-355.3"/>
-<polygon fill="#64748b" stroke="#64748b" points="1080.99,-357.58 1087.49,-355.3 1080.99,-353.03 1080.99,-357.58"/>
+<path fill="none" stroke="#64748b" d="M909.21,-569.11C909.21,-565.54 909.21,-451.2 909.21,-451.2 909.21,-451.2 1061.71,-451.2 1061.71,-451.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="1061.71,-453.48 1068.21,-451.2 1061.71,-448.93 1061.71,-453.48"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="1070.88" y="-361.05" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="720.14" y="-344.15" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="1051.59" y="-456.95" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="900.76" y="-548.29" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_generations&#45;&gt;chat_messages -->
 <g id="fk_chat_generations_message" class="edge">
 <title>chat_generations:f_message_id&#45;&gt;chat_messages:f_id</title>
 <g id="a_fk_chat_generations_message"><a xlink:title="chat_generations (message_id) &#45;&gt; chat_messages (id); 0..1 child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M24.79,-468.5C24.79,-468.5 336.3,-468.5 336.3,-468.5"/>
-<polygon fill="#64748b" stroke="#64748b" points="336.3,-470.78 342.8,-468.5 336.3,-466.23 336.3,-470.78"/>
+<path fill="none" stroke="#64748b" d="M24.81,-581.3C31.44,-581.3 456.21,-581.3 456.21,-581.3 456.21,-581.3 456.21,-913.12 456.21,-913.12"/>
+<polygon fill="#64748b" stroke="#64748b" points="453.94,-913.12 456.21,-919.62 458.49,-913.12 453.94,-913.12"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="326.19" y="-474.25" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="42.91" y="-457.35" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="447.76" y="-900.31" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="42.93" y="-570.15" font-family="Arial" font-size="9.00">0..1</text>
 </g>
 <!-- chat_generations&#45;&gt;chatbot_usage_events -->
 <g id="fk_chat_generations_usage_event" class="edge">
 <title>chat_generations:f_usage_event_id&#45;&gt;chatbot_usage_events:f_id</title>
 <g id="a_fk_chat_generations_usage_event"><a xlink:title="chat_generations (usage_event_id) &#45;&gt; chatbot_usage_events (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M24.79,-328.9C24.79,-328.9 336.32,-328.9 336.32,-328.9"/>
-<polygon fill="#64748b" stroke="#64748b" points="336.32,-331.18 342.82,-328.9 336.32,-326.63 336.32,-331.18"/>
+<path fill="none" stroke="#64748b" d="M24.78,-454.3C24.78,-454.3 326.22,-454.3 326.22,-454.3"/>
+<polygon fill="#64748b" stroke="#64748b" points="326.22,-456.58 332.72,-454.3 326.22,-452.03 326.22,-456.58"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="326.2" y="-334.65" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="42.91" y="-317.75" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="316.11" y="-460.05" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="42.91" y="-443.15" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_message_contexts&#45;&gt;chat_messages -->
 <g id="fk_chat_message_contexts_message" class="edge">
 <title>chat_message_contexts:f_message_id&#45;&gt;chat_messages:f_id</title>
 <g id="a_fk_chat_message_contexts_message"><a xlink:title="chat_message_contexts (message_id) &#45;&gt; chat_messages (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M30.89,-658.1C30.89,-658.1 336.3,-658.1 336.3,-658.1"/>
-<polygon fill="#64748b" stroke="#64748b" points="336.3,-660.38 342.8,-658.1 336.3,-655.83 336.3,-660.38"/>
+<path fill="none" stroke="#64748b" d="M30.89,-720.2C30.89,-720.2 337.22,-720.2 337.22,-720.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="337.22,-722.48 343.72,-720.2 337.22,-717.93 337.22,-722.48"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="326.19" y="-663.85" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="49.01" y="-646.95" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="327.11" y="-725.95" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="49.01" y="-709.05" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_messages&#45;&gt;chat_conversations -->
 <g id="fk_chat_messages_conversation" class="edge">
 <title>chat_messages:f_conversation_id&#45;&gt;chat_conversations:f_id</title>
 <g id="a_fk_chat_messages_conversation"><a xlink:title="chat_messages (conversation_id) &#45;&gt; chat_conversations (id); 0..N child / 1 parent; delete: Cascade; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M344.49,-621.6C344.49,-621.6 1009.14,-621.6 1009.14,-621.6"/>
-<polygon fill="#64748b" stroke="#64748b" points="1009.14,-623.88 1015.64,-621.6 1009.14,-619.33 1009.14,-623.88"/>
+<path fill="none" stroke="#64748b" d="M345.42,-847C345.42,-847 1010.98,-847 1010.98,-847"/>
+<polygon fill="#64748b" stroke="#64748b" points="1010.98,-849.28 1017.48,-847 1010.98,-844.73 1010.98,-849.28"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="999.02" y="-627.35" font-family="Arial" font-size="9.00">1</text>
-<text xml:space="preserve" text-anchor="middle" x="362.62" y="-610.45" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="1000.87" y="-852.75" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="363.54" y="-835.85" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_messages&#45;&gt;chat_drafts -->
 <g id="fk_chat_messages_draft" class="edge">
 <title>chat_messages:f_draft_id&#45;&gt;chat_drafts:f_id</title>
 <g id="a_fk_chat_messages_draft"><a xlink:title="chat_messages (draft_id) &#45;&gt; chat_drafts (id); 0..N child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
-<path fill="none" stroke="#64748b" d="M367.83,-481.9C367.83,-481.9 693.88,-481.9 693.88,-481.9"/>
-<polygon fill="#64748b" stroke="#64748b" points="693.88,-484.18 700.38,-481.9 693.88,-479.63 693.88,-484.18"/>
+<path fill="none" stroke="#64748b" d="M368.81,-682.2C368.81,-682.2 695.72,-682.2 695.72,-682.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="695.72,-684.48 702.22,-682.2 695.72,-679.93 695.72,-684.48"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="683.77" y="-487.65" font-family="Arial" font-size="9.00">0..1</text>
-<text xml:space="preserve" text-anchor="middle" x="385.96" y="-470.75" font-family="Arial" font-size="9.00">0..N</text>
+<text xml:space="preserve" text-anchor="middle" x="685.61" y="-687.95" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="386.94" y="-671.05" font-family="Arial" font-size="9.00">0..N</text>
+</g>
+<!-- chat_photos&#45;&gt;chat_messages -->
+<g id="fk_chat_photos_message" class="edge">
+<title>chat_photos:f_message_id&#45;&gt;chat_messages:f_id</title>
+<g id="a_fk_chat_photos_message"><a xlink:title="chat_photos (message_id) &#45;&gt; chat_messages (id); 0..1 child / 0..1 parent; delete: SetNull; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M31.22,-897C31.22,-897 337.22,-897 337.22,-897"/>
+<polygon fill="#64748b" stroke="#64748b" points="337.22,-899.28 343.72,-897 337.22,-894.73 337.22,-899.28"/>
+</a>
+</g>
+<text xml:space="preserve" text-anchor="middle" x="327.11" y="-902.75" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="49.34" y="-885.85" font-family="Arial" font-size="9.00">0..1</text>
+</g>
+<!-- chat_photos&#45;&gt;users -->
+<g id="fk_chat_photos_user" class="edge">
+<title>chat_photos:f_user_id&#45;&gt;users:f_id</title>
+<g id="a_fk_chat_photos_user"><a xlink:title="chat_photos (user_id) &#45;&gt; users (id); 0..N child / 1 parent; delete: NoAction; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M31.22,-997.9C31.22,-997.9 1355.03,-997.9 1355.03,-997.9"/>
+<polygon fill="#64748b" stroke="#64748b" points="1355.03,-1000.18 1361.53,-997.9 1355.03,-995.63 1355.03,-1000.18"/>
+</a>
+</g>
+<text xml:space="preserve" text-anchor="middle" x="1344.91" y="-1003.65" font-family="Arial" font-size="9.00">1</text>
+<text xml:space="preserve" text-anchor="middle" x="49.35" y="-986.75" font-family="Arial" font-size="9.00">0..N</text>
+</g>
+<!-- chatbot_usage_events&#45;&gt;credit_pricing_versions -->
+<g id="fk_chatbot_usage_events_photo_pricing_version" class="edge">
+<title>chatbot_usage_events:f_photo_pricing_version_id&#45;&gt;credit_pricing_versions:f_id</title>
+<g id="a_fk_chatbot_usage_events_photo_pricing_version"><a xlink:title="chatbot_usage_events (photo_pricing_version_id) &#45;&gt; credit_pricing_versions (id); 0..N child / 0..1 parent; delete: Restrict; update: Cascade (Prisma default)">
+<path fill="none" stroke="#64748b" d="M334.36,-178.2C334.36,-178.2 687.24,-178.2 687.24,-178.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="687.24,-180.48 693.74,-178.2 687.24,-175.93 687.24,-180.48"/>
+</a>
+</g>
+<text xml:space="preserve" text-anchor="middle" x="677.13" y="-183.95" font-family="Arial" font-size="9.00">0..1</text>
+<text xml:space="preserve" text-anchor="middle" x="352.49" y="-167.05" font-family="Arial" font-size="9.00">0..N</text>
 </g>
 <!-- chat_access_grants -->
 <g id="table_chat_access_grants" class="node">
 <title>chat_access_grants</title>
 <g id="a_table_chat_access_grants"><a xlink:title="chat_access_grants — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="1001.12,-888 1001.12,-1041.2 1254.33,-1041.2 1254.33,-888 1001.12,-888"/>
-<polygon fill="none" stroke="#94a3b8" points="1001.12,-888 1001.12,-1041.2 1254.33,-1041.2 1254.33,-888 1001.12,-888"/>
-<polygon fill="#f3e8ff" stroke="none" points="1002.12,-1015 1002.12,-1040.2 1253.33,-1040.2 1253.33,-1015 1002.12,-1015"/>
-<text xml:space="preserve" text-anchor="start" x="1075.14" y="-1025.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_access_grants</text>
-<text xml:space="preserve" text-anchor="start" x="1008.12" y="-998" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="1055.57" y="-998" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="1164.81" y="-998" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="1008.12" y="-972.8" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="1055.57" y="-972.8" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="1164.81" y="-972.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="1055.57" y="-947.6" font-family="Arial" font-size="11.00">granted_at</text>
-<text xml:space="preserve" text-anchor="start" x="1164.81" y="-947.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="1055.57" y="-922.4" font-family="Arial" font-size="11.00">granted_by_user_id</text>
-<text xml:space="preserve" text-anchor="start" x="1164.81" y="-922.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="1055.57" y="-897.2" font-family="Arial" font-size="11.00">revoked_at</text>
-<text xml:space="preserve" text-anchor="start" x="1164.81" y="-897.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="1002.96,-502.6 1002.96,-655.8 1256.17,-655.8 1256.17,-502.6 1002.96,-502.6"/>
+<polygon fill="none" stroke="#94a3b8" points="1002.96,-502.6 1002.96,-655.8 1256.17,-655.8 1256.17,-502.6 1002.96,-502.6"/>
+<polygon fill="#f3e8ff" stroke="none" points="1003.96,-629.6 1003.96,-654.8 1255.17,-654.8 1255.17,-629.6 1003.96,-629.6"/>
+<text xml:space="preserve" text-anchor="start" x="1076.98" y="-639.9" font-family="Arial" font-weight="bold" font-size="11.00">chat_access_grants</text>
+<text xml:space="preserve" text-anchor="start" x="1009.96" y="-612.6" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="1057.41" y="-612.6" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="1166.65" y="-612.6" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="1009.96" y="-587.4" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="1057.41" y="-587.4" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="1166.65" y="-587.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="1057.41" y="-562.2" font-family="Arial" font-size="11.00">granted_at</text>
+<text xml:space="preserve" text-anchor="start" x="1166.65" y="-562.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="1057.41" y="-537" font-family="Arial" font-size="11.00">granted_by_user_id</text>
+<text xml:space="preserve" text-anchor="start" x="1166.65" y="-537" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="1057.41" y="-511.8" font-family="Arial" font-size="11.00">revoked_at</text>
+<text xml:space="preserve" text-anchor="start" x="1166.65" y="-511.8" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -139,20 +172,22 @@
 <g id="table_chat_access_settings" class="node">
 <title>chat_access_settings</title>
 <g id="a_table_chat_access_settings"><a xlink:title="chat_access_settings — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="1004.15,-734.6 1004.15,-862.6 1251.3,-862.6 1251.3,-734.6 1004.15,-734.6"/>
-<polygon fill="none" stroke="#94a3b8" points="1004.15,-734.6 1004.15,-862.6 1251.3,-862.6 1251.3,-734.6 1004.15,-734.6"/>
-<polygon fill="#f3e8ff" stroke="none" points="1005.15,-836.4 1005.15,-861.6 1250.3,-861.6 1250.3,-836.4 1005.15,-836.4"/>
-<text xml:space="preserve" text-anchor="start" x="1070.86" y="-846.7" font-family="Arial" font-weight="bold" font-size="11.00">chat_access_settings</text>
-<text xml:space="preserve" text-anchor="start" x="1011.15" y="-819.4" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="1037.82" y="-819.4" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="1149.52" y="-819.4" font-family="Arial" font-size="11.00">Boolean</text>
-<text xml:space="preserve" text-anchor="start" x="1037.82" y="-794.2" font-family="Arial" font-size="11.00">mode</text>
-<text xml:space="preserve" text-anchor="start" x="1149.52" y="-794.2" font-family="Arial" font-size="11.00">chat_access_mode</text>
-<text xml:space="preserve" text-anchor="start" x="1037.82" y="-769" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="1149.52" y="-769" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="1011.15" y="-743.8" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="1037.82" y="-743.8" font-family="Arial" font-size="11.00">updated_by_user_id</text>
-<text xml:space="preserve" text-anchor="start" x="1149.52" y="-743.8" font-family="Arial" font-size="11.00">Int?</text>
+<polygon fill="white" stroke="none" points="1005.99,-1061.6 1005.99,-1214.8 1253.14,-1214.8 1253.14,-1061.6 1005.99,-1061.6"/>
+<polygon fill="none" stroke="#94a3b8" points="1005.99,-1061.6 1005.99,-1214.8 1253.14,-1214.8 1253.14,-1061.6 1005.99,-1061.6"/>
+<polygon fill="#f3e8ff" stroke="none" points="1006.99,-1188.6 1006.99,-1213.8 1252.14,-1213.8 1252.14,-1188.6 1006.99,-1188.6"/>
+<text xml:space="preserve" text-anchor="start" x="1072.7" y="-1198.9" font-family="Arial" font-weight="bold" font-size="11.00">chat_access_settings</text>
+<text xml:space="preserve" text-anchor="start" x="1012.99" y="-1171.6" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="1039.67" y="-1171.6" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="1151.36" y="-1171.6" font-family="Arial" font-size="11.00">Boolean</text>
+<text xml:space="preserve" text-anchor="start" x="1039.67" y="-1146.4" font-family="Arial" font-size="11.00">mode</text>
+<text xml:space="preserve" text-anchor="start" x="1151.36" y="-1146.4" font-family="Arial" font-size="11.00">chat_access_mode</text>
+<text xml:space="preserve" text-anchor="start" x="1039.67" y="-1121.2" font-family="Arial" font-size="11.00">photos_enabled</text>
+<text xml:space="preserve" text-anchor="start" x="1151.36" y="-1121.2" font-family="Arial" font-size="11.00">Boolean</text>
+<text xml:space="preserve" text-anchor="start" x="1039.67" y="-1096" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="1151.36" y="-1096" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="1012.99" y="-1070.8" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="1039.67" y="-1070.8" font-family="Arial" font-size="11.00">updated_by_user_id</text>
+<text xml:space="preserve" text-anchor="start" x="1151.36" y="-1070.8" font-family="Arial" font-size="11.00">Int?</text>
 </a>
 </g>
 </g>
@@ -160,34 +195,34 @@
 <g id="table_chat_conversations" class="node">
 <title>chat_conversations</title>
 <g id="a_table_chat_conversations"><a xlink:title="chat_conversations — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="1002.93,-405.4 1002.93,-709.8 1252.51,-709.8 1252.51,-405.4 1002.93,-405.4"/>
-<polygon fill="none" stroke="#94a3b8" points="1002.93,-405.4 1002.93,-709.8 1252.51,-709.8 1252.51,-405.4 1002.93,-405.4"/>
-<polygon fill="#f3e8ff" stroke="none" points="1003.93,-683.6 1003.93,-708.8 1251.51,-708.8 1251.51,-683.6 1003.93,-683.6"/>
-<text xml:space="preserve" text-anchor="start" x="1076.06" y="-693.9" font-family="Arial" font-weight="bold" font-size="11.00">chat_conversations</text>
-<text xml:space="preserve" text-anchor="start" x="1009.93" y="-666.6" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-666.6" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-666.6" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="1009.93" y="-641.4" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-641.4" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-641.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-616.2" font-family="Arial" font-size="11.00">title</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-616.2" font-family="Arial" font-size="11.00">VarChar(160)</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-591" font-family="Arial" font-size="11.00">state</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-591" font-family="Arial" font-size="11.00">chat_conversation_state</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-565.8" font-family="Arial" font-size="11.00">next_sequence</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-565.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-540.6" font-family="Arial" font-size="11.00">message_count</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-540.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-515.4" font-family="Arial" font-size="11.00">content_bytes</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-515.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-490.2" font-family="Arial" font-size="11.00">last_activity_at</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-490.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-465" font-family="Arial" font-size="11.00">expires_at</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-465" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-439.8" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-439.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="1036.61" y="-414.6" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="1126.27" y="-414.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="1004.78,-681 1004.78,-985.4 1254.35,-985.4 1254.35,-681 1004.78,-681"/>
+<polygon fill="none" stroke="#94a3b8" points="1004.78,-681 1004.78,-985.4 1254.35,-985.4 1254.35,-681 1004.78,-681"/>
+<polygon fill="#f3e8ff" stroke="none" points="1005.78,-959.2 1005.78,-984.4 1253.35,-984.4 1253.35,-959.2 1005.78,-959.2"/>
+<text xml:space="preserve" text-anchor="start" x="1077.91" y="-969.5" font-family="Arial" font-weight="bold" font-size="11.00">chat_conversations</text>
+<text xml:space="preserve" text-anchor="start" x="1011.78" y="-942.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-942.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-942.2" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="1011.78" y="-917" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-917" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-917" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-891.8" font-family="Arial" font-size="11.00">title</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-891.8" font-family="Arial" font-size="11.00">VarChar(160)</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-866.6" font-family="Arial" font-size="11.00">state</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-866.6" font-family="Arial" font-size="11.00">chat_conversation_state</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-841.4" font-family="Arial" font-size="11.00">next_sequence</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-841.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-816.2" font-family="Arial" font-size="11.00">message_count</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-816.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-791" font-family="Arial" font-size="11.00">content_bytes</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-791" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-765.8" font-family="Arial" font-size="11.00">last_activity_at</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-765.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-740.6" font-family="Arial" font-size="11.00">expires_at</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-740.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-715.4" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-715.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="1038.45" y="-690.2" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="1128.11" y="-690.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -195,28 +230,28 @@
 <g id="table_chat_drafts" class="node">
 <title>chat_drafts</title>
 <g id="a_table_chat_drafts"><a xlink:title="chat_drafts — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="677.21,-329.8 677.21,-533.4 915.12,-533.4 915.12,-329.8 677.21,-329.8"/>
-<polygon fill="none" stroke="#94a3b8" points="677.21,-329.8 677.21,-533.4 915.12,-533.4 915.12,-329.8 677.21,-329.8"/>
-<polygon fill="#f3e8ff" stroke="none" points="678.21,-507.2 678.21,-532.4 914.12,-532.4 914.12,-507.2 678.21,-507.2"/>
-<text xml:space="preserve" text-anchor="start" x="766.52" y="-517.5" font-family="Arial" font-weight="bold" font-size="11.00">chat_drafts</text>
-<text xml:space="preserve" text-anchor="start" x="684.21" y="-490.2" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-490.2" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-490.2" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="684.21" y="-465" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-465" font-family="Arial" font-size="11.00">conversation_id</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-465" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="684.21" y="-439.8" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-439.8" font-family="Arial" font-size="11.00">revision</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-439.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-414.6" font-family="Arial" font-size="11.00">recipe_draft_input</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-414.6" font-family="Arial" font-size="11.00">Json?</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-389.4" font-family="Arial" font-size="11.00">recipe_data</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-389.4" font-family="Arial" font-size="11.00">Json?</text>
-<text xml:space="preserve" text-anchor="start" x="684.21" y="-364.2" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-364.2" font-family="Arial" font-size="11.00">saved_recipe_id</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-364.2" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="731.66" y="-339" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="831.72" y="-339" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="679.06,-530.4 679.06,-734 916.96,-734 916.96,-530.4 679.06,-530.4"/>
+<polygon fill="none" stroke="#94a3b8" points="679.06,-530.4 679.06,-734 916.96,-734 916.96,-530.4 679.06,-530.4"/>
+<polygon fill="#f3e8ff" stroke="none" points="680.06,-707.8 680.06,-733 915.96,-733 915.96,-707.8 680.06,-707.8"/>
+<text xml:space="preserve" text-anchor="start" x="768.36" y="-718.1" font-family="Arial" font-weight="bold" font-size="11.00">chat_drafts</text>
+<text xml:space="preserve" text-anchor="start" x="686.06" y="-690.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-690.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-690.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="686.06" y="-665.6" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-665.6" font-family="Arial" font-size="11.00">conversation_id</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-665.6" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="686.06" y="-640.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-640.4" font-family="Arial" font-size="11.00">revision</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-640.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-615.2" font-family="Arial" font-size="11.00">recipe_draft_input</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-615.2" font-family="Arial" font-size="11.00">Json?</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-590" font-family="Arial" font-size="11.00">recipe_data</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-590" font-family="Arial" font-size="11.00">Json?</text>
+<text xml:space="preserve" text-anchor="start" x="686.06" y="-564.8" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-564.8" font-family="Arial" font-size="11.00">saved_recipe_id</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-564.8" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="733.51" y="-539.6" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="833.57" y="-539.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -224,31 +259,31 @@
 <g id="table_chat_generations" class="node">
 <title>chat_generations</title>
 <g id="a_table_chat_generations"><a xlink:title="chat_generations — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="0,-252.6 0,-506.6 233.64,-506.6 233.64,-252.6 0,-252.6"/>
-<polygon fill="none" stroke="#94a3b8" points="0,-252.6 0,-506.6 233.64,-506.6 233.64,-252.6 0,-252.6"/>
-<polygon fill="#f3e8ff" stroke="none" points="1,-480.4 1,-505.6 232.64,-505.6 232.64,-480.4 1,-480.4"/>
-<text xml:space="preserve" text-anchor="start" x="71.28" y="-490.7" font-family="Arial" font-weight="bold" font-size="11.00">chat_generations</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-463.4" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-463.4" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-463.4" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-438.2" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-438.2" font-family="Arial" font-size="11.00">message_id</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-438.2" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-413" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-413" font-family="Arial" font-size="11.00">usage_event_id</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-413" font-family="Arial" font-size="11.00">Uuid?</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-387.8" font-family="Arial" font-size="11.00">provider</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-387.8" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-362.6" font-family="Arial" font-size="11.00">model</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-362.6" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-337.4" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-337.4" font-family="Arial" font-size="11.00">VarChar(16)</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-312.2" font-family="Arial" font-size="11.00">latency_ms</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-312.2" font-family="Arial" font-size="11.00">Int?</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-287" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-287" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="54.45" y="-261.8" font-family="Arial" font-size="11.00">completed_at</text>
-<text xml:space="preserve" text-anchor="start" x="144.13" y="-261.8" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="0,-352.2 0,-606.2 233.64,-606.2 233.64,-352.2 0,-352.2"/>
+<polygon fill="none" stroke="#94a3b8" points="0,-352.2 0,-606.2 233.64,-606.2 233.64,-352.2 0,-352.2"/>
+<polygon fill="#f3e8ff" stroke="none" points="1,-580 1,-605.2 232.64,-605.2 232.64,-580 1,-580"/>
+<text xml:space="preserve" text-anchor="start" x="71.28" y="-590.3" font-family="Arial" font-weight="bold" font-size="11.00">chat_generations</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-563" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-563" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-563" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-537.8" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-537.8" font-family="Arial" font-size="11.00">message_id</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-537.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-512.6" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-512.6" font-family="Arial" font-size="11.00">usage_event_id</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-512.6" font-family="Arial" font-size="11.00">Uuid?</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-487.4" font-family="Arial" font-size="11.00">provider</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-487.4" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-462.2" font-family="Arial" font-size="11.00">model</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-462.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-437" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-437" font-family="Arial" font-size="11.00">VarChar(16)</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-411.8" font-family="Arial" font-size="11.00">latency_ms</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-411.8" font-family="Arial" font-size="11.00">Int?</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-386.6" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-386.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="54.45" y="-361.4" font-family="Arial" font-size="11.00">completed_at</text>
+<text xml:space="preserve" text-anchor="start" x="144.13" y="-361.4" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -256,26 +291,26 @@
 <g id="table_chat_message_contexts" class="node">
 <title>chat_message_contexts</title>
 <g id="a_table_chat_message_contexts"><a xlink:title="chat_message_contexts — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="6.11,-581.4 6.11,-759.8 227.54,-759.8 227.54,-581.4 6.11,-581.4"/>
-<polygon fill="none" stroke="#94a3b8" points="6.11,-581.4 6.11,-759.8 227.54,-759.8 227.54,-581.4 6.11,-581.4"/>
-<polygon fill="#f3e8ff" stroke="none" points="7.11,-733.6 7.11,-758.8 226.54,-758.8 226.54,-733.6 7.11,-733.6"/>
-<text xml:space="preserve" text-anchor="start" x="53.24" y="-743.9" font-family="Arial" font-weight="bold" font-size="11.00">chat_message_contexts</text>
-<text xml:space="preserve" text-anchor="start" x="13.11" y="-716.6" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="60.56" y="-716.6" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="131.87" y="-716.6" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="13.11" y="-691.4" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="60.56" y="-691.4" font-family="Arial" font-size="11.00">message_id</text>
-<text xml:space="preserve" text-anchor="start" x="131.87" y="-691.4" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="13.11" y="-666.2" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="60.56" y="-666.2" font-family="Arial" font-size="11.00">kind</text>
-<text xml:space="preserve" text-anchor="start" x="131.87" y="-666.2" font-family="Arial" font-size="11.00">chat_context_kind</text>
-<text xml:space="preserve" text-anchor="start" x="13.11" y="-641" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="60.56" y="-641" font-family="Arial" font-size="11.00">record_id</text>
-<text xml:space="preserve" text-anchor="start" x="131.87" y="-641" font-family="Arial" font-size="11.00">VarChar(64)</text>
-<text xml:space="preserve" text-anchor="start" x="60.56" y="-615.8" font-family="Arial" font-size="11.00">label</text>
-<text xml:space="preserve" text-anchor="start" x="131.87" y="-615.8" font-family="Arial" font-size="11.00">VarChar(240)</text>
-<text xml:space="preserve" text-anchor="start" x="60.56" y="-590.6" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="131.87" y="-590.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="6.11,-631 6.11,-809.4 227.54,-809.4 227.54,-631 6.11,-631"/>
+<polygon fill="none" stroke="#94a3b8" points="6.11,-631 6.11,-809.4 227.54,-809.4 227.54,-631 6.11,-631"/>
+<polygon fill="#f3e8ff" stroke="none" points="7.11,-783.2 7.11,-808.4 226.54,-808.4 226.54,-783.2 7.11,-783.2"/>
+<text xml:space="preserve" text-anchor="start" x="53.24" y="-793.5" font-family="Arial" font-weight="bold" font-size="11.00">chat_message_contexts</text>
+<text xml:space="preserve" text-anchor="start" x="13.11" y="-766.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="60.56" y="-766.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="131.87" y="-766.2" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="13.11" y="-741" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="60.56" y="-741" font-family="Arial" font-size="11.00">message_id</text>
+<text xml:space="preserve" text-anchor="start" x="131.87" y="-741" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="13.11" y="-715.8" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="60.56" y="-715.8" font-family="Arial" font-size="11.00">kind</text>
+<text xml:space="preserve" text-anchor="start" x="131.87" y="-715.8" font-family="Arial" font-size="11.00">chat_context_kind</text>
+<text xml:space="preserve" text-anchor="start" x="13.11" y="-690.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="60.56" y="-690.6" font-family="Arial" font-size="11.00">record_id</text>
+<text xml:space="preserve" text-anchor="start" x="131.87" y="-690.6" font-family="Arial" font-size="11.00">VarChar(64)</text>
+<text xml:space="preserve" text-anchor="start" x="60.56" y="-665.4" font-family="Arial" font-size="11.00">label</text>
+<text xml:space="preserve" text-anchor="start" x="131.87" y="-665.4" font-family="Arial" font-size="11.00">VarChar(240)</text>
+<text xml:space="preserve" text-anchor="start" x="60.56" y="-640.2" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="131.87" y="-640.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -283,37 +318,75 @@
 <g id="table_chat_messages" class="node">
 <title>chat_messages</title>
 <g id="a_table_chat_messages"><a xlink:title="chat_messages — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="319.65,-430.4 319.65,-734.8 591.21,-734.8 591.21,-430.4 319.65,-430.4"/>
-<polygon fill="none" stroke="#94a3b8" points="319.65,-430.4 319.65,-734.8 591.21,-734.8 591.21,-430.4 319.65,-430.4"/>
-<polygon fill="#f3e8ff" stroke="none" points="320.65,-708.6 320.65,-733.8 590.21,-733.8 590.21,-708.6 320.65,-708.6"/>
-<text xml:space="preserve" text-anchor="start" x="414.46" y="-718.9" font-family="Arial" font-weight="bold" font-size="11.00">chat_messages</text>
-<text xml:space="preserve" text-anchor="start" x="326.65" y="-691.6" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-691.6" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-691.6" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="326.65" y="-666.4" font-family="Arial" font-size="11.00">FK, UK</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-666.4" font-family="Arial" font-size="11.00">conversation_id</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-666.4" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="326.65" y="-641.2" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-641.2" font-family="Arial" font-size="11.00">sequence</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-641.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="326.65" y="-616" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-616" font-family="Arial" font-size="11.00">client_message_id</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-616" font-family="Arial" font-size="11.00">VarChar(128)?</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-590.8" font-family="Arial" font-size="11.00">role</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-590.8" font-family="Arial" font-size="11.00">chat_message_role</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-565.6" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-565.6" font-family="Arial" font-size="11.00">chat_message_status</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-540.4" font-family="Arial" font-size="11.00">content</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-540.4" font-family="Arial" font-size="11.00">Text</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-515.2" font-family="Arial" font-size="11.00">citations</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-515.2" font-family="Arial" font-size="11.00">JsonB?</text>
-<text xml:space="preserve" text-anchor="start" x="326.65" y="-490" font-family="Arial" font-size="11.00">FK</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-490" font-family="Arial" font-size="11.00">draft_id</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-490" font-family="Arial" font-size="11.00">Uuid?</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-464.8" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-464.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="374.1" y="-439.6" font-family="Arial" font-size="11.00">completed_at</text>
-<text xml:space="preserve" text-anchor="start" x="477.21" y="-439.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="320.57,-630.4 320.57,-960 592.14,-960 592.14,-630.4 320.57,-630.4"/>
+<polygon fill="none" stroke="#94a3b8" points="320.57,-630.4 320.57,-960 592.14,-960 592.14,-630.4 320.57,-630.4"/>
+<polygon fill="#f3e8ff" stroke="none" points="321.57,-933.8 321.57,-959 591.14,-959 591.14,-933.8 321.57,-933.8"/>
+<text xml:space="preserve" text-anchor="start" x="415.38" y="-944.1" font-family="Arial" font-weight="bold" font-size="11.00">chat_messages</text>
+<text xml:space="preserve" text-anchor="start" x="327.57" y="-916.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-916.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-916.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="327.57" y="-891.6" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-891.6" font-family="Arial" font-size="11.00">conversation_id</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-891.6" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="327.57" y="-866.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-866.4" font-family="Arial" font-size="11.00">sequence</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-866.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="327.57" y="-841.2" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-841.2" font-family="Arial" font-size="11.00">client_message_id</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-841.2" font-family="Arial" font-size="11.00">VarChar(128)?</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-816" font-family="Arial" font-size="11.00">role</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-816" font-family="Arial" font-size="11.00">chat_message_role</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-790.8" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-790.8" font-family="Arial" font-size="11.00">chat_message_status</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-765.6" font-family="Arial" font-size="11.00">content</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-765.6" font-family="Arial" font-size="11.00">Text</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-740.4" font-family="Arial" font-size="11.00">citations</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-740.4" font-family="Arial" font-size="11.00">JsonB?</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-715.2" font-family="Arial" font-size="11.00">photo_notes</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-715.2" font-family="Arial" font-size="11.00">JsonB?</text>
+<text xml:space="preserve" text-anchor="start" x="327.57" y="-690" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-690" font-family="Arial" font-size="11.00">draft_id</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-690" font-family="Arial" font-size="11.00">Uuid?</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-664.8" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-664.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="375.02" y="-639.6" font-family="Arial" font-size="11.00">completed_at</text>
+<text xml:space="preserve" text-anchor="start" x="478.13" y="-639.6" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+</a>
+</g>
+</g>
+<!-- chat_photos -->
+<g id="table_chat_photos" class="node">
+<title>chat_photos</title>
+<g id="a_table_chat_photos"><a xlink:title="chat_photos — Chat &amp; model usage">
+<polygon fill="white" stroke="none" points="6.43,-834 6.43,-1138.4 227.21,-1138.4 227.21,-834 6.43,-834"/>
+<polygon fill="none" stroke="#94a3b8" points="6.43,-834 6.43,-1138.4 227.21,-1138.4 227.21,-834 6.43,-834"/>
+<polygon fill="#f3e8ff" stroke="none" points="7.43,-1112.2 7.43,-1137.4 226.21,-1137.4 226.21,-1112.2 7.43,-1112.2"/>
+<text xml:space="preserve" text-anchor="start" x="84.13" y="-1122.5" font-family="Arial" font-weight="bold" font-size="11.00">chat_photos</text>
+<text xml:space="preserve" text-anchor="start" x="13.43" y="-1095.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-1095.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-1095.2" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="13.43" y="-1070" font-family="Arial" font-size="11.00">FK, UK</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-1070" font-family="Arial" font-size="11.00">message_id</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-1070" font-family="Arial" font-size="11.00">Uuid?</text>
+<text xml:space="preserve" text-anchor="start" x="13.43" y="-1044.8" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-1044.8" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-1044.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-1019.6" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-1019.6" font-family="Arial" font-size="11.00">VarChar(16)</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-994.4" font-family="Arial" font-size="11.00">image_key</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-994.4" font-family="Arial" font-size="11.00">String</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-969.2" font-family="Arial" font-size="11.00">thumbnail_key</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-969.2" font-family="Arial" font-size="11.00">String</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-944" font-family="Arial" font-size="11.00">width</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-944" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-918.8" font-family="Arial" font-size="11.00">height</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-918.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-893.6" font-family="Arial" font-size="11.00">size_bytes</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-893.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-868.4" font-family="Arial" font-size="11.00">cleanup_after</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-868.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="60.88" y="-843.2" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="143.81" y="-843.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
 </a>
 </g>
 </g>
@@ -321,42 +394,55 @@
 <g id="table_chatbot_usage_events" class="node">
 <title>chatbot_usage_events</title>
 <g id="a_table_chatbot_usage_events"><a xlink:title="chatbot_usage_events — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="329.75,0 329.75,-405.2 581.11,-405.2 581.11,0 329.75,0"/>
-<polygon fill="none" stroke="#94a3b8" points="329.75,0 329.75,-405.2 581.11,-405.2 581.11,0 329.75,0"/>
-<polygon fill="#f3e8ff" stroke="none" points="330.75,-379 330.75,-404.2 580.11,-404.2 580.11,-379 330.75,-379"/>
-<text xml:space="preserve" text-anchor="start" x="396.13" y="-389.3" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_events</text>
-<text xml:space="preserve" text-anchor="start" x="336.75" y="-362" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-362" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-362" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="336.75" y="-336.8" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-336.8" font-family="Arial" font-size="11.00">request_id</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-336.8" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-311.6" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-311.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-286.4" font-family="Arial" font-size="11.00">environment</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-286.4" font-family="Arial" font-size="11.00">VarChar(32)</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-261.2" font-family="Arial" font-size="11.00">model</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-261.2" font-family="Arial" font-size="11.00">VarChar(255)</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-236" font-family="Arial" font-size="11.00">status</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-236" font-family="Arial" font-size="11.00">VarChar(16)</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-210.8" font-family="Arial" font-size="11.00">provider_calls</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-210.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-185.6" font-family="Arial" font-size="11.00">input_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-185.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-160.4" font-family="Arial" font-size="11.00">cached_input_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-160.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-135.2" font-family="Arial" font-size="11.00">output_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-135.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-110" font-family="Arial" font-size="11.00">total_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-110" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-84.8" font-family="Arial" font-size="11.00">provider_request_ids</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-84.8" font-family="Arial" font-size="11.00">String[]</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-59.6" font-family="Arial" font-size="11.00">provider_attempt_count</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-59.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-34.4" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-34.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="364.03" y="-9.2" font-family="Arial" font-size="11.00">completed_at</text>
-<text xml:space="preserve" text-anchor="start" x="491.6" y="-9.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
+<polygon fill="white" stroke="none" points="319.65,0 319.65,-556.4 593.06,-556.4 593.06,0 319.65,0"/>
+<polygon fill="none" stroke="#94a3b8" points="319.65,0 319.65,-556.4 593.06,-556.4 593.06,0 319.65,0"/>
+<polygon fill="#f3e8ff" stroke="none" points="320.65,-530.2 320.65,-555.4 592.06,-555.4 592.06,-530.2 320.65,-530.2"/>
+<text xml:space="preserve" text-anchor="start" x="397.05" y="-540.5" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_events</text>
+<text xml:space="preserve" text-anchor="start" x="326.65" y="-513.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-513.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-513.2" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="326.65" y="-488" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-488" font-family="Arial" font-size="11.00">request_id</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-488" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-462.8" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-462.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-437.6" font-family="Arial" font-size="11.00">environment</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-437.6" font-family="Arial" font-size="11.00">VarChar(32)</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-412.4" font-family="Arial" font-size="11.00">model</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-412.4" font-family="Arial" font-size="11.00">VarChar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-387.2" font-family="Arial" font-size="11.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-387.2" font-family="Arial" font-size="11.00">VarChar(16)</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-362" font-family="Arial" font-size="11.00">provider_calls</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-362" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-336.8" font-family="Arial" font-size="11.00">input_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-336.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-311.6" font-family="Arial" font-size="11.00">cached_input_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-311.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-286.4" font-family="Arial" font-size="11.00">output_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-286.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-261.2" font-family="Arial" font-size="11.00">total_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-261.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-236" font-family="Arial" font-size="11.00">provider_request_ids</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-236" font-family="Arial" font-size="11.00">String[]</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-210.8" font-family="Arial" font-size="11.00">provider_attempt_count</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-210.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-185.6" font-family="Arial" font-size="11.00">photo_model</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-185.6" font-family="Arial" font-size="11.00">VarChar(255)?</text>
+<text xml:space="preserve" text-anchor="start" x="326.65" y="-160.4" font-family="Arial" font-size="11.00">FK</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-160.4" font-family="Arial" font-size="11.00">photo_pricing_version_id</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-160.4" font-family="Arial" font-size="11.00">Uuid?</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-135.2" font-family="Arial" font-size="11.00">photo_request_id</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-135.2" font-family="Arial" font-size="11.00">String?</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-110" font-family="Arial" font-size="11.00">photo_input_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-110" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-84.8" font-family="Arial" font-size="11.00">photo_cached_input_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-84.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-59.6" font-family="Arial" font-size="11.00">photo_output_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-59.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-34.4" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-34.4" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="353.93" y="-9.2" font-family="Arial" font-size="11.00">completed_at</text>
+<text xml:space="preserve" text-anchor="start" x="503.54" y="-9.2" font-family="Arial" font-size="11.00">Timestamptz(6)?</text>
 </a>
 </g>
 </g>
@@ -364,38 +450,53 @@
 <g id="table_chatbot_usage_windows" class="node">
 <title>chatbot_usage_windows</title>
 <g id="a_table_chatbot_usage_windows"><a xlink:title="chatbot_usage_windows — Chat &amp; model usage">
-<polygon fill="white" stroke="none" points="0,-784.8 0,-1114.4 233.65,-1114.4 233.65,-784.8 0,-784.8"/>
-<polygon fill="none" stroke="#94a3b8" points="0,-784.8 0,-1114.4 233.65,-1114.4 233.65,-784.8 0,-784.8"/>
-<polygon fill="#f3e8ff" stroke="none" points="1,-1088.2 1,-1113.4 232.65,-1113.4 232.65,-1088.2 1,-1088.2"/>
-<text xml:space="preserve" text-anchor="start" x="51.73" y="-1098.5" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_windows</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-1071.2" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1071.2" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-1071.2" font-family="Arial" font-size="11.00">Uuid</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-1046" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1046" font-family="Arial" font-size="11.00">user_id</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-1046" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-1020.8" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-1020.8" font-family="Arial" font-size="11.00">window</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-1020.8" font-family="Arial" font-size="11.00">VarChar(8)</text>
-<text xml:space="preserve" text-anchor="start" x="7" y="-995.6" font-family="Arial" font-size="11.00">UK</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-995.6" font-family="Arial" font-size="11.00">window_start</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-995.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-970.4" font-family="Arial" font-size="11.00">request_count</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-970.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-945.2" font-family="Arial" font-size="11.00">provider_calls</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-945.2" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-920" font-family="Arial" font-size="11.00">input_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-920" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-894.8" font-family="Arial" font-size="11.00">cached_input_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-894.8" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-869.6" font-family="Arial" font-size="11.00">output_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-869.6" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-844.4" font-family="Arial" font-size="11.00">total_tokens</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-844.4" font-family="Arial" font-size="11.00">Int</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-819.2" font-family="Arial" font-size="11.00">created_at</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-819.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
-<text xml:space="preserve" text-anchor="start" x="34.28" y="-794" font-family="Arial" font-size="11.00">updated_at</text>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-794" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<polygon fill="white" stroke="none" points="0,-1163.4 0,-1493 233.65,-1493 233.65,-1163.4 0,-1163.4"/>
+<polygon fill="none" stroke="#94a3b8" points="0,-1163.4 0,-1493 233.65,-1493 233.65,-1163.4 0,-1163.4"/>
+<polygon fill="#f3e8ff" stroke="none" points="1,-1466.8 1,-1492 232.65,-1492 232.65,-1466.8 1,-1466.8"/>
+<text xml:space="preserve" text-anchor="start" x="51.73" y="-1477.1" font-family="Arial" font-weight="bold" font-size="11.00">chatbot_usage_windows</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-1449.8" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1449.8" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1449.8" font-family="Arial" font-size="11.00">Uuid</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-1424.6" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1424.6" font-family="Arial" font-size="11.00">user_id</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1424.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-1399.4" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1399.4" font-family="Arial" font-size="11.00">window</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1399.4" font-family="Arial" font-size="11.00">VarChar(8)</text>
+<text xml:space="preserve" text-anchor="start" x="7" y="-1374.2" font-family="Arial" font-size="11.00">UK</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1374.2" font-family="Arial" font-size="11.00">window_start</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1374.2" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1349" font-family="Arial" font-size="11.00">request_count</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1349" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1323.8" font-family="Arial" font-size="11.00">provider_calls</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1323.8" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1298.6" font-family="Arial" font-size="11.00">input_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1298.6" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1273.4" font-family="Arial" font-size="11.00">cached_input_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1273.4" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1248.2" font-family="Arial" font-size="11.00">output_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1248.2" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1223" font-family="Arial" font-size="11.00">total_tokens</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1223" font-family="Arial" font-size="11.00">Int</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1197.8" font-family="Arial" font-size="11.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1197.8" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+<text xml:space="preserve" text-anchor="start" x="34.28" y="-1172.6" font-family="Arial" font-size="11.00">updated_at</text>
+<text xml:space="preserve" text-anchor="start" x="150.25" y="-1172.6" font-family="Arial" font-size="11.00">Timestamptz(6)</text>
+</a>
+</g>
+</g>
+<!-- credit_pricing_versions -->
+<g id="table_credit_pricing_versions" class="node">
+<title>credit_pricing_versions</title>
+<g id="a_table_credit_pricing_versions"><a xlink:title="credit_pricing_versions — Billing &amp; premium (related table; keys only)">
+<polygon fill="white" stroke="none" points="694.11,-152 694.11,-204.4 901.91,-204.4 901.91,-152 694.11,-152"/>
+<polygon fill="none" stroke="#94a3b8" points="694.11,-152 694.11,-204.4 901.91,-204.4 901.91,-152 694.11,-152"/>
+<polygon fill="#fef3c7" stroke="none" points="695.11,-178.2 695.11,-203.4 900.91,-203.4 900.91,-178.2 695.11,-178.2"/>
+<text xml:space="preserve" text-anchor="start" x="701.11" y="-188.5" font-family="Arial" font-weight="bold" font-size="11.00">credit_pricing_versions</text>
+<text xml:space="preserve" text-anchor="start" x="825.22" y="-188.5" font-family="Arial" font-size="11.00"> (related keys)</text>
+<text xml:space="preserve" text-anchor="start" x="701.11" y="-161.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="769.1" y="-161.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="830.97" y="-161.2" font-family="Arial" font-size="11.00">Uuid</text>
 </a>
 </g>
 </g>
@@ -403,14 +504,14 @@
 <g id="table_recipes" class="node">
 <title>recipes</title>
 <g id="a_table_recipes"><a xlink:title="recipes — Recipes, catalog &amp; community (related table; keys only)">
-<polygon fill="white" stroke="none" points="1066.61,-328.4 1066.61,-380.8 1188.83,-380.8 1188.83,-328.4 1066.61,-328.4"/>
-<polygon fill="none" stroke="#94a3b8" points="1066.61,-328.4 1066.61,-380.8 1188.83,-380.8 1188.83,-328.4 1066.61,-328.4"/>
-<polygon fill="#ffedd5" stroke="none" points="1067.61,-354.6 1067.61,-379.8 1187.83,-379.8 1187.83,-354.6 1067.61,-354.6"/>
-<text xml:space="preserve" text-anchor="start" x="1073.61" y="-364.9" font-family="Arial" font-weight="bold" font-size="11.00">recipes</text>
-<text xml:space="preserve" text-anchor="start" x="1112.14" y="-364.9" font-family="Arial" font-size="11.00"> (related keys)</text>
-<text xml:space="preserve" text-anchor="start" x="1073.61" y="-337.6" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="1116.54" y="-337.6" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="1153.35" y="-337.6" font-family="Arial" font-size="11.00">Int</text>
+<polygon fill="white" stroke="none" points="1068.46,-425 1068.46,-477.4 1190.67,-477.4 1190.67,-425 1068.46,-425"/>
+<polygon fill="none" stroke="#94a3b8" points="1068.46,-425 1068.46,-477.4 1190.67,-477.4 1190.67,-425 1068.46,-425"/>
+<polygon fill="#ffedd5" stroke="none" points="1069.46,-451.2 1069.46,-476.4 1189.67,-476.4 1189.67,-451.2 1069.46,-451.2"/>
+<text xml:space="preserve" text-anchor="start" x="1075.46" y="-461.5" font-family="Arial" font-weight="bold" font-size="11.00">recipes</text>
+<text xml:space="preserve" text-anchor="start" x="1113.98" y="-461.5" font-family="Arial" font-size="11.00"> (related keys)</text>
+<text xml:space="preserve" text-anchor="start" x="1075.46" y="-434.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="1118.38" y="-434.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="1155.19" y="-434.2" font-family="Arial" font-size="11.00">Int</text>
 </a>
 </g>
 </g>
@@ -418,14 +519,14 @@
 <g id="table_users" class="node">
 <title>users</title>
 <g id="a_table_users"><a xlink:title="users — Identity, authentication &amp; MCP (related table; keys only)">
-<polygon fill="white" stroke="none" points="1340.33,-735.4 1340.33,-787.8 1453.37,-787.8 1453.37,-735.4 1340.33,-735.4"/>
-<polygon fill="none" stroke="#94a3b8" points="1340.33,-735.4 1340.33,-787.8 1453.37,-787.8 1453.37,-735.4 1340.33,-735.4"/>
-<polygon fill="#ffe4e6" stroke="none" points="1341.33,-761.6 1341.33,-786.8 1452.37,-786.8 1452.37,-761.6 1341.33,-761.6"/>
-<text xml:space="preserve" text-anchor="start" x="1347.33" y="-771.9" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
-<text xml:space="preserve" text-anchor="start" x="1376.68" y="-771.9" font-family="Arial" font-size="11.00"> (related keys)</text>
-<text xml:space="preserve" text-anchor="start" x="1347.33" y="-744.6" font-family="Arial" font-size="11.00">PK</text>
-<text xml:space="preserve" text-anchor="start" x="1387.19" y="-744.6" font-family="Arial" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="1420.95" y="-744.6" font-family="Arial" font-size="11.00">Int</text>
+<polygon fill="white" stroke="none" points="1342.17,-958 1342.17,-1010.4 1455.21,-1010.4 1455.21,-958 1342.17,-958"/>
+<polygon fill="none" stroke="#94a3b8" points="1342.17,-958 1342.17,-1010.4 1455.21,-1010.4 1455.21,-958 1342.17,-958"/>
+<polygon fill="#ffe4e6" stroke="none" points="1343.17,-984.2 1343.17,-1009.4 1454.21,-1009.4 1454.21,-984.2 1343.17,-984.2"/>
+<text xml:space="preserve" text-anchor="start" x="1349.17" y="-994.5" font-family="Arial" font-weight="bold" font-size="11.00">users</text>
+<text xml:space="preserve" text-anchor="start" x="1378.52" y="-994.5" font-family="Arial" font-size="11.00"> (related keys)</text>
+<text xml:space="preserve" text-anchor="start" x="1349.17" y="-967.2" font-family="Arial" font-size="11.00">PK</text>
+<text xml:space="preserve" text-anchor="start" x="1389.03" y="-967.2" font-family="Arial" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="1422.79" y="-967.2" font-family="Arial" font-size="11.00">Int</text>
 </a>
 </g>
 </g>

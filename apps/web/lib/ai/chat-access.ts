@@ -8,7 +8,7 @@ import { getChatAccessStatus } from "@/lib/db/chat-access";
 /** Ensures a configured chatbot request also has database-backed access. */
 export async function requireChatbotUser(
   request: NextRequest,
-): Promise<{ userId: number } | NextResponse> {
+): Promise<{ userId: number; photosEnabled: boolean } | NextResponse> {
   const authenticatedUser = await verifyUser(request);
   if (authenticatedUser instanceof NextResponse) return authenticatedUser;
   if (typeof authenticatedUser !== "number") {
@@ -29,5 +29,8 @@ export async function requireChatbotUser(
       { status: 403 },
     );
   }
-  return { userId: authenticatedUser };
+  return {
+    userId: authenticatedUser,
+    photosEnabled: status.photosEnabled,
+  };
 }

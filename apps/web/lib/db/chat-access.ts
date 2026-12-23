@@ -11,6 +11,8 @@ export type ChatAccessMode = "beta_allowlist" | "all_active_users";
 export type ChatAccessStatus = {
   mode: ChatAccessMode;
   chatEnabled: boolean;
+  /** Whether this user can attach photos in chat. */
+  photosEnabled: boolean;
   granted: boolean;
   paymentRestricted: boolean;
 };
@@ -21,7 +23,7 @@ export async function getChatAccessStatus(
   const [settings, user, premium] = await Promise.all([
     prisma.chat_access_settings.findUnique({
       where: { id: true },
-      select: { mode: true },
+      select: { mode: true, photos_enabled: true },
     }),
     prisma.users.findUnique({
       where: { id: userId },
@@ -38,12 +40,14 @@ export async function getChatAccessStatus(
   const paymentRestricted = Boolean(
     user?.credit_account?.payment_restricted_at,
   );
+  const chatEnabled =
+    Boolean(user?.active) &&
+    !paymentRestricted &&
+    (mode === chat_access_mode.all_active_users || granted || premium.premiumEnabled);
   return {
     mode,
-    chatEnabled:
-      Boolean(user?.active) &&
-      !paymentRestricted &&
-      (mode === chat_access_mode.all_active_users || granted || premium.premiumEnabled),
+    chatEnabled,
+    photosEnabled: chatEnabled && Boolean(settings?.photos_enabled),
     granted,
     paymentRestricted,
   };
@@ -53,7 +57,7 @@ export async function getChatAccessAdministration() {
   const [settings, grants] = await Promise.all([
     prisma.chat_access_settings.findUnique({
       where: { id: true },
-      select: { mode: true, updated_at: true },
+      select: { mode: true, photos_enabled: true, updated_at: true },
     }),
     prisma.chat_access_grants.findMany({
       where: { revoked_at: null },
@@ -63,6 +67,7 @@ export async function getChatAccessAdministration() {
   ]);
   return {
     mode: settings?.mode ?? chat_access_mode.beta_allowlist,
+    photosEnabled: settings?.photos_enabled ?? false,
     updatedAt: settings?.updated_at ?? null,
     grants: grants.map((grant) => ({
       userId: grant.user_id,
@@ -72,18 +77,21 @@ export async function getChatAccessAdministration() {
   };
 }
 
-export async function setChatAccessMode(options: {
-  mode: ChatAccessMode;
+/** Changes only the settings that are given. */
+export async function updateChatAccessSettings(options: {
+  mode?: ChatAccessMode;
+  photosEnabled?: boolean;
   updatedByUserId: number;
 }) {
+  const data = {
+    mode: options.mode,
+    photos_enabled: options.photosEnabled,
+    updated_by_user_id: options.updatedByUserId,
+  };
   return prisma.chat_access_settings.upsert({
     where: { id: true },
-    create: {
-      id: true,
-      mode: options.mode,
-      updated_by_user_id: options.updatedByUserId,
-    },
-    update: { mode: options.mode, updated_by_user_id: options.updatedByUserId },
+    create: { id: true, ...data },
+    update: data,
   });
 }
 

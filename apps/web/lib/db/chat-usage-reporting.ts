@@ -150,7 +150,7 @@ export async function getAdminChatUsageReport(
         COALESCE(SUM("total_tokens"), 0)::bigint AS "total_tokens",
         COALESCE(SUM("charged_credits"), 0)::bigint AS "charged_credits",
         COALESCE(SUM("provider_cost_picousd"), 0)::bigint AS "provider_cost_picousd"
-      FROM "turns"
+      FROM "lines"
       GROUP BY "provider", "model"
       ORDER BY "provider_cost_picousd" DESC, "model" ASC
     `),
@@ -286,6 +286,12 @@ function normalizeFilters(
   };
 }
 
+/**
+ * `lines` has one row per model used in a turn: the chat model, and the photo
+ * reader if there was one. `turns` adds a turn's lines back together, so the
+ * per-model figures always sum to the totals. A model filter keeps only the
+ * matching lines, never another model's share of the same turn.
+ */
 function usageTurnsCte(filters: NormalizedChatUsageReportFilters): Prisma.Sql {
   const conditions: Prisma.Sql[] = [
     Prisma.sql`"events"."created_at" >= ${filters.from}`,
@@ -295,10 +301,11 @@ function usageTurnsCte(filters: NormalizedChatUsageReportFilters): Prisma.Sql {
     const environment = `%${filters.environment}%`;
     conditions.push(Prisma.sql`"events"."environment" ILIKE ${environment}`);
   }
-  if (filters.model) {
-    const model = `%${filters.model}%`;
-    conditions.push(Prisma.sql`"events"."model" ILIKE ${model}`);
-  }
+  const model = filters.model ? `%${filters.model}%` : null;
+  if (model)
+    conditions.push(
+      Prisma.sql`("events"."model" ILIKE ${model} OR "events"."photo_model" ILIKE ${model})`,
+    );
   if (filters.status)
     conditions.push(Prisma.sql`"events"."status" = ${filters.status}`);
   if (filters.userId)
@@ -325,6 +332,20 @@ function usageTurnsCte(filters: NormalizedChatUsageReportFilters): Prisma.Sql {
         "events"."cached_input_tokens",
         "events"."output_tokens",
         "events"."total_tokens",
+        "events"."photo_model",
+        "events"."photo_input_tokens",
+        "events"."photo_cached_input_tokens",
+        "events"."photo_output_tokens",
+        "photo_pricing"."provider" AS "photo_provider",
+        -- Must match calculateProviderCostPicousd, which settled the turn.
+        COALESCE(FLOOR((
+          ("events"."photo_input_tokens" - "events"."photo_cached_input_tokens")::numeric
+            * "photo_pricing"."uncached_input_picousd_per_million_tokens"
+          + "events"."photo_cached_input_tokens"::numeric
+            * "photo_pricing"."cached_input_picousd_per_million_tokens"
+          + "events"."photo_output_tokens"::numeric
+            * "photo_pricing"."output_picousd_per_million_tokens"
+        ) / 1000000), 0)::bigint AS "photo_cost",
         COALESCE("events"."completed_at", "events"."created_at") AS "occurred_at",
         "users"."email",
         "users"."public_username",
@@ -342,6 +363,8 @@ function usageTurnsCte(filters: NormalizedChatUsageReportFilters): Prisma.Sql {
         ) AS "chat_enabled"
       FROM "chatbot_usage_events" AS "events"
       INNER JOIN "users" ON "users"."id" = "events"."user_id"
+      LEFT JOIN "credit_pricing_versions" AS "photo_pricing"
+        ON "photo_pricing"."id" = "events"."photo_pricing_version_id"
       WHERE ${Prisma.join(conditions, " AND ")}
     ),
     "ledger_operations" AS (
@@ -364,20 +387,79 @@ function usageTurnsCte(filters: NormalizedChatUsageReportFilters): Prisma.Sql {
         AND "entries"."entry_type" IN ('reservation', 'settlement', 'reversal')
       GROUP BY "entries"."operation_id"
     ),
-    "turns" AS (
+    "priced" AS (
       SELECT
         "events".*,
-        COALESCE("ledger"."provider_cost_picousd", 0)::bigint AS "provider_cost_picousd",
+        COALESCE("ledger"."provider_cost_picousd", 0)::bigint AS "turn_cost",
         CASE
           WHEN COALESCE("ledger"."has_settlement", false)
             THEN GREATEST(-COALESCE("ledger"."net_chat_credits", 0), 0)::bigint
           ELSE 0::bigint
-        END AS "charged_credits",
+        END AS "turn_credits",
+        CASE
+          WHEN COALESCE("ledger"."has_settlement", false) THEN "events"."photo_cost"
+          ELSE 0::bigint
+        END AS "settled_photo_cost",
         COALESCE("ledger"."has_settlement", false) AS "has_settlement",
         COALESCE("ledger"."provider", 'unpriced') AS "provider"
       FROM "filtered_events" AS "events"
       LEFT JOIN "ledger_operations" AS "ledger"
         ON "ledger"."operation_id" = "events"."request_id"
+    ),
+    "allocated" AS (
+      SELECT
+        *,
+        -- A turn is charged once, so its credits are split by provider cost.
+        CASE WHEN "turn_cost" > 0
+          THEN ROUND("turn_credits"::numeric * "settled_photo_cost" / "turn_cost")::bigint
+          ELSE 0::bigint
+        END AS "photo_credits"
+      FROM "priced"
+    ),
+    "all_lines" AS (
+      SELECT
+        "request_id", "user_id", "status", "occurred_at", "email",
+        "public_username", "active", "chat_enabled", "has_settlement",
+        "provider", "model",
+        "provider_calls", "input_tokens", "cached_input_tokens",
+        "output_tokens", "total_tokens",
+        "turn_cost" - "settled_photo_cost" AS "provider_cost_picousd",
+        "turn_credits" - "photo_credits" AS "charged_credits"
+      FROM "allocated"
+      -- The chat model isn't involved when a turn ends at the photo.
+      WHERE "photo_model" IS NULL OR "provider_calls" > 0
+      UNION ALL
+      SELECT
+        "request_id", "user_id", "status", "occurred_at", "email",
+        "public_username", "active", "chat_enabled", "has_settlement",
+        CASE WHEN "has_settlement" THEN "photo_provider" ELSE 'unpriced' END,
+        "photo_model",
+        1, "photo_input_tokens", "photo_cached_input_tokens",
+        "photo_output_tokens", "photo_input_tokens" + "photo_output_tokens",
+        "settled_photo_cost",
+        "photo_credits"
+      FROM "allocated"
+      WHERE "photo_model" IS NOT NULL
+    ),
+    "lines" AS (
+      SELECT * FROM "all_lines"
+      ${model ? Prisma.sql`WHERE "model" ILIKE ${model}` : Prisma.empty}
+    ),
+    "turns" AS (
+      SELECT
+        "request_id", "user_id", "status", "occurred_at", "email",
+        "public_username", "active", "chat_enabled", "has_settlement",
+        SUM("provider_calls") AS "provider_calls",
+        SUM("input_tokens") AS "input_tokens",
+        SUM("cached_input_tokens") AS "cached_input_tokens",
+        SUM("output_tokens") AS "output_tokens",
+        SUM("total_tokens") AS "total_tokens",
+        SUM("provider_cost_picousd") AS "provider_cost_picousd",
+        SUM("charged_credits") AS "charged_credits"
+      FROM "lines"
+      GROUP BY
+        "request_id", "user_id", "status", "occurred_at", "email",
+        "public_username", "active", "chat_enabled", "has_settlement"
     )
   `;
 }

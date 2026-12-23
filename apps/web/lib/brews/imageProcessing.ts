@@ -4,7 +4,16 @@ import {
   BrewImageError,
 } from "@meadtools/brew-domain/images";
 
-export async function normalizeBrewImage(bytes: Buffer, declaredType: string) {
+/**
+ * `forReading` prepares a photo for a vision model: transparent areas become
+ * white, because the model otherwise sees them as black, and quality starts at
+ * the level the photo reader was evaluated at.
+ */
+export async function normalizeBrewImage(
+  bytes: Buffer,
+  declaredType: string,
+  { forReading = false }: { forReading?: boolean } = {},
+) {
   if (!bytes.length || bytes.length > limits.uploadBytes)
     throw new BrewImageError("IMAGE_TOO_LARGE");
   try {
@@ -29,10 +38,13 @@ export async function normalizeBrewImage(bytes: Buffer, declaredType: string) {
       throw new BrewImageError("INVALID_IMAGE");
     }
     // Sharp removes EXIF/GPS by default. rotate() applies orientation before removing it.
+    const oriented = () => {
+      const image = sharp(bytes, options).rotate();
+      return forReading ? image.flatten({ background: "#fff" }) : image;
+    };
     async function encode(edge: number, maxBytes: number) {
-      for (const quality of [80, 65, 50, 35]) {
-        const output = await sharp(bytes, options)
-          .rotate()
+      for (const quality of [...(forReading ? [85] : []), 80, 65, 50, 35]) {
+        const output = await oriented()
           .resize({
             width: edge,
             height: edge,
@@ -44,8 +56,7 @@ export async function normalizeBrewImage(bytes: Buffer, declaredType: string) {
         if (output.data.length <= maxBytes) return output;
       }
       // Very noisy images can still exceed the cap; reduce dimensions as a final fallback.
-      const output = await sharp(bytes, options)
-        .rotate()
+      const output = await oriented()
         .resize({
           width: Math.floor(edge / 2),
           height: Math.floor(edge / 2),

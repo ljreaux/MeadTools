@@ -28,6 +28,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Switch } from "@/components/ui/switch";
 import Loading from "@/components/loading";
 import { useAdminUsersQuery } from "@/hooks/reactQuery/useAdminUsersQuery";
 import {
@@ -37,7 +38,7 @@ import {
   useGrantAdminChatCredits,
   useRevokeAdminChatAccess,
   useResolveAdminChatPaymentRecovery,
-  useUpdateAdminChatAccessMode,
+  useUpdateAdminChatAccess,
 } from "@/hooks/reactQuery/useAdminChatAccess";
 
 export default function ChatAccessAdmin() {
@@ -46,7 +47,7 @@ export default function ChatAccessAdmin() {
   const [confirmGlobalEnable, setConfirmGlobalEnable] = useState(false);
   const access = useAdminChatAccess();
   const users = useAdminUsersQuery();
-  const updateMode = useUpdateAdminChatAccessMode();
+  const updateAccess = useUpdateAdminChatAccess();
   const grant = useGrantAdminChatAccess();
   const grantCredits = useGrantAdminChatCredits();
   const revoke = useRevokeAdminChatAccess();
@@ -92,7 +93,7 @@ export default function ChatAccessAdmin() {
 
   const allActive = access.data.mode === "all_active_users";
   const mutationError =
-    grant.error ?? grantCredits.error ?? revoke.error ?? updateMode.error;
+    grant.error ?? grantCredits.error ?? revoke.error ?? updateAccess.error;
   return (
     <div className="w-full max-w-5xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -130,20 +131,43 @@ export default function ChatAccessAdmin() {
           {allActive ? (
             <Button
               variant="outline"
-              disabled={updateMode.isPending}
-              onClick={() => updateMode.mutate("beta_allowlist")}
+              disabled={updateAccess.isPending}
+              onClick={() => updateAccess.mutate({ mode: "beta_allowlist" })}
             >
               {t("admin.chatAccess.returnToInvitationOnly")}
             </Button>
           ) : (
             <Button
-              disabled={updateMode.isPending}
+              disabled={updateAccess.isPending}
               onClick={() => setConfirmGlobalEnable(true)}
             >
               <UsersRound className="mr-2 size-4" />
               Enable for all active users
             </Button>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("admin.chatAccess.photosTitle")}</CardTitle>
+          <CardDescription id="chat-photos-description">
+            {t("admin.chatAccess.photosDescription")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center gap-3">
+          <Switch
+            id="chat-photos"
+            aria-describedby="chat-photos-description"
+            checked={access.data.photosEnabled}
+            disabled={updateAccess.isPending}
+            onCheckedChange={(photosEnabled) =>
+              updateAccess.mutate({ photosEnabled })
+            }
+          />
+          <label className="text-sm font-medium" htmlFor="chat-photos">
+            {t("admin.chatAccess.photosLabel")}
+          </label>
         </CardContent>
       </Card>
 
@@ -395,7 +419,7 @@ export default function ChatAccessAdmin() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => updateMode.mutate("all_active_users")}
+              onClick={() => updateAccess.mutate({ mode: "all_active_users" })}
             >
               Enable for all active users
             </AlertDialogAction>

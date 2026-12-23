@@ -13,6 +13,7 @@ export * from "./public-reads";
 import {
   calculatorTools,
   calculatorToolDefinitions,
+  hostedCalculatorToolDefinitions,
   calculatorToolNames,
   isCalculatorTool,
   isHostedCalculatorTool,
@@ -58,7 +59,7 @@ import {
 import { z } from "zod";
 import { mcpToolDescriptions } from "./mcp-descriptions";
 
-export { hostedAgentPolicy } from "./policy";
+export { hostedAgentPolicy, hostedPhotoInstruction } from "./policy";
 
 export type RecipeAgentToolName =
   | "build_recipe_draft"
@@ -543,7 +544,7 @@ export type HostedAgentToolDefinition = {
  */
 export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
   [
-    ...calculatorToolDefinitions.filter((tool) => isHostedCalculatorTool(tool.name)),
+    ...hostedCalculatorToolDefinitions,
     ...bjcpToolDefinitions,
     ...accountReadToolDefinitions,
     ...publicReadToolDefinitions,
@@ -983,3 +984,5 @@ export {
 export { isExplicitlyUnrelatedBrewingRequest } from "./brewing-scope";
 
 export * from "./reading-evidence";
+
+export { photoReaderInstructions, photoReaderRequest } from "./photo-reader";

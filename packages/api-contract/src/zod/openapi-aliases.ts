@@ -152,7 +152,13 @@ import {
   chatConversationsResponseSchema,
   chatDraftResponseSchema,
   chatMessageContextResponseSchema,
+  chatMessagePhotoResponseSchema,
   chatMessageResponseSchema,
+  chatPhotoAccessQuerySchema,
+  chatPhotoAccessResponseSchema,
+  chatPhotoErrorResponseSchema,
+  chatPhotoPathParamsSchema,
+  chatPhotoUploadSchema,
   chatThreadQuerySchema,
   contactRequestBodySchema,
   contactSendErrorResponseSchema,
@@ -668,7 +674,13 @@ export const ChatConversationStateResponse = chatConversationStateResponseSchema
 export const ChatConversationThreadResponse = chatConversationThreadResponseSchema;
 export const ChatDraftResponse = chatDraftResponseSchema;
 export const ChatMessageContextResponse = chatMessageContextResponseSchema;
+export const ChatMessagePhotoResponse = chatMessagePhotoResponseSchema;
 export const ChatMessageResponse = chatMessageResponseSchema;
+export const ChatPhotoAccessQuery = chatPhotoAccessQuerySchema;
+export const ChatPhotoAccessResponse = chatPhotoAccessResponseSchema;
+export const ChatPhotoErrorResponse = chatPhotoErrorResponseSchema;
+export const ChatPhotoPathParams = chatPhotoPathParamsSchema;
+export const ChatPhotoUpload = chatPhotoUploadSchema;
 export const ChatThreadQuery = chatThreadQuerySchema;
 export const ContactRequestBody = contactRequestBodySchema;
 export const ContactSendErrorResponse = contactSendErrorResponseSchema;

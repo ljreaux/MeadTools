@@ -132,7 +132,7 @@ test("an incomplete revision keeps the last successfully calculated draft availa
 
  test("context exhaustion after a tool preserves usage and produces a saved answer", async () => {
   const requests: ChatCompletionRequest[] = [];
-  const result = await runChatTurn({ ...limits, request, maxProviderInputCharacters: 40_000,
+  const result = await runChatTurn({ ...limits, request, maxProviderInputCharacters: 100_000,
     yeastLookup: async () => Array.from({ length: 100 }, (_, i) => ({ id: i + 1, name: "x".repeat(500), brand: "Lalvin", nitrogenRequirement: "Low", tolerance: 14, lowTemperature: 15, highTemperature: 30 })),
     client: scripted([{ name: "search_yeasts", input: { query: "71B" } }], requests) });
   assert.equal(requests.length, 1);

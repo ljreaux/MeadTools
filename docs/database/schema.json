@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586",
-    "migrations": "73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198"
+    "schema": "9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b",
+    "migrations": "08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f"
   },
   "migrations": [
     {
@@ -207,6 +207,18 @@
     {
       "name": "20261219230000_add_account_deletion",
       "sha256": "6091469f91332a8122e399aee1129662f7be4871e3bfdad5fd5a7205f8bf8a84"
+    },
+    {
+      "name": "20261222210000_add_chat_photo_usage",
+      "sha256": "ae90c7f0ffc10be4c87f717727402039218a760f03b0b92c71e88e0894115332"
+    },
+    {
+      "name": "20261222220000_add_chat_photos",
+      "sha256": "9c6952df5463a4d9c47af9ad0a99d6d02b107bb9eed6ea819a73b7d23c417cfa"
+    },
+    {
+      "name": "20261222230000_add_chat_photo_turns",
+      "sha256": "ab5a8733da3744616c0827e424a58c7b6aeb7ce302cef9c0dd03e7c0113020a7"
     }
   ],
   "models": [
@@ -2683,6 +2695,22 @@
           "uniqueGroups": []
         },
         {
+          "name": "photos_enabled",
+          "column": "photos_enabled",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": "Whether chat accepts photos. Earlier photos and notes stay when it's off.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "updated_at",
           "column": "updated_at",
           "type": "DateTime",
@@ -3567,6 +3595,21 @@
           "uniqueGroups": []
         },
         {
+          "name": "photo_notes",
+          "column": "photo_notes",
+          "type": "Json",
+          "nativeType": "JsonB",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Null: no photo was sent. An empty object: it couldn't be read.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "draft_id",
           "column": "draft_id",
           "type": "String",
@@ -3638,6 +3681,212 @@
         "@@unique([conversation_id, sequence])",
         "@@unique([conversation_id, client_message_id])",
         "@@index([conversation_id, created_at])"
+      ]
+    },
+    {
+      "name": "chat_photos",
+      "table": "chat_photos",
+      "area": "chat",
+      "documentation": "A private photo on a user's chat message. A row without a message is a\\nphoto whose stored files still need deleting.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "message_id",
+          "column": "message_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chat_photos_message"
+          ],
+          "uniqueGroups": [
+            [
+              "message_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chat_photos_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "String",
+          "nativeType": "VarChar(16)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "image_key",
+          "column": "image_key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "thumbnail_key",
+          "column": "thumbnail_key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "width",
+          "column": "width",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "height",
+          "column": "height",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "size_bytes",
+          "column": "size_bytes",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cleanup_after",
+          "column": "cleanup_after",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "message_id"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id])",
+        "@@index([status, cleanup_after])"
       ]
     },
     {
@@ -3845,6 +4094,101 @@
         {
           "name": "provider_attempt_count",
           "column": "provider_attempt_count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_model",
+          "column": "photo_model",
+          "type": "String",
+          "nativeType": "VarChar(255)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "One optional photo read, priced separately from the chat model's tokens.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_pricing_version_id",
+          "column": "photo_pricing_version_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chatbot_usage_events_photo_pricing_version"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_request_id",
+          "column": "photo_request_id",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_input_tokens",
+          "column": "photo_input_tokens",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_cached_input_tokens",
+          "column": "photo_cached_input_tokens",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_output_tokens",
+          "column": "photo_output_tokens",
           "type": "Int",
           "nativeType": null,
           "nullable": false,
@@ -14129,6 +14473,54 @@
       "parentCardinality": "0..1",
       "childCardinality": "0..N",
       "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chat_photos_message",
+      "child": "chat_photos",
+      "parent": "chat_messages",
+      "name": "chat_messagesTochat_photos",
+      "from": [
+        "message_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..1",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chat_photos_user",
+      "child": "chat_photos",
+      "parent": "users",
+      "name": "chat_photosTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "NoAction",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chatbot_usage_events_photo_pricing_version",
+      "child": "chatbot_usage_events",
+      "parent": "credit_pricing_versions",
+      "name": "chatbot_usage_eventsTocredit_pricing_versions",
+      "from": [
+        "photo_pricing_version_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
     },
     {
