@@ -33,6 +33,7 @@ Labels:
 
 - `release-ready`, added after review and Larry’s approval of that exact head and base. Where GitHub doesn’t require a review, this label plus the approval recorded in the release record is the authorization.
 - `build-mobile-production` if and only if the body says `Mobile production build: run`. The label records the decision. The EAS production workflow is still dispatched separately; it builds when native code changed and otherwise publishes an over-the-air update.
+  `run` approves the production workflow, not a store release: new builds go to TestFlight and Play internal testing, and releasing them publicly is a separate step in each console. When a build is only for testers, use `run` with the label, add a line to the PR body saying so, and leave Mobile out of the release notes and subscriber email.
 - Never `skip-web-check` or `skip-mobile-check`.
 
 Then enable native GitHub auto-merge.

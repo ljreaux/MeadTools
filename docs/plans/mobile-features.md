@@ -15,8 +15,11 @@ stays on the web (see below).
 
 - **The first store release waits for parity** with the web feature set below,
   instead of shipping a smaller companion in January 2027.
-- Monthly web releases continue with `Mobile production build: skip` until the
-  parity areas and release readiness are complete. #439 covers the first `run`.
+- Monthly web releases use `Mobile production build: skip` until the parity areas
+  and release readiness are complete, except for builds that only go to testers.
+  The January 4, 2027 release is the first of those: it says `run`, and its
+  builds go to TestFlight and Play internal testing. #439 covers the first
+  public release.
 - **Premium is not purchasable on Mobile.** Accounts that bought Premium (or
   chat credits) on the web get the matching features on Mobile. Mobile has no
   purchase flow, prices, or calls to action to buy; Premium-only screens explain
