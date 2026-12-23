@@ -258,6 +258,9 @@ jobs:
 
       - name: Set up workspace
         uses: ./.github/actions/setup-workspace
+        with:
+          # Match the Node.js version on the EAS build images.
+          node-version: "22"
 
       - name: Typecheck mobile app
         run: npm run mobile:typecheck

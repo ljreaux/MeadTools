@@ -116,6 +116,16 @@ test("a label change reruns Quality exactly when Quality uses that label", () =>
   assert.doesNotMatch(quality, /pull_request\.labels/);
 });
 
+test("only the Mobile job overrides the default Node.js version", () => {
+  const { engines } = JSON.parse(readFileSync("package.json", "utf8"));
+  const action = readFileSync(".github/actions/setup-workspace/action.yml", "utf8");
+  const quality = readFileSync(".github/workflows/quality.yml", "utf8");
+  assert.equal(`${action.match(/default: "(\d+)"/)[1]}.x`, engines.node);
+  assert.match(action, /key: .*node\$\{\{ inputs\.node-version \}\}/);
+  assert.equal(quality.match(/node-version:/g).length, 1);
+  assert.match(quality.slice(quality.indexOf("\n  mobile:")), /node-version: "22"/);
+});
+
 test("installs without package scripts never fill the shared dependency cache", () => {
   const action = readFileSync(".github/actions/setup-workspace/action.yml", "utf8");
   const save = action.slice(action.indexOf("- name: Save installed dependencies"));

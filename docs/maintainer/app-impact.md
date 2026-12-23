@@ -31,6 +31,8 @@ Web checks are split into two jobs that run side by side:
 
 Every job that needs packages uses `.github/actions/setup-workspace`. It restores `node_modules` when the lockfile and every `package.json` match a saved copy, and runs `npm ci` otherwise. The docs job installs without package scripts, so it can restore the saved copy but never saves one.
 
+The website, BJCP helper, docs and CI use Node.js 26, set by `engines` in `package.json` and the default in that action. The Mobile job uses Node.js 22 to match Expo’s build images, so it has its own saved copy.
+
 If a saved copy is broken, raise `v1` in the cache key in that action to start fresh.
 
 ## Deploy builds are separate

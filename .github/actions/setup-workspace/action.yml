@@ -2,6 +2,9 @@ name: Set up workspace
 description: Install Node.js and restore node_modules, or run npm ci when no exact match is cached
 
 inputs:
+  node-version:
+    description: Node.js major version. Each version gets its own dependency cache.
+    default: "26"
   ignore-scripts:
     description: Install without package scripts. The result is never saved, because other jobs need those scripts to have run.
     default: "false"
@@ -12,7 +15,7 @@ runs:
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: 22
+        node-version: ${{ inputs.node-version }}
 
     # Every manifest is in the key, so a package.json that disagrees with the
     # lockfile still reaches npm ci and fails there. There are no restore-keys:
@@ -25,7 +28,7 @@ runs:
           node_modules
           apps/*/node_modules
           packages/*/node_modules
-        key: node-modules-v1-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json', 'package.json', '.npmrc', 'apps/*/package.json', 'packages/*/package.json') }}
+        key: node-modules-v1-${{ runner.os }}-${{ runner.arch }}-node${{ inputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc', 'apps/*/package.json', 'packages/*/package.json') }}
 
     - name: Install dependencies
       if: steps.modules.outputs.cache-hit != 'true'

@@ -24,7 +24,7 @@
           name = "meadtools";
 
           targetPkgs = pkgs: with pkgs; [
-            nodejs_22
+            nodejs_26
             python3
             gcc
             gnumake
@@ -129,7 +129,7 @@
 
             cat <<'EOF'
 
-MeadTools dev shell (Node 22, Postgres 16, no Docker required)
+MeadTools dev shell (Node 26, Postgres 16, no Docker required)
 
   project-setup   install deps, start Postgres, push schema, seed data
   db-up           start the local Postgres cluster (created on first run)
