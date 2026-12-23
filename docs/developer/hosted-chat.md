@@ -25,6 +25,12 @@ Defaults are in `apps/web/lib/ai/chat-config.ts`. Each can be overridden with an
 | Total model tokens per turn | 130,000 |
 | Model input | 160,000 characters |
 
+A turn that reaches the total token limit makes one last call without tools, so the assistant answers from the lookups and calculations it already has and names anything it didn’t check. Those results aren’t saved between turns, so without that call the work would be lost. This means usage can go past the limit by one call.
+
+`search_ingredients` (without `edition`) and `search_additives` return the whole catalog, whatever the search text. If the model calls one again in the same turn, it gets a short note pointing to the list it already has.
+
+`evaluate_recipe` reports gravity, ABV and pH inputs back as the recipe’s claims or the brewer’s measurements. Chat removes any that don’t appear in the conversation or a record it read, and tells the model. If the ingredients don’t fill the stated batch, as with “water to 1 gallon”, and no water is listed, chat holds back the result, because its gravity would be far too high. It tells the model how much water to add before checking again, or to ask if the recipe never mentions water. Recipes that say they use no water, and ones made with juice that don’t mention water, aren’t held back. Both are in `apps/web/lib/ai/recipe-check.ts`.
+
 MeadTools saves the conversation in its own database and sends `store: false` to the OpenAI Responses API. The provider adapter in `apps/web/lib/ai/openai.ts` surfaces failed completions without automatically retrying them.
 
 Changing the model needs a matching pricing row in `credit_pricing_versions` and an evaluation run. Evaluations against a real model cost money, so get approval first.

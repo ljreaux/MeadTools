@@ -117,7 +117,7 @@ export const mcpToolDescriptionSourceHashes = {
   get_recipe: "865d62c40cdc0693",
   build_recipe_draft: "fe6d02941378af44",
   calculate_gravity_target: "9ccdff3a340272a8",
-  search_ingredients: "a13382a002f29a68",
+  search_ingredients: "6416793d2a938644",
   search_additives: "a833cdb951dfefaf",
   search_yeasts: "55975936cbeaadf3",
   search_wiki: "16a87d7c13987ae8",

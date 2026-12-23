@@ -52,20 +52,18 @@ test("eight tool calls leave room for the model's final answer", async () => {
   assert.equal(result.answer, "Here are the mead yeast findings.");
 });
 
-test("combined output and provider-token budgets stop the loop without another dispatch", async () => {
-  for (const budget of [{ maxTotalOutputTokens: 128 }, { maxTotalProviderTokens: 20 }]) {
-    const requests: ChatCompletionRequest[] = [];
-    const client = scripted([{ name: "search_yeasts", input: { query: "71B" } }], requests);
-    const result = await runChatTurn({ ...limits, ...budget, request, yeastLookup: async () => [],
-      client: { async complete(r) {
-        const completion = await client.complete(r);
-        if (budget.maxTotalOutputTokens) completion.usage = { inputTokens: 10, cachedInputTokens: 0, outputTokens: 128, totalTokens: 138 };
-        return completion;
-      } } });
-    assert.equal(requests.length, 1);
-    assert.match(result.answer, /safe (?:output|provider-token) limit/);
-    assert.equal(result.usage.totalTokens, budget.maxTotalOutputTokens ? 138 : 20);
-  }
+test("the combined output budget stops the loop without another dispatch", async () => {
+  const requests: ChatCompletionRequest[] = [];
+  const client = scripted([{ name: "search_yeasts", input: { query: "71B" } }], requests);
+  const result = await runChatTurn({ ...limits, maxTotalOutputTokens: 128, request, yeastLookup: async () => [],
+    client: { async complete(r) {
+      const completion = await client.complete(r);
+      completion.usage = { inputTokens: 10, cachedInputTokens: 0, outputTokens: 128, totalTokens: 138 };
+      return completion;
+    } } });
+  assert.equal(requests.length, 1);
+  assert.match(result.answer, /couldn’t finish/);
+  assert.equal(result.usage.totalTokens, 138);
 });
 
 test("oversized context returns a recoverable answer before any provider dispatch", async () => {
