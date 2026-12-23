@@ -2465,6 +2465,14 @@ const transferStock = (name = "Imported honey", value = 2) => ({
   notes: null,
   catalogReference: null
 });
+/** The stock fields an import update sends back as reviewed. */
+const reviewedStock = (stock) => {
+  const reviewed = { ...stock };
+  delete reviewed.id;
+  delete reviewed.reconciliation_required;
+  delete reviewed.cost;
+  return reviewed;
+};
 const importRequest = (rows, mode = "create", operation_id = randomUUID()) => ({
   action: "import",
   operation_id,
@@ -2532,7 +2540,8 @@ test("explicit inventory updates use absolute corrections and immutable review s
   const previous = (await stockRequest("GET", f.userId)).body.stock.find(
     (item) => item.id === f.stockId
   );
-  const { id, reconciliation_required, cost: _cost, ...expected } = previous;
+  const { id } = previous;
+  const expected = reviewedStock(previous);
   const input = importRequest(
     [
       {
@@ -2565,7 +2574,8 @@ test("foreign IDs, duplicate updates, create-mode IDs and reconciliation cannot 
   const f = await fixture();
   const other = await fixture();
   const prior = (await stockRequest("GET", f.userId)).body.stock[0];
-  const { id, reconciliation_required, cost: _cost, ...expected } = prior;
+  const { id } = prior;
+  const expected = reviewedStock(prior);
   assert.equal(
     (
       await transferRequest(
@@ -2721,12 +2731,9 @@ test("import rolls back inserted stock when a late audit insert fails", async ()
 });
 test("concurrent imported updates cannot overwrite the same reviewed balance", async () => {
   const f = await fixture();
-  const {
-    id,
-    reconciliation_required,
-    cost: _cost,
-    ...expected
-  } = (await stockRequest("GET", f.userId)).body.stock[0];
+  const current = (await stockRequest("GET", f.userId)).body.stock[0];
+  const { id } = current;
+  const expected = reviewedStock(current);
   const results = await Promise.all(
     [3, 4].map((value) =>
       transferRequest(
