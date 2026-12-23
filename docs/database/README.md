@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**81 tables · 698 columns · 95 foreign keys · 19 enums.**
+**81 tables · 700 columns · 95 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `2be047f8496a92ca8206e5234149c1e817286b988a77927b69f091ecf5ade2dd`
+Schema SHA-256: `9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b`
 
-Migration-set SHA-256: `9a8fd835d70c7e20d1ea96bcc8dfce71ce03f1b675134944e977cef7931d8f15`
+Migration-set SHA-256: `08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -532,6 +532,7 @@ The single rollout policy for private chatbot access. It is intentionally\ndatab
 | --- | --- | --- | --- |
 | `id` | `Boolean` | PK | true |
 | `mode` | `chat_access_mode` ([enum](#enum-chat_access_mode)) |  | &quot;beta_allowlist&quot; |
+| `photos_enabled` | `Boolean` |  | false |
 | `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
 | `updated_by_user_id` | `Int?` | FK |  |
 
@@ -682,6 +683,7 @@ Stores only the transcript the user can see. Provider prompts, hidden\nreasoning
 | `status` | `chat_message_status` ([enum](#enum-chat_message_status)) |  | &quot;pending&quot; |
 | `content` | `Text` |  |  |
 | `citations` | `JsonB?` |  |  |
+| `photo_notes` | `JsonB?` |  |  |
 | `draft_id` | `Uuid?` | FK |  |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `completed_at` | `Timestamptz(6)?` |  |  |

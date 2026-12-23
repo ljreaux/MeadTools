@@ -9,9 +9,11 @@ import {
   conversationIsAtCapacity,
   conversationTitleFromMessage,
   isUnusableConversationTitle,
+  parseChatPhotoNotes,
   type ChatCitation,
   type ChatContextReference,
   type ChatConversationState,
+  type ChatPhotoNotes,
 } from "@meadtools/chat-domain";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -70,6 +72,10 @@ export type StoredChatMessage = {
   status: "pending" | "complete" | "failed" | "cancelled";
   content: string;
   citations: ChatCitation[];
+  photo:
+    | { status: "saved"; id: string; width: number; height: number }
+    | { status: "not_saved" }
+    | null;
   createdAt: string;
   completedAt: string | null;
 };
@@ -273,6 +279,7 @@ export async function getChatThread(options: {
     },
     orderBy: { sequence: "desc" },
     take: take + 1,
+    include: { photo: true },
   });
   const hasNext = rows.length > take;
   const messages = rows.slice(0, take).reverse().map(toStoredMessage);
@@ -309,6 +316,8 @@ export async function appendPendingChatMessage(options: {
   conversationId: string;
   clientMessageId: string;
   content: string;
+  /** With a photo, the text may be empty. */
+  hasPhoto?: boolean;
   now?: Date;
 }): Promise<{
   message: StoredChatMessage;
@@ -366,6 +375,8 @@ export async function appendPendingChatMessage(options: {
         role: "user",
         status: "pending",
         content,
+        // Replaced with the notes when the turn completes.
+        ...(options.hasPhoto ? { photo_notes: {} } : {}),
       },
     });
     await tx.chat_conversations.update({
@@ -376,7 +387,7 @@ export async function appendPendingChatMessage(options: {
         content_bytes: { increment: contentBytes },
         ...(conversation.message_count === 0 &&
         conversation.title === "New chat"
-          ? { title: conversationTitleFromMessage(content) }
+          ? { title: conversationTitleFromMessage(content || "Photo question") }
           : {}),
       },
     });
@@ -394,7 +405,13 @@ export async function getChatProviderHistory(options: {
   conversationId: string;
   pendingMessageId: string;
   now?: Date;
-}): Promise<Array<{ role: "user" | "assistant"; content: string }>> {
+}): Promise<
+  Array<{
+    role: "user" | "assistant";
+    content: string;
+    photo?: ChatPhotoNotes | null;
+  }>
+> {
   const now = options.now ?? new Date();
   const conversation = await prisma.chat_conversations.findFirst({
     where: {
@@ -421,6 +438,9 @@ export async function getChatProviderHistory(options: {
   return messages.reverse().map((message) => ({
     role: message.role,
     content: message.content,
+    ...(message.photo_notes !== null
+      ? { photo: parseChatPhotoNotes(message.photo_notes) ?? null }
+      : {}),
   }));
 }
 
@@ -463,6 +483,8 @@ export async function completeChatTurn(options: {
   /** Persist an intentional empty revision when the brewer scraps a draft. */
   clearRecipeDraft?: boolean;
   contexts?: ChatContextReference[];
+  /** Notes on the photo sent with the pending message. */
+  photoNotes?: ChatPhotoNotes;
   generation: {
     usageEventId?: string;
     provider: string;
@@ -557,7 +579,11 @@ export async function completeChatTurn(options: {
     });
     await tx.chat_messages.update({
       where: { id: pending.id },
-      data: { status: "complete", completed_at: now },
+      data: {
+        status: "complete",
+        completed_at: now,
+        ...(options.photoNotes ? { photo_notes: options.photoNotes } : {}),
+      },
     });
     if (options.contexts?.length) {
       await tx.chat_message_contexts.createMany({
@@ -768,6 +794,8 @@ function toStoredMessage(message: {
   status: "pending" | "complete" | "failed" | "cancelled";
   content: string;
   citations: Prisma.JsonValue | null;
+  photo_notes: Prisma.JsonValue | null;
+  photo?: { id: string; status: string; width: number; height: number } | null;
   created_at: Date;
   completed_at: Date | null;
 }): StoredChatMessage {
@@ -779,6 +807,17 @@ function toStoredMessage(message: {
     status: message.status,
     content: message.content,
     citations: citationsFromJson(message.citations),
+    photo:
+      message.photo?.status === "ready"
+        ? {
+            status: "saved",
+            id: message.photo.id,
+            width: message.photo.width,
+            height: message.photo.height,
+          }
+        : message.photo_notes !== null
+          ? { status: "not_saved" }
+          : null,
     createdAt: message.created_at.toISOString(),
     completedAt: message.completed_at?.toISOString() ?? null,
   };

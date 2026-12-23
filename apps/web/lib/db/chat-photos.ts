@@ -43,7 +43,12 @@ export function createChatPhotoService(
   const db = options.database ?? prisma;
   const storage = options.storage ?? createR2ImageStorage;
 
-  async function usage(tx: Tx, userId: number, conversationId: string, now: Date) {
+  async function usage(
+    tx: Tx,
+    userId: number,
+    conversationId: string,
+    now: Date,
+  ) {
     // Reads are counted from billing records, so photos that were turned away
     // or deleted still count toward the day.
     const [stored, conversationPhotos, readsToday] = await Promise.all([
@@ -52,7 +57,10 @@ export function createChatPhotoService(
         _sum: { size_bytes: true },
       }),
       tx.chat_photos.count({
-        where: { message: { conversation_id: conversationId } },
+        where: {
+          user_id: userId,
+          message: { conversation_id: conversationId },
+        },
       }),
       tx.chatbot_usage_events.count({
         where: {
@@ -246,4 +254,3 @@ export function createChatPhotoService(
 
   return { assertAllowed, store, signedRead, cleanup };
 }
-

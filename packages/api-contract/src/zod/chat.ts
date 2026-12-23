@@ -56,6 +56,44 @@ export const chatConversationResponseSchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
+/** One photo sent with a chat message, as `forwardedProps.photo`. */
+export const chatPhotoUploadSchema = z
+  .object({
+    content_type: z.enum(["image/jpeg", "image/png", "image/webp"]),
+    base64: z
+      .string()
+      .min(4)
+      .max(4_194_304)
+      .regex(
+        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/,
+      ),
+  })
+  .strict();
+
+/** Returned before anything is charged or added to the conversation. */
+export const chatPhotoErrorResponseSchema = z.object({
+  error: z.string(),
+  code: z.enum([
+    "PHOTOS_UNAVAILABLE",
+    "INVALID_PHOTO",
+    "PHOTO_TOO_LARGE",
+    "CONVERSATION_LIMIT",
+    "DAILY_LIMIT",
+    "STORAGE_FULL",
+  ]),
+});
+
+/** `not_saved`: a photo was sent but turned away, unreadable or not stored. */
+export const chatMessagePhotoResponseSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("saved"),
+    id: z.string().uuid(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  }),
+  z.object({ status: z.literal("not_saved") }),
+]);
+
 export const chatMessageResponseSchema = z.object({
   id: z.string().uuid(),
   sequence: z.number().int().positive(),
@@ -64,6 +102,7 @@ export const chatMessageResponseSchema = z.object({
   status: z.enum(["pending", "complete", "failed", "cancelled"]),
   content: z.string(),
   citations: z.array(chatCitationResponseSchema),
+  photo: chatMessagePhotoResponseSchema.nullish(),
   createdAt: isoDateTimeSchema,
   completedAt: isoDateTimeSchema.nullable(),
 });

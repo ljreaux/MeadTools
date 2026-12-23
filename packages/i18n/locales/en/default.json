@@ -771,6 +771,9 @@
       "chatOperations": "Chat operations",
       "grantAccess": "Grant chat access",
       "invitationOnly": "Invitation-only",
+      "photosTitle": "Photos in chat",
+      "photosDescription": "Applies to everyone who can use chat, and takes effect right away. Turning it off keeps photos people have already sent.",
+      "photosLabel": "Accept photos",
       "returnToInvitationOnly": "Return to invitation-only access"
     },
     "ingredients": {

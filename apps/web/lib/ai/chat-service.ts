@@ -5,6 +5,7 @@ import {
   isBjcpCategoryRequest,
   bjcpCategoryReadToolNames,
   hostedAgentPolicy,
+  hostedPhotoInstruction,
   isExplicitlyUnrelatedBrewingRequest,
   brewActionTargetFromAccountRead,
   isMcpAccountReadTool,
@@ -20,11 +21,12 @@ import {
   buildRecipeDraftInputSchema,
   type BuildRecipeDraftInput,
 } from "@meadtools/recipe-workflows";
-import { CHAT_PROVIDER_HISTORY_MESSAGES, type ChatAnswerEvent, type ChatToolProgressDetail, describeChatToolProgress } from "@meadtools/chat-domain";
+import { CHAT_PROVIDER_HISTORY_MESSAGES, chatPhotoNotesSchema, type ChatAnswerEvent, type ChatToolProgressDetail, describeChatToolProgress } from "@meadtools/chat-domain";
 import { recipeDataV2Schema, type RecipeDataV2 } from "@meadtools/schemas";
 import type { WikiFetcher } from "@meadtools/wiki-knowledge";
 import { z } from "zod";
 import type { SelectedChatContext } from "./chat-account-context";
+import { messageWithPhotoNotes } from "./photo-notes";
 import {
   assistantCapabilitiesAnswer,
   isAssistantCapabilitiesRequest,
@@ -43,10 +45,25 @@ export const chatRequestSchema = z
   .object({
     messages: z
       .array(
-        z.object({
-          role: z.enum(["user", "assistant"]),
-          content: z.string().trim().min(1).max(4_000),
-        }),
+        z.discriminatedUnion("role", [
+          z
+            .object({
+              role: z.literal("user"),
+              content: z.string().trim().max(4_000),
+              /** Null when a photo was sent but couldn't be read. */
+              photo: chatPhotoNotesSchema.nullable().optional(),
+            })
+            .refine(
+              (message) => message.content || message.photo !== undefined,
+              { message: "A message needs text or a photo.", path: ["content"] },
+            ),
+          // Our own saved answers, which can be longer than a brewer's message.
+          // Rejecting one here would block every later turn in its chat.
+          z.object({
+            role: z.literal("assistant"),
+            content: z.string().trim().min(1),
+          }),
+        ]),
       )
       .min(1)
       .max(CHAT_PROVIDER_HISTORY_MESSAGES),
@@ -65,6 +82,8 @@ export type ChatRequest = z.infer<typeof chatRequestSchema> & {
    * part of the client-controlled request schema.
    */
   selectedAccountContext?: SelectedChatContext;
+  /** Set by the route from the server's configuration. */
+  photosEnabled?: boolean;
 };
 
 export type ChatToolEvent =
@@ -99,6 +118,8 @@ export function runDeterministicChatTurn(options: {
   request: ChatRequest;
   provider: ChatProvider;
   startedAt?: number;
+  /** The latest message has a photo that may not have been read yet. */
+  hasPhoto?: boolean;
 }): ChatTurnResult | undefined {
   const startedAt = options.startedAt ?? performance.now();
   const { request, provider } = options;
@@ -120,6 +141,15 @@ export function runDeterministicChatTurn(options: {
       latencyMs: Math.round(performance.now() - startedAt),
     },
   });
+  if (options.hasPhoto ?? latestMessageHasPhoto(request)) {
+    // "What does this say?" is a fair question about a photo, so only a
+    // clearly unrelated request is turned away before the photo is read.
+    return isExplicitlyUnrelatedBrewingRequest(
+      request.messages.at(-1)?.content ?? "",
+    )
+      ? result(outOfScopeAnswer, "deterministic-scope-check")
+      : undefined;
+  }
   if (isAssistantCapabilitiesRequest(request.messages.at(-1)?.content ?? "")) {
     return result(assistantCapabilitiesAnswer, "deterministic-capabilities");
   }
@@ -134,6 +164,11 @@ export function runDeterministicChatTurn(options: {
     return result(outOfScopeAnswer, "deterministic-scope-check");
   }
   return undefined;
+}
+
+function latestMessageHasPhoto(request: ChatRequest): boolean {
+  const latest = request.messages.at(-1);
+  return latest?.role === "user" && latest.photo !== undefined;
 }
 
 const outOfScopeAnswer =
@@ -370,6 +405,12 @@ function initialMessages(request: ChatRequest): ChatMessage[] {
   return [
     { role: "system", content: [
       ...hostedAgentPolicy.instructions,
+      hostedPhotoInstruction({
+        photosEnabled: request.photosEnabled ?? false,
+        hasPhotoNotes: request.messages.some(
+          (message) => message.role === "user" && message.photo !== undefined,
+        ),
+      }),
       JSON.stringify({
         applicationContext: {
           activeDraftAvailable: Boolean(request.activeRecipeData),
@@ -378,7 +419,15 @@ function initialMessages(request: ChatRequest): ChatMessage[] {
         },
       }),
     ].join("\n") },
-    ...recipeMessagesSinceLastDraftReset(request.messages),
+    ...recipeMessagesSinceLastDraftReset(request.messages).map(
+      (message): ChatMessage =>
+        message.role === "user" && message.photo !== undefined
+          ? {
+              role: "user",
+              content: messageWithPhotoNotes(message.content, message.photo),
+            }
+          : { role: message.role, content: message.content },
+    ),
   ];
 }
 
@@ -465,7 +514,7 @@ async function executeToolCall(options: {
 }
 
 
-function isMeadScopedRequest(request: ChatRequest): boolean {
+export function isMeadScopedRequest(request: ChatRequest): boolean {
   const latestMessage = request.messages.at(-1)?.content ?? "";
   // Evaluate explicit unrelated requests before broad brewing vocabulary. A
   // prompt can mention an ingredient while still asking for a resume, code,
@@ -501,7 +550,9 @@ function isMeadScopedRequest(request: ChatRequest): boolean {
     .slice(0, -1)
     .some(
       (message) =>
-        message.role === "user" && meadScopePattern.test(message.content),
+        message.role === "user" &&
+        (meadScopePattern.test(message.content) ||
+          (message.photo && message.photo.group !== "not_brewing")),
     );
   if (!hasMeadConversation) return false;
 
@@ -518,12 +569,17 @@ function isMeadScopedRequest(request: ChatRequest): boolean {
 }
 
 function recipeMessagesSinceLastDraftReset(
-  messages: readonly ChatMessage[],
-): readonly ChatMessage[] {
+  messages: ChatRequest["messages"],
+): ChatRequest["messages"] {
   let resetIndex = -1;
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
-    if (message?.role === "user" && isRecipeDraftResetPhrase(message.content)) {
+    // "Start over with this label" is a new request, not only a reset.
+    if (
+      message?.role === "user" &&
+      message.photo === undefined &&
+      isRecipeDraftResetPhrase(message.content)
+    ) {
       resetIndex = index;
       break;
     }

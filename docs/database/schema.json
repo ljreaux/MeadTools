@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "2be047f8496a92ca8206e5234149c1e817286b988a77927b69f091ecf5ade2dd",
-    "migrations": "9a8fd835d70c7e20d1ea96bcc8dfce71ce03f1b675134944e977cef7931d8f15"
+    "schema": "9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b",
+    "migrations": "08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f"
   },
   "migrations": [
     {
@@ -215,6 +215,10 @@
     {
       "name": "20261222220000_add_chat_photos",
       "sha256": "9c6952df5463a4d9c47af9ad0a99d6d02b107bb9eed6ea819a73b7d23c417cfa"
+    },
+    {
+      "name": "20261222230000_add_chat_photo_turns",
+      "sha256": "ab5a8733da3744616c0827e424a58c7b6aeb7ce302cef9c0dd03e7c0113020a7"
     }
   ],
   "models": [
@@ -2691,6 +2695,22 @@
           "uniqueGroups": []
         },
         {
+          "name": "photos_enabled",
+          "column": "photos_enabled",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": "Whether chat accepts photos. Earlier photos and notes stay when it's off.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "updated_at",
           "column": "updated_at",
           "type": "DateTime",
@@ -3571,6 +3591,21 @@
           "unique": false,
           "updatedAt": false,
           "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_notes",
+          "column": "photo_notes",
+          "type": "Json",
+          "nativeType": "JsonB",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Null: no photo was sent. An empty object: it couldn't be read.",
           "foreignKeys": [],
           "uniqueGroups": []
         },

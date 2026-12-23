@@ -5,6 +5,7 @@ import {
   chatPhotoAccessQuerySchema,
   chatPhotoAccessResponseSchema,
   chatPhotoPathParamsSchema,
+  chatPhotoUploadSchema,
   createChatConversationRequestBodySchema,
   updateChatConversationRequestBodySchema,
 } from "../src/zod/chat";
@@ -57,4 +58,17 @@ test("chat photo access takes a photo ID and a known size", () => {
       expires_at: "2026-12-22T00:00:00.000Z",
     }).success,
   );
+});
+
+test("a chat photo upload is one bounded image", () => {
+  const upload = { content_type: "image/jpeg", base64: "AAAA" };
+  assert.ok(chatPhotoUploadSchema.safeParse(upload).success);
+  for (const change of [
+    { content_type: "image/gif" },
+    { base64: "https://example.com/a.jpg" },
+    { base64: "A".repeat(4_194_308) },
+    { url: "https://example.com/a.jpg" },
+  ]) {
+    assert.equal(chatPhotoUploadSchema.safeParse({ ...upload, ...change }).success, false);
+  }
 });

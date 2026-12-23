@@ -29,17 +29,31 @@ MeadTools saves the conversation in its own database and sends `store: false` to
 
 Changing the model needs a matching pricing row in `credit_pricing_versions` and an evaluation run. Evaluations against a real model cost money, so get approval first.
 
-### Photo reader
+### Photos
 
-Users can’t attach photos yet. The reader for them exists, but no route calls it.
+A user can attach one photo to a message, with or without text. It’s off until an admin turns it on in **Admin → Chat access**. That takes effect right away, with no env var or deploy. Neither the web nor the mobile app has a way to send one yet. `GET /api/chat/access` returns `photosEnabled`, so a client knows whether to offer it.
 
-`readChatPhoto` in `apps/web/lib/ai/photo-reader.ts` makes one call that turns a photo into structured notes. The chat model will answer from those notes and never receive the photo. The notes format, and the rules for when a reading can be offered to the user, are in `packages/chat-domain/src/photo.ts`. The instructions are in `packages/recipe-agent/src/photo-reader.ts`. MCP doesn’t use any of this.
+The client sends the photo as `forwardedProps.photo` (`chatPhotoUploadSchema`). A photo turn then runs in this order:
+
+1. **Check for free.** The photo is resized, its metadata is removed and the photo limits are checked. A refused photo returns a `code`, costs nothing and isn’t added to the conversation. A clearly unrelated request is also refused here, before the photo is read.
+2. **Read it once.** `gpt-6.2-sol` turns the photo into structured notes (`apps/web/lib/ai/photo-reader.ts`). It needs its own pricing row. Without one, photo turns fail before spending anything.
+3. **Answer from the notes.** The chat model gets the notes as text and never sees the photo, in that turn or later ones. Numbers too uncertain to use are left out of what it’s given.
+4. **Save.** The notes are saved on the message in `chat_messages.photo_notes`. The photo is stored after the answer is saved, so a storage problem can’t lose the answer.
+
+| The reader says | What happens |
+| --- | --- |
+| Known reading or other brewing photo | The chat model answers. The user has to confirm any number before it’s used |
+| Unclear | The chat model asks one short question |
+| Not brewing | The photo isn’t described or stored. A brewing question is still answered. Otherwise the user gets a fixed reply |
+| Notes can’t be used | Same as above, with a reply asking for a better photo |
+
+The reader’s call is charged in every one of these cases, because it was paid for.
+
+The notes format and the rules for offering a reading are in `packages/chat-domain/src/photo.ts`. The reader’s instructions are in `packages/recipe-agent/src/photo-reader.ts`, and the chat model’s are in `hostedPhotoInstruction` in `policy.ts`. MCP doesn’t use any of this.
 
 Photos are stored in the brew photo bucket under `chat-photos/`, by `apps/web/lib/db/chat-photos.ts`. They have their own limits (`CHAT_PHOTO_LIMITS`), separate from brew photos: 20 per conversation, 30 reads a day and 100 MB per account. The daily limit counts paid reads, so it includes photos that were turned away.
 
 `GET /api/chat/photos/{photoId}` gives the owner a 60-second link while the conversation exists. Deleting a message, however it happens, clears `chat_photos.message_id`. The `cleanup-brew-images` cron then deletes the files of every photo without a message, and retries failures. New code that deletes conversations doesn’t need to handle photos.
-
-If the model returns unusable notes, the result still includes its token usage, because the call was paid for.
 
 ## Conversations
 
@@ -51,7 +65,7 @@ Limits are in `packages/chat-domain/src/index.ts`:
 - One turn at a time per conversation. A second tab is rejected before any credits are reserved.
 - The client sends only the new message and an ID. The server loads the history itself, so a client can’t rewrite it, and a retried message ID isn’t processed twice.
 
-Tables: `chat_conversations` (the thread), `chat_messages` (visible text only, never prompts, hidden reasoning or raw tool data), `chat_drafts` (recipe drafts), `chat_generations` (usage per answer) `chat_message_contexts` (which recipe or brew was attached) and `chat_photos` (private photos). Deleting a conversation deletes all of these, but not the billing records. Photo files follow within about 15 minutes.
+Tables: `chat_conversations` (the thread), `chat_messages` (visible text and photo notes, never prompts, hidden reasoning or raw tool data), `chat_drafts` (recipe drafts), `chat_generations` (usage per answer), `chat_message_contexts` (which recipe or brew was attached) and `chat_photos` (private photos). Deleting a conversation deletes all of these, but not the billing records. Photo files follow within about 15 minutes.
 
 Two things the model can never do alone:
 
@@ -92,5 +106,7 @@ npm run test:credit-accounting
 npm run test:recipe-agent
 npm test --workspace @meadtools/web
 ```
+
+`test:chat-photos-postgres` runs whole photo turns through the real route, with fake models and storage. It needs a disposable database named `meadtools_chat_photos_test`.
 
 These use no real model. A problem found during a real-model evaluation needs a deterministic regression test before it counts as fixed. The scenario prompts for real-model evaluations are in [docs/archive/qa/](../archive/qa/).

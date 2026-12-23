@@ -58,7 +58,7 @@ import {
 import { z } from "zod";
 import { mcpToolDescriptions } from "./mcp-descriptions";
 
-export { hostedAgentPolicy } from "./policy";
+export { hostedAgentPolicy, hostedPhotoInstruction } from "./policy";
 
 export type RecipeAgentToolName =
   | "build_recipe_draft"

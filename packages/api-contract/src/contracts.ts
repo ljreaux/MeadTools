@@ -153,10 +153,13 @@ import {
   chatConversationsResponseSchema,
   chatDraftResponseSchema,
   chatMessageContextResponseSchema,
+  chatMessagePhotoResponseSchema,
   chatMessageResponseSchema,
   chatPhotoAccessQuerySchema,
   chatPhotoAccessResponseSchema,
+  chatPhotoErrorResponseSchema,
   chatPhotoPathParamsSchema,
+  chatPhotoUploadSchema,
   chatThreadQuerySchema,
   contactRequestBodySchema,
   contactSendErrorResponseSchema,
@@ -672,10 +675,13 @@ export type ChatConversationStateResponse = z.infer<typeof chatConversationState
 export type ChatConversationThreadResponse = z.infer<typeof chatConversationThreadResponseSchema>;
 export type ChatDraftResponse = z.infer<typeof chatDraftResponseSchema>;
 export type ChatMessageContextResponse = z.infer<typeof chatMessageContextResponseSchema>;
+export type ChatMessagePhotoResponse = z.infer<typeof chatMessagePhotoResponseSchema>;
 export type ChatMessageResponse = z.infer<typeof chatMessageResponseSchema>;
 export type ChatPhotoAccessQuery = z.infer<typeof chatPhotoAccessQuerySchema>;
 export type ChatPhotoAccessResponse = z.infer<typeof chatPhotoAccessResponseSchema>;
+export type ChatPhotoErrorResponse = z.infer<typeof chatPhotoErrorResponseSchema>;
 export type ChatPhotoPathParams = z.infer<typeof chatPhotoPathParamsSchema>;
+export type ChatPhotoUpload = z.infer<typeof chatPhotoUploadSchema>;
 export type ChatThreadQuery = z.infer<typeof chatThreadQuerySchema>;
 export type ContactRequestBody = z.infer<typeof contactRequestBodySchema>;
 export type ContactSendErrorResponse = z.infer<typeof contactSendErrorResponseSchema>;

@@ -1814,6 +1814,9 @@
             "chatOperations": "Chat-Operationen",
             "grantAccess": "Chat-Zugriff gewähren",
             "invitationOnly": "Nur auf Einladung",
+            "photosTitle": "Fotos im Chat",
+            "photosDescription": "Gilt für alle, die den Chat nutzen können, und wirkt sofort. Beim Ausschalten bleiben bereits gesendete Fotos erhalten.",
+            "photosLabel": "Fotos zulassen",
             "returnToInvitationOnly": "Auf 'Nur auf Einladung' zurücksetzen"
         }
     },

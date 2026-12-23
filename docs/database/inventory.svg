@@ -1,5 +1,5 @@
 <svg width="1658pt" height="2135pt"
- viewBox="0.00 0.00 1658.00 2135.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Inventory &amp; equipment"><metadata>{&quot;schema&quot;:&quot;2be047f8496a92ca8206e5234149c1e817286b988a77927b69f091ecf5ade2dd&quot;,&quot;migrations&quot;:&quot;9a8fd835d70c7e20d1ea96bcc8dfce71ce03f1b675134944e977cef7931d8f15&quot;}</metadata>
+ viewBox="0.00 0.00 1658.00 2135.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Inventory &amp; equipment"><metadata>{&quot;schema&quot;:&quot;9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b&quot;,&quot;migrations&quot;:&quot;08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f&quot;}</metadata>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 2106)">
 <polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-2106 1629.18,-2106 1629.18,28.8 -28.8,28.8"/>
 <!-- equipment&#45;&gt;brews -->
