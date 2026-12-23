@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**80 tables · 681 columns · 92 foreign keys · 19 enums.**
+**80 tables · 687 columns · 93 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,9 +30,9 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586`
+Schema SHA-256: `7ebbc798385164199b7e6156a14f2e34271bd0c7b795641556f0c46f0a276ba7`
 
-Migration-set SHA-256: `73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198`
+Migration-set SHA-256: `8a0432a7157ff4bf6e5e48f34e6afa9c1f2e3b044fc8e76c7c2dbc65d2a4d1e0`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
@@ -721,6 +721,12 @@ Stores request metadata and provider usage only; it intentionally never stores c
 | `total_tokens` | `Int` |  | 0 |
 | `provider_request_ids` | `String[]` |  | [] |
 | `provider_attempt_count` | `Int` |  | 0 |
+| `photo_model` | `VarChar(255)?` |  |  |
+| `photo_pricing_version_id` | `Uuid?` | FK |  |
+| `photo_request_id` | `String?` |  |  |
+| `photo_input_tokens` | `Int` |  | 0 |
+| `photo_cached_input_tokens` | `Int` |  | 0 |
+| `photo_output_tokens` | `Int` |  | 0 |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `completed_at` | `Timestamptz(6)?` |  |  |
 
@@ -733,6 +739,10 @@ Declared table indexes/constraints:
 - `@@index([model, created_at])`
 - `@@index([environment, created_at])`
 - `@@index([status, created_at])`
+
+Foreign keys:
+
+- (`photo_pricing_version_id`) → `credit_pricing_versions` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
 <a id="table-chatbot_usage_windows"></a>
 

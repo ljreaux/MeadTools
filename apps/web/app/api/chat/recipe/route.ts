@@ -37,6 +37,7 @@ import {
 import {
   completeChatbotUsage,
   getChatbotUsageCheckpoint,
+  photoSettlementMetadata,
   recordChatbotProviderAttempt,
   recordChatbotUsageProgress,
   recordChatbotUsageStart,
@@ -661,6 +662,7 @@ async function finalizeFailedReservation(options: {
         },
         providerCallCount: options.checkpoint.checkpointedProviderCallCount,
         pricing: options.pricing.pricing,
+        photo: options.checkpoint.photo,
         feePolicy: options.feePolicy.policy,
       });
       if (quote) {
@@ -672,6 +674,9 @@ async function finalizeFailedReservation(options: {
           providerCostPicousd: quote.providerCostPicousd,
           pricingVersionId: options.pricing.id,
           feePolicyVersionId: options.feePolicy.id,
+          ...(options.checkpoint.photo
+            ? { metadata: photoSettlementMetadata(options.checkpoint.photo) }
+            : {}),
           now: new Date(),
         });
         return "settled";

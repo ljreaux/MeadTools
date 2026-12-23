@@ -882,7 +882,8 @@ model credit_pricing_versions {
   retired_at                                DateTime? @db.Timestamptz(6)
   created_at                                DateTime  @default(now()) @db.Timestamptz(6)
 
-  ledger_entries credit_ledger_entries[]
+  ledger_entries     credit_ledger_entries[]
+  photo_usage_events chatbot_usage_events[]
 
   @@unique([provider, model, version])
   @@index([provider, model, effective_at])
@@ -1070,10 +1071,18 @@ model chatbot_usage_events {
   total_tokens         Int       @default(0)
   provider_request_ids   String[] @default([])
   provider_attempt_count Int      @default(0)
+  /// One optional photo read, priced separately from the chat model's tokens.
+  photo_model               String? @db.VarChar(255)
+  photo_pricing_version_id  String? @db.Uuid
+  photo_request_id          String?
+  photo_input_tokens        Int     @default(0)
+  photo_cached_input_tokens Int     @default(0)
+  photo_output_tokens       Int     @default(0)
   created_at           DateTime  @default(now()) @db.Timestamptz(6)
   completed_at         DateTime? @db.Timestamptz(6)
 
-  chat_generations chat_generations[]
+  chat_generations      chat_generations[]
+  photo_pricing_version credit_pricing_versions? @relation(fields: [photo_pricing_version_id], references: [id], onDelete: Restrict)
 
   @@index([user_id, created_at])
   @@index([created_at, status])

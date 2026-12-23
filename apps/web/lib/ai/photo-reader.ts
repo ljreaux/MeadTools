@@ -7,6 +7,9 @@ import { photoReaderInstructions, photoReaderRequest } from "@meadtools/recipe-a
 import { z } from "zod";
 import type { ChatImage, ChatModelClient, ChatUsage } from "./chat-model";
 
+/** Needs an active row in `credit_pricing_versions`. */
+export const CHAT_PHOTO_MODEL = "gpt-6.2-sol";
+
 /** Includes reasoning. Long handwritten logs used under 1,200 in testing. */
 export const CHAT_PHOTO_MAX_OUTPUT_TOKENS = 1_500;
 

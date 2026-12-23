@@ -31,7 +31,7 @@ Changing the model needs a matching pricing row in `credit_pricing_versions` and
 
 ### Photo reader
 
-Users can’t attach photos yet. The reader for them exists, but no route calls it, and credits can’t yet price two models in one turn.
+Users can’t attach photos yet. The reader for them exists, but no route calls it.
 
 `readChatPhoto` in `apps/web/lib/ai/photo-reader.ts` makes one call that turns a photo into structured notes. The chat model will answer from those notes and never receive the photo. The notes format, and the rules for when a reading can be offered to the user, are in `packages/chat-domain/src/photo.ts`. The instructions are in `packages/recipe-agent/src/photo-reader.ts`. MCP doesn’t use any of this.
 
@@ -62,7 +62,7 @@ A turn works like a card hold:
 
 1. **Hold.** Before calling the model, reserve 67 credits (`CHAT_TURN_PREAUTHORIZATION_CREDITS`). If the balance can’t cover it, the turn fails before anything is spent. The UI warns below 100.
 2. **Run.** After each model call, the token usage is checkpointed.
-3. **Settle.** Price the actual tokens with the pricing version and fee policy chosen at the start, charge that and release the rest of the hold. Every model-backed turn costs at least one credit. Answers that don’t need the model, like refusing an off-topic question, cost nothing.
+3. **Settle.** Price the actual tokens with the pricing version and fee policy chosen at the start, charge that and release the rest of the hold. A photo read is priced at its own model’s rate, and both costs are added before the markup and rounding. Every model-backed turn costs at least one credit. Answers that don’t need the model, like refusing an off-topic question, cost nothing.
 
 The hold is capped, so an expensive turn can leave a negative balance. The next turn is then blocked until the user tops up.
 
@@ -76,7 +76,7 @@ The browser sends only a pack ID. Credits are added only by the webhook (`apps/w
 
 ## Usage records
 
-`chatbot_usage_events` records each turn’s model, status, token counts, provider request IDs and timing. **Admin → Chat** reports usage and cost from these. Logs record IDs and token counts, never prompts, transcripts or keys.
+`chatbot_usage_events` records each turn’s model, status, token counts, provider request IDs and timing. A photo read has its own `photo_*` columns, including the price version it was charged at, because the chat loop rewrites the main counts after every call. The settlement’s `metadata` records the photo’s share of the cost. The per-model table splits a photo turn between its two models. Tokens and cost are exact. The turn’s credits are charged once, so they’re split by cost. A photo turn counts as a request for both models, but only once in the totals. **Admin → Chat** reports usage and cost from these. Logs record IDs and token counts, never prompts, transcripts or keys.
 
 Usage events and billing records aren’t deleted automatically yet. Only conversations expire.
 

@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "2682b1d82a07ac78cc342b8b9d53d693929aa1f7580f876c5a5bb7fd980c6586",
-    "migrations": "73d7a1e56c71bd6057f8fdba0f077ad9190e4f005837eace568ae219b1d85198"
+    "schema": "7ebbc798385164199b7e6156a14f2e34271bd0c7b795641556f0c46f0a276ba7",
+    "migrations": "8a0432a7157ff4bf6e5e48f34e6afa9c1f2e3b044fc8e76c7c2dbc65d2a4d1e0"
   },
   "migrations": [
     {
@@ -207,6 +207,10 @@
     {
       "name": "20261219230000_add_account_deletion",
       "sha256": "6091469f91332a8122e399aee1129662f7be4871e3bfdad5fd5a7205f8bf8a84"
+    },
+    {
+      "name": "20261222210000_add_chat_photo_usage",
+      "sha256": "ae90c7f0ffc10be4c87f717727402039218a760f03b0b92c71e88e0894115332"
     }
   ],
   "models": [
@@ -3845,6 +3849,101 @@
         {
           "name": "provider_attempt_count",
           "column": "provider_attempt_count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_model",
+          "column": "photo_model",
+          "type": "String",
+          "nativeType": "VarChar(255)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "One optional photo read, priced separately from the chat model's tokens.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_pricing_version_id",
+          "column": "photo_pricing_version_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chatbot_usage_events_photo_pricing_version"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_request_id",
+          "column": "photo_request_id",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_input_tokens",
+          "column": "photo_input_tokens",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_cached_input_tokens",
+          "column": "photo_cached_input_tokens",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_output_tokens",
+          "column": "photo_output_tokens",
           "type": "Int",
           "nativeType": null,
           "nullable": false,
@@ -14129,6 +14228,22 @@
       "parentCardinality": "0..1",
       "childCardinality": "0..N",
       "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chatbot_usage_events_photo_pricing_version",
+      "child": "chatbot_usage_events",
+      "parent": "credit_pricing_versions",
+      "name": "chatbot_usage_eventsTocredit_pricing_versions",
+      "from": [
+        "photo_pricing_version_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
     },
     {

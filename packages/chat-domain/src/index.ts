@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+  calculateCreditCharge,
+  calculateProviderCostPicousd,
   quoteTurnCredits,
   type CreditFeePolicy,
   type CreditQuote,
@@ -121,11 +123,17 @@ export function reserveCreditsForBoundedChatTurn(options: {
   };
 }
 
-/** Returns no charge when a turn stayed entirely deterministic. */
+/**
+ * Returns no charge when a turn stayed entirely deterministic. A photo is read
+ * by a different model, so its tokens are priced separately. The costs are
+ * added before markup, so a turn is rounded up and meets the minimum only once.
+ */
 export function quoteCreditsForChatUsage(options: {
   usage: TokenUsage;
+  /** Every provider call in the turn, including the photo read. */
   providerCallCount: number;
   pricing: ModelTokenPricing;
+  photo?: { usage: TokenUsage; pricing: ModelTokenPricing };
   feePolicy: CreditFeePolicy;
 }): CreditQuote | undefined {
   if (
@@ -137,11 +145,18 @@ export function quoteCreditsForChatUsage(options: {
     );
   }
   if (options.providerCallCount === 0) return undefined;
-  return quoteTurnCredits({
-    usage: options.usage,
-    pricing: options.pricing,
-    feePolicy: options.feePolicy,
-  });
+  const providerCostPicousd =
+    calculateProviderCostPicousd(options.usage, options.pricing) +
+    (options.photo
+      ? calculateProviderCostPicousd(options.photo.usage, options.photo.pricing)
+      : BigInt(0));
+  return {
+    providerCostPicousd,
+    chargedCredits: calculateCreditCharge(
+      providerCostPicousd,
+      options.feePolicy,
+    ),
+  };
 }
 
 /** The only safe action for an interrupted provider-backed reservation. */

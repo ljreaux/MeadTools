@@ -130,6 +130,58 @@ test("chat credit billing reserves the bounded maximum and skips deterministic t
   );
 });
 
+const usd = (perMillion: number) => BigInt(perMillion * 1_000_000) * 1_000_000n;
+const lunaPricing = {
+  uncachedInputPicousdPerMillionTokens: usd(0.2),
+  cachedInputPicousdPerMillionTokens: usd(0.02),
+  outputPicousdPerMillionTokens: usd(1.2),
+};
+const solPricing = {
+  uncachedInputPicousdPerMillionTokens: usd(2),
+  cachedInputPicousdPerMillionTokens: usd(0.1),
+  outputPicousdPerMillionTokens: usd(10),
+};
+const standardPolicy = {
+  markupBasisPoints: 7_500,
+  fixedTurnCredits: 0,
+  minimumTurnCredits: 1,
+};
+
+test("a photo is charged at its own model's price and the turn rounds up once", () => {
+  const quote = quoteCreditsForChatUsage({
+    usage: { inputTokens: 10_000, cachedInputTokens: 0, outputTokens: 500 },
+    pricing: lunaPricing,
+    photo: {
+      usage: { inputTokens: 2_900, cachedInputTokens: 0, outputTokens: 300 },
+      pricing: solPricing,
+    },
+    providerCallCount: 2,
+    feePolicy: standardPolicy,
+  });
+  // $0.0026 for chat plus $0.0088 for the photo. Rounding each would be 21.
+  assert.deepEqual(quote, {
+    providerCostPicousd: BigInt(11_400_000_000),
+    chargedCredits: 20,
+  });
+});
+
+test("the largest expected photo read fits inside the standard hold", () => {
+  const quote = quoteCreditsForChatUsage({
+    usage: { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 },
+    pricing: lunaPricing,
+    // A full-size image, the instructions, a 4,000-token message and the
+    // photo reader's 1,500-token output limit.
+    photo: {
+      usage: { inputTokens: 9_000, cachedInputTokens: 0, outputTokens: 1_500 },
+      pricing: solPricing,
+    },
+    providerCallCount: 1,
+    feePolicy: standardPolicy,
+  });
+  assert.equal(quote?.chargedCredits, 58);
+  assert.ok(58 <= CHAT_TURN_PREAUTHORIZATION_CREDITS);
+});
+
 test("interrupted provider reservations reverse only confirmed unattempted work", () => {
   assert.equal(
     failedProviderReservationAction({

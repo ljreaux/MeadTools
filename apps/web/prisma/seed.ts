@@ -30,6 +30,7 @@ import {
   initialOpenAIGpt54MiniPricing,
   initialOpenAIGpt56LunaPricing,
   initialOpenAIGpt6LunaPricing,
+  initialOpenAIGpt62SolPricing,
 } from "@/lib/billing/credit-pricing";
 
 if (process.env.NODE_ENV === "production") {
@@ -475,6 +476,8 @@ async function clearDb() {
   await prisma.credit_checkout_sessions.deleteMany();
   await prisma.credit_ledger_entries.deleteMany();
   await prisma.credit_accounts.deleteMany();
+  // Photo usage references the price it was charged at.
+  await prisma.chatbot_usage_events.deleteMany();
   await prisma.credit_pricing_versions.deleteMany();
   await prisma.credit_fee_policy_versions.deleteMany();
   await prisma.logs.deleteMany();
@@ -504,6 +507,7 @@ async function seedCreditBillingDefaults() {
     initialOpenAIGpt54MiniPricing,
     initialOpenAIGpt56LunaPricing,
     initialOpenAIGpt6LunaPricing,
+    initialOpenAIGpt62SolPricing,
   ]) {
     await prisma.credit_pricing_versions.upsert({
       where: {
