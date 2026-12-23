@@ -39,10 +39,18 @@ const gravityCases = [
   }
 ] as const;
 
+// Node.js releases round the last digits of these results differently.
+function assertClose(actual: number, expected: number) {
+  assert.ok(
+    Math.abs(actual - expected) < 1e-12,
+    `expected ${actual} to be within 1e-12 of ${expected}`
+  );
+}
+
 test("gravity calculations preserve legacy outputs", () => {
   for (const { og, fg, brix, abv } of gravityCases) {
-    assert.equal(toBrix(og), brix);
-    assert.equal(calcABV(og, fg), abv);
+    assertClose(toBrix(og), brix);
+    assertClose(calcABV(og, fg), abv);
     assert.ok(Math.abs(calcOG(abv, fg) - og) < 1e-12);
   }
 });

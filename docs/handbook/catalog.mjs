@@ -221,7 +221,7 @@ export const topics = [
       "operations",
       "release-jobs",
     ],
-    /^\.github\/|release|app-impact|quality-impact|^ops\/|next\.config|vercel|eas-/i,
+    /^\.github\/|release|app-impact|quality-impact|quality-reuse|^ops\/|next\.config|vercel|eas-/i,
   ],
   [
     "Development and documentation",

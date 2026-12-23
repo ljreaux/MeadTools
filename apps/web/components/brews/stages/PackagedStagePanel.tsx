@@ -139,7 +139,11 @@ export function PackagedStagePanel({
     if (!latestPackaging) return;
     // A backdated new session may return to a different, newer saved session.
     // Hydrate its metadata together with the volume and bottle rows below.
-    setDatetime(new Date(latestPackaging.datetime ?? Date.now()));
+    setDatetime(
+      latestPackaging.datetime == null
+        ? new Date()
+        : new Date(latestPackaging.datetime)
+    );
     setNote(latestPackaging.note ?? "");
   }, [latestPackaging?.id]);
 

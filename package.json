@@ -19,6 +19,9 @@
     "shell-quote": "1.10.0",
     "sharp": "0.35.5"
   },
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "docs:build": "node docs/handbook/build.mjs",
     "docs:audit": "npm run docs:build && node docs/handbook/audit.mjs --write",
@@ -43,7 +46,7 @@
     "vercel-build:webpack": "npm run vercel-build:webpack --workspace @meadtools/web",
     "start": "npm run start --workspace @meadtools/web",
     "test": "npm run test:workflows && npm run test:bjcp-domain && npm run test:core && npm run test:schemas && npm run test:recipe-builder && npm run test:recipe-workflows && npm run test:recipe-agent && npm run test:premium-domain && npm run test:inventory-domain && npm run test:wiki-knowledge && npm run test:api-contract && npm run test:api-client && npm run test:brew-domain && npm run test:chat-domain && npm run test:credit-accounting && npm run test:design-tokens && npm run test:i18n && npm test --workspace @meadtools/web",
-    "test:workflows": "node --test scripts/monthly-release-window.test.mjs scripts/check-pr-release-notes.test.mjs scripts/prepare-release-artifacts.test.mjs scripts/app-impact.test.mjs scripts/quality-impact.test.mjs scripts/eas-preview-build-gate.test.mjs scripts/queue-weblate-review.test.mjs scripts/weblate-approval.test.mjs scripts/sync-release-branches.test.mjs",
+    "test:workflows": "node --test scripts/monthly-release-window.test.mjs scripts/check-pr-release-notes.test.mjs scripts/prepare-release-artifacts.test.mjs scripts/app-impact.test.mjs scripts/quality-impact.test.mjs scripts/quality-reuse.test.mjs scripts/eas-preview-build-gate.test.mjs scripts/queue-weblate-review.test.mjs scripts/weblate-approval.test.mjs scripts/sync-release-branches.test.mjs",
     "typecheck": "npm run prisma:generate --workspace @meadtools/web && npm run typecheck --workspaces --if-present",
     "openapi:generate": "npm run openapi:generate --workspace @meadtools/web",
     "contracts:generate": "node scripts/generate-api-contract-types.mjs",
@@ -80,6 +83,7 @@
     "@viz-js/viz": "3.31.0",
     "expo": "~57.0.34",
     "expo-router": "~57.0.32",
+    "prettier": "3.10.3",
     "prisma": "6.19.3",
     "react": "19.2.3",
     "react-dom": "19.2.3"
