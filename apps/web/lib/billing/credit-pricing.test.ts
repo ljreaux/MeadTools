@@ -47,3 +47,19 @@ test("free helper pricing matches its migration and preserves hosted model selec
   assert.deepEqual(values.slice(1), [p.version, p.pricing.uncachedInputPicousdPerMillionTokens.toString(), p.pricing.cachedInputPicousdPerMillionTokens.toString(), p.pricing.outputPicousdPerMillionTokens.toString(), p.effectiveAt.toISOString()]);
   assert.equal(calculateProviderCostPicousd({ inputTokens: 1_000_000, cachedInputTokens: 200_000, outputTokens: 1_000_000 }, p.pricing), BigInt(582_000_000_000));
 });
+
+test("photo reader pricing matches its migration", async () => {
+  const { initialOpenAIGpt62SolPricing: p } = await import("./credit-pricing");
+  const { CHAT_PHOTO_MODEL } = await import("../ai/photo-reader");
+  const { readFile } = await import("node:fs/promises");
+  const sql = await readFile(new URL("../../prisma/migrations/20261222210000_add_chat_photo_usage/migration.sql", import.meta.url), "utf8");
+  const values = sql.match(/VALUES\s*\(\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*(\d+),\s*(\d+),\s*(\d+),\s*'([^']+)'\s*\)/);
+  assert.ok(values);
+  assert.equal(p.model, CHAT_PHOTO_MODEL);
+  assert.deepEqual(values.slice(1), [p.provider, p.model, p.version,
+    p.pricing.uncachedInputPicousdPerMillionTokens.toString(),
+    p.pricing.cachedInputPicousdPerMillionTokens.toString(),
+    p.pricing.outputPicousdPerMillionTokens.toString(), p.effectiveAt.toISOString()]);
+  // $2, $0.10 and $10 per million tokens.
+  assert.equal(calculateProviderCostPicousd({ inputTokens: 2_000_000, cachedInputTokens: 1_000_000, outputTokens: 1_000_000 }, p.pricing), BigInt(12_100_000_000_000));
+});

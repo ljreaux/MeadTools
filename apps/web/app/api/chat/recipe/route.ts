@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  chatParamsFromRequest,
+  chatParamsFromRequestBody,
   toServerSentEventsResponse,
 } from "@tanstack/ai";
 import {
+  ChatPhotoError,
+  chatPhotoChecks,
   failedProviderReservationAction,
   quoteCreditsForChatUsage,
   reserveCreditsForBoundedChatTurn,
 } from "@meadtools/chat-domain";
+import { chatPhotoUploadSchema } from "@meadtools/api-contract/chat";
+import type { ChatPhotoErrorResponse } from "@meadtools/api-contract/contracts";
+import { BrewImageError } from "@meadtools/brew-domain/images";
 import { InsufficientCreditsError } from "@meadtools/credit-accounting";
 import { buildRecipeDraftInputSchema } from "@meadtools/recipe-workflows";
 import { recipeDataV2Schema } from "@meadtools/schemas";
@@ -17,7 +22,20 @@ import {
   runDeterministicChatTurn,
   runChatTurn,
   type ChatRequest,
+  type ChatTurnResult,
 } from "@/lib/ai/chat-service";
+import {
+  answerWithoutChatModel,
+  prepareChatPhoto,
+  readTurnPhoto,
+  type TurnPhoto,
+} from "@/lib/ai/chat-photo-turn";
+import { CHAT_PHOTO_MODEL } from "@/lib/ai/photo-reader";
+import {
+  createChatPhotoService,
+  type PreparedChatPhoto,
+} from "@/lib/db/chat-photos";
+import { readBoundedBody } from "@/lib/http/bounded-body";
 import { createAccountReadAdapter } from "@/lib/account-read-adapter";
 import { getChatbotConfig } from "@/lib/ai/chat-config";
 import {
@@ -37,6 +55,7 @@ import {
 import {
   completeChatbotUsage,
   getChatbotUsageCheckpoint,
+  photoSettlementMetadata,
   recordChatbotProviderAttempt,
   recordChatbotUsageProgress,
   recordChatbotUsageStart,
@@ -69,6 +88,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_CHAT_REQUEST_BYTES = 150_000;
+/** The largest photo the contract accepts, as base64. */
+const MAX_CHAT_PHOTO_BYTES = 4_194_304;
+const photos = createChatPhotoService();
 const chatTurnPersistenceSchema = z
   .object({
     conversationId: z.string().uuid(),
@@ -79,7 +101,8 @@ const chatTurnPersistenceSchema = z
 /**
  * An entitled user may only send a message to an owned active conversation.
  * The provider receives the bounded persisted transcript and latest structured
- * draft—not client-supplied history.
+ * draft—not client-supplied history. When photos are turned on, one may be
+ * sent as `forwardedProps.photo`, with or without text.
  * @add 402:CreditAccountErrorResponse
  * @openapi
  */
@@ -95,36 +118,58 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const contentLength = Number(request.headers.get("content-length"));
-  if (
-    Number.isFinite(contentLength) &&
-    contentLength > MAX_CHAT_REQUEST_BYTES
-  ) {
-    return NextResponse.json(
-      { error: "Chat request is too large." },
-      { status: 413 },
-    );
-  }
+  const body = await readBoundedBody(
+    request,
+    MAX_CHAT_REQUEST_BYTES + (access.photosEnabled ? MAX_CHAT_PHOTO_BYTES : 0),
+  );
+  if (!body) return requestTooLargeResponse();
 
   let chatRequest: ChatRequest;
   let pendingMessageId: string;
-  let threadId: string;
+  let savedMessageId: string | undefined;
+  let photo: PreparedChatPhoto | undefined;
+  let threadId = "";
   let runId: string;
   let selectedContext: SelectedChatContext | undefined;
   let shouldGenerateTitle = false;
   let initialMessageContent = "";
   try {
-    const params = await chatParamsFromRequest(request);
+    const params = await chatParamsFromRequestBody(
+      JSON.parse(body.toString("utf8")),
+    );
+    const upload = params.forwardedProps.photo;
+    if (upload !== undefined && !access.photosEnabled) {
+      return photoErrorResponse("PHOTOS_UNAVAILABLE");
+    }
+    // Only the photo itself may use the larger limit.
+    const uploadBytes =
+      isRecord(upload) && typeof upload.base64 === "string"
+        ? upload.base64.length
+        : 0;
+    if (body.length - uploadBytes > MAX_CHAT_REQUEST_BYTES) {
+      return requestTooLargeResponse();
+    }
     const persistence = chatTurnPersistenceSchema.parse({
       conversationId: params.forwardedProps.conversationId,
       clientMessageId: params.forwardedProps.clientMessageId,
     });
-    const latestMessage = chatMessagesFromTanStack(params.messages).at(-1);
+    // With a photo the text may be empty. Reading the last message directly
+    // keeps an earlier message from being taken as the new one.
+    const latestMessage =
+      upload === undefined
+        ? chatMessagesFromTanStack(params.messages).at(-1)
+        : latestMessageWithPhoto(params.messages);
     if (!latestMessage || latestMessage.role !== "user") {
       throw new Error("The latest chat message must be from the user.");
     }
     // Validate the current text before it reaches the transcript database.
-    chatRequestSchema.parse({ messages: [latestMessage] });
+    chatRequestSchema.parse({
+      messages: [
+        upload === undefined
+          ? latestMessage
+          : { ...latestMessage, photo: null },
+      ],
+    });
 
     if (params.forwardedProps.selectedAccountContext !== undefined) {
       const selection = chatContextSelectionSchema.parse(
@@ -139,11 +184,25 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (upload !== undefined) {
+      // Checked before the message is saved, so a refused photo leaves the
+      // conversation as it was.
+      const parsed = chatPhotoUploadSchema.safeParse(upload);
+      if (!parsed.success) return photoErrorResponse("INVALID_PHOTO");
+      photo = await prepareChatPhoto(parsed.data);
+      await photos.assertAllowed({
+        userId: access.userId,
+        conversationId: persistence.conversationId,
+        bytes: photo.image.length + photo.thumbnail.length,
+      });
+    }
+
     const pending = await appendPendingChatMessage({
       userId: access.userId,
       conversationId: persistence.conversationId,
       clientMessageId: persistence.clientMessageId,
       content: latestMessage.content,
+      hasPhoto: photo !== undefined,
     });
     if (pending.duplicate) {
       return NextResponse.json(
@@ -155,6 +214,8 @@ export async function POST(request: NextRequest) {
       );
     }
     pendingMessageId = pending.message.id;
+    savedMessageId = pendingMessageId;
+    threadId = persistence.conversationId;
     shouldGenerateTitle = pending.isFirstMessage;
     initialMessageContent = latestMessage.content;
 
@@ -185,9 +246,17 @@ export async function POST(request: NextRequest) {
         : {}),
     });
     if (selectedContext) chatRequest.selectedAccountContext = selectedContext;
-    threadId = persistence.conversationId;
+    chatRequest.photosEnabled = access.photosEnabled;
     runId = params.runId;
   } catch (error) {
+    // Otherwise the conversation would stay locked on this message.
+    if (savedMessageId) {
+      await failPendingMessageSilently({
+        userId: access.userId,
+        conversationId: threadId,
+        pendingMessageId: savedMessageId,
+      });
+    }
     return persistenceErrorResponse(error);
   }
 
@@ -198,6 +267,7 @@ export async function POST(request: NextRequest) {
   const deterministicResult = runDeterministicChatTurn({
     request: chatRequest,
     provider: config.provider,
+    hasPhoto: photo !== undefined,
   });
   if (deterministicResult) {
     try {
@@ -258,18 +328,29 @@ export async function POST(request: NextRequest) {
   const requestStartedAt = new Date();
   let creditPricing: Awaited<ReturnType<typeof getActiveCreditPricing>>;
   let creditFeePolicy: Awaited<ReturnType<typeof getActiveCreditFeePolicy>>;
+  let photoPricing:
+    | Awaited<ReturnType<typeof getActiveCreditPricing>>
+    | undefined;
   try {
-    [creditPricing, creditFeePolicy] = await Promise.all([
+    [creditPricing, creditFeePolicy, photoPricing] = await Promise.all([
       getActiveCreditPricing({
         provider: config.provider,
         model: config.model,
         at: requestStartedAt,
       }),
       getActiveCreditFeePolicy({ at: requestStartedAt }),
+      // Without its own price a photo can't be billed, so nothing is spent.
+      photo
+        ? getActiveCreditPricing({
+            provider: config.provider,
+            model: CHAT_PHOTO_MODEL,
+            at: requestStartedAt,
+          })
+        : undefined,
     ]);
     const reservation = reserveCreditsForBoundedChatTurn({
-      // The loop stops before its next request once this threshold is reached,
-      // so one final bounded completion may extend beyond it.
+      // Once this threshold is reached the loop makes at most one more request,
+      // without tools, to answer from what it has. Usage can extend beyond it.
       maxProviderTokens: config.maxTotalProviderTokens + config.maxOutputTokens,
       includesTitleGeneration: shouldGenerateTitle,
       pricing: creditPricing.pricing,
@@ -371,30 +452,60 @@ export async function POST(request: NextRequest) {
     run: async (onEvent) => {
       let creditReservationFinalized = false;
       try {
-        const result = await runChatTurn({
-          client,
-          userId: access.userId,
-          request: chatRequest,
-          maxOutputTokens: config.maxOutputTokens,
-          maxToolCalls: config.maxToolCalls,
-          reasoningEffort: config.reasoningEffort,
-          maxProviderCalls: config.maxProviderCalls,
-          maxTotalOutputTokens: config.maxTotalOutputTokens,
-          maxProviderInputCharacters: config.maxProviderInputCharacters,
-          maxTotalProviderTokens: config.maxTotalProviderTokens,
-          ...agentCatalogLookups,
-          accountReadAdapter: createAccountReadAdapter(access.userId),
-          onEvent,
-          onProviderAttempt: () => recordChatbotProviderAttempt({ requestId }),
-          onUsage: (usage) => recordChatbotUsageProgress({ requestId, usage }),
-        });
+        let turnPhoto: TurnPhoto | undefined;
+        let fixedAnswer: string | undefined;
+        if (photo && photoPricing) {
+          turnPhoto = await readTurnPhoto({
+            client: new OpenAIChatClient({
+              apiKey: config.apiKey,
+              model: CHAT_PHOTO_MODEL,
+            }),
+            requestId,
+            userId: access.userId,
+            message: initialMessageContent,
+            photo,
+            pricing: photoPricing,
+            onEvent,
+          });
+          chatRequest = withPhotoNotes(chatRequest, turnPhoto.notes);
+          fixedAnswer = answerWithoutChatModel(chatRequest, turnPhoto.notes);
+        }
+        const result =
+          fixedAnswer !== undefined
+            ? photoOnlyResult({
+                answer: fixedAnswer,
+                model: config.model,
+                startedAt: requestStartedAt,
+              })
+            : await runChatTurn({
+                client,
+                userId: access.userId,
+                request: chatRequest,
+                maxOutputTokens: config.maxOutputTokens,
+                maxToolCalls: config.maxToolCalls,
+                reasoningEffort: config.reasoningEffort,
+                maxProviderCalls: config.maxProviderCalls,
+                maxTotalOutputTokens: config.maxTotalOutputTokens,
+                maxProviderInputCharacters: config.maxProviderInputCharacters,
+                maxTotalProviderTokens: config.maxTotalProviderTokens,
+                ...agentCatalogLookups,
+                accountReadAdapter: createAccountReadAdapter(access.userId),
+                onEvent,
+                onProviderAttempt: () =>
+                  recordChatbotProviderAttempt({ requestId }),
+                onUsage: (usage) =>
+                  recordChatbotUsageProgress({ requestId, usage }),
+              });
         let titleResult: ChatConversationTitleResult | undefined;
         if (shouldGenerateTitle && result.usage.requestIds.length > 0) {
           titleResult = await generateChatConversationTitleAfterProviderAttempt(
             {
               client,
               userId: access.userId,
-              firstMessage: initialMessageContent,
+              firstMessage:
+                initialMessageContent ||
+                turnPhoto?.notes?.description ||
+                "Photo question",
               recordProviderAttempt: () =>
                 recordChatbotProviderAttempt({ requestId }),
               onError: (error) => {
@@ -439,8 +550,9 @@ export async function POST(request: NextRequest) {
             cachedInputTokens: usage.cachedInputTokens,
             outputTokens: usage.outputTokens,
           },
-          providerCallCount: usage.requestIds.length,
+          providerCallCount: usage.requestIds.length + (turnPhoto ? 1 : 0),
           pricing: creditPricing.pricing,
+          photo: turnPhoto?.billing,
           feePolicy: creditFeePolicy.policy,
         });
         if (creditQuote) {
@@ -452,6 +564,9 @@ export async function POST(request: NextRequest) {
             providerCostPicousd: creditQuote.providerCostPicousd,
             pricingVersionId: creditPricing.id,
             feePolicyVersionId: creditFeePolicy.id,
+            ...(turnPhoto
+              ? { metadata: photoSettlementMetadata(turnPhoto.billing) }
+              : {}),
             now: new Date(),
           });
         } else {
@@ -485,14 +600,36 @@ export async function POST(request: NextRequest) {
           ...(selectedContextReference
             ? { contexts: [selectedContextReference] }
             : {}),
+          ...(turnPhoto?.notes ? { photoNotes: turnPhoto.notes } : {}),
           generation: {
             ...(usageEventId ? { usageEventId } : {}),
             provider: usage.provider,
-            model: usage.model,
+            model: fixedAnswer !== undefined ? CHAT_PHOTO_MODEL : usage.model,
             status: "completed",
             latencyMs: usage.latencyMs,
           },
         });
+        if (
+          photo &&
+          turnPhoto?.notes &&
+          turnPhoto.notes.group !== "not_brewing"
+        ) {
+          // The answer is already saved, so losing the photo can't lose it.
+          try {
+            await photos.store({
+              userId: access.userId,
+              messageId: pendingMessageId,
+              photo,
+            });
+          } catch (error) {
+            // Codes only: storage errors can contain credentials.
+            console.error("Unable to store a chat photo.", {
+              requestId,
+              userId: access.userId,
+              code: error instanceof ChatPhotoError ? error.code : "unknown",
+            });
+          }
+        }
         if (titleResult) {
           await updateChatConversationState({
             userId: access.userId,
@@ -512,11 +649,19 @@ export async function POST(request: NextRequest) {
             cachedInputTokens: result.usage.cachedInputTokens,
             outputTokens: result.usage.outputTokens,
             totalTokens: result.usage.totalTokens,
+            ...(turnPhoto
+              ? { photoGroup: turnPhoto.notes?.group ?? "unreadable" }
+              : {}),
           }),
         );
-        return titleResult
-          ? { ...result, conversationTitle: titleResult.title }
-          : result;
+        const photoChecks = turnPhoto?.notes
+          ? chatPhotoChecks(turnPhoto.notes)
+          : [];
+        return {
+          ...result,
+          ...(photoChecks.length ? { photoChecks } : {}),
+          ...(titleResult ? { conversationTitle: titleResult.title } : {}),
+        };
       } catch (error) {
         console.error("Hosted chatbot turn failed.", {
           requestId,
@@ -661,6 +806,7 @@ async function finalizeFailedReservation(options: {
         },
         providerCallCount: options.checkpoint.checkpointedProviderCallCount,
         pricing: options.pricing.pricing,
+        photo: options.checkpoint.photo,
         feePolicy: options.feePolicy.policy,
       });
       if (quote) {
@@ -672,6 +818,9 @@ async function finalizeFailedReservation(options: {
           providerCostPicousd: quote.providerCostPicousd,
           pricingVersionId: options.pricing.id,
           feePolicyVersionId: options.feePolicy.id,
+          ...(options.checkpoint.photo
+            ? { metadata: photoSettlementMetadata(options.checkpoint.photo) }
+            : {}),
           now: new Date(),
         });
         return "settled";
@@ -712,7 +861,62 @@ async function failPendingMessageSilently(options: {
   }
 }
 
+function requestTooLargeResponse() {
+  return NextResponse.json(
+    { error: "Chat request is too large." },
+    { status: 413 },
+  );
+}
+
+const photoErrors: Record<
+  ChatPhotoErrorResponse["code"],
+  { status: number; error: string }
+> = {
+  PHOTOS_UNAVAILABLE: {
+    status: 503,
+    error: "Photos aren’t available in chat right now.",
+  },
+  INVALID_PHOTO: {
+    status: 400,
+    error: "This photo can’t be used. Send a JPEG, PNG or WebP image.",
+  },
+  PHOTO_TOO_LARGE: { status: 413, error: "This photo is too large." },
+  CONVERSATION_LIMIT: {
+    status: 409,
+    error:
+      "This chat has reached its photo limit. Start a new chat to send more.",
+  },
+  DAILY_LIMIT: {
+    status: 429,
+    error: "You’ve reached today’s photo limit. Try again tomorrow.",
+  },
+  STORAGE_FULL: {
+    status: 409,
+    error: "Your chat photo storage is full. Delete an old chat to make room.",
+  },
+};
+
+function photoErrorResponse(code: ChatPhotoErrorResponse["code"]) {
+  const { status, error } = photoErrors[code];
+  return NextResponse.json({ error, code } satisfies ChatPhotoErrorResponse, {
+    status,
+  });
+}
+
 function persistenceErrorResponse(error: unknown) {
+  if (error instanceof BrewImageError) {
+    return photoErrorResponse(
+      error.code === "IMAGE_TOO_LARGE" ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO",
+    );
+  }
+  if (
+    error instanceof ChatPhotoError &&
+    (error.code === "CONVERSATION_LIMIT" ||
+      error.code === "DAILY_LIMIT" ||
+      error.code === "STORAGE_FULL")
+  ) {
+    return photoErrorResponse(error.code);
+  }
   if (error instanceof ChatConversationNotFoundError) {
     return NextResponse.json({ error: error.message }, { status: 404 });
   }
@@ -782,6 +986,48 @@ function recipeDataFromToolResults(
     }
   }
   return undefined;
+}
+
+function latestMessageWithPhoto(messages: unknown[]) {
+  const latest = messages.at(-1);
+  return isRecord(latest) && latest.role === "user"
+    ? { role: "user" as const, content: textContent(latest) }
+    : undefined;
+}
+
+function withPhotoNotes(
+  request: ChatRequest,
+  notes: TurnPhoto["notes"],
+): ChatRequest {
+  const latest = request.messages.at(-1);
+  if (latest?.role !== "user") return request;
+  return {
+    ...request,
+    messages: [...request.messages.slice(0, -1), { ...latest, photo: notes }],
+  };
+}
+
+/** A turn answered from the photo's group alone, with no chat model call. */
+function photoOnlyResult(options: {
+  answer: string;
+  model: string;
+  startedAt: Date;
+}): ChatTurnResult {
+  return {
+    answer: options.answer,
+    toolResults: [],
+    usage: {
+      provider: "openai",
+      model: options.model,
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      cachedInputTokens: 0,
+      requestIds: [],
+      toolCalls: 0,
+      latencyMs: Date.now() - options.startedAt.getTime(),
+    },
+  };
 }
 
 function chatMessagesFromTanStack(

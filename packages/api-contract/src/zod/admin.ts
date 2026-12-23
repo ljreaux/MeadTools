@@ -128,6 +128,8 @@ export const chatAccessModeSchema = z.enum([
 ]);
 export const chatAccessStatusResponseSchema = z.object({
   chatEnabled: z.boolean(),
+  /** Whether a photo can be attached to a message. */
+  photosEnabled: z.boolean().default(false),
   mode: chatAccessModeSchema,
   granted: z.boolean(),
   paymentRestricted: z.boolean(),
@@ -140,14 +142,20 @@ export const chatAccessGrantResponseSchema = z.object({
 });
 export const chatAccessAdministrationResponseSchema = z.object({
   mode: chatAccessModeSchema,
+  photosEnabled: z.boolean(),
   updatedAt: z.string().datetime().nullable(),
   grants: z.array(chatAccessGrantResponseSchema),
 });
 export const updateChatAccessAdministrationRequestBodySchema = z
   .object({
-    mode: chatAccessModeSchema,
+    mode: chatAccessModeSchema.optional(),
+    photosEnabled: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => value.mode !== undefined || value.photosEnabled !== undefined,
+    { message: "At least one setting is required." },
+  );
 export const createChatAccessGrantRequestBodySchema = z
   .object({
     userId: z.number().int().positive(),

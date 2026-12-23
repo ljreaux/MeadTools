@@ -53,6 +53,15 @@ The MCP server only runs when `PREMIUM_MCP_ENABLED=true` and the user has Premiu
 
 Hosted chat always gets the account reads, bound to the signed-in user. Each MCP account allows 2 calls at once and 60 a minute (`apps/web/lib/mcp/usage.ts`). Usage is recorded per tool in `mcp_tool_usage`, as metadata only.
 
+Hosted chat and MCP share every other tool, with these differences:
+
+| Tool | Where | Why |
+| --- | --- | --- |
+| `prepare_brew_action` | Hosted chat | Drafts a brew entry for the chat screen’s review card. Nothing is saved until the user confirms it there. MCP can’t draft or save brew entries. |
+| `record_recipe_plan`, `explain_recipe` | Hosted chat | They work on the recipe in the current chat. |
+| `calculate_ingredient_volumes` | MCP | `evaluate_recipe` returns the same volumes, so hosted chat uses only that. |
+| `evaluate_recipe` | Both | Hosted chat leaves out the `recipeData` and `nutrients` inputs. They’re large, and hosted chat sends every definition with each model call, so each one counts toward the turn’s token limit. |
+
 When testing a client, check tool names as well as the count, and refresh the client’s connection after changing tools, since clients cache the list. The client packages and store listings are in `integrations/` (`npm run mcp:package --workspace @meadtools/web`).
 
 ## Changing a tool

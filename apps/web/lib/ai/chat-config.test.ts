@@ -35,7 +35,7 @@ test("chatbot configuration clamps per-turn operator-controlled limits", () => {
   assert.equal(config.maxProviderCalls, 14);
   assert.equal(config.maxTotalOutputTokens, 12_000);
   assert.equal(config.maxProviderInputCharacters, 160_000);
-  assert.equal(config.maxTotalProviderTokens, 100_000);
+  assert.equal(config.maxTotalProviderTokens, 130_000);
   assert.equal(config.usageEnvironment, "preview-test");
 });
 
@@ -49,7 +49,7 @@ test("hosted chat defaults to the approved Luna medium profile", () => {
 
   assert.equal(config?.maxToolCalls, 12);
   assert.equal(config?.maxProviderCalls, 14);
-  assert.equal(config?.maxTotalProviderTokens, 100_000);
+  assert.equal(config?.maxTotalProviderTokens, 130_000);
 });
 
 test("operator reasoning overrides retain bounded low and medium choices", () => {
@@ -107,7 +107,7 @@ test("hosted context defaults to 160000 characters while other turn limits stay 
   assert.equal(config?.maxProviderInputCharacters, 160_000);
   assert.equal(config?.maxToolCalls, 12);
   assert.equal(config?.maxProviderCalls, 14);
-  assert.equal(config?.maxTotalProviderTokens, 100_000);
+  assert.equal(config?.maxTotalProviderTokens, 130_000);
   assert.equal(config?.maxTotalOutputTokens, 8_000);
   assert.equal(getChatbotConfig({ CHATBOT_ENABLED: "true", OPENAI_API_KEY: "offline", CHATBOT_MAX_PROVIDER_INPUT_CHARACTERS: "60000" })?.maxProviderInputCharacters, 60_000);
 });

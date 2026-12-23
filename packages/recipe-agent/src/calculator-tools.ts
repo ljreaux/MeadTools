@@ -500,10 +500,10 @@ export const calculatorTools = [...scalarCalculatorTools, ...recipeEvaluationToo
 export const recipeEvaluationToolNames = recipeEvaluationTools.map((tool) => tool.name);
 export const isRecipeEvaluationTool = (name: string) =>
   recipeEvaluationToolNames.some((known) => known === name);
-export const isHostedCalculatorTool = (name: string) =>
-  scalarCalculatorTools.some((tool) => tool.name === name);
 export type CalculatorToolName = (typeof calculatorTools)[number]["name"];
 export const calculatorToolNames = calculatorTools.map((tool) => tool.name);
+export const isCalculatorTool = (name: string) =>
+  calculatorToolNames.some((known) => known === name);
 export const calculatorToolDefinitions = calculatorTools.map(
   ({ name, description, parameters, outputSchema }) => ({
     name,
@@ -512,8 +512,27 @@ export const calculatorToolDefinitions = calculatorTools.map(
     outputSchema
   })
 );
-export const isCalculatorTool = (name: string) =>
-  calculatorToolNames.some((known) => known === name);
+/** `evaluate_recipe` returns the same volumes, so hosted chat needs only that. */
+export const isHostedCalculatorTool = (name: string) =>
+  isCalculatorTool(name) && name !== "calculate_ingredient_volumes";
+/**
+ * Hosted chat sends every definition with each model call, so its version of
+ * `evaluate_recipe` leaves out the two large inputs in MeadTools' saved format.
+ * Hosted chat reads saved recipes and drafts with its own tools.
+ */
+export const hostedCalculatorToolDefinitions = calculatorToolDefinitions
+  .filter((tool) => isHostedCalculatorTool(tool.name))
+  .map((tool) => {
+    if (tool.name !== "evaluate_recipe") return tool;
+    const { recipeData, nutrients, ...properties } =
+      tool.parameters.properties ?? {};
+    return {
+      ...tool,
+      description:
+        "Check a recipe the brewer brings from elsewhere, such as pasted text or a confirmed photo of notes, without changing its amounts. Compare its stage-specific volume, gravity and ABV claims with MeadTools estimates, and calculate stabilizer scenarios. First get Brix for the fruit and juice from one search_ingredients call with empty input {}, and pass each one: without it there is no gravity or ABV. List only ingredients that add volume or sugar, such as water, honey, fruit and juice; leave out yeast, nutrients, finings, tannin and oak. fermentationFg is the gravity before any backsweetening. If the recipe's only final gravity was written after honey was added, leave fermentationFg out, say so, and ask for the earlier reading. Pass only amounts and claims the brewer gave, at the stage they gave them; report missing inputs instead of guessing. When water is given only as filling to a volume, claim that volume at primary and you'll be told how much water to add. For a saved recipe use get_recipe, for the current draft use explain_recipe, and to design or change a recipe use build_recipe_draft.",
+      parameters: { ...tool.parameters, properties, required: ["ingredients"] }
+    };
+  });
 export function executeCalculatorTool(name: string, input: unknown) {
   return calculatorTools.find((tool) => tool.name === name)!.execute(input);
 }

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+  calculateCreditCharge,
+  calculateProviderCostPicousd,
   quoteTurnCredits,
   type CreditFeePolicy,
   type CreditQuote,
@@ -20,7 +22,7 @@ export const CHAT_TITLE_RESERVATION_TOKENS = 2_000;
  * ledger settles measured provider usage afterward. A bounded overage can put
  * the account below zero, which blocks the next provider turn until top-up.
  */
-export const CHAT_TURN_PREAUTHORIZATION_CREDITS = 67;
+export const CHAT_TURN_PREAUTHORIZATION_CREDITS = 80;
 /** A 1.5× warning band gives brewers time to top up before chat is blocked. */
 export const CHAT_TURN_CREDIT_WARNING_CREDITS = Math.floor(
   CHAT_TURN_PREAUTHORIZATION_CREDITS * 1.5,
@@ -121,11 +123,17 @@ export function reserveCreditsForBoundedChatTurn(options: {
   };
 }
 
-/** Returns no charge when a turn stayed entirely deterministic. */
+/**
+ * Returns no charge when a turn stayed entirely deterministic. A photo is read
+ * by a different model, so its tokens are priced separately. The costs are
+ * added before markup, so a turn is rounded up and meets the minimum only once.
+ */
 export function quoteCreditsForChatUsage(options: {
   usage: TokenUsage;
+  /** Every provider call in the turn, including the photo read. */
   providerCallCount: number;
   pricing: ModelTokenPricing;
+  photo?: { usage: TokenUsage; pricing: ModelTokenPricing };
   feePolicy: CreditFeePolicy;
 }): CreditQuote | undefined {
   if (
@@ -137,11 +145,18 @@ export function quoteCreditsForChatUsage(options: {
     );
   }
   if (options.providerCallCount === 0) return undefined;
-  return quoteTurnCredits({
-    usage: options.usage,
-    pricing: options.pricing,
-    feePolicy: options.feePolicy,
-  });
+  const providerCostPicousd =
+    calculateProviderCostPicousd(options.usage, options.pricing) +
+    (options.photo
+      ? calculateProviderCostPicousd(options.photo.usage, options.photo.pricing)
+      : BigInt(0));
+  return {
+    providerCostPicousd,
+    chargedCredits: calculateCreditCharge(
+      providerCostPicousd,
+      options.feePolicy,
+    ),
+  };
 }
 
 /** The only safe action for an interrupted provider-backed reservation. */
@@ -242,3 +257,4 @@ export const chatToolProgressDetailSchema = z.object({
 }).strict();
 export type ChatToolProgressDetail = z.infer<typeof chatToolProgressDetailSchema>;
 export { describeChatToolProgress } from "./tool-progress";
+export * from "./photo";
