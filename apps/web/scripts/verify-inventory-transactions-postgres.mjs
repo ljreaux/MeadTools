@@ -465,6 +465,58 @@ test("legacy untracked notes, volume and gravity still update derived brew field
   assert.equal(await balance(f.stockId), 5);
 });
 
+test("a bottling saved without inventory records, corrects and removes the brew's volume", async () => {
+  const userId = await owner(false);
+  const brew = await prisma.brews.create({ data: { user_id: userId, current_volume_liters: 19 } });
+  const free = { userId, brewId: brew.id };
+  const id = randomUUID();
+  const volume = async () => (await prisma.brews.findUniqueOrThrow({ where: { id: brew.id } })).current_volume_liters;
+  const volumes = () => prisma.brew_entries.findMany({ where: { brew_id: brew.id, type: "VOLUME" } });
+  const input = { type: "PACKAGING", client_entry_id: id, datetime: "2026-12-01T10:00:00.000Z", data: { packagedVolumeLiters: 17 } };
+  const created = await route("POST", free, input);
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  assert.equal(created.body.brew.current_volume_liters, 17);
+  // A repeat of the same save adds nothing.
+  assert.equal((await route("POST", free, input)).status, 201);
+  assert.equal((await volumes()).length, 1);
+  assert.equal((await route("PATCH", free, { data: { packagedVolumeLiters: 16 } }, id)).status, 200);
+  assert.equal(await volume(), 16);
+  assert.equal((await route("PATCH", free, { note: "Capped" }, id)).status, 200);
+  assert.equal((await volumes()).length, 1);
+  // A newer reading still wins over the bottling.
+  assert.equal((await route("POST", free, { type: "VOLUME", datetime: "2026-12-02T10:00:00.000Z", data: { liters: 15 } })).status, 201);
+  assert.equal((await route("PATCH", free, { data: { packagedVolumeLiters: 16.5 } }, id)).status, 200);
+  assert.equal(await volume(), 15);
+  assert.equal((await route("DELETE", free, undefined, id)).status, 200);
+  assert.equal((await volumes()).length, 1);
+  assert.equal(await volume(), 15);
+});
+
+test("older bottlings keep one volume entry, and ones without a volume leave the brew alone", async () => {
+  const userId = await owner(false);
+  const brew = await prisma.brews.create({ data: { user_id: userId, current_volume_liters: 17 } });
+  const free = { userId, brewId: brew.id };
+  const volume = async () => (await prisma.brews.findUniqueOrThrow({ where: { id: brew.id } })).current_volume_liters;
+  const old = (type, data) => prisma.brew_entries.create({ data: {
+    brew_id: brew.id, user_id: userId, type, datetime: new Date("2026-11-01T10:00:00.000Z"), data,
+  } });
+  // How the app saved a bottling: no volume entry at all.
+  const mobile = await old("PACKAGING", { packagedVolumeLiters: 12 });
+  assert.equal((await route("PATCH", free, { note: "Moved" }, mobile.id)).status, 200);
+  assert.equal(await volume(), 17);
+  assert.equal((await route("DELETE", free, undefined, mobile.id)).status, 200);
+  assert.equal(await volume(), 17);
+  // How the website saved one: the volume as a separate, unlinked entry.
+  const website = await old("PACKAGING", { packagedVolumeLiters: 17 });
+  const reading = await old("VOLUME", { liters: 17 });
+  assert.equal((await route("PATCH", free, { data: { packagedVolumeLiters: 16 } }, website.id)).status, 200);
+  const readings = await prisma.brew_entries.findMany({ where: { brew_id: brew.id, type: "VOLUME" } });
+  assert.deepEqual(readings.map((entry) => [entry.id, entry.data.liters]), [[reading.id, 16]]);
+  assert.equal(await volume(), 16);
+  assert.equal((await route("POST", free, { type: "PACKAGING", data: { bottleRows: [] } })).status, 201);
+  assert.equal(await volume(), 16);
+});
+
 test("direct API requests enforce ownership, valid selections and stable IDs", async () => {
   const f = await fixture();
   const foreign = await fixture();

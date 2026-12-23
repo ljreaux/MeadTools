@@ -17,7 +17,11 @@ import {
   InventoryWriteError,
 } from "@/lib/db/inventory";
 
-import { applyBottling, guardBottlingMutation } from "@/lib/db/bottling";
+import {
+  applyBottling,
+  guardBottlingMutation,
+  writeEntryWithBottlingVolume,
+} from "@/lib/db/bottling";
 import {
   bottlingSelectionSchema,
   type BottlingSelection,
@@ -115,7 +119,13 @@ export async function mutateBrewEntryWithInventory(
         (input.kind === "edit" && Object.hasOwn(input.entryMutation, "data")),
     );
     productionNeedsReview ||= needsReview === true;
-    await originalWrite(tx);
+    await writeEntryWithBottlingVolume(
+      tx,
+      userId,
+      input,
+      originalWrite,
+      afterBottlingVolume,
+    );
   };
   if (input.selection?.mode === "items") {
     const selection = brewInventoryItemsSchema.parse(input.selection);

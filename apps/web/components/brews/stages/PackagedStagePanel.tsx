@@ -40,8 +40,6 @@ function getLatestPackaging(ctx: StagePanelProps["ctx"]) {
   return packagedStageState(ctx.brew).packaging;
 }
 
-const VOLUME_CHANGE_THRESHOLD_L = 0.01;
-
 export function PackagedStagePanel({
   t,
   status,
@@ -210,14 +208,6 @@ export function PackagedStagePanel({
     setIsSaving(true);
     try {
       const datetimeIso = datetime.toISOString();
-      const hasCurrentVolume =
-        typeof currentVolume === "number" &&
-        Number.isFinite(currentVolume) &&
-        currentVolume > 0;
-      const volumeChanged =
-        !hasCurrentVolume ||
-        Math.abs(saveVolumeLiters - currentVolume) > VOLUME_CHANGE_THRESHOLD_L;
-
       const savedClosures = closures.map(row=>({...row,id:row.id??crypto.randomUUID()}));
       const reviewedStock = stockChoice.selection();
       const packagingSelection = reviewedStock?.mode === "items" ? {
@@ -259,26 +249,6 @@ export function PackagedStagePanel({
       await stockChoice.saved(savedEntryId);
       pendingPackagingId.current = null;
       setRecordAnother(false);
-
-      if (volumeChanged && !inventory?.canManage) {
-        await helpers.patchBrewMetadata({
-          current_volume_liters: saveVolumeLiters,
-        });
-      }
-      // The first packaging save records the packaged yield even if it happens
-      // to equal the previous batch volume. Later edits only log a new volume
-      // when that yield changes.
-      if ((!latestPackaging || volumeChanged) && !inventory?.canManage) {
-        await helpers.addEntry(
-          entryPayload.volume({
-            liters: saveVolumeLiters,
-            displayValue,
-            displayUnit,
-            note: t("brews.packaged.volumeEntryNote", "Packaged volume"),
-            datetime: datetimeIso,
-          }),
-        );
-      }
     } catch (error) {
       reportBrewInventoryError(error, t);
     } finally {

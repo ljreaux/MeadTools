@@ -94,6 +94,78 @@ export async function guardBottlingMutation(
   });
   return true;
 }
+function linkedBottlingVolume(tx: Tx, userId: number, brewId: string, entryId: string) {
+  return tx.brew_entries.findFirst({
+    where: {
+      brew_id: brewId,
+      user_id: userId,
+      type: "VOLUME",
+      data: { path: ["packagingEntryId"], equals: entryId },
+    },
+  });
+}
+function packagedLiters(data: unknown) {
+  const liters = (data as { packagedVolumeLiters?: unknown } | null)?.packagedVolumeLiters;
+  return typeof liters === "number" && Number.isFinite(liters) && liters > 0 && liters <= 1_000_000_000
+    ? liters
+    : null;
+}
+/**
+ * Wraps the write of a brew entry saved without a bottling selection (free
+ * accounts and older clients), so a bottling also records the brew's volume.
+ * Other entry types, and a bottling with no usable volume, are written as they are.
+ */
+export async function writeEntryWithBottlingVolume(
+  tx: Tx,
+  userId: number,
+  input: {
+    brewId: string;
+    entryId: string;
+    kind: "create" | "edit" | "remove";
+    entryMutation: Prisma.InputJsonObject;
+  },
+  writeEntry: (tx: Tx) => Promise<void>,
+  afterVolume?: (tx: Tx) => Promise<void>,
+) {
+  const { brewId, entryId, kind, entryMutation } = input;
+  const where = { id: entryId, brew_id: brewId, user_id: userId, type: "PACKAGING" as const };
+  const before = kind === "create" ? null : await tx.brew_entries.findFirst({ where });
+  if (kind === "create" ? entryMutation.type !== "PACKAGING" : !before) {
+    await writeEntry(tx);
+    return;
+  }
+  let linked = await linkedBottlingVolume(tx, userId, brewId, entryId);
+  const liters = packagedLiters(before?.data);
+  if (kind === "edit" && before && !linked && liters !== null) {
+    // The website used to save the volume as a separate entry with the same
+    // time and amount. Link it, so an edit corrects it instead of adding another.
+    const saved = await tx.brew_entries.findFirst({
+      where: {
+        brew_id: brewId,
+        user_id: userId,
+        type: "VOLUME",
+        datetime: before.datetime,
+        data: { path: ["liters"], equals: liters },
+      },
+    });
+    if (saved && !(saved.data as { packagingEntryId?: unknown }).packagingEntryId) {
+      linked = await tx.brew_entries.update({
+        where: { id: saved.id },
+        data: { data: { ...(saved.data as Prisma.JsonObject), packagingEntryId: entryId } },
+      });
+    }
+  }
+  await writeEntry(tx);
+  // An older bottling with no volume of its own only gains one when its
+  // amounts are edited, and removing it leaves the brew's volume alone.
+  if (!linked && (kind === "remove" || (kind === "edit" && !Object.hasOwn(entryMutation, "data")))) return;
+  if (kind !== "remove") {
+    const after = await tx.brew_entries.findFirst({ where });
+    if (packagedLiters(after?.data) === null) return;
+  }
+  await syncBottlingVolume(tx, userId, brewId, entryId, kind === "remove");
+  await afterVolume?.(tx);
+}
 /** Atomically update the packaging-associated yield record, never nominal bottle capacity. */
 export async function syncBottlingVolume(
   tx: Tx,
@@ -102,14 +174,7 @@ export async function syncBottlingVolume(
   entryId: string,
   remove = false,
 ) {
-  const existing = await tx.brew_entries.findFirst({
-    where: {
-      brew_id: brewId,
-      user_id: userId,
-      type: "VOLUME",
-      data: { path: ["packagingEntryId"], equals: entryId },
-    },
-  });
+  const existing = await linkedBottlingVolume(tx, userId, brewId, entryId);
   const source = await tx.brew_entries.findFirst({
     where: { id: entryId, brew_id: brewId, user_id: userId, type: "PACKAGING" },
   });

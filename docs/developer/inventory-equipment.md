@@ -34,7 +34,7 @@ To match bottles automatically, the stock name needs one recognizable size. “7
 
 Inventory writes go through `createInventoryOperation` in `apps/web/lib/db/inventory.ts`. The caller supplies an operation key (a UUID generated once per user action) and the request.
 
-- **One transaction.** The operation locks the account row, checks Premium again, runs the change and stores its result in `inventory_operations`. If any step fails, nothing is saved. Bottling uses this to save packaging, deductions and finished bottles together.
+- **One transaction.** The operation locks the account row, checks Premium again, runs the change and stores its result in `inventory_operations`. If any step fails, nothing is saved. Bottling uses this to save packaging, deductions and finished bottles together. A bottling saved without a stock choice, including from free accounts, also records the packaged volume on the brew and its timeline in the same transaction.
 - **Safe retries.** If the same key arrives again with the same request, the stored result is returned and nothing runs twice. The same key with a different request fails with `OPERATION_CONFLICT`.
 - **Lock order.** Writes lock account, then brew, then entry, then stock, in that order, to avoid deadlocks. Keep that order in new code.
 
