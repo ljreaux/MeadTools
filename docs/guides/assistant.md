@@ -12,6 +12,18 @@ Stay in the same conversation to adjust the draft. Open the recipe in the builde
 
 If a reply is pending, reopen the conversation and check its status before submitting again. If you can’t send another message, check your connection and [credit activity](account.md).
 
+If a friend gives you a recipe, paste it in and ask whether the numbers add up. The assistant compares the volume, gravity and ABV it claims with what the ingredients should give, without changing the recipe.
+
+## Send a photo
+
+When photos are available, web Chat has a paperclip. Attach one photo per message, or paste an image, such as a juice label, a hydrometer or refractometer reading, handwritten notes or your batch. The mobile app can’t send photos yet.
+
+1. Attach the photo and add a question if you have one.
+2. If the assistant finds numbers, check them under **Check these numbers**. Correct anything that looks wrong, then choose **Confirm**. Nothing from the photo is used until you do.
+3. If it asks which scale is showing, pick the one you read. It then asks for the number.
+
+Reading a photo uses extra credits, even if it turns out to be unclear or not about brewing. Use a JPEG, PNG or WebP up to 20 MB. You can send 20 photos in a chat and 30 a day, and store 100 MB in total. Photos are saved with the chat and deleted with it, so delete an old chat to make room.
+
 ## Connect an external client
 
 You need active Premium access and a compatible client. MCP calls use no MeadTools prompt credits. Your AI provider may charge separately.
