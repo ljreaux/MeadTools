@@ -55,11 +55,13 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     outputs:
       labels: ${{ steps.labels.outputs.labels }}
-      web: ${{ steps.impact.outputs.web }}
-      mobile: ${{ steps.impact.outputs.mobile }}
-      bjcp-helper: ${{ steps.impact.outputs.bjcp-helper }}
+      reused: ${{ steps.reuse.outputs.reused }}
+      web: ${{ steps.reuse.outputs.reused != 'true' && steps.impact.outputs.web }}
+      mobile: ${{ steps.reuse.outputs.reused != 'true' && steps.impact.outputs.mobile }}
+      bjcp-helper: ${{ steps.reuse.outputs.reused != 'true' && steps.impact.outputs.bjcp-helper }}
 
     steps:
       - name: Check out repository
@@ -96,11 +98,21 @@ jobs:
           APP_IMPACT_DEFER_FOR_WEBLATE: ${{ github.ref == 'refs/heads/preview' }}
         run: node scripts/app-impact.mjs --quality --github-output
 
+      - name: Look for a passing run of this exact code
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/preview'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          IMPACT: ${{ toJSON(steps.impact.outputs) }}
+        run: node scripts/quality-reuse.mjs
+
   static:
-    name: Typecheck and verify generated files
+    name: Lint, typecheck and verify generated files
     needs: impact
-    # The skip-web-check label skips this job and the test job for a PR. Pushes
-    # to preview/main intentionally ignore PR-only overrides.
+    # The skip-web-check label skips this job, the test job and the inventory
+    # job for a PR. Pushes to preview/main intentionally ignore PR-only overrides.
     if: needs.impact.outputs.web == 'true' && !contains(fromJSON(needs.impact.outputs.labels), 'skip-web-check')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -120,6 +132,9 @@ jobs:
 
       - name: Typecheck workspaces
         run: npm run typecheck
+
+      - name: Lint website
+        run: npm run lint
 
       - name: Verify shared package boundaries
         run: npm run check:package-boundaries
@@ -240,6 +255,47 @@ jobs:
           npx prisma migrate deploy --config prisma.test.config.ts
           npm run test:chat-photos-postgres
 
+  inventory:
+    name: Verify inventory transactions on PostgreSQL
+    needs: impact
+    if: needs.impact.outputs.web == 'true' && !contains(fromJSON(needs.impact.outputs.labels), 'skip-web-check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: meadtools_inventory_transactions_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture -d meadtools_inventory_transactions_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate --workspace @meadtools/web
+
+      - name: Verify inventory, bottling and cost transactions
+        env:
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/meadtools_inventory_transactions_test
+          DATABASE_DIRECT_URL: postgresql://fixture:fixture@127.0.0.1:5432/meadtools_inventory_transactions_test
+        working-directory: apps/web
+        run: |
+          npx prisma migrate deploy --config prisma.test.config.ts
+          npm run test:inventory-transactions-postgres
+
   mobile:
     name: Typecheck and export mobile
     # Validate only changes consumed by Mobile; release builds use a separate gate.
@@ -304,3 +360,22 @@ jobs:
         run: npm test --workspace @meadtools/bjcp-helper && npm run test:bjcp-domain
       - name: Build static helper
         run: npm run build --workspace @meadtools/bjcp-helper
+
+  cache:
+    name: Save dependency cache
+    # PRs can only reuse caches saved on preview. When the other jobs are
+    # skipped after a merge, save them here.
+    needs: impact
+    if: needs.impact.outputs.reused == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node-version: ["22", "26"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up workspace
+        uses: ./.github/actions/setup-workspace
+        with:
+          node-version: ${{ matrix.node-version }}

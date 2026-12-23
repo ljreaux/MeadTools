@@ -1,6 +1,6 @@
 # Which CI jobs run
 
-Mobile checks (typecheck, config tests, Expo compatibility and an Android export) are slow, so the quality workflow only runs them when a PR could affect the mobile app. Web checks and the docs check always run.
+Mobile checks (typecheck, config tests, Expo compatibility and an Android export) are slow, so the quality workflow only runs them when a PR could affect the mobile app. Web checks run when shared or web code changes, and the docs check always runs.
 
 The **Determine affected apps** job in `.github/workflows/quality.yml` runs `node scripts/app-impact.mjs --quality --github-output` and sets a `mobile` output that the mobile jobs depend on.
 
@@ -22,10 +22,23 @@ They don’t run for documentation-only changes, locale-only changes, or package
 
 ## Web jobs
 
-Web checks are split into two jobs that run side by side:
+Web checks are split into three jobs that run side by side:
 
-- **Typecheck and verify generated files** covers typecheck, package boundaries, database diagrams, API contract types and OpenAPI.
+- **Lint, typecheck and verify generated files** covers website lint, typecheck, package boundaries, database diagrams, API contract types and OpenAPI.
 - **Run tests and verify PostgreSQL** runs every test suite, then the migration, billing and privacy checks against a disposable database.
+- **Verify inventory transactions on PostgreSQL** runs the inventory, bottling and cost checks against its own disposable database.
+
+Lint errors fail the job. Lint warnings don’t.
+
+## After a merge to preview
+
+A merge to `preview` doesn’t repeat app checks when the same code already passed in its PR. `scripts/quality-reuse.mjs` allows this only when:
+
+- the push is a single merge commit, and the PR branch already contained the latest `preview`
+- the PR targeted `preview`
+- every job the push needs passed in the PR. A job skipped by a label or for any other reason doesn’t count.
+
+Anything else runs normally, including squash merges, Weblate commits, pushes to `main`, and any case where GitHub can’t be checked. The docs job always runs. **Save dependency cache** runs in place of the skipped jobs so new PRs still start with saved packages.
 
 ## Installed dependencies
 

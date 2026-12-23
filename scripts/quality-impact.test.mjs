@@ -122,7 +122,7 @@ test("only the Mobile job overrides the default Node.js version", () => {
   const quality = readFileSync(".github/workflows/quality.yml", "utf8");
   assert.equal(`${action.match(/default: "(\d+)"/)[1]}.x`, engines.node);
   assert.match(action, /key: .*node\$\{\{ inputs\.node-version \}\}/);
-  assert.equal(quality.match(/node-version:/g).length, 1);
+  assert.deepEqual(quality.match(/node-version: "\d+"/g), ['node-version: "22"']);
   assert.match(quality.slice(quality.indexOf("\n  mobile:")), /node-version: "22"/);
 });
 

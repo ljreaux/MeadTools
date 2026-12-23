@@ -179,6 +179,7 @@ check(
   "impact overrides",
   "scripts/app-impact.mjs",
   "scripts/quality-impact.mjs",
+  "scripts/quality-reuse.mjs",
   ".github/workflows/quality.yml",
 );
 check(
