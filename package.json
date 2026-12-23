@@ -83,6 +83,7 @@
     "@viz-js/viz": "3.31.0",
     "expo": "~57.0.34",
     "expo-router": "~57.0.32",
+    "prettier": "3.10.3",
     "prisma": "6.19.3",
     "react": "19.2.3",
     "react-dom": "19.2.3"
