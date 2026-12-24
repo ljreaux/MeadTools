@@ -1,4 +1,13 @@
-import { bjcpAgentTools, bjcpToolDefinitions, bjcpToolNames, executeBjcpTool, isBjcpTool, type BjcpCatalogLookup, type BjcpToolExecution, type BjcpToolName } from "./bjcp-tools";
+import {
+  bjcpAgentTools,
+  bjcpToolDefinitions,
+  bjcpToolNames,
+  executeBjcpTool,
+  isBjcpTool,
+  type BjcpCatalogLookup,
+  type BjcpToolExecution,
+  type BjcpToolName
+} from "./bjcp-tools";
 export * from "./bjcp-tools";
 import {
   publicReadAgentTools,
@@ -56,15 +65,14 @@ import {
   type BrewActionProposal,
   type BrewActionTarget
 } from "@meadtools/brew-domain/action-proposal";
+import { brewActionEntrySchema } from "@meadtools/chat-domain";
 import { z } from "zod";
 import { mcpToolDescriptions } from "./mcp-descriptions";
 
 export { hostedAgentPolicy, hostedPhotoInstruction } from "./policy";
 
 export type RecipeAgentToolName =
-  | "build_recipe_draft"
-  | "explain_recipe"
-  | "record_recipe_plan";
+  "build_recipe_draft" | "explain_recipe" | "record_recipe_plan";
 
 export type RecipeAgentTool = {
   name: RecipeAgentToolName;
@@ -143,64 +151,10 @@ export function executeGravityTargetAgentTool(input: unknown) {
   };
 }
 
-const actionEntryBaseSchema = z.object({
-  datetime: z.string().datetime().optional(),
-  title: z.string().trim().min(1).max(160).optional(),
-  note: z.string().trim().min(1).max(2_000).optional()
-});
-
-const brewActionEntryInputSchema = z.discriminatedUnion("type", [
-  actionEntryBaseSchema.extend({
-    type: z.enum(["NOTE", "TASTING", "ISSUE"]),
-    note: z.string().trim().min(1).max(2_000)
-  }),
-  actionEntryBaseSchema.extend({
-    type: z.literal("ADDITION"),
-    data: z.object({
-      kind: z.enum(["INGREDIENT", "NUTRIENT", "YEAST", "OTHER"]),
-      name: z.string().trim().min(1).max(160),
-      amount: z.number().positive().optional(),
-      unit: z.string().trim().min(1).max(30).optional()
-    })
-  }),
-  actionEntryBaseSchema.extend({
-    type: z.literal("GRAVITY"),
-    gravity: z.number().min(0.9).max(1.3),
-    data: z
-      .object({
-        readingRole: z.enum(["OG", "FG", "GENERAL"]).optional(),
-        source: z.literal("measured").optional()
-      })
-      .optional()
-  }),
-  actionEntryBaseSchema.extend({
-    type: z.literal("TEMPERATURE"),
-    temperature: z.number().min(-50).max(150),
-    temp_units: z.enum(["C", "F"])
-  }),
-  actionEntryBaseSchema.extend({
-    type: z.literal("PH"),
-    data: z.object({ ph: z.number().min(0).max(14) })
-  }),
-  actionEntryBaseSchema.extend({
-    type: z.literal("VOLUME"),
-    data: z.object({
-      liters: z.number().positive(),
-      displayValue: z.number().positive().optional(),
-      displayUnit: z.string().trim().min(1).max(30).optional(),
-      startingLiters: z.number().positive().optional()
-    })
-  }),
-  actionEntryBaseSchema.extend({
-    type: z.literal("STAGE_CHANGE"),
-    stage_to: z.enum(brewActionStages)
-  })
-]);
-
 export type BrewActionAgentTool = {
   name: typeof prepareBrewActionToolName;
   description: string;
-  inputSchema: typeof brewActionEntryInputSchema;
+  inputSchema: typeof brewActionEntrySchema;
 };
 
 /**
@@ -211,7 +165,7 @@ export const prepareBrewActionAgentTool: BrewActionAgentTool = {
   name: prepareBrewActionToolName,
   description:
     "Prepare a reviewable action for the owned brew just retrieved with get_brew. Use only after get_brew returned the owned brew in this turn and only when the user asks to log or make a specific brew change. It creates no entry and changes nothing. Provide the exact entry payload for a note, addition, measurement, volume reading, or stage change; use the documented uppercase type values. Do not include a brew ID, client ID, recipe ID, or device action.",
-  inputSchema: brewActionEntryInputSchema
+  inputSchema: brewActionEntrySchema
 };
 
 export type BrewActionAgentToolExecution =
@@ -223,7 +177,7 @@ export function executePrepareBrewActionTool(
   input: unknown,
   target: BrewActionTarget | undefined
 ): BrewActionAgentToolExecution {
-  const parsed = brewActionEntryInputSchema.safeParse(
+  const parsed = brewActionEntrySchema.safeParse(
     normalizeBrewActionInput(input)
   );
   if (!parsed.success) return invalidInput(parsed.error.issues);
@@ -362,9 +316,7 @@ export type YeastLookup = (
   limit: number
 ) => Promise<CatalogYeast[]>;
 export type CatalogAgentToolName =
-  | "search_ingredients"
-  | "search_additives"
-  | "search_yeasts";
+  "search_ingredients" | "search_additives" | "search_yeasts";
 export type CatalogAgentToolExecution =
   | {
       status: "ok";
@@ -656,7 +608,11 @@ export const hostedAgentToolDefinitions: readonly HostedAgentToolDefinition[] =
       description: descriptionFor("search_ingredients"),
       parameters: {
         type: "object",
-        properties: {edition: {type: "string", enum: ["2026"]}, query: {type: "string", maxLength: 160}, limit: {type: "integer", minimum: 1, maximum: 20}},
+        properties: {
+          edition: { type: "string", enum: ["2026"] },
+          query: { type: "string", maxLength: 160 },
+          limit: { type: "integer", minimum: 1, maximum: 20 }
+        },
         additionalProperties: false
       }
     },
@@ -787,13 +743,11 @@ export const mcpToolSourceDescriptions = Object.fromEntries(
 ) as Record<McpAgentToolName, string>;
 
 /** MCP definitions: shared schemas and execution, MCP-specific prose. */
-export const mcpAgentToolDefinitions = mcpSourceToolDefinitions.map(
-  (tool) => ({
-    ...tool,
-    title: mcpToolTitles[tool.name],
-    description: mcpToolDescriptions[tool.name]
-  })
-);
+export const mcpAgentToolDefinitions = mcpSourceToolDefinitions.map((tool) => ({
+  ...tool,
+  title: mcpToolTitles[tool.name],
+  description: mcpToolDescriptions[tool.name]
+}));
 
 /** Keep MCP execution on the same validated domain path as hosted chat. */
 export async function executeMcpAgentTool(
@@ -842,8 +796,16 @@ export async function executeHostedAgentTool(
     bjcpCatalogLookup?: BjcpCatalogLookup;
   } = {}
 ): Promise<HostedAgentToolExecution> {
-  if (isBjcpTool(toolName) || (toolName === "search_ingredients" && typeof input === "object" && input !== null && "edition" in input)) return executeBjcpTool(toolName, input, options.bjcpCatalogLookup);
-  if (isHostedCalculatorTool(toolName)) return executeCalculatorTool(toolName, input);
+  if (
+    isBjcpTool(toolName) ||
+    (toolName === "search_ingredients" &&
+      typeof input === "object" &&
+      input !== null &&
+      "edition" in input)
+  )
+    return executeBjcpTool(toolName, input, options.bjcpCatalogLookup);
+  if (isHostedCalculatorTool(toolName))
+    return executeCalculatorTool(toolName, input);
   if (isPublicReadTool(toolName)) {
     return executePublicReadTool(toolName, input, options.publicReadAdapter);
   }

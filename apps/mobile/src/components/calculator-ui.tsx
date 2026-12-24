@@ -1,9 +1,22 @@
 import { type ReactNode, type Ref } from "react";
-import { ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { isImplausibleAbv } from "@meadtools/core/extra-calculators";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -105,7 +118,11 @@ export function DecimalInput({
       onChangeText={onChangeText}
       placeholderTextColor={colors.placeholder}
       selectTextOnFocus
-      style={[styles.input, compact && styles.inputCompact, invalid && styles.inputInvalid]}
+      style={[
+        styles.input,
+        compact && styles.inputCompact,
+        invalid && styles.inputInvalid
+      ]}
       value={value}
     />
   );
@@ -161,10 +178,10 @@ export function Segmented<T extends string>({
               minimumFontScale={0.75}
               numberOfLines={1}
               style={[
-              styles.segmentText,
-              compact && styles.segmentTextCompact,
-              selected && styles.segmentTextSelected
-            ]}
+                styles.segmentText,
+                compact && styles.segmentTextCompact,
+                selected && styles.segmentTextSelected
+              ]}
             >
               {optionLabel(option)}
             </Text>
@@ -205,7 +222,9 @@ export function ResultCard({
   const summary = [
     title,
     ...shown.map((item) =>
-      item.value === null ? `${item.label}: ${t("mobileTools.result.unavailable")}` : `${item.label}: ${item.text}`
+      item.value === null
+        ? `${item.label}: ${t("mobileTools.result.unavailable")}`
+        : `${item.label}: ${item.text}`
     ),
     note
   ]
@@ -219,30 +238,50 @@ export function ResultCard({
       style={[styles.result, tone === "error" && styles.resultError]}
     >
       {title ? <Text style={styles.resultTitle}>{title}</Text> : null}
-      <View style={[styles.resultValues, stacked && styles.resultValuesStacked]}>
+      <View
+        style={[styles.resultValues, stacked && styles.resultValuesStacked]}
+      >
         {shown.map((item, index) => (
           <View
             key={item.label}
             style={[
               styles.resultItem,
               stacked && styles.resultItemStacked,
-              index > 0 && (stacked ? styles.resultDividerStacked : styles.resultDivider)
+              index > 0 &&
+                (stacked ? styles.resultDividerStacked : styles.resultDivider)
             ]}
           >
-            <Text adjustsFontSizeToFit numberOfLines={1} style={styles.resultValue}>
+            <Text
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              style={styles.resultValue}
+            >
               {item.text}
             </Text>
             <Text style={styles.resultLabel}>{item.label}</Text>
           </View>
         ))}
       </View>
-      {note ? <Text style={[styles.resultNote, tone === "error" && styles.resultNoteError]}>{note}</Text> : null}
+      {note ? (
+        <Text
+          style={[
+            styles.resultNote,
+            tone === "error" && styles.resultNoteError
+          ]}
+        >
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 /** ABV and Delle units, flagged like the web when fermentation cannot reach it. */
-export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } | null }) {
+export function AbvResult({
+  abv
+}: {
+  abv: { abvPercent: number; delle: number } | null;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const implausible = abv !== null && isImplausibleAbv(abv.abvPercent);
@@ -255,7 +294,9 @@ export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } 
       values={[
         {
           label: t("ABV"),
-          value: abv ? `${formatCalculatorResult(locale, abv.abvPercent, 2)}%` : null
+          value: abv
+            ? `${formatCalculatorResult(locale, abv.abvPercent, 2)}%`
+            : null
         },
         {
           label: t("DU"),
@@ -266,7 +307,10 @@ export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } 
   );
 }
 
-/** A horizontal row of choice chips, for options too long or many for a segmented control. */
+/**
+ * Choice chips, for options too long or many for a segmented control. They
+ * continue on the next line; for more than about eight, use `ChoiceMenu`.
+ */
 export function Chips<T extends string>({
   label,
   options,
@@ -285,13 +329,10 @@ export function Chips<T extends string>({
 }) {
   const { styles } = useStyles();
   return (
-    <ScrollView
+    <View
       accessibilityLabel={label}
       accessibilityRole="radiogroup"
-      contentContainerStyle={styles.chips}
-      horizontal
-      keyboardShouldPersistTaps="handled"
-      showsHorizontalScrollIndicator={false}
+      style={styles.chips}
     >
       {options.map((option) => {
         const selected = option === value;
@@ -301,15 +342,25 @@ export function Chips<T extends string>({
             accessibilityState={{ checked: selected }}
             key={option}
             onPress={() => onChange(option)}
-            style={[styles.chip, compact && styles.chipCompact, selected && styles.segmentSelected]}
+            style={[
+              styles.chip,
+              compact && styles.chipCompact,
+              selected && styles.segmentSelected
+            ]}
           >
-            <Text style={[styles.segmentText, compact && styles.segmentTextCompact, selected && styles.segmentTextSelected]}>
+            <Text
+              style={[
+                styles.segmentText,
+                compact && styles.segmentTextCompact,
+                selected && styles.segmentTextSelected
+              ]}
+            >
               {optionLabel(option)}
             </Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -353,13 +404,21 @@ export function CalculatorSwitch({
         importantForAccessibility="no-hide-descendants"
         disabled={disabled}
         onValueChange={onValueChange}
+        // React Native puts a switch at the top of its row unless told otherwise.
+        style={stacked ? undefined : styles.switch}
         value={value}
       />
     </Pressable>
   );
 }
 
-export function CalculatorLink({ label, onPress }: { label: string; onPress: () => void }) {
+export function CalculatorLink({
+  label,
+  onPress
+}: {
+  label: string;
+  onPress: () => void;
+}) {
   const { styles } = useStyles();
   return (
     <Pressable
@@ -382,19 +441,43 @@ function createStyles(colors: Colors) {
     screen: { flex: 1, backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.xl },
     field: { gap: spacing.sm },
-    label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    label: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    warning: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
+    warning: {
+      color: colors.error,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
+    },
     row: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
-    switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-    switchRowStacked: { alignItems: "flex-start", flexDirection: "column", gap: spacing.sm },
-    chips: { gap: spacing.sm, paddingVertical: spacing.xs },
+    switchRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.md,
+      minHeight: 44
+    },
+    switch: { alignSelf: "center" },
+    switchRowStacked: {
+      alignItems: "flex-start",
+      flexDirection: "column",
+      gap: spacing.sm
+    },
+    chips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.sm,
+      paddingVertical: spacing.xs
+    },
     chip: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
       borderRadius: radii.round,
       borderWidth: 1,
       justifyContent: "center",
+      maxWidth: "100%",
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },
@@ -419,7 +502,11 @@ function createStyles(colors: Colors) {
       minHeight: 52,
       paddingHorizontal: spacing.lg
     },
-    inputCompact: { fontSize: typography.size.action + 1, minHeight: 44, paddingHorizontal: spacing.md },
+    inputCompact: {
+      fontSize: typography.size.action + 1,
+      minHeight: 44,
+      paddingHorizontal: spacing.md
+    },
     inputInvalid: { borderColor: colors.error, borderWidth: 2 },
     segments: {
       borderColor: colors.border,
@@ -440,7 +527,11 @@ function createStyles(colors: Colors) {
       paddingHorizontal: spacing.md
     },
     segmentSelected: { backgroundColor: colors.accent },
-    segmentText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    segmentText: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     segmentTextSelected: { color: colors.onAccent },
     result: {
       backgroundColor: colors.surface,
@@ -458,7 +549,12 @@ function createStyles(colors: Colors) {
       textAlign: "center"
     },
     resultValues: { flexDirection: "row" },
-    resultItem: { alignItems: "center", flex: 1, gap: spacing.xs, paddingHorizontal: spacing.sm },
+    resultItem: {
+      alignItems: "center",
+      flex: 1,
+      gap: spacing.xs,
+      paddingHorizontal: spacing.sm
+    },
     resultDivider: { borderLeftColor: colors.border, borderLeftWidth: 1 },
     resultValuesStacked: { flexDirection: "column", gap: spacing.sm },
     resultItemStacked: { flex: 0, paddingTop: spacing.sm },
@@ -469,9 +565,20 @@ function createStyles(colors: Colors) {
       fontVariant: ["tabular-nums"],
       fontWeight: typography.weight.bold
     },
-    resultLabel: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" },
-    resultNote: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" },
-    resultNoteError: { color: colors.error, fontWeight: typography.weight.bold },
+    resultLabel: {
+      color: colors.textMuted,
+      fontSize: typography.size.caption,
+      textAlign: "center"
+    },
+    resultNote: {
+      color: colors.textMuted,
+      fontSize: typography.size.caption,
+      textAlign: "center"
+    },
+    resultNoteError: {
+      color: colors.error,
+      fontWeight: typography.weight.bold
+    },
     link: { justifyContent: "center", minHeight: 44 },
     linkText: {
       color: colors.text,

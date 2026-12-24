@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ChatPhotoCheck } from "@meadtools/chat-domain";
+import {
+  chatPhotoValueText as format,
+  parseChatPhotoValue,
+  type ChatPhotoCheck
+} from "@meadtools/chat-domain";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-
-/** Gravity is always written with three decimals, such as 1.050. */
-function format(name: ChatPhotoCheck["name"], value: number): string {
-  return name === "specific_gravity" ? value.toFixed(3) : String(value);
-}
 
 /**
  * Lets the brewer confirm or correct numbers read from their photo. It sends
@@ -19,7 +18,7 @@ function format(name: ChatPhotoCheck["name"], value: number): string {
 export function PhotoReadingCard({
   checks,
   disabled,
-  onSend,
+  onSend
 }: {
   checks: ChatPhotoCheck[];
   disabled: boolean;
@@ -28,8 +27,8 @@ export function PhotoReadingCard({
   const { t } = useTranslation();
   const [values, setValues] = useState(() =>
     checks.map((check) =>
-      check.action === "confirm" ? format(check.name, check.value) : "",
-    ),
+      check.action === "confirm" ? format(check.name, check.value) : ""
+    )
   );
   if (checks.some((check) => check.action === "ask_scale")) {
     return (
@@ -47,8 +46,8 @@ export function PhotoReadingCard({
               onClick={() =>
                 onSend(
                   t("chatbotTest.photo.scaleMessage", {
-                    scale: t(`chatbotTest.photo.reading.${scale}`),
-                  }),
+                    scale: t(`chatbotTest.photo.reading.${scale}`)
+                  })
                 )
               }
               size="sm"
@@ -63,10 +62,7 @@ export function PhotoReadingCard({
     );
   }
 
-  // Accepts a decimal comma, which German keyboards type.
-  const valid = values.every(
-    (value) => value.trim() && Number.isFinite(Number(value.replace(",", "."))),
-  );
+  const valid = values.every((value) => parseChatPhotoValue(value));
   return (
     <Card className="mt-2 w-full max-w-md shadow-none">
       <CardHeader className="space-y-1 pb-2">
@@ -89,14 +85,14 @@ export function PhotoReadingCard({
                   .map((check, index) =>
                     [
                       t(`chatbotTest.photo.reading.${check.name}`),
-                      values[index]!.trim().replace(",", "."),
-                      check.unit,
+                      parseChatPhotoValue(values[index]!),
+                      check.unit
                     ]
                       .filter(Boolean)
-                      .join(" "),
+                      .join(" ")
                   )
-                  .join("; "),
-              }),
+                  .join("; ")
+              })
             );
           }}
         >
@@ -112,7 +108,7 @@ export function PhotoReadingCard({
                 onChange={(event) => {
                   const next = event.currentTarget.value;
                   setValues((current) =>
-                    current.map((value, i) => (i === index ? next : value)),
+                    current.map((value, i) => (i === index ? next : value))
                   );
                 }}
                 value={values[index]}
@@ -121,7 +117,7 @@ export function PhotoReadingCard({
                 <span className="text-xs font-normal text-muted-foreground">
                   {t("chatbotTest.photo.range", {
                     low: format(check.name, check.low),
-                    high: format(check.name, check.high),
+                    high: format(check.name, check.high)
                   })}
                 </span>
               ) : null}

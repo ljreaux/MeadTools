@@ -1,6 +1,13 @@
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
 import { router, usePathname, type Href } from "expo-router";
-import { Dimensions, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import {
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView as NativeSafeAreaView } from "react-native-screens/experimental";
 
@@ -9,7 +16,13 @@ import { spacing, typography } from "@meadtools/design-tokens";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 import { SideInset } from "./side-inset";
-import { matchSplitRoute, nextSplitState, splitOpenAction, type SplitRoutes, type SplitState } from "./split-route";
+import {
+  matchSplitRoute,
+  nextSplitState,
+  splitOpenAction,
+  type SplitRoutes,
+  type SplitState
+} from "./split-route";
 import { PaneWidthContext } from "./use-content-width";
 import { useSplitLayoutMode } from "./use-window-class";
 import { splitListPaneWidth, type SplitLayoutMode } from "./window-class";
@@ -29,7 +42,13 @@ const SplitLayoutContext = createContext<SplitLayoutValue | null>(null);
  * split layout it pushes, as phones always have.
  */
 export function useSplitLayout(): SplitLayoutValue {
-  return use(SplitLayoutContext) ?? { mode: "stack", selectedId: undefined, open: (href) => router.push(href) };
+  return (
+    use(SplitLayoutContext) ?? {
+      mode: "stack",
+      selectedId: undefined,
+      open: (href) => router.push(href)
+    }
+  );
 }
 
 /**
@@ -66,6 +85,7 @@ export function SplitLayout({
   sections,
   fullWidthPaths = [],
   titleAccessory,
+  stacked = false,
   children
 }: {
   sections: readonly SplitSection[];
@@ -73,9 +93,12 @@ export function SplitLayout({
   fullWidthPaths?: readonly string[];
   /** Shown before the list pane's heading, such as the account button. */
   titleAccessory?: ReactNode;
+  /** Leaves the list out at any width, such as while signed out. */
+  stacked?: boolean;
   children: ReactNode;
 }) {
-  const mode = useSplitLayoutMode();
+  const windowMode = useSplitLayoutMode();
+  const mode = stacked ? "stack" : windowMode;
   const { width: windowWidth } = useWindowDimensions();
   // The tab's own width: less than the window's beside the iPad sidebar.
   const [rowWidth, setRowWidth] = useState<number>();
@@ -83,9 +106,17 @@ export function SplitLayout({
   const pathname = usePathname();
 
   const match = matchSplitRoute(sections, pathname);
-  const [state, setState] = useState<SplitState>({ section: 0, selectedId: undefined, listShown: true });
+  const [state, setState] = useState<SplitState>({
+    section: 0,
+    selectedId: undefined,
+    listShown: true
+  });
   const next = nextSplitState(state, match, pathname, fullWidthPaths);
-  if (next.section !== state.section || next.selectedId !== state.selectedId || next.listShown !== state.listShown) {
+  if (
+    next.section !== state.section ||
+    next.selectedId !== state.selectedId ||
+    next.listShown !== state.listShown
+  ) {
     setState(next);
   }
 
@@ -116,12 +147,21 @@ export function SplitLayout({
   return (
     <SplitLayoutContext value={value}>
       <SideInset>
-        <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)} style={styles.row}>
+        <View
+          onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
+          style={styles.row}
+        >
           {split ? (
             // Hidden rather than removed behind a full-width screen, so the
             // list keeps its search, filters and scroll position.
             <PaneWidthContext value={listWidth}>
-              <ListPane accessory={titleAccessory} hidden={!next.listShown} key={next.section} title={section.title} width={listWidth}>
+              <ListPane
+                accessory={titleAccessory}
+                hidden={!next.listShown}
+                key={next.section}
+                title={section.title}
+                width={listWidth}
+              >
                 {section.list}
               </ListPane>
             </PaneWidthContext>
@@ -156,19 +196,29 @@ function ListPane({
   // its window controls at its top-left corner, over the list's title; move
   // the title below them, as a native large title sits below its bar.
   const windowed =
-    Platform.OS === "ios" && (window.width < screen.width || window.height < screen.height);
+    Platform.OS === "ios" &&
+    (window.width < screen.width || window.height < screen.height);
   const paneStyle = [
     styles.listPane,
-    { backgroundColor: colors.background, borderRightColor: colors.border, width },
+    {
+      backgroundColor: colors.background,
+      borderRightColor: colors.border,
+      width
+    },
     hidden && styles.hidden
   ];
   const content = (
     <>
       {/* The accessory leads, as in the phone header: on iPad the floating
           tab bar covers the end of the list pane's top row. */}
-      <View style={[styles.titleRow, windowed && styles.titleBelowWindowControls]}>
+      <View
+        style={[styles.titleRow, windowed && styles.titleBelowWindowControls]}
+      >
         {accessory}
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: colors.text }]}
+        >
           {title}
         </Text>
       </View>
@@ -184,12 +234,19 @@ function ListPane({
   // so pad by the window's insets, which follow rotation.
   return Platform.OS === "ios" ? (
     <View style={paneStyle}>
-      <NativeSafeAreaView edges={{ top: true, bottom: true }} style={styles.fill}>
+      <NativeSafeAreaView
+        edges={{ top: true, bottom: true }}
+        style={styles.fill}
+      >
         {content}
       </NativeSafeAreaView>
     </View>
   ) : (
-    <View style={[paneStyle, { paddingLeft: insets.left, paddingTop: insets.top }]}>{content}</View>
+    <View
+      style={[paneStyle, { paddingLeft: insets.left, paddingTop: insets.top }]}
+    >
+      {content}
+    </View>
   );
 }
 
@@ -198,7 +255,9 @@ export function SplitPlaceholder({ message }: { message: string }) {
   const { colors } = useThemeColors();
   return (
     <View style={[styles.placeholder, { backgroundColor: colors.background }]}>
-      <Text style={[styles.placeholderText, { color: colors.textMuted }]}>{message}</Text>
+      <Text style={[styles.placeholderText, { color: colors.textMuted }]}>
+        {message}
+      </Text>
     </View>
   );
 }
@@ -225,6 +284,11 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.bold
   },
   titleBelowWindowControls: { paddingTop: spacing.md + WINDOW_CONTROLS_HEIGHT },
-  placeholder: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },
+  placeholder: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+    padding: spacing.xl
+  },
   placeholderText: { fontSize: typography.size.body, textAlign: "center" }
 });

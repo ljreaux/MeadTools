@@ -13,11 +13,23 @@ import {
   bottlesToFinish,
   bottlingStatus
 } from "@meadtools/core/extra-calculators";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
-import { BatchVolumeField, type BatchVolumeUnit } from "@/components/batch-volume-field";
-import { CalculatorScreen, ResultCard, Segmented } from "@/components/calculator-ui";
-import { Pressable } from "@/components/pressable";
+import { Button } from "@/components/button";
+import {
+  BatchVolumeField,
+  type BatchVolumeUnit
+} from "@/components/batch-volume-field";
+import {
+  CalculatorScreen,
+  ResultCard,
+  Segmented
+} from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
   calculatorInputText,
@@ -27,7 +39,12 @@ import {
 } from "@/tools/calculator-input";
 
 type CustomUnit = "ml" | "fl_oz" | "liter" | "gallon";
-const CUSTOM_UNITS = ["ml", "fl_oz", "liter", "gallon"] as const satisfies readonly CustomUnit[];
+const CUSTOM_UNITS = [
+  "ml",
+  "fl_oz",
+  "liter",
+  "gallon"
+] as const satisfies readonly CustomUnit[];
 const CUSTOM_UNIT_LABELS: Record<CustomUnit, string> = {
   ml: "bottlingCalculator.custom.units.ml",
   fl_oz: "bottlingCalculator.custom.units.flOz",
@@ -35,10 +52,22 @@ const CUSTOM_UNIT_LABELS: Record<CustomUnit, string> = {
   gallon: "units.gal"
 };
 
-type Row = { id: string; size: string | null; quantity: string; customSize: string; customUnit: CustomUnit };
+type Row = {
+  id: string;
+  size: string | null;
+  quantity: string;
+  customSize: string;
+  customUnit: CustomUnit;
+};
 
 const presetRows = (): Row[] =>
-  Object.keys(BOTTLE_SIZES_L).map((size) => ({ id: size, size, quantity: "", customSize: "", customUnit: "liter" }));
+  Object.keys(BOTTLE_SIZES_L).map((size) => ({
+    id: size,
+    size,
+    quantity: "",
+    customSize: "",
+    customUnit: "liter"
+  }));
 
 /** Liters one bottle in the row holds (0 when a custom size is not a number yet). */
 function bottleLiters(row: Row) {
@@ -62,14 +91,24 @@ export default function BottlingScreen() {
   const target = readCalculatorNumber(volume) ?? 0;
   const targetLiters = unit === "gal" ? target * L_PER_GAL : target;
   const rowLiters = rows.map((row) => bottleLiters(row) * quantityOf(row));
-  const { totalBottledLiters, remainingLiters } = bottleTotals(targetLiters, rowLiters);
-  const toUnit = (liters: number) => (unit === "gal" ? liters / L_PER_GAL : liters);
+  const { totalBottledLiters, remainingLiters } = bottleTotals(
+    targetLiters,
+    rowLiters
+  );
+  const toUnit = (liters: number) =>
+    unit === "gal" ? liters / L_PER_GAL : liters;
   const remaining = toUnit(remainingLiters);
   const status = bottlingStatus(remaining);
-  const unitShort = t(unit === "gal" ? "bottlingCalculator.units.galShort" : "bottlingCalculator.units.lShort");
+  const unitShort = t(
+    unit === "gal"
+      ? "bottlingCalculator.units.galShort"
+      : "bottlingCalculator.units.lShort"
+  );
 
   const update = (id: string, patch: Partial<Row>) =>
-    setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+    setRows((current) =>
+      current.map((row) => (row.id === id ? { ...row, ...patch } : row))
+    );
 
   const fill = (row: Row, index: number) => {
     const count = bottlesToFinish({
@@ -97,13 +136,19 @@ export default function BottlingScreen() {
             value: `${formatCalculatorResult(locale, toUnit(totalBottledLiters), 2)} ${unitShort}`
           },
           {
-            label: t(remaining < 0 ? "bottlingCalculator.results.overBy" : "bottlingCalculator.results.unbottledVolume"),
+            label: t(
+              remaining < 0
+                ? "bottlingCalculator.results.overBy"
+                : "bottlingCalculator.results.unbottledVolume"
+            ),
             value: `${formatCalculatorResult(locale, Math.abs(remaining), 2)} ${unitShort}`
           }
         ]}
       />
       <BatchVolumeField
-        convertText={(text, from, to) => convertVolumeText(locale, text, from, to, L_PER_GAL)}
+        convertText={(text, from, to) =>
+          convertVolumeText(locale, text, from, to, L_PER_GAL)
+        }
         label={t("bottlingCalculator.totalVolumeLabel")}
         onUnitChange={setUnit}
         onVolumeChange={setVolume}
@@ -114,7 +159,12 @@ export default function BottlingScreen() {
         const perBottle = bottleLiters(row);
         const liters = rowLiters[index];
         // Bottles of this size that reach the target with the other rows (the web's "Bottles to reach target").
-        const toFinish = bottlesToFinish({ targetLiters, bottledLiters: totalBottledLiters, rowLiters: liters, perBottleLiters: perBottle });
+        const toFinish = bottlesToFinish({
+          targetLiters,
+          bottledLiters: totalBottledLiters,
+          rowLiters: liters,
+          perBottleLiters: perBottle
+        });
         const canFill = toFinish > 0 && toFinish !== quantityOf(row);
         const total =
           unit === "gal"
@@ -129,7 +179,9 @@ export default function BottlingScreen() {
                 <Text style={styles.size}>{row.size}</Text>
               ) : (
                 <TextInput
-                  accessibilityLabel={t("bottlingCalculator.custom.sizePlaceholder")}
+                  accessibilityLabel={t(
+                    "bottlingCalculator.custom.sizePlaceholder"
+                  )}
                   inputMode="decimal"
                   keyboardType="decimal-pad"
                   onChangeText={(customSize) => update(row.id, { customSize })}
@@ -167,43 +219,47 @@ export default function BottlingScreen() {
               </Text>
               <View style={styles.actions}>
                 {row.size === null ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => setRows((current) => current.filter((item) => item.id !== row.id))}
-                    style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.actionText}>{t("bottlingCalculator.custom.remove")}</Text>
-                  </Pressable>
+                  <Button
+                    label={t("bottlingCalculator.custom.remove")}
+                    onPress={() =>
+                      setRows((current) =>
+                        current.filter((item) => item.id !== row.id)
+                      )
+                    }
+                    small
+                  />
                 ) : null}
                 {toFinish > 0 ? (
-                  <Pressable
-                    accessibilityHint={t("bottlingCalculator.table.remainingBottles")}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !canFill }}
+                  <Button
+                    accessibilityHint={t(
+                      "bottlingCalculator.table.remainingBottles"
+                    )}
                     disabled={!canFill}
+                    label={t("mobileTools.bottling.fill", { count: toFinish })}
                     onPress={() => fill(row, index)}
-                    style={({ pressed }) => [styles.action, !canFill && styles.disabled, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.actionText}>{t("mobileTools.bottling.fill", { count: toFinish })}</Text>
-                  </Pressable>
+                    small
+                  />
                 ) : null}
               </View>
             </View>
           </View>
         );
       })}
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        label={t("bottlingCalculator.custom.add")}
         onPress={() =>
           setRows((current) => [
             ...current,
-            { id: Crypto.randomUUID(), size: null, quantity: "", customSize: "", customUnit: "liter" }
+            {
+              id: Crypto.randomUUID(),
+              size: null,
+              quantity: "",
+              customSize: "",
+              customUnit: "liter"
+            }
           ])
         }
-        style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.actionText}>{t("bottlingCalculator.custom.add")}</Text>
-      </Pressable>
+      />
     </CalculatorScreen>
   );
 }
@@ -219,8 +275,18 @@ function createStyles(colors: typeof colorThemes.light) {
       padding: spacing.md
     },
     rowTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-    rowBottom: { alignItems: "center", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
-    size: { color: colors.text, flex: 1, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    rowBottom: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.sm,
+      justifyContent: "space-between"
+    },
+    size: {
+      color: colors.text,
+      flex: 1,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
     input: {
       backgroundColor: colors.background,
       borderColor: colors.border,
@@ -234,28 +300,11 @@ function createStyles(colors: typeof colorThemes.light) {
     },
     customInput: { flex: 1 },
     quantity: { textAlign: "right", width: 88 },
-    detail: { color: colors.textMuted, flexShrink: 1, fontSize: typography.size.caption },
-    actions: { flexDirection: "row", gap: spacing.sm },
-    action: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.md
+    detail: {
+      color: colors.textMuted,
+      flexShrink: 1,
+      fontSize: typography.size.caption
     },
-    actionText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.4 },
-    addButton: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderStyle: "dashed",
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 52
-    },
-    pressed: { opacity: 0.7 }
+    actions: { flexDirection: "row", gap: spacing.sm }
   });
 }

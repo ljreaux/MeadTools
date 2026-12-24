@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -19,9 +18,15 @@ import {
   type AccountProfile,
   type UpdateAccountProfileInput
 } from "@meadtools/api-contract";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
-import { Pressable } from "@/components/pressable";
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -32,7 +37,10 @@ import { useApiClient, useSession } from "@/providers/app-providers";
  * One Account screen: a readable-width scroll view whose pull to refresh
  * refetches the given account queries.
  */
-export function AccountScrollScreen({ queryKeys, children }: {
+export function AccountScrollScreen({
+  queryKeys,
+  children
+}: {
   queryKeys: readonly AccountQueryKey[];
   children: ReactNode;
 }) {
@@ -48,7 +56,9 @@ export function AccountScrollScreen({ queryKeys, children }: {
     setRefreshing(true);
     try {
       await Promise.all(
-        queryKeys.map((key) => queryClient.refetchQueries({ queryKey: [key, session.id] }))
+        queryKeys.map((key) =>
+          queryClient.refetchQueries({ queryKey: [key, session.id] })
+        )
       );
     } finally {
       setRefreshing(false);
@@ -64,9 +74,12 @@ export function AccountScrollScreen({ queryKeys, children }: {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          session && queryKeys.length > 0
-            ? <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />
-            : undefined
+          session && queryKeys.length > 0 ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+            />
+          ) : undefined
         }
         style={styles.screen}
       >
@@ -101,20 +114,27 @@ export function EmailPreferences({ userId }: { userId: number }) {
   });
   // The switch saves as soon as it changes, like the avatar setting.
   const save = useMutation({
-    mutationFn: (optedIn: boolean) => apiClient.updateReleaseEmailPreferences({ optedIn }),
+    mutationFn: (optedIn: boolean) =>
+      apiClient.updateReleaseEmailPreferences({ optedIn }),
     onSuccess: async (result) => {
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, result);
     }
   });
 
-  const optedIn = save.isPending ? save.variables : preference.data?.optedIn ?? false;
+  const optedIn = save.isPending
+    ? save.variables
+    : (preference.data?.optedIn ?? false);
 
   return (
     <View style={styles.card}>
       <View style={styles.field}>
-        <Text accessibilityRole="header" style={styles.email}>{t("releaseEmails.title")}</Text>
-        <Text style={styles.label}>{t("releaseEmails.settingsDescription")}</Text>
+        <Text accessibilityRole="header" style={styles.email}>
+          {t("releaseEmails.title")}
+        </Text>
+        <Text style={styles.label}>
+          {t("releaseEmails.settingsDescription")}
+        </Text>
       </View>
       {preference.isPending ? (
         <ActivityIndicator
@@ -124,34 +144,42 @@ export function EmailPreferences({ userId }: { userId: number }) {
       ) : null}
       {preference.isLoadingError ? (
         <View style={styles.field}>
-          <Text accessibilityRole="alert" style={styles.error}>{t("releaseEmails.loadError")}</Text>
-          <Pressable
-            accessibilityRole="button"
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t("releaseEmails.loadError")}
+          </Text>
+          <Button
             disabled={preference.isFetching}
+            label={t("mobileAccount.retry")}
             onPress={() => void preference.refetch()}
-            style={styles.signOutButton}
-          >
-            <Text style={styles.signOutText}>{t("mobileAccount.retry")}</Text>
-          </Pressable>
+          />
         </View>
       ) : null}
       {preference.data ? (
         <View style={styles.field}>
           <View style={styles.avatarSetting}>
-            <Text style={[styles.settingLabel, styles.identity]}>{t("releaseEmails.optIn")}</Text>
-            {save.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+            <Text style={[styles.settingLabel, styles.identity]}>
+              {t("releaseEmails.optIn")}
+            </Text>
+            {save.isPending ? (
+              <ActivityIndicator color={colors.accent} />
+            ) : null}
             <Switch
               accessibilityLabel={t("releaseEmails.optIn")}
               disabled={save.isPending}
+              style={{ alignSelf: "center" }}
               value={optedIn}
               onValueChange={(value) => save.mutate(value)}
             />
           </View>
           {save.isSuccess ? (
-            <Text accessibilityLiveRegion="polite" style={styles.label}>{t("releaseEmails.saved")}</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.label}>
+              {t("releaseEmails.saved")}
+            </Text>
           ) : null}
           {save.isError ? (
-            <Text accessibilityRole="alert" style={styles.error}>{t("releaseEmails.saveError")}</Text>
+            <Text accessibilityRole="alert" style={styles.error}>
+              {t("releaseEmails.saveError")}
+            </Text>
           ) : null}
         </View>
       ) : null}
@@ -178,35 +206,51 @@ export function AccountStatus({ userId }: { userId: number }) {
   if (status?.paymentRestricted) {
     premiumLabel = t("premium.restricted");
   } else if (status?.premiumEnabled && status.paidThrough) {
-    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" })
-      .format(new Date(status.paidThrough));
+    const date = new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: "medium"
+    }).format(new Date(status.paidThrough));
     premiumLabel = t("premium.active", { date });
   } else if (status?.entitled) {
     premiumLabel = t("mobileAccount.premiumUnavailable");
   } else if (status?.membershipExpired) {
     premiumLabel = t("mobileAccount.premiumExpired");
   } else if (status) {
-    premiumLabel = status.membershipExpired === false
-      ? t("mobileAccount.premiumFree")
-      : t("premium.inactive");
+    premiumLabel =
+      status.membershipExpired === false
+        ? t("mobileAccount.premiumFree")
+        : t("premium.inactive");
   }
 
   return (
     <View style={styles.card}>
       <View style={styles.field}>
-        <Text accessibilityRole="header" style={styles.email}>{t("premium.title")}</Text>
+        <Text accessibilityRole="header" style={styles.email}>
+          {t("premium.title")}
+        </Text>
         {premium.isPending ? (
-          <ActivityIndicator accessibilityLabel={t("mobileAccount.loadingPremium")} color={colors.accent} />
+          <ActivityIndicator
+            accessibilityLabel={t("mobileAccount.loadingPremium")}
+            color={colors.accent}
+          />
         ) : null}
-        {premiumLabel ? <Text style={styles.settingLabel}>{premiumLabel}</Text> : null}
+        {premiumLabel ? (
+          <Text style={styles.settingLabel}>{premiumLabel}</Text>
+        ) : null}
         {premium.isError ? (
-          <Text accessibilityRole="alert" style={styles.error}>{t("premium.loadFailed")}</Text>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t("premium.loadFailed")}
+          </Text>
         ) : null}
       </View>
       <View accessible style={[styles.statRow, styles.divider]}>
-        <Text style={[styles.settingLabel, styles.identity]}>{t("credits.available")}</Text>
+        <Text style={[styles.settingLabel, styles.identity]}>
+          {t("credits.available")}
+        </Text>
         {credits.isPending ? (
-          <ActivityIndicator accessibilityLabel={t("mobileAccount.loadingCredits")} color={colors.accent} />
+          <ActivityIndicator
+            accessibilityLabel={t("mobileAccount.loadingCredits")}
+            color={colors.accent}
+          />
         ) : null}
         {credits.data ? (
           <Text style={styles.statValue}>
@@ -215,7 +259,9 @@ export function AccountStatus({ userId }: { userId: number }) {
         ) : null}
       </View>
       {credits.isError ? (
-        <Text accessibilityRole="alert" style={styles.error}>{t("mobileAccount.creditsLoadFailed")}</Text>
+        <Text accessibilityRole="alert" style={styles.error}>
+          {t("mobileAccount.creditsLoadFailed")}
+        </Text>
       ) : null}
     </View>
   );
@@ -232,11 +278,19 @@ export function useAccountProfile(userId: number) {
 
 /** The Google picture, when the account has one and chose to show it. */
 export function accountAvatarUrl(profile: AccountProfile | undefined) {
-  return profile?.isGoogleUser && profile.show_google_avatar ? profile.google_avatar_url : null;
+  return profile?.isGoogleUser && profile.show_google_avatar
+    ? profile.google_avatar_url
+    : null;
 }
 
 /** Who is signed in, at the top of Account. */
-export function AccountSummary({ userId, email }: { userId: number; email: string }) {
+export function AccountSummary({
+  userId,
+  email
+}: {
+  userId: number;
+  email: string;
+}) {
   const { colors } = useThemeColors();
   const styles = createAccountStyles(colors);
   const { t } = useTranslation();
@@ -254,7 +308,13 @@ export function AccountSummary({ userId, email }: { userId: number; email: strin
   );
 }
 
-export function ProfileSettings({ userId, email }: { userId: number; email: string }) {
+export function ProfileSettings({
+  userId,
+  email
+}: {
+  userId: number;
+  email: string;
+}) {
   const { colors } = useThemeColors();
   const styles = createAccountStyles(colors);
   const { t } = useTranslation();
@@ -265,7 +325,8 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
   const [draft, setDraft] = useState<string | null>(null);
   const [invalidUsername, setInvalidUsername] = useState(false);
   const update = useMutation({
-    mutationFn: (input: UpdateAccountProfileInput) => apiClient.updateAccountProfile(input),
+    mutationFn: (input: UpdateAccountProfileInput) =>
+      apiClient.updateAccountProfile(input),
     onSuccess: async (saved, input) => {
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData<AccountProfile>(queryKey, (current) =>
@@ -301,30 +362,34 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
         {avatarUrl ? <Image source={avatarUrl} style={styles.avatar} /> : null}
         <View style={styles.identity}>
           <Text style={styles.label}>{t("mobileNav.signedInAs")}</Text>
-          <Text selectable style={styles.email}>{profile.data?.email ?? email}</Text>
+          <Text selectable style={styles.email}>
+            {profile.data?.email ?? email}
+          </Text>
         </View>
       </View>
       {profile.isPending ? (
-        <ActivityIndicator accessibilityLabel={t("mobileAccount.loading")} color={colors.accent} />
+        <ActivityIndicator
+          accessibilityLabel={t("mobileAccount.loading")}
+          color={colors.accent}
+        />
       ) : null}
       {profile.isLoadingError ? (
         <View style={styles.field}>
-          <Text accessibilityRole="alert" style={styles.error}>{t("accountPage.error")}</Text>
-          <Pressable
-            accessibilityRole="button"
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t("accountPage.error")}
+          </Text>
+          <Button
             disabled={profile.isFetching}
+            label={t("mobileAccount.retry")}
             onPress={() => void profile.refetch()}
-            style={styles.signOutButton}
-          >
-            <Text style={styles.signOutText}>{t("mobileAccount.retry")}</Text>
-          </Pressable>
+          />
         </View>
       ) : null}
       {profile.data ? (
         <>
           <View style={styles.field}>
             <Text style={styles.label}>{t("publicUsername.label")}</Text>
-            <TextInput
+            <TextField
               accessibilityLabel={t("publicUsername.label")}
               autoCapitalize="none"
               autoCorrect={false}
@@ -336,9 +401,7 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
               }}
               onSubmitEditing={saveUsername}
               placeholder={t("publicUsername.placeholder")}
-              placeholderTextColor={colors.textMuted}
               returnKeyType="done"
-              style={styles.input}
               value={username}
             />
             {invalidUsername ? (
@@ -346,41 +409,49 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
                 {t("mobileAccount.usernameRequired")}
               </Text>
             ) : null}
-            <Pressable
-              // Without a label, Android keeps "busy" as the description after saving.
-              accessibilityLabel={t("mobileAccount.saveUsername")}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: saveDisabled, busy: update.isPending && update.variables?.public_username !== undefined }}
+            <Button
+              busy={
+                update.isPending &&
+                update.variables?.public_username !== undefined
+              }
               disabled={saveDisabled}
+              label={t("mobileAccount.saveUsername")}
               onPress={saveUsername}
-              style={({ pressed }) => [
-                styles.saveButton,
-                saveDisabled && styles.saveButtonDisabled,
-                pressed && styles.pressed
-              ]}
-            >
-              <Text style={[styles.saveText, saveDisabled && styles.saveTextDisabled]}>
-                {t("mobileAccount.saveUsername")}
-              </Text>
-            </Pressable>
+              primary
+            />
             {update.variables?.public_username !== undefined ? (
-              <ProfileUpdateFeedback success={update.isSuccess} error={update.isError} setting="username" />
+              <ProfileUpdateFeedback
+                success={update.isSuccess}
+                error={update.isError}
+                setting="username"
+              />
             ) : null}
           </View>
           {profile.data.isGoogleUser ? (
             <View style={styles.field}>
               <View style={styles.avatarSetting}>
-                <Text style={[styles.settingLabel, styles.identity]}>{t("accountPage.googleAvatar.title")}</Text>
+                <Text style={[styles.settingLabel, styles.identity]}>
+                  {t("accountPage.googleAvatar.title")}
+                </Text>
                 <Switch
                   accessibilityLabel={t("accountPage.googleAvatar.label")}
                   disabled={update.isPending}
-                  onValueChange={(show_google_avatar) => update.mutate({ show_google_avatar })}
+                  onValueChange={(show_google_avatar) =>
+                    update.mutate({ show_google_avatar })
+                  }
+                  style={{ alignSelf: "center" }}
                   value={profile.data.show_google_avatar}
                 />
               </View>
-              <Text style={styles.label}>{t("accountPage.googleAvatar.description")}</Text>
+              <Text style={styles.label}>
+                {t("accountPage.googleAvatar.description")}
+              </Text>
               {update.variables?.show_google_avatar !== undefined ? (
-                <ProfileUpdateFeedback success={update.isSuccess} error={update.isError} setting="avatar" />
+                <ProfileUpdateFeedback
+                  success={update.isSuccess}
+                  error={update.isError}
+                  setting="avatar"
+                />
               ) : null}
             </View>
           ) : null}
@@ -390,7 +461,11 @@ export function ProfileSettings({ userId, email }: { userId: number; email: stri
   );
 }
 
-function ProfileUpdateFeedback({ success, error, setting }: {
+function ProfileUpdateFeedback({
+  success,
+  error,
+  setting
+}: {
   success: boolean;
   error: boolean;
   setting: "username" | "avatar";
@@ -407,8 +482,16 @@ function ProfileUpdateFeedback({ success, error, setting }: {
       style={error ? styles.error : styles.label}
     >
       {error
-        ? t(setting === "username" ? "auth.username.error.description" : "auth.avatar.error.description")
-        : t(setting === "username" ? "auth.username.success.description" : "auth.avatar.success.description")}
+        ? t(
+            setting === "username"
+              ? "auth.username.error.description"
+              : "auth.avatar.error.description"
+          )
+        : t(
+            setting === "username"
+              ? "auth.username.success.description"
+              : "auth.avatar.success.description"
+          )}
     </Text>
   );
 }
@@ -427,10 +510,18 @@ export function createAccountStyles(colors: typeof colorThemes.light) {
       gap: spacing.lg,
       padding: spacing.lg
     },
-    profileHeader: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+    profileHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md
+    },
     identity: { flex: 1, gap: spacing.xs },
     avatar: { width: 48, height: 48, borderRadius: 24 },
-    avatarSetting: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+    avatarSetting: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md
+    },
     field: { gap: spacing.sm },
     label: { color: colors.textMuted, fontSize: typography.size.caption },
     error: { color: colors.error, fontSize: typography.size.caption },
@@ -453,20 +544,44 @@ export function createAccountStyles(colors: typeof colorThemes.light) {
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm
     },
-    saveButtonDisabled: { backgroundColor: "transparent", borderColor: colors.border, borderWidth: 1 },
-    saveText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    saveButtonDisabled: {
+      backgroundColor: "transparent",
+      borderColor: colors.border,
+      borderWidth: 1
+    },
+    saveText: {
+      color: colors.onAccent,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     saveTextDisabled: { color: colors.textMuted },
     settingLabel: { color: colors.text, fontSize: typography.size.body },
-    statRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, paddingTop: spacing.md },
-    divider: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    statRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.md,
+      paddingTop: spacing.md
+    },
+    divider: {
+      borderTopColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth
+    },
     statValue: {
       color: colors.text,
       fontSize: typography.size.title - 4,
       fontVariant: ["tabular-nums"],
       fontWeight: typography.weight.bold
     },
-    destructiveLink: { alignItems: "center", justifyContent: "center", minHeight: 44 },
-    destructiveText: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    destructiveLink: {
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 44
+    },
+    destructiveText: {
+      color: colors.error,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     email: {
       color: colors.text,
       fontSize: typography.size.action,

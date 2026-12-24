@@ -1,12 +1,18 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { radii, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
@@ -34,7 +40,8 @@ export function RecipeLoadStatus({
   let description = message;
   if (loading) description = t("mobileRecipes.loading");
   else if (expired) description = t("mobileRecipes.sessionExpired");
-  else if (unavailable) description = unavailableMessage ?? t("mobileRecipes.unavailable");
+  else if (unavailable)
+    description = unavailableMessage ?? t("mobileRecipes.unavailable");
   else if (isConnectionError(error)) description = t("mobileRecipes.offline");
 
   return (
@@ -43,16 +50,13 @@ export function RecipeLoadStatus({
       <Text accessibilityRole={error ? "alert" : undefined} style={styles.body}>
         {description}
       </Text>
-      {expired || (error && retry && !unavailable) ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={expired ? () => void signOut() : retry}
-          style={styles.action}
-        >
-          <Text style={[styles.heading, { color: colors.accent }]}>
-            {t(expired ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
-          </Text>
-        </Pressable>
+      {expired ? (
+        <Button
+          label={t("mobileBrews.signInAgain")}
+          onPress={() => void signOut({ expired: true })}
+        />
+      ) : error && retry && !unavailable ? (
+        <Button label={t("mobileBrews.retry")} onPress={retry} />
       ) : null}
     </View>
   );
@@ -73,9 +77,16 @@ export function RecipeSection({
   return (
     <View style={styles.card}>
       <View style={styles.sectionHeader}>
-        <Text accessibilityRole="header" style={[styles.heading, styles.flexText]}>{title}</Text>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, styles.flexText]}
+        >
+          {title}
+        </Text>
         {count !== undefined ? (
-          <Text style={styles.caption}>{numberFormat(i18n.language).format(count)}</Text>
+          <Text style={styles.caption}>
+            {numberFormat(i18n.language).format(count)}
+          </Text>
         ) : null}
       </View>
       {children}
@@ -113,8 +124,17 @@ export function RecipeRow({
 export type RecipeStat = { key: string; label: string; value: string | null };
 
 /** Headline estimates as a grid of tiles, readable at a glance. */
-export function RecipeStatGrid({ stats, unavailable }: { stats: readonly RecipeStat[]; unavailable: string }) {
+export function RecipeStatGrid({
+  stats,
+  unavailable
+}: {
+  stats: readonly RecipeStat[];
+  unavailable: string;
+}) {
   const { styles } = useRecipeStyles();
+  // Three tiles in a row leave no room for larger words, which would break in the middle.
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.15;
   return (
     <View style={styles.statGrid}>
       {stats.map(({ key, label, value }) => (
@@ -122,9 +142,14 @@ export function RecipeStatGrid({ stats, unavailable }: { stats: readonly RecipeS
           accessible
           accessibilityLabel={`${label}: ${value ?? unavailable}`}
           key={key}
-          style={styles.stat}
+          style={[
+            styles.stat,
+            largeText && { width: fontScale >= 1.75 ? "100%" : "45%" }
+          ]}
         >
-          <Text adjustsFontSizeToFit numberOfLines={1} style={styles.statValue}>{value ?? "—"}</Text>
+          <Text adjustsFontSizeToFit numberOfLines={1} style={styles.statValue}>
+            {value ?? "—"}
+          </Text>
           <Text style={styles.caption}>{label}</Text>
         </View>
       ))}
@@ -146,7 +171,11 @@ export function useRecipeStyles() {
       padding: spacing.lg
     },
     pressed: { opacity: 0.7 },
-    sectionHeader: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
+    sectionHeader: {
+      alignItems: "baseline",
+      flexDirection: "row",
+      gap: spacing.sm
+    },
     flexText: { flex: 1 },
     caption: { color: colors.textMuted, fontSize: typography.size.caption },
     row: {
@@ -157,7 +186,10 @@ export function useRecipeStyles() {
       justifyContent: "space-between",
       paddingVertical: spacing.sm
     },
-    rowDivider: { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    rowDivider: {
+      borderTopColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth
+    },
     rowLabel: { flexGrow: 1, flexShrink: 1, gap: 2, width: "55%" },
     rowValue: {
       color: colors.text,
@@ -215,7 +247,11 @@ export function useRecipeStyles() {
     },
     body: { color: colors.text, fontSize: typography.size.body },
     muted: { color: colors.textMuted, fontSize: typography.size.body },
-    action: { alignSelf: "flex-start", minHeight: 48, justifyContent: "center" },
+    action: {
+      alignSelf: "flex-start",
+      minHeight: 48,
+      justifyContent: "center"
+    },
     search: {
       backgroundColor: colors.surface,
       borderColor: colors.border,

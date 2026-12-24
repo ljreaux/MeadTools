@@ -1,23 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, AppState, Linking, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  AppState,
+  Linking,
+  Platform,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { hydrometerSetupAddresses } from "@meadtools/brew-domain/hydrometer-setup";
-import { spacing, typography } from "@meadtools/design-tokens";
-import { CalculatorScreen, Segmented } from "@/components/calculator-ui";
+import { radii, spacing, typography } from "@meadtools/design-tokens";
+import { Button } from "@/components/button";
+import {
+  CalculatorNote,
+  CalculatorScreen,
+  Segmented
+} from "@/components/calculator-ui";
 import { apiBaseUrl, webPageUrl } from "@/config/api";
 import { useApiClient } from "@/providers/app-providers";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useIsOnline } from "@/hooks/useIsOnline";
-import { HydrometerActionButton } from "./lifecycle-ui";
-import { createHydrometerTokenSession, type HydrometerTokenState } from "./token-session";
+import {
+  StockCard,
+  StockLinkGroup,
+  StockLinkRow,
+  StockText
+} from "@/inventory/stock-ui";
+import {
+  createHydrometerTokenSession,
+  type HydrometerTokenState
+} from "./token-session";
 
 export function HydrometerSetupScreen() {
   const { t } = useTranslation();
-  const { colors } = useThemeColors();
   const api = useApiClient();
   const online = useIsOnline();
-  const [device, setDevice] = useState<"iSpindel" | "tilt" | "pill">("iSpindel");
+  const [device, setDevice] = useState<"iSpindel" | "tilt" | "pill">(
+    "iSpindel"
+  );
   const [state, setState] = useState<HydrometerTokenState>({
     token: undefined,
     busy: false,
@@ -44,19 +66,34 @@ export function HydrometerSetupScreen() {
     return () => listener.remove();
   }, [secret]);
   const addresses = hydrometerSetupAddresses(apiBaseUrl, state.token);
-  const text = { color: colors.text, fontSize: typography.size.body };
   function load(generate: boolean) {
-    if (!focused.current || AppState.currentState !== "active" || !online) return;
+    if (!focused.current || AppState.currentState !== "active" || !online)
+      return;
     secret.activate();
     void secret.load(() =>
-      generate ? api.generateHydrometerSetupToken() : api.getHydrometerSetupToken()
+      generate
+        ? api.generateHydrometerSetupToken()
+        : api.getHydrometerSetupToken()
     );
   }
+  const openWeb = () => {
+    secret.hide();
+    setHandoffFailed(false);
+    void Linking.openURL(webPageUrl("/account/hydrometer/setup")).catch(() =>
+      setHandoffFailed(true)
+    );
+  };
+  const cloudUrl = (url: string | null | undefined) =>
+    url ? (
+      <SetupValue value={url} />
+    ) : (
+      <StockText kind="muted">
+        {t("mobileHydrometers.setup.revealUrl")}
+      </StockText>
+    );
+
   return (
     <CalculatorScreen>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-        {t("mobileHydrometers.setup.title")}
-      </Text>
       <Segmented
         label={t("mobileHydrometers.setup.deviceType")}
         options={["iSpindel", "tilt", "pill"]}
@@ -64,125 +101,153 @@ export function HydrometerSetupScreen() {
         onChange={setDevice}
         optionLabel={(value) => t(`iSpindelDashboard.tabs.${value}`)}
       />
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
+      <StockCard>
+        <StockText kind="heading">
           {t("mobileHydrometers.setup.token")}
-        </Text>
-        <Text style={text}>{t("mobileHydrometers.setup.tokenHint")}</Text>
+        </StockText>
         {state.token ? (
-          <Text selectable style={text}>
-            {state.token}
-          </Text>
+          <SetupValue value={state.token} />
         ) : (
-          <Text style={text}>
+          <StockText>
             {t(
               state.token === null
                 ? "mobileHydrometers.setup.noToken"
                 : "mobileHydrometers.setup.hidden"
             )}
-          </Text>
+          </StockText>
         )}
         {state.failed ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>
+          <StockText kind="error">
             {t("mobileHydrometers.setup.failed")}
-          </Text>
+          </StockText>
         ) : null}
         {!online ? (
-          <Text style={text}>{t("mobileHydrometers.lifecycle.errors.offline")}</Text>
+          <StockText kind="muted">
+            {t("mobileHydrometers.lifecycle.errors.offline")}
+          </StockText>
         ) : null}
-        <View style={styles.actions}>
-          {state.token === undefined ? (
-            <HydrometerActionButton
-              label={t(state.busy ? "loading" : "mobileHydrometers.setup.reveal")}
-              disabled={state.busy || !online}
-              onPress={() => load(false)}
+        {state.token === undefined ? (
+          <Button
+            primary
+            label={t(state.busy ? "loading" : "mobileHydrometers.setup.reveal")}
+            disabled={state.busy || !online}
+            onPress={() => load(false)}
+          />
+        ) : (
+          <View style={styles.actions}>
+            <Button
+              grow
+              label={t("mobileHydrometers.setup.hide")}
+              onPress={() => secret.hide()}
             />
-          ) : (
-            <>
-              <HydrometerActionButton
-                label={t("mobileHydrometers.setup.hide")}
-                onPress={() => secret.hide()}
-              />
-              <HydrometerActionButton
-                label={t("iSpindelDashboard.genToken")}
-                disabled={state.busy || !online}
-                onPress={() =>
-                  Alert.alert(
-                    t("iSpindelDashboard.genToken"),
-                    t("mobileHydrometers.setup.generateConfirm"),
-                    [
-                      { text: t("cancel"), style: "cancel" },
-                      { text: t("iSpindelDashboard.genToken"), onPress: () => load(true) }
-                    ]
-                  )
-                }
-              />
-            </>
-          )}
-        </View>
-      </View>
-      <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
-        {t(`iSpindelDashboard.tabs.${device}`)}
-      </Text>
-      {device === "iSpindel" ? (
-        <>
-          <Text style={text}>{t("mobileHydrometers.setup.iSpindel")}</Text>
-          <Text style={text}>{t("iSpindelDashboard.buttonText.server")}</Text>
-          <Text selectable style={text}>
-            {addresses.server}
-          </Text>
-          <Text style={text}>{t("iSpindelDashboard.buttonText.path")}</Text>
-          <Text selectable style={text}>
-            {addresses.iSpindelPath}
-          </Text>
-          <Text style={text}>{t("iSpindelDashboard.setup.serviceType")}</Text>
-        </>
-      ) : device === "tilt" ? (
-        <>
-          <Text style={text}>{t("tilt.instructions.text")}</Text>
-          {addresses.tilt ? (
-            <Text selectable style={text}>
-              {addresses.tilt}
-            </Text>
-          ) : (
-            <Text style={text}>{t("mobileHydrometers.setup.revealUrl")}</Text>
-          )}
-          <Text style={text}>{t("tilt.instructions.note")}</Text>
-        </>
-      ) : (
-        <>
-          <Text style={text}>{t("rapt.cloud.description")}</Text>
-          <Text style={text}>{t("mobileHydrometers.setup.raptCloud")}</Text>
-          {addresses.raptCloud ? (
-            <Text selectable style={text}>
-              {addresses.raptCloud}
-            </Text>
-          ) : (
-            <Text style={text}>{t("mobileHydrometers.setup.revealUrl")}</Text>
-          )}
-          <Text style={text}>{t("rapt.cloud.importantNote")}</Text>
-          <Text style={text}>{t("mobileHydrometers.setup.raptBluetooth")}</Text>
-        </>
-      )}
-      <HydrometerActionButton
-        label={t("mobileHydrometers.setup.openWeb")}
-        onPress={() => {
-          secret.hide();
-          setHandoffFailed(false);
-          void Linking.openURL(webPageUrl("/account/hydrometer/setup")).catch(() =>
-            setHandoffFailed(true)
-          );
-        }}
-      />
+            <Button
+              grow
+              label={t("iSpindelDashboard.genToken")}
+              disabled={state.busy || !online}
+              onPress={() =>
+                Alert.alert(
+                  t("iSpindelDashboard.genToken"),
+                  t("mobileHydrometers.setup.generateConfirm"),
+                  [
+                    { text: t("cancel"), style: "cancel" },
+                    {
+                      text: t("iSpindelDashboard.genToken"),
+                      onPress: () => load(true)
+                    }
+                  ]
+                )
+              }
+            />
+          </View>
+        )}
+        <CalculatorNote>
+          {t("mobileHydrometers.setup.tokenHint")}
+        </CalculatorNote>
+      </StockCard>
+      <StockCard>
+        <StockText kind="heading">
+          {t(`iSpindelDashboard.tabs.${device}`)}
+        </StockText>
+        {device === "iSpindel" ? (
+          <>
+            <StockText>{t("mobileHydrometers.setup.iSpindel")}</StockText>
+            <SetupValue
+              label={t("iSpindelDashboard.buttonText.server")}
+              value={addresses.server}
+            />
+            <SetupValue
+              label={t("iSpindelDashboard.buttonText.path")}
+              value={addresses.iSpindelPath}
+            />
+            <CalculatorNote>
+              {t("iSpindelDashboard.setup.serviceType")}
+            </CalculatorNote>
+          </>
+        ) : device === "tilt" ? (
+          <>
+            <StockText>{t("tilt.instructions.text")}</StockText>
+            {cloudUrl(addresses.tilt)}
+            <CalculatorNote>{t("tilt.instructions.note")}</CalculatorNote>
+          </>
+        ) : (
+          <>
+            <StockText>{t("rapt.cloud.description")}</StockText>
+            <StockText>{t("mobileHydrometers.setup.raptCloud")}</StockText>
+            {cloudUrl(addresses.raptCloud)}
+            <CalculatorNote>{t("rapt.cloud.importantNote")}</CalculatorNote>
+            <CalculatorNote>
+              {t("mobileHydrometers.setup.raptBluetooth")}
+            </CalculatorNote>
+          </>
+        )}
+      </StockCard>
+      <StockLinkGroup>
+        <StockLinkRow
+          first
+          label={t("mobileHydrometers.setup.openWeb")}
+          onPress={openWeb}
+        />
+      </StockLinkGroup>
       {handoffFailed ? (
-        <Text style={{ color: colors.error }}>{t("mobileHydrometers.setup.handoffFailed")}</Text>
+        <StockText kind="error">
+          {t("mobileHydrometers.setup.handoffFailed")}
+        </StockText>
       ) : null}
     </CalculatorScreen>
   );
 }
+
+/** A value to copy into the hydrometer's own settings, boxed so it stands apart from the instructions. */
+function SetupValue({ label, value }: { label?: string; value: string }) {
+  const { colors } = useThemeColors();
+  return (
+    <View style={styles.value}>
+      {label ? <StockText kind="muted">{label}</StockText> : null}
+      <Text
+        selectable
+        style={[
+          styles.valueText,
+          {
+            backgroundColor: colors.background,
+            borderColor: colors.border,
+            color: colors.text
+          }
+        ]}
+      >
+        {value}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  section: { gap: spacing.md },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  title: { fontSize: typography.size.title, fontWeight: typography.weight.bold },
-  label: { fontSize: typography.size.body, fontWeight: typography.weight.bold }
+  value: { gap: spacing.xs },
+  valueText: {
+    borderRadius: radii.md,
+    borderWidth: 1,
+    fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }),
+    fontSize: typography.size.caption,
+    padding: spacing.md
+  }
 });

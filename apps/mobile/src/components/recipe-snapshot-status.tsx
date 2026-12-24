@@ -7,10 +7,10 @@ import {
   canUpdateRecipeSnapshot,
   recipeSnapshotDiffers
 } from "@meadtools/brew-domain/recipe-snapshot-diff";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import { colorThemes, spacing, typography } from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
@@ -34,7 +34,11 @@ type SnapshotBrew = {
   end_date: string | null;
   stage: string;
 };
-type Snapshot = { name?: string | null; dataV2?: unknown; snapshottedAt?: string };
+type Snapshot = {
+  name?: string | null;
+  dataV2?: unknown;
+  snapshottedAt?: string;
+};
 
 /** Snapshot date, whether the linked recipe has changed, and the update action. */
 export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
@@ -51,11 +55,14 @@ export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
   if (!snapshot) return null;
 
   const date = snapshot.snapshottedAt
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
-        new Date(snapshot.snapshottedAt)
-      )
+    ? new Intl.DateTimeFormat(i18n.language, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(new Date(snapshot.snapshottedAt))
     : t("brews.snapshot.unknownDate");
-  const differs = Boolean(source.data && recipeSnapshotDiffers(snapshot, source.data));
+  const differs = Boolean(
+    source.data && recipeSnapshotDiffers(snapshot, source.data)
+  );
 
   let status: string | null = null;
   if (canCheck) {
@@ -73,13 +80,15 @@ export function RecipeSnapshotStatus({ brew }: { brew: SnapshotBrew }) {
       <Text style={styles.muted}>{t("brews.snapshot.current", { date })}</Text>
       {status ? <Text style={styles.muted}>{status}</Text> : null}
       {canCheck && differs ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: "/recipe-snapshot", params: { brewId: brew.id } })}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonText}>{t("brews.snapshot.action")}</Text>
-        </Pressable>
+        <Button
+          label={t("brews.snapshot.action")}
+          onPress={() =>
+            router.push({
+              pathname: "/recipe-snapshot",
+              params: { brewId: brew.id }
+            })
+          }
+        />
       ) : null}
     </View>
   );
@@ -99,17 +108,6 @@ function createStyles(colors: typeof colorThemes.light) {
       fontSize: typography.size.body,
       fontWeight: typography.weight.bold
     },
-    muted: { color: colors.textMuted, fontSize: typography.size.caption },
-    button: {
-      alignItems: "center",
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    buttonText: { color: colors.text, fontWeight: typography.weight.bold },
-    pressed: { opacity: 0.7 }
+    muted: { color: colors.textMuted, fontSize: typography.size.caption }
   });
 }

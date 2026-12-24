@@ -1,23 +1,35 @@
+import { Button } from "@/components/button";
 import { AppSymbol } from "@/components/app-symbol";
 import { useEffect, useRef } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 import type { RecipeDataV2 } from "@meadtools/schemas";
 
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
-import { BuilderButton, BuilderRow, PINNED_TEXT_MAX_SCALE } from "./builder-ui";
+import { BuilderRow, PINNED_TEXT_MAX_SCALE } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
 import { summarizeDerivedRecipe } from "@meadtools/recipe-workflows/recipe-summary";
 
 type Colors = typeof colorThemes.light;
 
 /** The builder's steps, like the web builder's cards. */
-export const BUILDER_STEPS = ["ingredients", "nutrients", "stabilizers", "additives", "notes"] as const;
+export const BUILDER_STEPS = [
+  "ingredients",
+  "nutrients",
+  "stabilizers",
+  "additives",
+  "notes"
+] as const;
 export type BuilderStep = (typeof BUILDER_STEPS)[number];
 
 /**
@@ -30,23 +42,37 @@ export function ResultsBar() {
   const styles = createStyles(colors);
   const { view } = useRecipeBuilder();
   const locale = i18n.language;
-  const summary = summarizeDerivedRecipe(view.data as RecipeDataV2, view.derived);
+  const summary = summarizeDerivedRecipe(
+    view.data as RecipeDataV2,
+    view.derived
+  );
   const { ogPrimary, abv } = view.derived;
   // The same thresholds as the results' warnings.
-  const warning = (summary.og !== null && ogPrimary > 1.125) || (summary.abv !== null && abv > 20);
-  const gravity = (value: number | null) => (value === null ? null : formatCalculatorResult(locale, value, 3, true));
+  const warning =
+    (summary.og !== null && ogPrimary > 1.125) ||
+    (summary.abv !== null && abv > 20);
+  const gravity = (value: number | null) =>
+    value === null ? null : formatCalculatorResult(locale, value, 3, true);
   const stats = [
     { key: "og", label: t("OG"), value: gravity(summary.og) },
     { key: "fg", label: t("FG"), value: gravity(summary.fg) },
     {
       key: "abv",
       label: t("ABV"),
-      value: summary.abv === null ? null : `${formatCalculatorResult(locale, summary.abv, 1)}%`
+      value:
+        summary.abv === null
+          ? null
+          : `${formatCalculatorResult(locale, summary.abv, 1)}%`
     },
     {
       key: "volume",
-      label: t(`units.${summary.volumeUnit}`, { defaultValue: summary.volumeUnit }),
-      value: summary.bottlingVolume === null ? null : formatCalculatorResult(locale, summary.bottlingVolume, 2)
+      label: t(`units.${summary.volumeUnit}`, {
+        defaultValue: summary.volumeUnit
+      }),
+      value:
+        summary.bottlingVolume === null
+          ? null
+          : formatCalculatorResult(locale, summary.bottlingVolume, 2)
     }
   ];
   const unavailable = t("mobileRecipes.estimateUnavailable");
@@ -79,7 +105,11 @@ export function ResultsBar() {
           >
             {stat.value ?? "—"}
           </Text>
-          <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} numberOfLines={1} style={styles.label}>
+          <Text
+            maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE}
+            numberOfLines={1}
+            style={styles.label}
+          >
             {stat.label}
           </Text>
         </View>
@@ -89,7 +119,13 @@ export function ResultsBar() {
 }
 
 /** Tabs for the builder's steps; any step can be opened directly. */
-export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (step: BuilderStep) => void }) {
+export function StepTabs({
+  value,
+  onChange
+}: {
+  value: BuilderStep;
+  onChange: (step: BuilderStep) => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
@@ -97,10 +133,15 @@ export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (s
   const tabX = useRef<Partial<Record<BuilderStep, number>>>({});
   // Keeps the selected tab in view when the tabs are wider than the screen:
   // on a step change, and once the tabs are first laid out.
-  const showTab = (x: number, animated: boolean) => scrollRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated });
+  const showTab = (x: number, animated: boolean) =>
+    scrollRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated });
   useEffect(() => {
     const x = tabX.current[value];
-    if (x !== undefined) scrollRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated: true });
+    if (x !== undefined)
+      scrollRef.current?.scrollTo({
+        x: Math.max(0, x - spacing.lg),
+        animated: true
+      });
   }, [value]);
   return (
     <ScrollView
@@ -125,9 +166,16 @@ export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (s
               if (first && selected) showTab(event.nativeEvent.layout.x, false);
             }}
             onPress={() => onChange(step)}
-            style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.tab,
+              selected && styles.tabSelected,
+              pressed && styles.pressed
+            ]}
           >
-            <Text maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE} style={[styles.tabText, selected && styles.tabTextSelected]}>
+            <Text
+              maxFontSizeMultiplier={PINNED_TEXT_MAX_SCALE}
+              style={[styles.tabText, selected && styles.tabTextSelected]}
+            >
               {t(`mobileRecipes.builder.steps.${step}`)}
             </Text>
           </Pressable>
@@ -138,29 +186,53 @@ export function StepTabs({ value, onChange }: { value: BuilderStep; onChange: (s
 }
 
 /** Back and Next at the end of a step, like the web builder's card buttons. */
-export function StepFooter({ value, onChange }: { value: BuilderStep; onChange: (step: BuilderStep) => void }) {
+export function StepFooter({
+  value,
+  onChange,
+  saveLabel,
+  saving,
+  onSave
+}: {
+  value: BuilderStep;
+  onChange: (step: BuilderStep) => void;
+  /** The last step ends with the header's Save. */
+  saveLabel: string;
+  saving: boolean;
+  onSave: () => void;
+}) {
   const { t } = useTranslation();
   const index = BUILDER_STEPS.indexOf(value);
   const previous = BUILDER_STEPS[index - 1];
   const next = BUILDER_STEPS[index + 1];
-  const stepName = (step: BuilderStep) => t(`mobileRecipes.builder.steps.${step}`);
+  const stepName = (step: BuilderStep) =>
+    t(`mobileRecipes.builder.steps.${step}`);
   return (
     <BuilderRow>
       {previous ? (
-        <BuilderButton
+        <Button
           grow
-          label={t("mobileRecipes.builder.previousStep", { step: stepName(previous) })}
+          label={t("mobileRecipes.builder.previousStep", {
+            step: stepName(previous)
+          })}
           onPress={() => onChange(previous)}
         />
       ) : null}
       {next ? (
-        <BuilderButton
+        <Button
           grow
           label={t("mobileRecipes.builder.nextStep", { step: stepName(next) })}
           onPress={() => onChange(next)}
           primary
         />
-      ) : null}
+      ) : (
+        <Button
+          disabled={saving}
+          grow
+          label={saveLabel}
+          onPress={onSave}
+          primary
+        />
+      )}
     </BuilderRow>
   );
 }
@@ -187,17 +259,26 @@ function createStyles(colors: Colors) {
     },
     label: { color: colors.onAccent, fontSize: typography.size.caption - 2 },
     tabsScroll: { flexGrow: 0 },
-    tabs: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+    // Close together, so the last step shows without scrolling on a wide phone and peeks in on others.
+    tabs: {
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm
+    },
     tab: {
       borderColor: colors.border,
       borderRadius: radii.round,
       borderWidth: 1,
       justifyContent: "center",
       minHeight: 36,
-      paddingHorizontal: spacing.md
+      paddingHorizontal: 6
     },
     tabSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    tabText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
+    tabText: {
+      color: colors.text,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
+    },
     tabTextSelected: { color: colors.onAccent },
     pressed: { opacity: 0.6 }
   });

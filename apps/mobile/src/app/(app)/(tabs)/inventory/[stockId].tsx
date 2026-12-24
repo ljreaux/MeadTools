@@ -7,23 +7,45 @@ import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 
+import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
+import { StaleNotice } from "@/inventory/collection-ui";
+import { loadState } from "@/inventory/load-state";
 import { StockPriceHistory, useStockCostLabel } from "@/inventory/stock-costs";
 import type { StockAction, StockCommand } from "@/inventory/stock-draft";
 import { StockEditor } from "@/inventory/stock-editor";
-import { StockButton, StockCard, StockHistoryRow, StockText, useStockStyles } from "@/inventory/stock-ui";
+import {
+  StockCard,
+  StockFigure,
+  StockHistoryRow,
+  StockLinkGroup,
+  StockLinkRow,
+  StockText,
+  useStockStyles
+} from "@/inventory/stock-ui";
 import { useStockOverview } from "@/inventory/use-stock";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { numberFormat } from "@/number-format";
 
-const adjustmentActions = ["receipt", "manual_use", "correction"] as const;
 const reloadCodes = new Set([
-  "NOT_FOUND", "OPERATION_CONFLICT", "PREMIUM_REQUIRED",
-  "RECONCILIATION_REQUIRED", "STALE_STOCK", "STOCK_ARCHIVED"
+  "NOT_FOUND",
+  "OPERATION_CONFLICT",
+  "PREMIUM_REQUIRED",
+  "RECONCILIATION_REQUIRED",
+  "STALE_STOCK",
+  "STOCK_ARCHIVED"
 ]);
 
+/**
+ * Keyed by item: a link or the list beside this screen can change the item in
+ * place, and an open form must not carry over to another item.
+ */
 export default function InventoryStockScreen() {
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
+  return <StockScreen key={stockId} stockId={stockId} />;
+}
+
+function StockScreen({ stockId }: { stockId: string }) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const styles = useStockStyles();
@@ -33,14 +55,17 @@ export default function InventoryStockScreen() {
   const overview = useStockOverview();
   const costLabel = useStockCostLabel();
   const adding = stockId === "new";
-  const allowed = overview.data?.can_manage === true && !overview.isError;
+  const allowed =
+    overview.data?.can_manage === true && loadState(overview) !== "failed";
   const history = useQuery({
     queryKey: ["inventory-stock", session?.id, stockId],
     queryFn: () => api.getInventoryStock(stockId),
     enabled: allowed && !adding,
     refetchOnMount: "always"
   });
-  const [action, setAction] = useState<StockAction | null>(adding ? "add" : null);
+  const [action, setAction] = useState<StockAction | null>(
+    adding ? "add" : null
+  );
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const [retryOnly, setRetryOnly] = useState(false);
@@ -50,12 +75,27 @@ export default function InventoryStockScreen() {
   const item = history.data?.stock;
   const units = item ? t(`inventory.units.${item.quantity.unit}`) : "";
   const number = numberFormat(i18n.language, { maximumFractionDigits: 6 });
-  const delta = numberFormat(i18n.language, { signDisplay: "exceptZero", maximumFractionDigits: 6 });
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const delta = numberFormat(i18n.language, {
+    signDisplay: "exceptZero",
+    maximumFractionDigits: 6
+  });
+  const date = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
 
   function refreshInventory() {
-    void Promise.all(["inventory", "inventory-stock", "inventory-organization", "brew-costs", "recipe-costs"].map((key) =>
-      queryClient.invalidateQueries({ queryKey: [key, session?.id] })));
+    void Promise.all(
+      [
+        "inventory",
+        "inventory-stock",
+        "inventory-organization",
+        "brew-costs",
+        "recipe-costs"
+      ].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key, session?.id] })
+      )
+    );
   }
 
   async function save(command: StockCommand | null) {
@@ -67,27 +107,43 @@ export default function InventoryStockScreen() {
     setBusy(true);
     setError(null);
     try {
-      if (pending.kind === "create") await api.createInventoryStock(pending.input);
+      if (pending.kind === "create")
+        await api.createInventoryStock(pending.input);
       else await api.updateInventoryStock(pending.stockId, pending.input);
 
       attempt.current = null;
       setRetryOnly(false);
       refreshInventory();
-      if (pending.kind === "create" || pending.input.action === "archive") router.back();
+      if (pending.kind === "create" || pending.input.action === "archive")
+        router.back();
       else setAction(null);
     } catch (failure) {
-      if (failure instanceof MeadToolsApiError && failure.status >= 400 && failure.status < 500) {
+      if (
+        failure instanceof MeadToolsApiError &&
+        failure.status >= 400 &&
+        failure.status < 500
+      ) {
         const body = failure.body;
-        const code = body && typeof body === "object" && "code" in body && typeof body.code === "string"
-          ? body.code : "";
+        const code =
+          body &&
+          typeof body === "object" &&
+          "code" in body &&
+          typeof body.code === "string"
+            ? body.code
+            : "";
         attempt.current = null;
         setRetryOnly(false);
         if (reloadCodes.has(code)) {
           if (!adding) setAction(null);
           refreshInventory();
         }
-        if (code === "CURRENCY_REQUIRED" || code === "CURRENCY_MISMATCH") void overview.refetch();
-        setError(t(`inventory.errors.${code}`, { defaultValue: t("inventory.saveError") }));
+        if (code === "CURRENCY_REQUIRED" || code === "CURRENCY_MISMATCH")
+          void overview.refetch();
+        setError(
+          t(`inventory.errors.${code}`, {
+            defaultValue: t("inventory.saveError")
+          })
+        );
       } else {
         setRetryOnly(true);
         setError(t("mobileInventory.retrySame"));
@@ -113,32 +169,52 @@ export default function InventoryStockScreen() {
 
   function confirmArchive() {
     if (!item) return;
-    Alert.alert(t("inventory.removeTitle"), t("inventory.removeDescription", { name: item.name }), [
-      { text: t("cancel"), style: "cancel" },
-      {
-        text: t("mobileInventory.archive"),
-        style: "destructive",
-        onPress: () => void save({
-          kind: "update",
-          stockId: item.id,
-          input: { action: "archive", operation_id: randomUUID() }
-        })
-      }
-    ]);
+    Alert.alert(
+      t("inventory.removeTitle"),
+      t("inventory.removeDescription", { name: item.name }),
+      [
+        { text: t("cancel"), style: "cancel" },
+        {
+          text: t("mobileInventory.archive"),
+          style: "destructive",
+          onPress: () =>
+            void save({
+              kind: "update",
+              stockId: item.id,
+              input: { action: "archive", operation_id: randomUUID() }
+            })
+        }
+      ]
+    );
   }
 
-  const waiting = overview.isPending || (allowed && !adding && !history.isFetchedAfterMount);
-  const loadFailed = overview.isError || (allowed && !adding && history.isError);
+  const waiting =
+    overview.isPending || (allowed && !adding && !history.isFetchedAfterMount);
+  const waitingForItem = busy || history.isFetching;
+  const loads = [
+    loadState(overview),
+    ...(allowed && !adding ? [loadState(history)] : [])
+  ];
+  const loadFailed = loads.includes("failed");
+  const retryLoad = () =>
+    void Promise.all(
+      [overview, ...(adding ? [] : [history])]
+        .filter(({ isError }) => isError)
+        .map(({ refetch }) => refetch())
+    );
   return (
     <CalculatorScreen>
-      <Stack.Screen options={{ title: adding ? t("inventory.add") : item?.name ?? t("inventory.title") }} />
+      <Stack.Screen
+        options={{
+          title: adding
+            ? t("inventory.add")
+            : (item?.name ?? t("inventory.title"))
+        }}
+      />
       {loadFailed ? (
         <StockCard>
           <StockText kind="error">{t("inventory.loadError")}</StockText>
-          <StockButton
-            label={t("equipment.retry")}
-            onPress={() => void (overview.isError ? overview.refetch() : history.refetch())}
-          />
+          <Button label={t("equipment.retry")} onPress={retryLoad} />
         </StockCard>
       ) : waiting ? (
         <ActivityIndicator accessibilityLabel={t("inventory.loading")} />
@@ -153,6 +229,7 @@ export default function InventoryStockScreen() {
           action={action}
           review={history.data}
           currency={overview.data?.currency ?? null}
+          stock={overview.data?.stock ?? []}
           busy={busy}
           retryOnly={retryOnly}
           error={error}
@@ -161,45 +238,101 @@ export default function InventoryStockScreen() {
         />
       ) : item && history.data ? (
         <>
+          {loads.includes("stale") ? <StaleNotice retry={retryLoad} /> : null}
           <StockCard>
-            <StockText kind="heading">{t("inventory.actualQuantity")}</StockText>
-            <StockText>{number.format(item.quantity.value)} {units}</StockText>
-            <StockText kind="muted">{t(`inventory.categories.${item.category}`)}</StockText>
-            <StockText>{costLabel(item)}</StockText>
+            <StockFigure
+              label={t("inventory.actualQuantity")}
+              value={`${number.format(item.quantity.value)} ${units}`}
+            />
+            <StockText kind="muted">
+              {t(`inventory.categories.${item.category}`)} · {costLabel(item)}
+            </StockText>
             {item.notes ? <StockText>{item.notes}</StockText> : null}
-            {item.reconciliation_required ? <StockText kind="error">{t("inventory.needsReview")}</StockText> : null}
+            {item.reconciliation_required ? (
+              <StockText kind="error">{t("inventory.needsReview")}</StockText>
+            ) : null}
           </StockCard>
           {error ? <StockText kind="error">{error}</StockText> : null}
           {retryOnly ? (
-            <StockButton label={t("equipment.retry")} onPress={() => void save(null)} disabled={busy} primary />
+            <Button
+              label={t("equipment.retry")}
+              onPress={() => void save(null)}
+              disabled={busy}
+              primary
+            />
           ) : (
-            <View style={styles.row}>
-              <StockButton grow label={t("inventory.actions.details")} onPress={() => openEditor("details")} disabled={busy || history.isFetching} />
+            <>
               {item.reconciliation_required ? (
-                <StockButton grow
+                <Button
                   label={t("inventory.reconcile.title")}
                   onPress={() => openEditor("reconcile")}
-                  disabled={busy || history.isFetching || !history.data.reconciliation}
+                  disabled={waitingForItem || !history.data.reconciliation}
                   primary
                 />
-              ) : adjustmentActions.map((change) => (
-                <StockButton grow
-                  key={change}
-                  label={t(`inventory.actions.${change}`)}
-                  onPress={() => openEditor(change)}
-                  disabled={busy || history.isFetching}
+              ) : (
+                <View style={styles.row}>
+                  <Button
+                    grow
+                    label={t("inventory.actions.manual_use")}
+                    onPress={() => openEditor("manual_use")}
+                    disabled={waitingForItem}
+                    primary
+                  />
+                  <Button
+                    grow
+                    label={t("inventory.actions.receipt")}
+                    onPress={() => openEditor("receipt")}
+                    disabled={waitingForItem}
+                  />
+                </View>
+              )}
+              <StockLinkGroup>
+                {item.reconciliation_required ? null : (
+                  <StockLinkRow
+                    first
+                    label={t("inventory.actions.correction")}
+                    onPress={() => openEditor("correction")}
+                    disabled={waitingForItem}
+                  />
+                )}
+                <StockLinkRow
+                  first={item.reconciliation_required}
+                  label={t("inventory.actions.details")}
+                  onPress={() => openEditor("details")}
+                  disabled={waitingForItem}
                 />
-              ))}
-              <StockButton grow label={t("inventory.actions.set_unit_cost")} onPress={() => openEditor("set_unit_cost")}
-                disabled={busy || history.isFetching} />
-              <StockButton grow label={t("inventory.organization.organize")}
-                onPress={() => router.push({ pathname: "/inventory/organize/[targetId]", params: { targetId: item.id, kind: "stock", name: item.name } })}
-                disabled={busy} />
-              <StockButton grow label={t("mobileInventory.archive")} onPress={confirmArchive} disabled={busy || history.isFetching} destructive />
-            </View>
+                <StockLinkRow
+                  label={t("inventory.actions.set_unit_cost")}
+                  onPress={() => openEditor("set_unit_cost")}
+                  disabled={waitingForItem}
+                />
+                <StockLinkRow
+                  label={t("inventory.organization.organize")}
+                  disabled={busy}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/inventory/organize/[targetId]",
+                      params: {
+                        targetId: item.id,
+                        kind: "stock",
+                        name: item.name
+                      }
+                    })
+                  }
+                />
+                <StockLinkRow
+                  destructive
+                  label={t("mobileInventory.archive")}
+                  onPress={confirmArchive}
+                  disabled={waitingForItem}
+                />
+              </StockLinkGroup>
+            </>
           )}
           <StockText kind="heading">{t("inventory.history")}</StockText>
-          {history.data.adjustments.length === 0 ? <StockText>{t("inventory.noHistory")}</StockText> : null}
+          {history.data.adjustments.length === 0 ? (
+            <StockText>{t("inventory.noHistory")}</StockText>
+          ) : null}
           {history.data.adjustments.length ? (
             <StockCard>
               {history.data.adjustments.map((change, index) => {
@@ -209,10 +342,15 @@ export default function InventoryStockScreen() {
                   <StockHistoryRow
                     key={change.id}
                     first={index === 0}
-                    title={t(`inventory.kinds.${change.kind}`, { defaultValue: t("inventory.stockChange") })}
+                    title={t(`inventory.kinds.${change.kind}`, {
+                      defaultValue: t("inventory.stockChange")
+                    })}
                     value={`${delta.format(change.delta)} ${balanceUnit}`}
                     details={[
-                      t("mobileInventory.afterChange", { value: number.format(balance.value), unit: balanceUnit }),
+                      t("mobileInventory.afterChange", {
+                        value: number.format(balance.value),
+                        unit: balanceUnit
+                      }),
                       date.format(new Date(change.created_at))
                     ]}
                     note={change.note}
@@ -221,7 +359,9 @@ export default function InventoryStockScreen() {
               })}
             </StockCard>
           ) : null}
-          {history.data.has_more ? <StockText kind="muted">{t("inventory.recentHistory")}</StockText> : null}
+          {history.data.has_more ? (
+            <StockText kind="muted">{t("inventory.recentHistory")}</StockText>
+          ) : null}
           <StockPriceHistory history={history.data} />
         </>
       ) : null}

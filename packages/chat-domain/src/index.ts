@@ -6,14 +6,13 @@ import {
   type CreditFeePolicy,
   type CreditQuote,
   type ModelTokenPricing,
-  type TokenUsage,
+  type TokenUsage
 } from "@meadtools/credit-accounting";
+import { CHAT_THREAD_ASSISTANT_RESERVATION_BYTES } from "./limits";
 
 export const CHAT_THREAD_RETENTION_DAYS = 90;
 export const CHAT_THREAD_MAX_MESSAGES = 500;
 export const CHAT_THREAD_MAX_CONTENT_BYTES = 1_048_576;
-/** Reserve room for an assistant reply when accepting a new user turn. */
-export const CHAT_THREAD_ASSISTANT_RESERVATION_BYTES = 65_536;
 export const CHAT_PROVIDER_HISTORY_MESSAGES = 32;
 /** Covers the compact title request's bounded prompt and 32-token completion. */
 export const CHAT_TITLE_RESERVATION_TOKENS = 2_000;
@@ -25,7 +24,7 @@ export const CHAT_TITLE_RESERVATION_TOKENS = 2_000;
 export const CHAT_TURN_PREAUTHORIZATION_CREDITS = 80;
 /** A 1.5× warning band gives brewers time to top up before chat is blocked. */
 export const CHAT_TURN_CREDIT_WARNING_CREDITS = Math.floor(
-  CHAT_TURN_PREAUTHORIZATION_CREDITS * 1.5,
+  CHAT_TURN_PREAUTHORIZATION_CREDITS * 1.5
 );
 
 export const chatConversationStateSchema = z.enum(["active", "archived"]);
@@ -34,14 +33,14 @@ export const chatMessageStatusSchema = z.enum([
   "pending",
   "complete",
   "failed",
-  "cancelled",
+  "cancelled"
 ]);
 export const chatContextKindSchema = z.enum(["recipe", "brew"]);
 
 export const chatCitationSchema = z
   .object({
     title: z.string().trim().min(1).max(240),
-    url: z.string().url().max(2_000),
+    url: z.string().url().max(2_000)
   })
   .strict();
 
@@ -49,7 +48,7 @@ export const chatContextReferenceSchema = z
   .object({
     kind: chatContextKindSchema,
     recordId: z.string().trim().min(1).max(64),
-    label: z.string().trim().min(1).max(240),
+    label: z.string().trim().min(1).max(240)
   })
   .strict();
 
@@ -70,7 +69,7 @@ export function conversationTitleFromMessage(message: string): string {
 export function isUnusableConversationTitle(title: string): boolean {
   const normalized = title.trim().replace(/\s+/g, " ");
   return /\b(we need to|create a concise title|title for (?:this|the) (?:meadtools )?chat|the user (?:says|asked|wants)|need to create)\b/i.test(
-    normalized,
+    normalized
   );
 }
 
@@ -109,17 +108,17 @@ export function reserveCreditsForBoundedChatTurn(options: {
     usage: {
       inputTokens: 0,
       cachedInputTokens: 0,
-      outputTokens: options.maxProviderTokens + titleTokens,
+      outputTokens: options.maxProviderTokens + titleTokens
     },
     pricing: options.pricing,
-    feePolicy: options.feePolicy,
+    feePolicy: options.feePolicy
   });
   return {
     ...maximumQuote,
     chargedCredits: Math.min(
       maximumQuote.chargedCredits,
-      CHAT_TURN_PREAUTHORIZATION_CREDITS,
-    ),
+      CHAT_TURN_PREAUTHORIZATION_CREDITS
+    )
   };
 }
 
@@ -141,7 +140,7 @@ export function quoteCreditsForChatUsage(options: {
     options.providerCallCount < 0
   ) {
     throw new RangeError(
-      "Provider call count must be a non-negative safe integer.",
+      "Provider call count must be a non-negative safe integer."
     );
   }
   if (options.providerCallCount === 0) return undefined;
@@ -154,8 +153,8 @@ export function quoteCreditsForChatUsage(options: {
     providerCostPicousd,
     chargedCredits: calculateCreditCharge(
       providerCostPicousd,
-      options.feePolicy,
-    ),
+      options.feePolicy
+    )
   };
 }
 
@@ -172,7 +171,7 @@ export function latestRetryableUserMessageId(
     id: string;
     role: ChatMessageRole;
     status?: ChatMessageStatus;
-  }>,
+  }>
 ): string | undefined {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
@@ -207,7 +206,7 @@ export function failedProviderReservationAction(options: {
     options.checkpointedProviderCallCount < 0
   ) {
     throw new RangeError(
-      "Provider attempt and checkpoint counts must be non-negative safe integers.",
+      "Provider attempt and checkpoint counts must be non-negative safe integers."
     );
   }
   if (options.providerAttemptCount > options.checkpointedProviderCallCount) {
@@ -219,11 +218,15 @@ export function failedProviderReservationAction(options: {
   return options.checkpointedProviderCallCount > 0 ? "settle" : "reverse";
 }
 
-
 /** Transient answer previews are never durable messages or save authorization. */
 export const chatAnswerEventSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("answer_delta"), delta: z.string().max(CHAT_THREAD_ASSISTANT_RESERVATION_BYTES) }).strict(),
-  z.object({ type: z.literal("answer_reset") }).strict(),
+  z
+    .object({
+      type: z.literal("answer_delta"),
+      delta: z.string().max(CHAT_THREAD_ASSISTANT_RESERVATION_BYTES)
+    })
+    .strict(),
+  z.object({ type: z.literal("answer_reset") }).strict()
 ]);
 export type ChatAnswerEvent = z.infer<typeof chatAnswerEventSchema>;
 
@@ -237,9 +240,9 @@ export type ChatProgress =
  * agent; only the request's terminal error should be shown as a failed chat. */
 export function chatProgress(
   tools: ReadonlyArray<{ name: string; status: "running" | "ok" | "error" }>,
-  hasAnswerPreview = false,
+  hasAnswerPreview = false
 ): ChatProgress {
-  const active = [...tools].reverse().find(tool => tool.status === "running");
+  const active = [...tools].reverse().find((tool) => tool.status === "running");
   if (active) return { phase: "working", toolName: active.name };
   if (hasAnswerPreview) return { phase: "writing" };
   if (tools.at(-1)?.status === "error") return { phase: "recovering" };
@@ -247,14 +250,48 @@ export function chatProgress(
 }
 
 /** Allowlisted display details, never raw tool arguments or exception text. */
-export const chatToolProgressDetailSchema = z.object({
-  cached: z.boolean().optional(),
-  httpStatus: z.number().int().min(400).max(599).optional(),
-  subject: z.string().max(120).optional(),
-  count: z.number().int().min(0).max(100_000).optional(),
-  issue: z.enum(["invalid_input", "missing_inputs", "volume_conflict", "calculation_failed", "not_found", "unavailable", "source_unavailable", "source_not_approved", "source_http_error", "lookup_failed"]).optional(),
-  missing: z.array(z.enum(["batch_size", "fermentation_gravity", "sweetness", "ingredients", "yeast", "nutrients", "ingredient_amount", "additive_amount"])).max(8).optional(),
-}).strict();
-export type ChatToolProgressDetail = z.infer<typeof chatToolProgressDetailSchema>;
+export const chatToolProgressDetailSchema = z
+  .object({
+    cached: z.boolean().optional(),
+    httpStatus: z.number().int().min(400).max(599).optional(),
+    subject: z.string().max(120).optional(),
+    count: z.number().int().min(0).max(100_000).optional(),
+    issue: z
+      .enum([
+        "invalid_input",
+        "missing_inputs",
+        "volume_conflict",
+        "calculation_failed",
+        "not_found",
+        "unavailable",
+        "source_unavailable",
+        "source_not_approved",
+        "source_http_error",
+        "lookup_failed"
+      ])
+      .optional(),
+    missing: z
+      .array(
+        z.enum([
+          "batch_size",
+          "fermentation_gravity",
+          "sweetness",
+          "ingredients",
+          "yeast",
+          "nutrients",
+          "ingredient_amount",
+          "additive_amount"
+        ])
+      )
+      .max(8)
+      .optional()
+  })
+  .strict();
+export type ChatToolProgressDetail = z.infer<
+  typeof chatToolProgressDetailSchema
+>;
 export { describeChatToolProgress } from "./tool-progress";
+export * from "./brew-action";
+export { CHAT_THREAD_ASSISTANT_RESERVATION_BYTES };
 export * from "./photo";
+export * from "./turn-result";

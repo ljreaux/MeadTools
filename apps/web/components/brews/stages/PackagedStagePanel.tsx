@@ -13,7 +13,7 @@ import {
   BottlingCalculator,
   L_PER_GAL,
   getPackagingBottleRows,
-  useBottlingRows,
+  useBottlingRows
 } from "@/components/extraCalcs/BottlingCalculator";
 import { Button } from "@/components/ui/button";
 import { DateTimePicker } from "@/components/ui/datetime-picker";
@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BREW_ENTRY_TYPE } from "@/lib/brewEnums";
 import {
   getBottlingVolumePrefill,
-  hasCurrentPostAdditionMeasurement,
+  hasCurrentPostAdditionMeasurement
 } from "@/lib/brews/bottlingLoss";
 import { entryPayload, type BrewPackagingData } from "@/lib/utils/entryPayload";
 import { packagedStageState } from "@meadtools/brew-domain/stage-panels";
@@ -33,14 +33,12 @@ import {
   formatVolume,
   StageFocusActions,
   StatusTile,
-  WarningsPanel,
+  WarningsPanel
 } from "./StagePanelShared";
 
 function getLatestPackaging(ctx: StagePanelProps["ctx"]) {
   return packagedStageState(ctx.brew).packaging;
 }
-
-const VOLUME_CHANGE_THRESHOLD_L = 0.01;
 
 export function PackagedStagePanel({
   t,
@@ -48,19 +46,21 @@ export function PackagedStagePanel({
   ctx,
   helpers,
   warnings = [],
-  readOnly = false,
+  readOnly = false
 }: StagePanelProps) {
   const { i18n } = useTranslation();
   const bottling = useBottlingRows();
   const [datetime, setDatetime] = React.useState<Date>(
-    () => new Date(getLatestPackaging(ctx)?.datetime ?? Date.now()),
+    () => new Date(getLatestPackaging(ctx)?.datetime ?? Date.now())
   );
   const inventory = useBrewInventory();
   const [closureDraft, setClosureDraft] = React.useState<{
     entryId: string | undefined;
     items: Array<{ id?: string; name: string; quantity: number }>;
   } | null>(null);
-  const [note, setNote] = React.useState(()=>getLatestPackaging(ctx)?.note??"");
+  const [note, setNote] = React.useState(
+    () => getLatestPackaging(ctx)?.note ?? ""
+  );
   const [isSaving, setIsSaving] = React.useState(false);
   const pendingPackagingId = React.useRef<string | null>(null);
   const [completeDialogOpen, setCompleteDialogOpen] = React.useState(false);
@@ -95,18 +95,18 @@ export function PackagedStagePanel({
     entries: ctx.brew.entries,
     currentVolumeL: currentVolume,
     secondaryIngredientIds,
-    loggedIngredientIds: ctx.recipe.actual.loggedRecipeIngredientIds,
+    loggedIngredientIds: ctx.recipe.actual.loggedRecipeIngredientIds
   });
   const prefill = getBottlingVolumePrefill({
     currentVolumeL: currentVolume,
     effectiveVolumeL: ctx.brew.effective_current_volume_liters,
     recipeBottlingVolumeL: plannedBottlingVolumeL ?? null,
     secondaryLossPercentage,
-    hasPostAdditionMeasurement,
+    hasPostAdditionMeasurement
   });
   const packagedState = packagedStageState({
     current_volume_liters: currentVolume,
-    entries: latestPackaging ? ctx.brew.entries : [],
+    entries: latestPackaging ? ctx.brew.entries : []
   });
   const displayPackagedVolume = packagedState.displayVolumeL;
   const packageCount = packagedState.packageCount;
@@ -120,18 +120,19 @@ export function PackagedStagePanel({
   const displayUnit = bottling.volumeUnits === "gallons" ? "gal" : "L";
   const bottleRows = getPackagingBottleRows(
     bottling.bottleRows,
-    bottling.getPerBottleLiters,
+    bottling.getPerBottleLiters
   );
   const closures =
     closureDraft?.entryId === latestPackaging?.id
       ? (closureDraft?.items ?? [])
       : (latestPackagingData?.closures ?? []);
-  const setClosures = (items: Array<{ id?: string; name: string; quantity: number }>) =>
-    setClosureDraft({ entryId: latestPackaging?.id, items });
+  const setClosures = (
+    items: Array<{ id?: string; name: string; quantity: number }>
+  ) => setClosureDraft({ entryId: latestPackaging?.id, items });
   const stockChoice = useBrewStockChoice(
     { bottleRows, closures },
     latestPackaging?.id,
-    "PACKAGING",
+    "PACKAGING"
   );
   const locale = i18n.resolvedLanguage;
 
@@ -139,7 +140,11 @@ export function PackagedStagePanel({
     if (!latestPackaging) return;
     // A backdated new session may return to a different, newer saved session.
     // Hydrate its metadata together with the volume and bottle rows below.
-    setDatetime(new Date(latestPackaging.datetime ?? Date.now()));
+    setDatetime(
+      latestPackaging.datetime == null
+        ? new Date()
+        : new Date(latestPackaging.datetime)
+    );
     setNote(latestPackaging.note ?? "");
   }, [latestPackaging?.id]);
 
@@ -156,9 +161,9 @@ export function PackagedStagePanel({
               : useGallons
                 ? latestPackagingData.packagedVolumeLiters / L_PER_GAL
                 : latestPackagingData.packagedVolumeLiters
-            ).toFixed(3),
-          ),
-        ),
+            ).toFixed(3)
+          )
+        )
       );
       bottling.loadPackagingRows(latestPackagingData.bottleRows ?? []);
       return;
@@ -182,7 +187,7 @@ export function PackagedStagePanel({
     unit,
     ctx.brew.effective_current_volume_liters,
     plannedBottlingVolumeL,
-    prefill.volumeL,
+    prefill.volumeL
   ]);
 
   const applyBottlingVolume = (volumeL: number | null) => {
@@ -196,11 +201,11 @@ export function PackagedStagePanel({
     type:
       | typeof BREW_ENTRY_TYPE.NOTE
       | typeof BREW_ENTRY_TYPE.TASTING
-      | typeof BREW_ENTRY_TYPE.ISSUE,
+      | typeof BREW_ENTRY_TYPE.ISSUE
   ) => {
     helpers.openAddEntry?.({
       presetType: type,
-      allowedTypes: [type],
+      allowedTypes: [type]
     });
   };
 
@@ -210,23 +215,27 @@ export function PackagedStagePanel({
     setIsSaving(true);
     try {
       const datetimeIso = datetime.toISOString();
-      const hasCurrentVolume =
-        typeof currentVolume === "number" &&
-        Number.isFinite(currentVolume) &&
-        currentVolume > 0;
-      const volumeChanged =
-        !hasCurrentVolume ||
-        Math.abs(saveVolumeLiters - currentVolume) > VOLUME_CHANGE_THRESHOLD_L;
-
-      const savedClosures = closures.map(row=>({...row,id:row.id??crypto.randomUUID()}));
+      const savedClosures = closures.map((row) => ({
+        ...row,
+        id: row.id ?? crypto.randomUUID()
+      }));
       const reviewedStock = stockChoice.selection();
-      const packagingSelection = reviewedStock?.mode === "items" ? {
-        ...reviewedStock,
-        items: reviewedStock.items.map(item=>{
-          const legacyIndex=/^closure:(\d+)$/.exec(item.line_key)?.[1];
-          return legacyIndex !== undefined && savedClosures[Number(legacyIndex)] ? {...item,line_key:`closure:${savedClosures[Number(legacyIndex)].id}`} : item;
-        }),
-      } : reviewedStock;
+      const packagingSelection =
+        reviewedStock?.mode === "items"
+          ? {
+              ...reviewedStock,
+              items: reviewedStock.items.map((item) => {
+                const legacyIndex = /^closure:(\d+)$/.exec(item.line_key)?.[1];
+                return legacyIndex !== undefined &&
+                  savedClosures[Number(legacyIndex)]
+                  ? {
+                      ...item,
+                      line_key: `closure:${savedClosures[Number(legacyIndex)].id}`
+                    }
+                  : item;
+              })
+            }
+          : reviewedStock;
       const packagingInput = entryPayload.packaging({
         packagedVolumeLiters: saveVolumeLiters,
         displayValue,
@@ -234,23 +243,26 @@ export function PackagedStagePanel({
         bottleRows,
         closures: savedClosures,
         note: note.trim() || null,
-        datetime: datetimeIso,
+        datetime: datetimeIso
       });
 
-      const savedEntryId = packagingEntryIdentity(pendingPackagingId, latestPackaging?.id);
+      const savedEntryId = packagingEntryIdentity(
+        pendingPackagingId,
+        latestPackaging?.id
+      );
       if (latestPackaging && helpers.patchEntry) {
         await helpers.patchEntry(latestPackaging.id, {
           datetime: datetimeIso,
           title: packagingInput.title,
           note: packagingInput.note,
           inventory: packagingSelection,
-          data: packagingInput.data,
+          data: packagingInput.data
         });
       } else {
         await helpers.addEntry({
           ...packagingInput,
           client_entry_id: savedEntryId,
-          inventory: packagingSelection,
+          inventory: packagingSelection
         });
       }
 
@@ -259,26 +271,6 @@ export function PackagedStagePanel({
       await stockChoice.saved(savedEntryId);
       pendingPackagingId.current = null;
       setRecordAnother(false);
-
-      if (volumeChanged && !inventory?.canManage) {
-        await helpers.patchBrewMetadata({
-          current_volume_liters: saveVolumeLiters,
-        });
-      }
-      // The first packaging save records the packaged yield even if it happens
-      // to equal the previous batch volume. Later edits only log a new volume
-      // when that yield changes.
-      if ((!latestPackaging || volumeChanged) && !inventory?.canManage) {
-        await helpers.addEntry(
-          entryPayload.volume({
-            liters: saveVolumeLiters,
-            displayValue,
-            displayUnit,
-            note: t("brews.packaged.volumeEntryNote", "Packaged volume"),
-            datetime: datetimeIso,
-          }),
-        );
-      }
     } catch (error) {
       reportBrewInventoryError(error, t);
     } finally {
@@ -314,11 +306,11 @@ export function PackagedStagePanel({
         <StageFocusActions
           title={t(
             "brews.packaged.focus",
-            "Record packaging details and finish the brew",
+            "Record packaging details and finish the brew"
           )}
           description={t(
             "brews.packaged.workflowHint",
-            "Save package sizes, counts, and volume before marking the brew complete.",
+            "Save package sizes, counts, and volume before marking the brew complete."
           )}
         >
           <Button
@@ -381,7 +373,7 @@ export function PackagedStagePanel({
                     {t(
                       prefill.source === "adjusted_measurement"
                         ? "brews.packaged.measuredBottlingEstimate"
-                        : "brews.packaged.recipeBottlingEstimate",
+                        : "brews.packaged.recipeBottlingEstimate"
                     )}
                     :{" "}
                     {formatVolume(
@@ -389,7 +381,7 @@ export function PackagedStagePanel({
                         ? prefill.volumeL
                         : plannedBottlingVolumeL,
                       unit,
-                      locale,
+                      locale
                     )}
                   </span>
                   {hasMeasuredCurrentVolume ? (
@@ -427,7 +419,7 @@ export function PackagedStagePanel({
                       : hasMeasuredCurrentVolume
                         ? "brews.packaged.measurementBeforeAdditions"
                         : "brews.packaged.estimatePrefilled",
-                    { percentage: secondaryLossPercentage },
+                    { percentage: secondaryLossPercentage }
                   )}
                 </p>
               </div>
@@ -450,8 +442,8 @@ export function PackagedStagePanel({
                           closures.map((item, i) =>
                             i === index
                               ? { ...item, name: event.target.value }
-                              : item,
-                          ),
+                              : item
+                          )
                         )
                       }
                     />
@@ -465,8 +457,8 @@ export function PackagedStagePanel({
                           closures.map((item, i) =>
                             i === index
                               ? { ...item, quantity: Number(value) }
-                              : item,
-                          ),
+                              : item
+                          )
                         )
                       }
                     />
@@ -493,16 +485,16 @@ export function PackagedStagePanel({
                             name: t(`brewInventory.${kind}`),
                             quantity: bottleRows.reduce(
                               (sum, row) => sum + row.quantity,
-                              0,
-                            ),
-                          },
+                              0
+                            )
+                          }
                         ])
                       }
                     >
                       {t(
                         kind === "corks"
                           ? "brewInventory.addCorks"
-                          : "brewInventory.addCaps",
+                          : "brewInventory.addCaps"
                       )}
                     </Button>
                   ))}
@@ -521,21 +513,67 @@ export function PackagedStagePanel({
             />
           </div>
 
-          {savedPackaging && canEdit ? <div className="mt-4 flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted-foreground">{t(recordAnother ? "bottlingInventory.newSession" : "bottlingInventory.correctSession")}</p>
-            <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={()=>{
-              pendingPackagingId.current=null;
-              setRecordAnother(value=>!value);
-              bottling.loadPackagingRows(recordAnother ? (savedPackaging.data as BrewPackagingData)?.bottleRows ?? [] : []);
-              setClosureDraft(null);
-              setNote(recordAnother ? savedPackaging.note ?? "" : "");
-              setDatetime(recordAnother && savedPackaging.datetime
-                ? new Date(savedPackaging.datetime)
-                : new Date());
-            }}>{t(recordAnother ? "bottlingInventory.returnToLatest" : "bottlingInventory.recordAnother")}</Button>
-          </div> : null}
-          {inventory?.contextLoading ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t("inventory.loading")}</p> : null}
-          {inventory?.contextError ? <div role="alert" className="mt-4 space-y-2 text-sm"><p>{t("inventory.loadError")}</p><Button variant="outline" size="sm" onClick={()=>void inventory.refreshInventory().catch(error=>reportBrewInventoryError(error,t))}>{t("equipment.retry")}</Button></div> : null}
+          {savedPackaging && canEdit ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  recordAnother
+                    ? "bottlingInventory.newSession"
+                    : "bottlingInventory.correctSession"
+                )}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isSaving}
+                onClick={() => {
+                  pendingPackagingId.current = null;
+                  setRecordAnother((value) => !value);
+                  bottling.loadPackagingRows(
+                    recordAnother
+                      ? ((savedPackaging.data as BrewPackagingData)
+                          ?.bottleRows ?? [])
+                      : []
+                  );
+                  setClosureDraft(null);
+                  setNote(recordAnother ? (savedPackaging.note ?? "") : "");
+                  setDatetime(
+                    recordAnother && savedPackaging.datetime
+                      ? new Date(savedPackaging.datetime)
+                      : new Date()
+                  );
+                }}
+              >
+                {t(
+                  recordAnother
+                    ? "bottlingInventory.returnToLatest"
+                    : "bottlingInventory.recordAnother"
+                )}
+              </Button>
+            </div>
+          ) : null}
+          {inventory?.contextLoading ? (
+            <p role="status" className="mt-4 text-sm text-muted-foreground">
+              {t("inventory.loading")}
+            </p>
+          ) : null}
+          {inventory?.contextError ? (
+            <div role="alert" className="mt-4 space-y-2 text-sm">
+              <p>{t("inventory.loadError")}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  void inventory
+                    .refreshInventory()
+                    .catch((error) => reportBrewInventoryError(error, t))
+                }
+              >
+                {t("equipment.retry")}
+              </Button>
+            </div>
+          ) : null}
           <div className="mt-4 flex justify-end">
             <Button
               onClick={savePackaging}
@@ -563,7 +601,7 @@ export function PackagedStagePanel({
             {formatVolume(
               latestPackagingData?.packagedVolumeLiters,
               unit,
-              locale,
+              locale
             )}
             {packageCount > 0
               ? ` · ${formatNumber(packageCount, 0, locale)} ${t("brews.packaged.packages", "packages")}`

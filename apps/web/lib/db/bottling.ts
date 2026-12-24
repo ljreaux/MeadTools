@@ -10,18 +10,18 @@ import {
   productionDifference,
   toQuantityTicks,
   InventoryError,
-  type BottlingSelection,
+  type BottlingSelection
 } from "@meadtools/inventory-domain";
 import {
   InventoryWriteError,
   writeInventoryBalance,
-  createInventoryOperation,
+  createInventoryOperation
 } from "./inventory";
 import { ownedStorageStock, replaceStorage } from "./inventory-storage";
 import prisma from "@/lib/prisma";
 import {
   acknowledgeBottlingChangeRequestBodySchema,
-  inventoryOrganizationMutationResponseSchema,
+  inventoryOrganizationMutationResponseSchema
 } from "@meadtools/api-contract/inventory";
 import { getPremiumAccessStatus } from "./premium-access";
 
@@ -40,15 +40,15 @@ export function bottlingRevision(row: Bottling) {
         source: row.source_snapshot,
         outputs: [...row.outputs]
           .sort((a, b) => a.id.localeCompare(b.id))
-          .map((row) => [row.row_id, row.stock_id, row.quantity]),
-      }),
+          .map((row) => [row.row_id, row.stock_id, row.quantity])
+      })
     )
     .digest("hex");
 }
 export async function readBottlings(tx: Tx, userId: number, brewId: string) {
   const rows = await tx.inventory_bottlings.findMany({
     where: { user_id: userId, brew_id: brewId, removed_at: null },
-    include: { outputs: { include: { stock: { include: { mead: true } } } } },
+    include: { outputs: { include: { stock: { include: { mead: true } } } } }
   });
   return rows.map((row) => ({
     entry_id: row.entry_id,
@@ -62,20 +62,20 @@ export async function readBottlings(tx: Tx, userId: number, brewId: string) {
       name: output.stock.mead?.name ?? output.stock.name,
       quantity: output.quantity,
       size_liters: output.stock.bottle_size_liters!.toNumber(),
-      display_size: storedBottleDisplaySize(output.stock),
-    })),
+      display_size: storedBottleDisplaySize(output.stock)
+    }))
   }));
 }
 export async function guardBottlingMutation(
   tx: Tx,
   userId: number,
   entryId: string,
-  affects: boolean,
+  affects: boolean
 ) {
   if (!affects) return;
   const previous = await tx.inventory_bottlings.findUnique({
     where: { entry_id: entryId },
-    include: { outputs: true },
+    include: { outputs: true }
   });
   if (!previous || previous.user_id !== userId || previous.removed_at) return;
   const access = await getPremiumAccessStatus(userId, new Date(), tx);
@@ -83,16 +83,116 @@ export async function guardBottlingMutation(
     throw new InventoryWriteError("SELECTION_REQUIRED");
   await tx.inventory_bottlings.update({
     where: { id: previous.id },
-    data: { reconciliation_required: true, version: { increment: 1 } },
+    data: { reconciliation_required: true, version: { increment: 1 } }
   });
   await tx.inventory_stock.updateMany({
     where: {
       id: { in: previous.outputs.map((row) => row.stock_id) },
-      user_id: userId,
+      user_id: userId
     },
-    data: { reconciliation_required: true },
+    data: { reconciliation_required: true }
   });
   return true;
+}
+function linkedBottlingVolume(
+  tx: Tx,
+  userId: number,
+  brewId: string,
+  entryId: string
+) {
+  return tx.brew_entries.findFirst({
+    where: {
+      brew_id: brewId,
+      user_id: userId,
+      type: "VOLUME",
+      data: { path: ["packagingEntryId"], equals: entryId }
+    }
+  });
+}
+function packagedLiters(data: unknown) {
+  const liters = (data as { packagedVolumeLiters?: unknown } | null)
+    ?.packagedVolumeLiters;
+  return typeof liters === "number" &&
+    Number.isFinite(liters) &&
+    liters > 0 &&
+    liters <= 1_000_000_000
+    ? liters
+    : null;
+}
+/**
+ * Wraps the write of a brew entry saved without a bottling selection (free
+ * accounts and older clients), so a bottling also records the brew's volume.
+ * Other entry types, and a bottling with no usable volume, are written as they are.
+ */
+export async function writeEntryWithBottlingVolume(
+  tx: Tx,
+  userId: number,
+  input: {
+    brewId: string;
+    entryId: string;
+    kind: "create" | "edit" | "remove";
+    entryMutation: Prisma.InputJsonObject;
+  },
+  writeEntry: (tx: Tx) => Promise<void>,
+  afterVolume?: (tx: Tx) => Promise<void>
+) {
+  const { brewId, entryId, kind, entryMutation } = input;
+  const where = {
+    id: entryId,
+    brew_id: brewId,
+    user_id: userId,
+    type: "PACKAGING" as const
+  };
+  const before =
+    kind === "create" ? null : await tx.brew_entries.findFirst({ where });
+  if (kind === "create" ? entryMutation.type !== "PACKAGING" : !before) {
+    await writeEntry(tx);
+    return;
+  }
+  let linked = await linkedBottlingVolume(tx, userId, brewId, entryId);
+  const liters = packagedLiters(before?.data);
+  if (kind === "edit" && before && !linked && liters !== null) {
+    // The website used to save the volume as a separate entry with the same
+    // time and amount. Link it, so an edit corrects it instead of adding another.
+    const saved = await tx.brew_entries.findFirst({
+      where: {
+        brew_id: brewId,
+        user_id: userId,
+        type: "VOLUME",
+        datetime: before.datetime,
+        data: { path: ["liters"], equals: liters }
+      }
+    });
+    if (
+      saved &&
+      !(saved.data as { packagingEntryId?: unknown }).packagingEntryId
+    ) {
+      linked = await tx.brew_entries.update({
+        where: { id: saved.id },
+        data: {
+          data: {
+            ...(saved.data as Prisma.JsonObject),
+            packagingEntryId: entryId
+          }
+        }
+      });
+    }
+  }
+  await writeEntry(tx);
+  // An older bottling with no volume of its own only gains one when its
+  // amounts are edited, and removing it leaves the brew's volume alone.
+  if (
+    !linked &&
+    (kind === "remove" ||
+      (kind === "edit" && !Object.hasOwn(entryMutation, "data")))
+  )
+    return;
+  if (kind !== "remove") {
+    const after = await tx.brew_entries.findFirst({ where });
+    if (packagedLiters(after?.data) === null) return;
+  }
+  await syncBottlingVolume(tx, userId, brewId, entryId, kind === "remove");
+  await afterVolume?.(tx);
 }
 /** Atomically update the packaging-associated yield record, never nominal bottle capacity. */
 export async function syncBottlingVolume(
@@ -100,18 +200,11 @@ export async function syncBottlingVolume(
   userId: number,
   brewId: string,
   entryId: string,
-  remove = false,
+  remove = false
 ) {
-  const existing = await tx.brew_entries.findFirst({
-    where: {
-      brew_id: brewId,
-      user_id: userId,
-      type: "VOLUME",
-      data: { path: ["packagingEntryId"], equals: entryId },
-    },
-  });
+  const existing = await linkedBottlingVolume(tx, userId, brewId, entryId);
   const source = await tx.brew_entries.findFirst({
-    where: { id: entryId, brew_id: brewId, user_id: userId, type: "PACKAGING" },
+    where: { id: entryId, brew_id: brewId, user_id: userId, type: "PACKAGING" }
   });
   if (remove || !source) {
     if (existing) await tx.brew_entries.delete({ where: { id: existing.id } });
@@ -126,23 +219,23 @@ export async function syncBottlingVolume(
     const value = {
       datetime: source.datetime,
       title: "Packaged volume",
-      data: { liters: data.packagedVolumeLiters!, packagingEntryId: entryId },
+      data: { liters: data.packagedVolumeLiters!, packagingEntryId: entryId }
     };
     if (existing)
       await tx.brew_entries.update({ where: { id: existing.id }, data: value });
     else
       await tx.brew_entries.create({
-        data: { ...value, brew_id: brewId, user_id: userId, type: "VOLUME" },
+        data: { ...value, brew_id: brewId, user_id: userId, type: "VOLUME" }
       });
   }
   const latest = await tx.brew_entries.findFirst({
     where: { brew_id: brewId, type: "VOLUME" },
-    orderBy: [{ datetime: "desc" }, { id: "desc" }],
+    orderBy: [{ datetime: "desc" }, { id: "desc" }]
   });
   const liters = (latest?.data as { liters?: number } | null)?.liters;
   await tx.brews.update({
     where: { id: brewId },
-    data: { current_volume_liters: typeof liters === "number" ? liters : null },
+    data: { current_volume_liters: typeof liters === "number" ? liters : null }
   });
 }
 export async function applyBottling(
@@ -156,19 +249,19 @@ export async function applyBottling(
     entryMutation: Prisma.InputJsonObject;
   },
   selection: BottlingSelection,
-  writeEntry: (tx: Tx) => Promise<void>,
+  writeEntry: (tx: Tx) => Promise<void>
 ) {
   const parsed = bottlingSelectionSchema.parse(selection);
   const brew = await tx.brews.findFirst({
-    where: { id: input.brewId, user_id: userId },
+    where: { id: input.brewId, user_id: userId }
   });
   if (!brew) throw new InventoryError("NOT_FOUND");
   const entry = await tx.brew_entries.findFirst({
-    where: { id: input.entryId, brew_id: input.brewId, user_id: userId },
+    where: { id: input.entryId, brew_id: input.brewId, user_id: userId }
   });
   const previous = await tx.inventory_bottlings.findUnique({
     where: { entry_id: input.entryId },
-    include: { outputs: true },
+    include: { outputs: true }
   });
   if (
     previous &&
@@ -210,9 +303,9 @@ export async function applyBottling(
         entry_id: input.entryId,
         source_name: (brew.name?.trim() || "Bottling").slice(0, 200),
         source_snapshot: JSON.parse(
-          JSON.stringify(data ?? {}),
-        ) as Prisma.InputJsonObject,
-      },
+          JSON.stringify(data ?? {})
+        ) as Prisma.InputJsonObject
+      }
     }));
   const createdMeads = new Set<string>();
   const desired = new Map<
@@ -226,7 +319,7 @@ export async function applyBottling(
   for (const output of parsed.outputs) {
     const row = rows.find((row) => row.id === output.row_id)!;
     let mead = await tx.inventory_meads.findFirst({
-      where: { id: output.target.mead_id, user_id: userId },
+      where: { id: output.target.mead_id, user_id: userId }
     });
     if (
       output.target.kind === "new" &&
@@ -243,8 +336,8 @@ export async function applyBottling(
         data: {
           id: output.target.mead_id,
           user_id: userId,
-          name: output.target.name,
-        },
+          name: output.target.name
+        }
       });
       createdMeads.add(mead.id);
     }
@@ -253,8 +346,8 @@ export async function applyBottling(
       where: {
         mead_id: mead.id,
         bottle_size_liters: row.sizeLiters,
-        user_id: userId,
-      },
+        user_id: userId
+      }
     });
     const displaySize = productionBottleDisplaySize(row);
     if (!stock) {
@@ -274,8 +367,8 @@ export async function applyBottling(
           bottle_size_value: displaySize.value,
           bottle_size_unit: displaySize.unit,
           quantity: 0,
-          unit: "units",
-        },
+          unit: "units"
+        }
       });
     }
     if (stock.archived_at) throw new InventoryWriteError("STOCK_ARCHIVED");
@@ -284,12 +377,12 @@ export async function applyBottling(
     desired.set(key, {
       row_id: row.id,
       stock_id: stock.id,
-      quantity: (prior?.quantity ?? 0) + output.quantity,
+      quantity: (prior?.quantity ?? 0) + output.quantity
     });
     if (output.location_id) {
       if (
         !(await tx.inventory_locations.count({
-          where: { id: output.location_id, user_id: userId, archived_at: null },
+          where: { id: output.location_id, user_id: userId, archived_at: null }
         }))
       )
         throw new InventoryError("NOT_FOUND");
@@ -297,12 +390,12 @@ export async function applyBottling(
       placements.get(stock.id)!.push({
         location_id: output.location_id,
         position: output.position,
-        quantity: output.quantity,
+        quantity: output.quantity
       });
     }
   }
   const total = (
-    outputs: readonly { stock_id: string; quantity: number }[],
+    outputs: readonly { stock_id: string; quantity: number }[]
   ) => {
     const map = new Map<string, number>();
     for (const row of outputs)
@@ -321,11 +414,11 @@ export async function applyBottling(
       const plan = productionDifference(
         stock.quantity.toNumber(),
         old.get(id) ?? 0,
-        next.get(id) ?? 0,
+        next.get(id) ?? 0
       );
       const allocated = stock.allocations.reduce(
         (sum, row) => sum + toQuantityTicks(row.quantity.toNumber()),
-        0,
+        0
       );
       if (toQuantityTicks(plan.balance.value) < allocated)
         throw new InventoryWriteError("STORAGE_IN_USE");
@@ -339,7 +432,7 @@ export async function applyBottling(
         null,
         sourceRecord.source_name,
         undefined,
-        sourceRecord.id,
+        sourceRecord.id
       );
       const places = placements.get(id) ?? [];
       const placed = places.reduce((sum, row) => sum + row.quantity, 0);
@@ -350,7 +443,7 @@ export async function applyBottling(
         const allocations = current.allocations.map((row) => ({
           location_id: row.location_id,
           position: row.position,
-          quantity: row.quantity.toNumber(),
+          quantity: row.quantity.toNumber()
         }));
         for (const place of places) {
           const quantity = Math.min(remainingAdded, place.quantity);
@@ -359,7 +452,7 @@ export async function applyBottling(
           const found = allocations.find(
             (row) =>
               row.location_id === place.location_id &&
-              row.position === place.position,
+              row.position === place.position
           );
           if (found) found.quantity += quantity;
           else allocations.push({ ...place, quantity });
@@ -369,7 +462,7 @@ export async function applyBottling(
     }
     await tx.inventory_meads.update({
       where: { id: stock.mead_id! },
-      data: { version: { increment: 1 } },
+      data: { version: { increment: 1 } }
     });
   }
   await writeEntry(tx);
@@ -378,7 +471,7 @@ export async function applyBottling(
     userId,
     input.brewId,
     input.entryId,
-    input.kind === "remove",
+    input.kind === "remove"
   );
   const savedSource =
     input.kind === "remove"
@@ -389,27 +482,27 @@ export async function applyBottling(
       JSON.stringify({
         packaging: savedSource?.data ?? data ?? {},
         datetime: savedSource?.datetime ?? entry?.datetime ?? null,
-        note: savedSource ? savedSource.note : entry?.note ?? null,
-      }),
+        note: savedSource ? savedSource.note : (entry?.note ?? null)
+      })
     ) as Prisma.InputJsonObject,
     reconciliation_required: false,
     version: { increment: 1 },
-    removed_at: input.kind === "remove" ? new Date() : null,
+    removed_at: input.kind === "remove" ? new Date() : null
   };
   const record = await tx.inventory_bottlings.update({
     where: { id: sourceRecord.id },
-    data: value,
+    data: value
   });
   await tx.inventory_productions.deleteMany({
-    where: { bottling_id: record.id, user_id: userId },
+    where: { bottling_id: record.id, user_id: userId }
   });
   if (desired.size)
     await tx.inventory_productions.createMany({
       data: [...desired.values()].map((row) => ({
         ...row,
         user_id: userId,
-        bottling_id: record.id,
-      })),
+        bottling_id: record.id
+      }))
     });
   if (parsed.mode === "reconcile")
     for (const id of new Set([...old.keys(), ...next.keys()])) {
@@ -417,12 +510,12 @@ export async function applyBottling(
         where: {
           stock_id: id,
           user_id: userId,
-          bottling: { reconciliation_required: true },
-        },
+          bottling: { reconciliation_required: true }
+        }
       });
       await tx.inventory_stock.update({
         where: { id },
-        data: { reconciliation_required: pending > 0 },
+        data: { reconciliation_required: pending > 0 }
       });
     }
 }
@@ -430,11 +523,11 @@ export async function applyBottling(
 export async function readBottlingChanges(tx: Tx, userId: number) {
   const rows = await tx.inventory_bottlings.findMany({
     where: { user_id: userId, reconciliation_required: true },
-    include: { outputs: true },
+    include: { outputs: true }
   });
   const entries = await tx.brew_entries.findMany({
     where: { id: { in: rows.map((row) => row.entry_id) }, user_id: userId },
-    select: { id: true },
+    select: { id: true }
   });
   return rows.map((row) => ({
     id: row.id,
@@ -442,7 +535,7 @@ export async function readBottlingChanges(tx: Tx, userId: number) {
     source_name: row.source_name,
     revision: bottlingRevision(row),
     stock_ids: row.outputs.map((output) => output.stock_id),
-    source_missing: !entries.some((entry) => entry.id === row.entry_id),
+    source_missing: !entries.some((entry) => entry.id === row.entry_id)
   }));
 }
 
@@ -451,7 +544,7 @@ export async function readBottlingChanges(tx: Tx, userId: number) {
 export async function acknowledgeBottlingChange(
   userId: number,
   id: string,
-  input: unknown,
+  input: unknown
 ) {
   const parsed = acknowledgeBottlingChangeRequestBodySchema.parse(input);
   return createInventoryOperation(prisma)(
@@ -462,7 +555,7 @@ export async function acknowledgeBottlingChange(
     async (tx) => {
       const row = await tx.inventory_bottlings.findFirst({
         where: { id, user_id: userId },
-        include: { outputs: true },
+        include: { outputs: true }
       });
       if (!row) throw new InventoryError("NOT_FOUND");
       if (bottlingRevision(row) !== parsed.expected_revision)
@@ -470,7 +563,7 @@ export async function acknowledgeBottlingChange(
       if (
         !row.reconciliation_required ||
         (await tx.brew_entries.count({
-          where: { id: row.entry_id, user_id: userId },
+          where: { id: row.entry_id, user_id: userId }
         }))
       )
         throw new InventoryWriteError("RECONCILIATION_REQUIRED");
@@ -479,25 +572,25 @@ export async function acknowledgeBottlingChange(
         data: {
           removed_at: new Date(),
           reconciliation_required: false,
-          version: { increment: 1 },
-        },
+          version: { increment: 1 }
+        }
       });
       for (const stockId of new Set(
-        row.outputs.map((output) => output.stock_id),
+        row.outputs.map((output) => output.stock_id)
       )) {
         const pending = await tx.inventory_productions.count({
           where: {
             stock_id: stockId,
             user_id: userId,
-            bottling: { reconciliation_required: true },
-          },
+            bottling: { reconciliation_required: true }
+          }
         });
         await tx.inventory_stock.update({
           where: { id: stockId },
-          data: { reconciliation_required: pending > 0 },
+          data: { reconciliation_required: pending > 0 }
         });
       }
       return { id };
-    },
+    }
   );
 }

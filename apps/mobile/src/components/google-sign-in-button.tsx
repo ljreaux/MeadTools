@@ -17,18 +17,12 @@ import Svg, { Path } from "react-native-svg";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  colorThemes,
-  radii,
-  spacing,
-  typography
-} from "@meadtools/design-tokens";
+import { radii, spacing, typography } from "@meadtools/design-tokens";
 
 import { Pressable } from "@/components/pressable";
 import { googleAuthClientIds } from "@/config/google-auth";
+import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSession } from "@/providers/app-providers";
-
-const colors = colorThemes.dark;
 
 /**
  * Google's dark sign-in button colors (Google Identity branding guidelines),
@@ -66,6 +60,7 @@ function GoogleLogo() {
 
 export function GoogleSignInButton() {
   const { t } = useTranslation();
+  const { colors } = useThemeColors();
   const { signInWithGoogle } = useSession();
   const [nativeError, setNativeError] = useState(false);
   const {
@@ -75,8 +70,13 @@ export function GoogleSignInButton() {
     reset,
     mutateAsync: exchangeGoogleToken
   } = useMutation({
-    mutationFn: ({ idToken, createAccount }: { idToken: string; createAccount?: boolean }) =>
-      signInWithGoogle(idToken, { createAccount })
+    mutationFn: ({
+      idToken,
+      createAccount
+    }: {
+      idToken: string;
+      createAccount?: boolean;
+    }) => signInWithGoogle(idToken, { createAccount })
   });
 
   /** Asks before creating an account for a Google address that has none. */
@@ -91,7 +91,9 @@ export function GoogleSignInButton() {
         {
           text: t("mobileAuth.googleCreateAction"),
           onPress: () => {
-            void exchangeGoogleToken({ idToken, createAccount: true }).catch(() => {});
+            void exchangeGoogleToken({ idToken, createAccount: true }).catch(
+              () => {}
+            );
           }
         }
       ]
@@ -170,7 +172,11 @@ export function GoogleSignInButton() {
         )}
       </Pressable>
       {isError || nativeError ? (
-        <Text accessibilityRole="alert" selectable style={styles.error}>
+        <Text
+          accessibilityRole="alert"
+          selectable
+          style={[styles.error, { color: colors.error }]}
+        >
           {/* The server answers 404 when no MeadTools account uses the address. */}
           {error instanceof MeadToolsApiError && error.status === 404
             ? t("mobileAuth.googleNoAccount")
@@ -210,7 +216,6 @@ const styles = StyleSheet.create({
     fontWeight: "500"
   },
   error: {
-    color: colors.error,
     fontSize: typography.size.caption,
     paddingTop: spacing.sm
   }

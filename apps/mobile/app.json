@@ -5,13 +5,22 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": [
-      "meadtools",
-      "com.meadtools.mobile"
-    ],
+    "scheme": ["meadtools", "com.meadtools.mobile"],
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/93156f42-44cf-494a-a567-acad7184f63e",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/ios-icon-dark.png",
+        "tinted": "./assets/images/ios-icon-tinted.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "com.meadtools.mobile",
       "appleTeamId": "2587K5SRC6",
@@ -24,9 +33,8 @@
     "android": {
       "package": "com.meadtools.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true
@@ -40,9 +48,14 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/meadtools-logo.png",
-          "backgroundColor": "#171717",
-          "resizeMode": "contain"
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 240,
+          "backgroundColor": "#FFFFFF",
+          "resizeMode": "contain",
+          "dark": {
+            "image": "./assets/images/splash-icon-dark.png",
+            "backgroundColor": "#242424"
+          }
         }
       ],
       "expo-localization",
@@ -57,15 +70,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "MeadTools uses your photo library so you can add photos to your brews.",
-          "cameraPermission": "MeadTools uses your camera to take photos of your brews and scan brew QR codes.",
+          "photosPermission": "MeadTools uses your photo library so you can add photos to your brews and send them in chat.",
+          "cameraPermission": "MeadTools uses your camera to take photos for your brews and chat, and to scan brew QR codes.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "MeadTools uses your camera to take photos of your brews and scan brew QR codes.",
+          "cameraPermission": "MeadTools uses your camera to take photos for your brews and chat, and to scan brew QR codes.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -74,7 +87,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png"
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#CC7F0B"
         }
       ]
     ],

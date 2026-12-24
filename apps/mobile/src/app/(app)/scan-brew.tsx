@@ -1,21 +1,41 @@
 import { useQuery } from "@tanstack/react-query";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import {
+  CameraView,
+  useCameraPermissions,
+  type BarcodeScanningResult
+} from "expo-camera";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
 import { readScan, scanFailure, scanOrigins } from "@/brews/brew-qr-logic";
-import { Pressable } from "@/components/pressable";
 import { apiBaseUrl, publicWebOrigin } from "@/config/api";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { openWebPageInApp } from "@/linking/web-page";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { openInSplitTabFromModal } from "@/layout/split-layout";
 import { useSplitLayoutMode } from "@/layout/use-window-class";
-import { useContentWidth, useScrollContentWidth } from "@/layout/use-content-width";
+import {
+  useContentWidth,
+  useScrollContentWidth
+} from "@/layout/use-content-width";
 
 const origins = scanOrigins(publicWebOrigin, apiBaseUrl);
 
@@ -27,8 +47,8 @@ type Outcome =
 
 /**
  * Scans a brew QR code (from the web or Mobile) and opens the brew in the
- * app. Premium, like showing codes; a phone's own camera keeps opening
- * printed codes on the website.
+ * app. Premium, like showing codes. A phone's own camera opens printed
+ * codes in the app too, through App Links and Universal Links, for anyone.
  */
 export default function ScanBrewScreen() {
   const widthStyle = useContentWidth();
@@ -81,7 +101,12 @@ export default function ScanBrewScreen() {
     } catch (error) {
       const failure = scanFailure(error);
       if (failure === "offline") openBrew(scan.id);
-      else setOutcome(failure === "notOwned" ? { kind: "notOwned", webUrl: scan.webUrl } : { kind: "failed" });
+      else
+        setOutcome(
+          failure === "notOwned"
+            ? { kind: "notOwned", webUrl: scan.webUrl }
+            : { kind: "failed" }
+        );
     }
   }
 
@@ -100,7 +125,10 @@ export default function ScanBrewScreen() {
 
   if (premium.data && !premium.data.premiumEnabled) {
     return (
-      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]}>
+      <ScrollView
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+      >
         {/* Premium is not purchasable on Mobile: no prices or upgrade links. */}
         <Text style={styles.notice}>{t("mobileBrews.qr.scanPremium")}</Text>
       </ScrollView>
@@ -110,15 +138,28 @@ export default function ScanBrewScreen() {
   if (!permission?.granted) {
     const blocked = permission !== null && !permission.canAskAgain;
     return (
-      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]}>
-        <Text style={styles.body}>{t(blocked ? "mobileBrews.qr.cameraDenied" : "mobileBrews.qr.cameraNeeded")}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void (blocked ? Linking.openSettings() : requestPermission())}
-          style={styles.primary}
-        >
-          <Text style={styles.primaryText}>{t(blocked ? "mobileBrews.qr.openSettings" : "mobileBrews.qr.allowCamera")}</Text>
-        </Pressable>
+      <ScrollView
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+      >
+        <Text style={styles.body}>
+          {t(
+            blocked
+              ? "mobileBrews.qr.cameraDenied"
+              : "mobileBrews.qr.cameraNeeded"
+          )}
+        </Text>
+        <Button
+          label={t(
+            blocked
+              ? "mobileBrews.qr.openSettings"
+              : "mobileBrews.qr.allowCamera"
+          )}
+          onPress={() =>
+            void (blocked ? Linking.openSettings() : requestPermission())
+          }
+          primary
+        />
       </ScrollView>
     );
   }
@@ -129,7 +170,11 @@ export default function ScanBrewScreen() {
         style={styles.camera}
         facing="back"
         barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-        onBarcodeScanned={outcome && outcome.kind !== "notBrew" ? undefined : (result) => void onScan(result)}
+        onBarcodeScanned={
+          outcome && outcome.kind !== "notBrew"
+            ? undefined
+            : (result) => void onScan(result)
+        }
       />
       <View accessibilityLiveRegion="polite" style={styles.panel}>
         <View style={[styles.panelColumn, widthStyle]}>
@@ -139,23 +184,31 @@ export default function ScanBrewScreen() {
               <Text style={styles.body}>{t("mobileBrews.qr.opening")}</Text>
             </View>
           ) : outcome?.kind === "notBrew" ? (
-            <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notBrew")}</Text>
+            <Text accessibilityRole="alert" style={styles.body}>
+              {t("mobileBrews.qr.notBrew")}
+            </Text>
           ) : outcome?.kind === "notOwned" ? (
             <>
-              <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.notOwned")}</Text>
-              <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(outcome.webUrl)} style={styles.button}>
-                <Text style={styles.buttonText}>{t("mobileBrews.qr.openWebsite")}</Text>
-              </Pressable>
+              <Text accessibilityRole="alert" style={styles.body}>
+                {t("mobileBrews.qr.notOwned")}
+              </Text>
+              <Button
+                accessibilityRole="link"
+                label={t("mobileBrews.qr.openWebsite")}
+                onPress={() =>
+                  void openWebPageInApp(outcome.webUrl).catch(() => undefined)
+                }
+              />
             </>
           ) : outcome?.kind === "failed" ? (
-            <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.qr.scanFailed")}</Text>
+            <Text accessibilityRole="alert" style={styles.body}>
+              {t("mobileBrews.qr.scanFailed")}
+            </Text>
           ) : (
             <Text style={styles.body}>{t("mobileBrews.qr.scanHint")}</Text>
           )}
           {outcome && outcome.kind !== "opening" ? (
-            <Pressable accessibilityRole="button" onPress={scanAgain} style={styles.button}>
-              <Text style={styles.buttonText}>{t("mobileBrews.qr.scanAgain")}</Text>
-            </Pressable>
+            <Button label={t("mobileBrews.qr.scanAgain")} onPress={scanAgain} />
           ) : null}
         </View>
       </View>
@@ -167,16 +220,22 @@ function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     screen: { backgroundColor: colors.background, flex: 1 },
     camera: { flex: 1 },
-    panel: { backgroundColor: colors.surface, padding: spacing.lg, paddingBottom: spacing.xl },
+    panel: {
+      backgroundColor: colors.surface,
+      padding: spacing.lg,
+      paddingBottom: spacing.xl
+    },
     panelColumn: { gap: spacing.sm },
     centered: { alignItems: "center", flex: 1, justifyContent: "center" },
     content: { gap: spacing.md, padding: spacing.lg },
     body: { color: colors.text, fontSize: typography.size.body },
-    notice: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, color: colors.text, padding: spacing.md },
-    row: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
-    primary: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radii.md, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    primaryText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    button: { alignItems: "center", borderColor: colors.accent, borderRadius: radii.md, borderWidth: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.lg },
-    buttonText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold }
+    notice: {
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      color: colors.text,
+      padding: spacing.md
+    },
+    row: { alignItems: "center", flexDirection: "row", gap: spacing.sm }
   });
 }

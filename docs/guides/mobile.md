@@ -1,24 +1,32 @@
 # Use MeadTools on your phone or tablet
 
-Sign in with the same account you use on the web. If you already started a batch, open **Brews** and select it by name. You can pick up where you left off without creating another brew.
+You can use every [calculator](calculators.md), browse public recipes and build a recipe without an account. To save recipes, keep brews or use hydrometers, Inventory and Chat, tap the account button and sign in with the same account you use on the web. If you already started a batch, open **Brews** and select it by name. You can pick up where you left off without creating another brew.
 
 ## Before you lose reception
 
 Open the batch while you’re online. Check the last reading and current stage. You can queue new readings, notes, additions and stage changes on your device. Wait for a connection to edit or delete a saved entry, deduct stock or record bottling.
 
-When you’re back online, check the timeline for **Synced**. If the entry is missing on another device, [check its status on this one](offline.md#if-an-entry-hasnt-synced) before entering it again.
+When you’re back online, open the brew’s **Timeline** tab and look for **Synced**. If the entry is missing on another device, [check its status on this one](offline.md#if-an-entry-hasnt-synced) before entering it again.
 
 ## Find a task
 
-| Open | What you can do |
-| --- | --- |
-| Brews | [Log gravity offline](offline.md), review the timeline, [set a reminder](#set-a-reminder) or [record bottling](packaging.md). Premium members can scan a brew label in the app. |
-| Recipes | Find a public or saved recipe, build a new one or [print your own recipe](scaling.md). |
-| Tools | Use a [calculator](calculators.md) or check [hydrometer readings](hydrometers.md). |
-| Inventory | Check quantities, [costs](costs.md) and available equipment. |
-| Chat | Ask the [recipe assistant](assistant.md) a question or reopen a conversation. |
+| Open      | What you can do                                                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brews     | [Log gravity offline](offline.md), review the timeline, [set a reminder](#set-a-reminder) or [record bottling](packaging.md). Premium members can scan a brew label in the app. |
+| Recipes   | Find a public or saved recipe, build a new one or [print your own recipe](scaling.md).                                                                                          |
+| Tools     | Use a [calculator](calculators.md) or check [hydrometer readings](hydrometers.md).                                                                                              |
+| Inventory | Check [quantities](inventory.md). Tap **Manage** for finished meads, equipment, storage and [costs](costs.md).                                                                  |
+| Chat      | Ask the [recipe assistant](assistant.md) a question or reopen a conversation.                                                                                                   |
+
+A brew opens on its **Stage** tab, which shows what the current stage needs. Tap **Timeline**, **Charts**, **Photos** or **Details** for the rest.
 
 On a wide tablet you may see the list and the selected item side by side. Tap another row to switch batches. In a narrower window, go back to the list first.
+
+## Start a recipe without an account
+
+Open **Recipes** and tap **Recipe Builder**. Your unsaved recipe stays on this device, even if you close the app. When you tap **Save**, sign in or create an account; your recipe is still there afterward. If that account already has an unsaved recipe on this device, MeadTools asks which one to keep.
+
+If you open the app without a connection, you stay signed in, and entries you haven't synced stay on the device.
 
 ## Set a reminder
 
@@ -39,3 +47,11 @@ A reminder that went off stays on the batch, and under **Recent** on the **Remin
 ## When to use the web
 
 Open the web app for [spreadsheet transfers](transfers.md), [external assistant setup](https://meadtools.com/integrations/mcp) or [membership purchases](https://meadtools.com/account/premium). If you can’t find a feature on mobile, check the [release notes](https://meadtools.com/release-notes) for your version.
+
+## Links open in the app
+
+With the app installed, MeadTools links to a brew, a recipe, a public brew or a recipe draft open in the app, including brew labels scanned with your phone's camera. Other links open the website. If a brew isn't in your account, choose **Open on the website** to see its public page.
+
+## App updates
+
+Small fixes reach the app without a store update. The app downloads them in the background and uses them the next time you open it, so close and reopen MeadTools to get one sooner. Your version is at the bottom of **Account**; if you're reporting a problem, tap it first. After one of these updates, that also shows the update's code.

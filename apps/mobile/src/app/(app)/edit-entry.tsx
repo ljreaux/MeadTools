@@ -1,20 +1,27 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
+import { Button } from "@/components/button";
+import { FormFields } from "@/components/form-fields";
+import { TextField } from "@/components/text-field";
 import {
   additionEditUnits,
   buildEntryUpdate,
@@ -24,17 +31,30 @@ import {
   needsStockReview,
   type EditFields
 } from "@/entries/entry-edit";
-import { Pressable } from "@/components/pressable";
+import {
+  CalculatorField,
+  Grow,
+  InputRow,
+  Segmented
+} from "@/components/calculator-ui";
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
+import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { VOLUME_UNITS } from "@/outbox/entry-forms";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
+import { BuilderAmountRow } from "@/recipes/builder-ui";
+import { UnitPicker } from "@/recipes/line-menu";
 
 /** Server codes that mean the change needs the web's stock review. */
-const WEB_REVIEW_CODES = new Set(["SELECTION_REQUIRED", "RECONCILIATION_REQUIRED", "STALE_USAGE", "STALE_STOCK"]);
+const WEB_REVIEW_CODES = new Set([
+  "SELECTION_REQUIRED",
+  "RECONCILIATION_REQUIRED",
+  "STALE_USAGE",
+  "STALE_STOCK"
+]);
 
 export default function EditEntryScreen() {
   const contentWidth = useScrollContentWidth("readable", spacing.xl);
@@ -59,8 +79,25 @@ export default function EditEntryScreen() {
 
   const [fields, setFields] = useState<EditFields | null>(null);
   const [busy, setBusy] = useState<"save" | "delete" | null>(null);
-  const [message, setMessage] = useState<{ text: string; hint?: string } | null>(null);
-  const [fieldError, setFieldError] = useState<{ field: string; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    hint?: string;
+  } | null>(null);
+  const [fieldError, setFieldError] = useState<{
+    field: string;
+    text: string;
+  } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const changed =
+    entry &&
+    fields &&
+    JSON.stringify(fields) !== JSON.stringify(initialEditFields(entry));
+  const leave = useFormGuard({
+    values: changed ? fields : null,
+    ownScreen: true,
+    busy: busy !== null,
+    onClose: () => router.back()
+  });
 
   if (!entry) {
     return (
@@ -68,7 +105,9 @@ export default function EditEntryScreen() {
         {brewQuery.isPending ? (
           <ActivityIndicator color={colors.accent} />
         ) : (
-          <Text accessibilityRole="alert" style={styles.body}>{t("mobileBrews.editEntry.notFound")}</Text>
+          <Text accessibilityRole="alert" style={styles.body}>
+            {t("mobileBrews.editEntry.notFound")}
+          </Text>
         )}
       </View>
     );
@@ -87,8 +126,12 @@ export default function EditEntryScreen() {
     const code = inventoryErrorCode(error);
     if (code) {
       return {
-        text: t(`inventory.errors.${code}`, { defaultValue: t("mobileBrews.editEntry.errors.failed") }),
-        hint: WEB_REVIEW_CODES.has(code) ? t("mobileBrews.editEntry.webReview") : undefined
+        text: t(`inventory.errors.${code}`, {
+          defaultValue: t("mobileBrews.editEntry.errors.failed")
+        }),
+        hint: WEB_REVIEW_CODES.has(code)
+          ? t("mobileBrews.editEntry.webReview")
+          : undefined
       };
     }
     if (error instanceof MeadToolsApiError && error.status === 404) {
@@ -105,7 +148,8 @@ export default function EditEntryScreen() {
     ]);
     // Like the web: a tracked entry changed while tracking is unavailable keeps
     // its recorded stock use, and that stock now needs review.
-    if (needsStockReview(inventory)) Alert.alert(t("brewInventory.reconciliation"));
+    if (needsStockReview(inventory))
+      Alert.alert(t("brewInventory.reconciliation"));
     router.back();
   }
 
@@ -113,23 +157,29 @@ export default function EditEntryScreen() {
     if (!entry || busy) return;
     const result = buildEntryUpdate(entry, initial, current);
     if (!result.ok) {
+      setAttempt((count) => count + 1);
       setFieldError({
         field: result.field,
-        text: result.field === "name"
-          ? t("mobileBrews.addEntry.errors.nameRequired")
-          : result.field === "note"
-            ? t("mobileBrews.addEntry.errors.textRequired")
-            : t(`mobileBrews.editEntry.errors.${result.error}`)
+        text:
+          result.field === "name"
+            ? t("mobileBrews.addEntry.errors.nameRequired")
+            : result.field === "note"
+              ? t("mobileBrews.addEntry.errors.textRequired")
+              : t(`mobileBrews.editEntry.errors.${result.error}`)
       });
       return;
     }
     if (!result.changed) {
-      router.back();
+      leave();
       return;
     }
     setBusy("save");
     try {
-      const response = await apiClient.updateBrewEntry(brewId, entryId, result.body);
+      const response = await apiClient.updateBrewEntry(
+        brewId,
+        entryId,
+        result.body
+      );
       await refreshAndClose(response.inventory);
     } catch (error) {
       setMessage(describeFailure(error));
@@ -138,10 +188,18 @@ export default function EditEntryScreen() {
   }
 
   function confirmDelete() {
-    Alert.alert(t("mobileBrews.editEntry.deleteTitle"), t("mobileBrews.editEntry.deleteBody"), [
-      { text: t("mobileBrews.editEntry.deleteKeep"), style: "cancel" },
-      { text: t("mobileBrews.editEntry.delete"), style: "destructive", onPress: () => void remove() }
-    ]);
+    Alert.alert(
+      t("mobileBrews.editEntry.deleteTitle"),
+      t("mobileBrews.editEntry.deleteBody"),
+      [
+        { text: t("mobileBrews.editEntry.deleteKeep"), style: "cancel" },
+        {
+          text: t("mobileBrews.editEntry.delete"),
+          style: "destructive",
+          onPress: () => void remove()
+        }
+      ]
+    );
   }
 
   async function remove() {
@@ -155,172 +213,214 @@ export default function EditEntryScreen() {
     }
   }
 
-  function field(label: string, children: ReactNode, error?: string | null, hint?: string | null) {
+  function input(
+    label: string,
+    value: string,
+    onChange: (text: string) => void,
+    options: { numeric?: boolean; multiline?: boolean; invalid?: boolean } = {}
+  ) {
     return (
-      <View style={styles.field}>
-        <Text style={styles.label}>{label}</Text>
-        {children}
-        {error ? (
-          <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.error}>{error}</Text>
-        ) : hint ? (
-          <Text style={styles.hint}>{hint}</Text>
-        ) : null}
-      </View>
-    );
-  }
-
-  function input(label: string, value: string, onChange: (text: string) => void, options: { numeric?: boolean; multiline?: boolean; invalid?: boolean } = {}) {
-    return (
-      <TextInput
+      <TextField
         accessibilityLabel={label}
         editable={!busy}
         inputMode={options.numeric ? "decimal" : undefined}
-        keyboardType={options.numeric ? "decimal-pad" : undefined}
+        invalid={options.invalid}
         multiline={options.multiline}
         onChangeText={onChange}
-        style={[styles.input, options.multiline && styles.noteInput, options.invalid && styles.inputInvalid]}
-        textAlignVertical={options.multiline ? "top" : undefined}
         value={value}
       />
     );
   }
 
-  function chips(label: string, options: readonly string[], value: string, onChange: (next: string) => void) {
-    return (
-      <ScrollView
-        accessibilityLabel={label}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={styles.chips}
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        {options.map((option) => {
-          const selected = option === value;
-          return (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              key={option}
-              onPress={() => onChange(option)}
-              style={[styles.chip, selected && styles.chipSelected]}
-            >
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                {t(`units.${option}`, { defaultValue: option })}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    );
-  }
+  const unitLabel = (unit: string) =>
+    t(`units.${unit}`, { defaultValue: unit });
 
   const valueError = fieldError?.field === "value" ? fieldError.text : null;
+  const valueInput = (label: string) =>
+    input(label, current.valueText, (valueText) => set({ valueText }), {
+      numeric: true,
+      invalid: Boolean(valueError)
+    });
+  /** The entry's amount with a list of units beside it, as in the inventory forms. */
+  const amountField = (label: string, units: readonly string[]) => (
+    <CalculatorField label={label} warning={valueError}>
+      <BuilderAmountRow
+        field={valueInput(label)}
+        unit={
+          <UnitPicker
+            label={t("mobileBrews.addEntry.unitLabel")}
+            options={units}
+            value={current.unit}
+            onChange={(unit) => {
+              if (!busy) set({ unit });
+            }}
+            optionLabel={unitLabel}
+          />
+        }
+      />
+    </CalculatorField>
+  );
   const date = new Date(entry.datetime);
   const when = Number.isNaN(date.getTime())
     ? null
-    : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(date);
+    : new Intl.DateTimeFormat(i18n.language, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(date);
 
   return (
     <KeyboardAwareScreen style={styles.screen}>
-      <ScrollView onLayout={contentWidth.onLayout} contentContainerStyle={[styles.content, contentWidth.style]} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
+      <ScrollView
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+      >
         <View>
           <Text style={styles.type}>
-            {t(`mobileBrews.timeline.types.${entry.type}`, { defaultValue: t("mobileBrews.timeline.activity") })}
+            {t(`mobileBrews.timeline.types.${entry.type}`, {
+              defaultValue: t("mobileBrews.timeline.activity")
+            })}
           </Text>
           {when ? <Text style={styles.hint}>{when}</Text> : null}
         </View>
 
         {!online ? (
-          <Text accessibilityRole="alert" style={styles.banner}>{t("mobileBrews.editEntry.offline")}</Text>
+          <Text accessibilityRole="alert" style={styles.banner}>
+            {t("mobileBrews.editEntry.offline")}
+          </Text>
         ) : null}
 
-        {kind === "gravity" ? field(
-          t("mobileBrews.addEntry.gravity.readingLabel"),
-          input(t("mobileBrews.addEntry.gravity.readingLabel"), current.valueText, (valueText) => set({ valueText }), { numeric: true, invalid: Boolean(valueError) }),
-          valueError,
-          t("mobileBrews.editEntry.gravitySg")
-        ) : null}
+        <FormFields attempt={attempt}>
+          {kind === "gravity" ? (
+            <CalculatorField
+              label={t("mobileBrews.addEntry.gravity.readingLabel")}
+              hint={t("mobileBrews.editEntry.gravitySg")}
+              warning={valueError}
+            >
+              {valueInput(t("mobileBrews.addEntry.gravity.readingLabel"))}
+            </CalculatorField>
+          ) : null}
 
-        {kind === "temperature" ? (
-          <>
-            {field(t("mobileBrews.addEntry.temperature.label"),
-              input(t("mobileBrews.addEntry.temperature.label"), current.valueText, (valueText) => set({ valueText }), { numeric: true, invalid: Boolean(valueError) }),
-              valueError)}
-            {field(t("mobileBrews.addEntry.unitLabel"), chips(t("mobileBrews.addEntry.unitLabel"), ["F", "C"], current.unit, (unit) => set({ unit })))}
-          </>
-        ) : null}
+          {kind === "temperature" ? (
+            <CalculatorField
+              label={t("mobileBrews.addEntry.temperature.label")}
+              warning={valueError}
+            >
+              <InputRow>
+                <Grow>
+                  {valueInput(t("mobileBrews.addEntry.temperature.label"))}
+                </Grow>
+                <Segmented
+                  label={t("mobileBrews.addEntry.unitLabel")}
+                  options={["F", "C"]}
+                  value={current.unit}
+                  onChange={(unit) => {
+                    if (!busy) set({ unit });
+                  }}
+                  optionLabel={unitLabel}
+                />
+              </InputRow>
+            </CalculatorField>
+          ) : null}
 
-        {kind === "ph" ? field(t("mobileBrews.addEntry.ph.label"),
-          input(t("mobileBrews.addEntry.ph.label"), current.valueText, (valueText) => set({ valueText }), { numeric: true, invalid: Boolean(valueError) }),
-          valueError) : null}
+          {kind === "ph" ? (
+            <CalculatorField
+              label={t("mobileBrews.addEntry.ph.label")}
+              warning={valueError}
+            >
+              {valueInput(t("mobileBrews.addEntry.ph.label"))}
+            </CalculatorField>
+          ) : null}
 
-        {kind === "volume" ? (
-          <>
-            {field(t("mobileBrews.addEntry.volume.label"),
-              input(t("mobileBrews.addEntry.volume.label"), current.valueText, (valueText) => set({ valueText }), { numeric: true, invalid: Boolean(valueError) }),
-              valueError)}
-            {field(t("mobileBrews.addEntry.unitLabel"), chips(t("mobileBrews.addEntry.unitLabel"), VOLUME_UNITS, current.unit, (unit) => set({ unit })))}
-          </>
-        ) : null}
+          {kind === "volume"
+            ? amountField(t("mobileBrews.addEntry.volume.label"), VOLUME_UNITS)
+            : null}
 
-        {kind === "addition" ? (
-          <>
-            {field(t("mobileBrews.addEntry.addition.nameLabel"),
-              input(t("mobileBrews.addEntry.addition.nameLabel"), current.name, (name) => set({ name }), { invalid: fieldError?.field === "name" }),
-              fieldError?.field === "name" ? fieldError.text : null)}
-            {field(t("mobileBrews.addEntry.addition.amountLabel"),
-              input(t("mobileBrews.addEntry.addition.amountLabel"), current.valueText, (valueText) => set({ valueText }), { numeric: true, invalid: Boolean(valueError) }),
-              valueError)}
-            {field(t("mobileBrews.addEntry.unitLabel"), chips(t("mobileBrews.addEntry.unitLabel"), additionEditUnits(initial.unit), current.unit, (unit) => set({ unit })))}
-          </>
-        ) : null}
+          {kind === "addition" ? (
+            <>
+              <CalculatorField
+                label={t("mobileBrews.addEntry.addition.nameLabel")}
+                warning={fieldError?.field === "name" ? fieldError.text : null}
+              >
+                {input(
+                  t("mobileBrews.addEntry.addition.nameLabel"),
+                  current.name,
+                  (name) => set({ name }),
+                  { invalid: fieldError?.field === "name" }
+                )}
+              </CalculatorField>
+              {amountField(
+                t("mobileBrews.addEntry.addition.amountLabel"),
+                additionEditUnits(initial.unit)
+              )}
+            </>
+          ) : null}
 
-        {kind === "text" && entry.type === "NOTE" ? field(t("mobileBrews.addEntry.text.titleLabel"),
-          input(t("mobileBrews.addEntry.text.titleLabel"), current.title, (title) => set({ title }))) : null}
+          {kind === "text" && entry.type === "NOTE" ? (
+            <CalculatorField label={t("mobileBrews.addEntry.text.titleLabel")}>
+              {input(
+                t("mobileBrews.addEntry.text.titleLabel"),
+                current.title,
+                (title) => set({ title })
+              )}
+            </CalculatorField>
+          ) : null}
 
-        {field(
-          kind === "text" ? t("mobileBrews.addEntry.text.noteLabel") : t("mobileBrews.addEntry.noteLabel"),
-          input(t("mobileBrews.addEntry.noteLabel"), current.note, (note) => set({ note }), { multiline: true, invalid: fieldError?.field === "note" }),
-          fieldError?.field === "note" ? fieldError.text : null,
-          kind === "noteOnly" ? t("mobileBrews.editEntry.noteOnly") : null
-        )}
+          <CalculatorField
+            label={
+              kind === "text"
+                ? t("mobileBrews.addEntry.text.noteLabel")
+                : t("mobileBrews.addEntry.noteLabel")
+            }
+            hint={
+              kind === "noteOnly" ? t("mobileBrews.editEntry.noteOnly") : null
+            }
+            warning={fieldError?.field === "note" ? fieldError.text : null}
+          >
+            {input(
+              t("mobileBrews.addEntry.noteLabel"),
+              current.note,
+              (note) => set({ note }),
+              { multiline: true, invalid: fieldError?.field === "note" }
+            )}
+          </CalculatorField>
+        </FormFields>
 
         {message ? (
           <View accessibilityLiveRegion="polite" style={styles.messageBox}>
-            <Text accessibilityRole="alert" style={styles.error}>{message.text}</Text>
-            {message.hint ? <Text style={styles.hint}>{message.hint}</Text> : null}
+            <Text accessibilityRole="alert" style={styles.error}>
+              {message.text}
+            </Text>
+            {message.hint ? (
+              <Text style={styles.hint}>{message.hint}</Text>
+            ) : null}
           </View>
         ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: busy === "save", disabled: !online || busy !== null }}
+        <Button
+          busy={busy === "save"}
           disabled={!online || busy !== null}
+          label={t("mobileBrews.editEntry.save")}
           onPress={() => void save()}
-          style={({ pressed }) => [styles.button, (!online || busy !== null) && styles.disabled, pressed && styles.pressed]}
-        >
-          {busy === "save" ? <ActivityIndicator color={colors.onAccent} /> : (
-            <Text style={styles.buttonText}>{t("mobileBrews.editEntry.save")}</Text>
-          )}
-        </Pressable>
+          primary
+        />
+
+        <Button
+          label={t("mobileBrews.editEntry.cancel")}
+          onPress={leave}
+          plain
+        />
 
         {canDeleteEntry(entry) ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ busy: busy === "delete", disabled: !online || busy !== null }}
+          <Button
+            busy={busy === "delete"}
+            destructive
             disabled={!online || busy !== null}
+            label={t("mobileBrews.editEntry.delete")}
             onPress={confirmDelete}
-            style={({ pressed }) => [styles.deleteButton, (!online || busy !== null) && styles.disabled, pressed && styles.pressed]}
-          >
-            {busy === "delete" ? <ActivityIndicator color={colors.error} /> : (
-              <Text style={styles.deleteText}>{t("mobileBrews.editEntry.delete")}</Text>
-            )}
-          </Pressable>
+          />
         ) : null}
-        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.secondaryButton}>
-          <Text style={styles.secondaryText}>{t("mobileBrews.editEntry.cancel")}</Text>
-        </Pressable>
       </ScrollView>
     </KeyboardAwareScreen>
   );
@@ -330,9 +430,23 @@ function createStyles(colors: typeof colorThemes.light) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.xl },
-    centered: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl, backgroundColor: colors.background },
-    body: { color: colors.text, fontSize: typography.size.body, textAlign: "center" },
-    type: { color: colors.text, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    centered: {
+      alignItems: "center",
+      flex: 1,
+      justifyContent: "center",
+      padding: spacing.xl,
+      backgroundColor: colors.background
+    },
+    body: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      textAlign: "center"
+    },
+    type: {
+      color: colors.text,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
     banner: {
       borderColor: colors.warning,
       borderRadius: radii.lg,
@@ -342,57 +456,12 @@ function createStyles(colors: typeof colorThemes.light) {
       fontWeight: typography.weight.bold,
       padding: spacing.md
     },
-    field: { gap: spacing.sm },
-    label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    input: {
-      minHeight: 52,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      backgroundColor: colors.surface,
-      color: colors.text,
-      fontSize: typography.size.body,
-      paddingHorizontal: spacing.lg
-    },
-    noteInput: { minHeight: 96, paddingTop: spacing.md },
-    inputInvalid: { borderColor: colors.error, borderWidth: 2 },
-    chips: { gap: spacing.sm, paddingVertical: spacing.xs },
-    chip: {
-      borderColor: colors.border,
-      borderRadius: radii.round,
-      borderWidth: 1,
-      backgroundColor: colors.surface,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    chipText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    chipTextSelected: { color: colors.onAccent },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    error: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
-    messageBox: { gap: spacing.xs },
-    button: {
-      minHeight: 52,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: radii.lg,
-      backgroundColor: colors.accent,
-      paddingHorizontal: spacing.xl
+    error: {
+      color: colors.error,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
     },
-    buttonText: { color: colors.onAccent, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    deleteButton: {
-      minHeight: 48,
-      alignItems: "center",
-      justifyContent: "center",
-      borderColor: colors.error,
-      borderRadius: radii.lg,
-      borderWidth: 1
-    },
-    deleteText: { color: colors.error, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    disabled: { opacity: 0.45 },
-    pressed: { opacity: 0.8 },
-    secondaryButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-    secondaryText: { color: colors.text, fontSize: typography.size.body }
+    messageBox: { gap: spacing.xs }
   });
 }
