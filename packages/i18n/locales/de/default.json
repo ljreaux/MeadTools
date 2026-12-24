@@ -149,7 +149,8 @@
         "recipeBuilderDocs": "Rezept-Builder-Dokumentation",
         "wiki": "Met-Wiki",
         "releaseNotes": "Versionshinweise",
-        "bjcpStyleHelper": "BJCP Met-Stilhilfe"
+        "bjcpStyleHelper": "BJCP Met-Stilhilfe",
+        "docs": "MeadTools-Dokumentation"
     },
     "additives": {
         "addNew": "Neuen Zusatzstoff hinzufügen",
@@ -1692,7 +1693,8 @@
             "recipes": "Rezepte",
             "yeasts": "Hefen",
             "users": "Benutzer",
-            "chat": "Chat-Aktionen"
+            "chat": "Chat-Aktionen",
+            "premium": "Premium"
         },
         "users": {
             "resetSentTitle": "Zurücksetzungslink gesendet",
@@ -1818,6 +1820,159 @@
             "photosDescription": "Gilt für alle, die den Chat nutzen können, und wirkt sofort. Beim Ausschalten bleiben bereits gesendete Fotos erhalten.",
             "photosLabel": "Fotos zulassen",
             "returnToInvitationOnly": "Auf 'Nur auf Einladung' zurücksetzen"
+        },
+        "premium": {
+            "stat": {
+                "expired": "Abgelaufen",
+                "current": "Aktuelle Mitglieder",
+                "effective": "Mit Zugriff",
+                "blocked": "Zugriff gesperrt",
+                "attention": "Handlungsbedarf",
+                "expiring": "Endet innerhalb von 30 Tagen",
+                "canceling": "Verlängerung gekündigt",
+                "revoked": "Widerrufen"
+            },
+            "asOf": "Stand: {{date}}.",
+            "disabled": "Die Premium-Zugriffsfunktion ist in dieser Umgebung deaktiviert; es besteht kein tatsächlicher Zugriff.",
+            "sources": "Aktuelle Mitglieder nach Quelle",
+            "searchLabel": "Suche",
+            "all": "Alle",
+            "status": "Status",
+            "activeAccount": "Aktives Konto",
+            "paidThrough": "Bezahlt bis",
+            "changeError": "Die Änderung konnte nicht gespeichert werden. Schließe diesen Dialog und prüfe die aktualisierte Mitgliedschaft, bevor du es erneut versuchst. Falls die Anfrage wegen einer Zeitüberschreitung abgebrochen wurde, kannst du dieselbe Bestätigung gefahrlos erneut versuchen.",
+            "title": "Premium-Mitgliedschaften",
+            "description": "Prüfe bezahlte Mitgliedschaftszeiträume, tatsächlichen Zugriff und Supportaufgaben für Mitgliedschaften.",
+            "viewMemberships": "Mitgliedschaften ansehen",
+            "recoveryTools": "Chat-Zugriff und Wiederherstellung",
+            "blockedDetail_one": "{{count}} gesperrt",
+            "blockedDetail_other": "{{count}} blockiert",
+            "snapshotHelp": "Gezählt werden eindeutige Konten. Aktuelle Mitglieder haben einen nicht widerrufenen Mitgliedschaftszeitraum über Stripe, Ko-fi oder einen manuellen Eintrag. Mitglieder mit Zugriff haben außerdem ein aktives Konto ohne Zahlungseinschränkungen. Nach einer gekündigten Verlängerung bleibt der Zugriff bis zum Ende des bezahlten Zeitraums bestehen. „Endet innerhalb von 30 Tagen“ bedeutet, dass der letzte aktuelle Mitgliedschaftszeitraum des Kontos innerhalb der nächsten 30 Tage endet. Abgelaufen und widerrufen können sich überschneiden, wenn ein Konto mehrere frühere Quellen hat.",
+            "stripe": "Stripe",
+            "kofi": "Ko-fi",
+            "manual": "Manuell",
+            "sourceDetail": {
+                "monthly_one": "{{count}} monatlich",
+                "monthly_other": "{{count}} monatlich",
+                "annual_one": "{{count}} jährlich",
+                "annual_other": "{{count}} jährlich",
+                "unknownInterval_one": "{{count}} mit unbekanntem Intervall",
+                "unknownInterval_other": "{{count}} mit unbekanntem Intervall",
+                "grandfathered_one": "{{count}} mit Bestandsschutz",
+                "grandfathered_other": "{{count}} mit Bestandsschutz"
+            },
+            "sourcesHelp": "Die Quellzahlen umfassen aktuelle, nicht widerrufene Laufzeiten und überschneiden sich, wenn ein Konto mehrere Quellen hat. Aktuelle Stripe-Konten werden anhand der zuletzt erfassten Rechnung für das verknüpfte Abonnement in monatliche, jährliche und unbekannte Intervalle aufgeteilt. Ko-fi-Konten mit Bestandsschutz sind eine Teilmenge der aktuellen Ko-fi-Konten.",
+            "members": "Mitglieder",
+            "search": "E-Mail, Benutzername oder Konto-ID",
+            "filter": {
+                "source": "Quelle",
+                "interval": "Abrechnungsintervall",
+                "status": "Status"
+            },
+            "month": "Monatlich",
+            "year": "Jährlich",
+            "unknown": "Unbekannt",
+            "clearFilter": "Filter zurücksetzen",
+            "column": {
+                "account": "Konto",
+                "memberships": "Mitgliedschaften",
+                "access": "Zugriff",
+                "currency": "Währung",
+                "paid": "Bezahlt",
+                "collected": "Eingezogen",
+                "refunded": "Erstattet",
+                "overdue": "Überfällig",
+                "date": "Datum",
+                "admin": "Administrator",
+                "change": "Änderung",
+                "billing": "Stripe-Abrechnung",
+                "source": "Quelle",
+                "state": "Status",
+                "invoice": "Rechnung"
+            },
+            "accessEffective": "Hat Zugriff",
+            "accessBlocked": "Zugriff gesperrt",
+            "accessNone": "Kein Zugriff",
+            "endingSoon": "Endet bald",
+            "throughDate": "Bis einschließlich {{date}}",
+            "revokedOn": "Widerrufen am {{date}}",
+            "loadError": "Die Daten zur Premium-Mitgliedschaft konnten nicht geladen werden. Bitte versuche es erneut.",
+            "empty": "Keine passenden Konten.",
+            "total_one": "{{count}} passendes Konto",
+            "total_other": "{{count}} passende Konten",
+            "reporting": "Zahlungen und Aktivitäten",
+            "window": "Von {{from}} bis {{to}} (Endzeitpunkt ausgenommen).",
+            "apply": "Anwenden",
+            "history": {
+                "firstRecordedAccounts": {
+                    "label": "Neue Mitgliedskonten",
+                    "detail": "Erste erfasste Mitgliedschaft in diesem Zeitraum erstellt"
+                },
+                "currentTermsEnding": {
+                    "label": "Endende Laufzeiten",
+                    "detail": "Aktuelle, nicht widerrufene Laufzeiten, die in diesem Zeitraum enden"
+                },
+                "stripeInvoices": {
+                    "label": "Stripe-Rechnungen",
+                    "detail": "In diesem Zeitraum erfasste bezahlte Rechnungen"
+                },
+                "kofiPayments": {
+                    "label": "Ko-fi-Zahlungen",
+                    "detail": "In diesem Zeitraum erfasste und überprüfte Zahlungsbelege"
+                }
+            },
+            "historyHelp": "Standardmäßig werden die vergangenen 30 Tage betrachtet. Der Beginn eines Zeitraums ist eingeschlossen, das Ende ausgeschlossen. Momentaufnahmen und Listenfilter sind von diesem Zeitraum unabhängig. Mitgliedschaftseinträge enthalten die aktuellen Laufzeiten. Daher kann die erste erfasste Mitgliedschaft nach dem tatsächlichen Kauf angelegt worden sein, und Laufzeitenden stellen keine historischen Ablaufdaten dar. Zahlungsbelege umfassen auch Verlängerungen, können aber nicht alle Erstkäufe zuverlässig von Verlängerungen unterscheiden. Historische Kündigungen, Trends bei neuen zahlenden Mitgliedern und Abwanderungsraten sind nicht verfügbar.",
+            "revenueHelp": "Dies sind erfasste Zahlungseingänge, keine Schätzungen wiederkehrender Einnahmen oder ein vollständiger Buchhaltungsbericht. Quellen und Währungen bleiben getrennt; manuelle Gewährungen erzeugen keine Einnahmen. Stripe-Belege sind verifizierte Rechnungen in USD. Erstattungen werden für Rechnungen aufsummiert, die im ausgewählten Zeitraum bezahlt wurden, nicht für Erstattungen, die in diesem Zeitraum erfolgt sind. Ko-fi-Gesamtsummen enthalten verifizierte, nicht zugeordnete Belege; Ko-fi-Erstattungen, Anbietergebühren und Auszahlungen sind nicht verfügbar.",
+            "stripeSubscription": "Stripe-Abo",
+            "paymentRestricted": "Zahlungen eingeschränkt",
+            "subscriptionStatus": "Abo-Status",
+            "interval": "Abrechnungsintervall",
+            "scheduledInterval": "Geplanter Tarifwechsel",
+            "overdueAllowances": "Nicht bereitgestelltes Guthaben",
+            "openRecoveries": "Offene Zahlungsfälle",
+            "yes": "Ja",
+            "no": "Nein",
+            "termCurrent": "Aktuell",
+            "termEnded": "Beendet",
+            "noMemberships": "Keine Premium-Mitgliedschaften erfasst.",
+            "manualManagement": "Manuelles Premium",
+            "actionShort": {
+                "grant": "Gewähren",
+                "extend": "Verlängern",
+                "revoke": "Entziehen"
+            },
+            "grant": "Premium manuell gewähren",
+            "extend": "Manuell gewährtes Premium verlängern",
+            "revoke": "Manuell gewährtes Premium entziehen",
+            "paidThroughUtc": "Bezahlt bis (UTC)",
+            "reason": "Grund",
+            "review": "Änderung prüfen",
+            "saved": "Manuelle Mitgliedschaftsänderung gespeichert und protokolliert.",
+            "confirmTitle": "Manuelle Premium-Änderung bestätigen",
+            "confirmHelp": "Prüfe das Konto, die Daten und den Grund. Die bestätigte Entscheidung wird im Prüfprotokoll festgehalten. Vom Anbieter verwaltete Abonnements bleiben davon unabhängig.",
+            "previousThrough": "Bisheriges manuelles Bezahlt-bis-Datum",
+            "revokeNow": "Jetzt entziehen",
+            "confirm": "Änderung bestätigen",
+            "saving": "Wird gespeichert…",
+            "paymentHistory": "Zahlungen und Guthabenkontingente",
+            "detailHistoryHelp": "Angezeigt werden die letzten 50 Stripe-Rechnungen, 50 angerechneten Ko-fi-Zahlungen und 50 manuellen Entscheidungen. Es können ältere Einträge vorhanden sein. Eine fällige Bereitstellung ist kein Beleg für einen Ausfall des Hintergrundprozesses. Gestoppte Zeitpläne werden bei der Anzahl nicht bereitgestellter Leistungen nicht berücksichtigt; prüfe Erstattungen und Einschränkungen mit den vorhandenen Wiederherstellungstools.",
+            "grantedCredits": "Guthaben gutgeschrieben",
+            "allowancesStoppedOn": "Kontingente eingestellt am {{date}}",
+            "noInvoices": "Keine Stripe-Rechnungen erfasst.",
+            "auditHistory": "Verlauf manueller Änderungen",
+            "noChanges": "Mit diesem Tool wurden keine manuellen Entscheidungen erfasst.",
+            "actor": "Admin #{{id}}",
+            "grandfathered": "Ko-fi mit Bestandsschutz",
+            "loading": "Premium-Mitgliedschaften werden geladen…",
+            "from": "Von (UTC)",
+            "to": "Bis (UTC, ausgenommen)",
+            "unavailable": "Nicht verfügbar",
+            "noPayments": "Keine erfassten Zahlungen in diesem Zeitraum.",
+            "manualHelp": "Nur die manuelle Quelle gewähren, verlängern oder widerrufen. Die Laufzeiten von Stripe und Ko-fi sind unabhängig davon. Diese Aktion gewährt kein Chat-Guthaben. Inaktive Konten und Zahlungseinschränkungen blockieren weiterhin den Zugang.",
+            "action": "Aktion",
+            "collected": "Eingenommen",
+            "refunds": "Erstattungen (kumuliert)",
+            "stripeCustomer": "Stripe-Kunde"
         }
     },
     "add": "Hinzufügen",
@@ -2165,7 +2320,8 @@
             "threadCapacity": "Dieser Chat hat sein Limit erreicht. Starte einen neuen Chat, um fortzufahren.",
             "threadDeleteFailed": "Konnte den Chat nicht löschen.",
             "threadFailed": "Konnte den gespeicherten Chat nicht laden.",
-            "threadUpdateFailed": "Konnte den Chat nicht aktualisieren."
+            "threadUpdateFailed": "Konnte den Chat nicht aktualisieren.",
+            "openDraftFailed": "Der Entwurf konnte nicht im Builder geöffnet werden. Erlaube den Browserspeicher und versuche es erneut."
         },
         "inputLabel": "Chatbot-Nachricht",
         "availableCredits": "Verfügbar: {{credits}} Credits.",
@@ -2671,7 +2827,9 @@
         "quick": {
             "readings": "Messwerte",
             "planned": "Geplante Zugaben"
-        }
+        },
+        "listSyncFailed": "Nicht gespeichert. Öffne den Ansatz zur Überprüfung.",
+        "splitPlaceholder": "Wähle einen Ansatz, um seine Details anzusehen."
     },
     "releaseNotes": {
         "title": "Versionshinweise",
@@ -3889,7 +4047,8 @@
             "inventory": "Dein Bestand, fertige Gebräue und Ausrüstung werden hier angezeigt."
         },
         "signedInAs": "Angemeldet als",
-        "version": "Version {{version}}"
+        "version": "Version {{version}}",
+        "chat": "Chat"
     },
     "mobileTools": {
         "groups": {
@@ -4022,7 +4181,8 @@
             },
             "showResults": "Ergebnisse anzeigen",
             "stepOf": "Schritt {{step}} von {{total}}"
-        }
+        },
+        "splitPlaceholder": "Wähle ein Tool, um es hier zu öffnen."
     },
     "mobileRecipes": {
         "search": "Rezepte suchen",
@@ -4132,7 +4292,8 @@
                 "failed": "Der Entwurf konnte nicht geöffnet werden. Versuche es später erneut."
             }
         },
-        "editRecipe": "Rezept bearbeiten"
+        "editRecipe": "Rezept bearbeiten",
+        "splitPlaceholder": "Wähle ein Rezept, um seine Details anzusehen."
     },
     "accountDeletion": {
         "accountEmail": "E-Mail deines MeadTools-Kontos",
@@ -4141,7 +4302,45 @@
         "submitted": "Anfrage eingegangen. Schau in dein E-Mail-Postfach für den nächsten Schritt zur Bestätigung.",
         "timing": "Verifizierte Anfragen werden innerhalb von 30 Tagen bearbeitet. Wir können Aufzeichnungen aufbewahren, die für rechtliche Verpflichtungen, Streitigkeiten oder die Verhinderung von Missbrauch erforderlich sind.",
         "title": "Löschung deines MeadTools-Kontos anfordern",
-        "verification": "Verwende die E-Mail-Adresse deines MeadTools-Kontos. Wir kontaktieren dich dort, um deine Anfrage zu verifizieren, bevor wir dein Konto und die zugehörigen Daten löschen."
+        "verification": "Verwende die E-Mail-Adresse deines MeadTools-Kontos. Wir kontaktieren dich dort, um deine Anfrage zu verifizieren, bevor wir dein Konto und die zugehörigen Daten löschen.",
+        "self": {
+            "title": "Konto löschen",
+            "description": "Lösche dein MeadTools-Konto und seine Daten dauerhaft. Wir schicken dir einen Bestätigungslink per E-Mail.",
+            "open": "Konto löschen…",
+            "dialogTitle": "Dein MeadTools-Konto löschen?",
+            "removes": "Dadurch werden deine Ansätze, Rezepte, Messwerte, dein Inventar, deine Ausrüstung, Fotos, Kommentare, Bewertungen und Chats dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.",
+            "premium": "Dein Premium-Zugang endet jetzt. Die verbleibende Zeit bis zum {{date}} verfällt.",
+            "stripe": "Dein Premium-Abo wird gekündigt. Für die verbleibende Laufzeit erhältst du keine Rückerstattung.",
+            "kofi": "Das Löschen deines Kontos beendet deine Zahlungen an Ko-fi nicht. Kündige deine Mitgliedschaft auf Ko-fi.",
+            "recipesDelete": "Löschen",
+            "recipesKeep": "Ohne meinen Namen öffentlich lassen",
+            "recipesKeepNote": "Behaltene Rezepte bleiben mit ihren Fotos, Kommentaren und Bewertungen öffentlich. Du kannst sie später nicht mehr bearbeiten oder entfernen.",
+            "send": "Bestätigungslink per E-Mail senden",
+            "sent": "Wir haben einen Link an {{email}} gesendet. Öffne ihn innerhalb von 30 Minuten, um dein Konto endgültig zu löschen.",
+            "protected": "Admin-Konten können hier nicht gelöscht werden. Entferne zuerst die Admin-Rolle.",
+            "cooldown": "Ein Link wurde gerade erst gesendet. Warte eine Minute, bevor du einen weiteren anforderst.",
+            "error": "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Versuch es erneut.",
+            "confirmTitle": "Kontolöschung bestätigen",
+            "confirmFor": "Dadurch wird {{email}} gelöscht.",
+            "confirmKeep": "Deine öffentlichen Rezepte bleiben ohne deinen Namen öffentlich.",
+            "confirmDeleteRecipes": "Deine öffentlichen Rezepte werden ebenfalls gelöscht.",
+            "confirm": "Mein Konto löschen",
+            "deleting": "Wird gelöscht…",
+            "deleted": "Dein Konto wurde gelöscht. Wir haben dir eine Bestätigungs-E-Mail gesendet.",
+            "invalid": "Dieser Link ist ungültig oder abgelaufen. Fordere in deinen Kontoeinstellungen einen neuen an.",
+            "billingError": "Dein Premium-Abo konnte nicht gekündigt werden, daher wurde nichts gelöscht. Versuche es in ein paar Minuten erneut.",
+            "confirmError": "Etwas ist schiefgelaufen und es wurde nichts gelöscht. Versuche es erneut.",
+            "close": "Schließen",
+            "loading": "Wird geladen…",
+            "credits_one": "Dein {{count}} Chat-Credit verfällt.",
+            "credits_other": "Deine {{count}} Chat-Credits verfallen.",
+            "recipesTitle_one": "Dein öffentliches Rezept",
+            "recipesTitle_other": "Deine {{count}} öffentlichen Rezepte",
+            "mobileRecipesDeleted_one": "Dein öffentliches Rezept wird gelöscht. Aktiviere diese Option, um es zu behalten.",
+            "mobileRecipesDeleted_other": "Deine {{count}} öffentlichen Rezepte werden gelöscht. Aktiviere diese Option, um sie zu behalten."
+        },
+        "signInPrompt": "Melde dich an, um dein Konto selbst auf dieser Seite oder in deinen Kontoeinstellungen zu löschen. Wenn du dich nicht anmelden kannst, sende unten eine Anfrage.",
+        "signIn": "Anmelden"
     },
     "mobileAccount": {
         "creditsLoadFailed": "Dein Guthaben konnte nicht geladen werden.",
@@ -4158,7 +4357,11 @@
         "premiumUnavailable": "Deine Mitgliedschaft ist vermerkt. Premium-Vorteile sind derzeit nicht verfügbar.",
         "retry": "Erneut versuchen",
         "saveUsername": "Benutzernamen speichern",
-        "usernameRequired": "Gib einen öffentlichen Benutzernamen ein."
+        "usernameRequired": "Gib einen öffentlichen Benutzernamen ein.",
+        "done": "Fertig",
+        "profile": "Profil",
+        "premiumAndCredits": "Premium und Guthaben",
+        "deleteAccount": "Konto löschen"
     },
     "mobileInventory": {
         "equipmentCount_one": "{{count}} Einheit",
@@ -4203,7 +4406,9 @@
         "noRecipeEstimates": "Keine gespeicherten Rezepte passen.",
         "minimumEquipment_one": "Behalte mindestens {{count}} Gegenstand, da er in Gebrauch ist.",
         "minimumEquipment_other": "Behalte mindestens {{count}} Gegenstände, da sie in Gebrauch sind.",
-        "invalidEquipment": "Gib einen Namen, ggf. eine gültige Kapazität und eine Menge von 1 bis 100 ein, die auch in Gebrauch befindliche Ausrüstung einschließt."
+        "invalidEquipment": "Gib einen Namen, ggf. eine gültige Kapazität und eine Menge von 1 bis 100 ein, die auch in Gebrauch befindliche Ausrüstung einschließt.",
+        "splitPlaceholder": "Wähle einen Eintrag, um seine Details anzusehen.",
+        "meadsSplitPlaceholder": "Wähle einen Met, um seine Details anzusehen."
     },
     "mobileHydrometers": {
         "title": "Hydrometer",
@@ -4535,5 +4740,114 @@
         "backToConversation": "Zurück zur Unterhaltung",
         "conversationActions": "Unterhaltungsaktionen",
         "creditBalance": "{{count, number}} Credits verfügbar"
+    },
+    "mobileReminders": {
+        "finished": "Dieser Ansatz ist abgeschlossen und hat daher keine Erinnerungen.",
+        "addHeading": "Erinnerung hinzufügen",
+        "title": "Erinnerungen",
+        "action": "Erinnerungen",
+        "actionCount_one": "Erinnerungen ({{count}})",
+        "actionCount_other": "Erinnerungen ({{count}})",
+        "deviceOnly": "Erinnerungen werden auf diesem Gerät gespeichert und benachrichtigen dich hier, auch ohne Verbindung. Auf deinen anderen Geräten erscheinen sie nicht.",
+        "permissionDenied": "Benachrichtigungen für MeadTools sind deaktiviert, daher können Erinnerungen dich nicht benachrichtigen. Aktiviere sie in den Einstellungen.",
+        "openSettings": "Einstellungen öffnen",
+        "editHeading": "Erinnerung bearbeiten",
+        "whenLabel": "Wann",
+        "noteLabel": "Notiz",
+        "notePlaceholder": "Zum Beispiel zur Nachgärung umfüllen",
+        "save": "Erinnerung speichern",
+        "saveChanges": "Änderungen speichern",
+        "cancelEdit": "Bearbeitung abbrechen",
+        "upcoming": "Bevorstehend",
+        "none": "Noch keine Erinnerungen.",
+        "recent": "Kürzlich",
+        "recentHint": "Erinnerungen der letzten 7 Tage bleiben hier, bis du sie ausblendest.",
+        "firedTitle": "Erinnerung · {{when}}",
+        "passed_one": "1 Erinnerung ist abgelaufen",
+        "passed_other": "{{count}} Erinnerungen sind abgelaufen",
+        "passedHint": "Zeigt Erinnerungen an, die ausgelöst wurden und noch nicht erledigt sind.",
+        "noNote": "Keine Notiz",
+        "edit": "Bearbeiten",
+        "editA11y": "Erinnerung für {{when}} bearbeiten",
+        "delete": "Löschen",
+        "deleteA11y": "Erinnerung für {{when}} löschen",
+        "deleteTitle": "Diese Erinnerung löschen?",
+        "dismiss": "Verwerfen",
+        "dismissA11y": "Erinnerung verwerfen: {{reminder}}",
+        "fallbackBody": "Zeit, nach diesem Ansatz zu sehen.",
+        "channelName": "Ansatz-Erinnerungen",
+        "errors": {
+            "invalidDate": "Wähle ein Datum und eine Uhrzeit.",
+            "past": "Wähle einen Zeitpunkt in der Zukunft.",
+            "noteTooLong": "Beschränke die Notiz auf 200 Zeichen.",
+            "denied": "Aktiviere Benachrichtigungen für MeadTools, um Erinnerungen zu speichern.",
+            "failed": "Die Erinnerung konnte nicht gespeichert werden. Versuch es erneut."
+        },
+        "nutrient": {
+            "title": "Nährstoff-Erinnerungen",
+            "sectionHeading": "Nährstoffgaben",
+            "sectionOffer_one": "Dieses Rezept sieht {{count}} Nährstoffgabe vor. Lass dich erinnern, wenn sie fällig ist.",
+            "sectionOffer_other": "Dieses Rezept sieht {{count}} Nährstoffgaben vor. Lass dich erinnern, wenn sie jeweils fällig sind.",
+            "sectionSet_one": "{{count}} Nährstoff-Erinnerung ist eingerichtet.",
+            "sectionSet_other": "{{count}} Nährstoff-Erinnerungen sind eingerichtet.",
+            "setUp": "Nährstoff-Erinnerungen einrichten",
+            "body": "Nährstoffgabe {{index}} von {{total}}: {{amounts}}",
+            "offerTitle": "An Nährstoffe erinnern?",
+            "offerBodyThree": "Dieses Rezept verteilt die Nährstoffe auf 3 Gaben. MeadTools kann dich in 24, 48 und 72 Stunden daran erinnern.",
+            "offerBodyFour": "Dieses Rezept verteilt die Nährstoffe auf 4 Gaben. MeadTools kann dich in 24, 48 und 72 Stunden sowie an Tag 7 daran erinnern.",
+            "offerBodyOther_one": "Dieses Rezept sieht {{count}} Nährstoffgabe vor. Wähle, wann du erinnert werden möchtest.",
+            "offerBodyOther_other": "Dieses Rezept verteilt die Nährstoffe auf {{count}} Gaben. Wähle, wann du jeweils erinnert werden möchtest.",
+            "notNow": "Jetzt nicht",
+            "chooseTimes": "Zeiten wählen",
+            "remindMe": "Erinnere mich",
+            "introDefaults": "Die Zeiten zählen ab Beginn der Hauptgärung des Ansatzes ({{when}}). Du kannst sie ändern oder einzelne Erinnerungen ausschalten.",
+            "introPick_one": "Wähle, wann die Gabe fällig ist.",
+            "introPick_other": "Wähle, wann die einzelnen Gaben fällig sind. Schalte Erinnerungen aus, die du nicht möchtest.",
+            "additionHeading": "Gabe {{index}} von {{total}}",
+            "includeA11y": "Erinnere mich an {{addition}}",
+            "pickDay": "Noch keine Zeit festgelegt. Wähle einen Tag ab heute:",
+            "fromNow": "Oder lege die Zeit ab jetzt fest:",
+            "inDays_one": "In {{count}} Tag",
+            "inDays_other": "In {{count}} Tagen",
+            "days_one": "{{count}} Tag",
+            "days_other": "{{count}} Tage",
+            "save": "Nährstoff-Erinnerungen speichern",
+            "removeAll": "Nährstoff-Erinnerungen entfernen",
+            "allLogged": "Alle geplanten Nährstoffgaben sind protokolliert.",
+            "noPlan": "Das Rezept dieses Ansatzes hat keinen Nährstoffplan.",
+            "dueTitle": "Nährstoffgabe {{index}} ist fällig",
+            "logAddition": "Gabe {{index}} protokollieren",
+            "errors": {
+                "missingTime": "Wähle für jede Gabe, an die du erinnert werden möchtest, eine Zeit oder schalte die Erinnerung aus.",
+                "past": "Wähle Zeiten in der Zukunft.",
+                "nothing": "Schalte mindestens eine Gabe ein.",
+                "denied": "Benachrichtigungen für MeadTools sind ausgeschaltet. Aktiviere sie in den Einstellungen, um Erinnerungen zu erhalten.",
+                "failed": "Die Erinnerungen konnten nicht gespeichert werden. Versuche es erneut."
+            },
+            "change": "Nährstoff-Erinnerungen ändern"
+        }
+    },
+    "anonymousAuthor": "Anonym",
+    "mobileAuth": {
+        "privacyPolicy": "Datenschutzerklärung",
+        "linkError": "Die Seite konnte nicht geöffnet werden. Versuche es erneut.",
+        "googleNoAccount": "Kein MeadTools-Konto verwendet diese Google-Adresse. Erstelle ein Konto, melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder wähle ein anderes Google-Konto.",
+        "createAccount": "Konto erstellen",
+        "signUpTitle": "Erstelle dein Konto",
+        "usernameOptional": "Öffentlicher Benutzername (optional)",
+        "usernameHint": "Wird neben Rezepten angezeigt, die du öffentlich teilst. Du kannst ihn später ändern.",
+        "signUp": "Konto erstellen",
+        "agreement": "Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "termsOfService": "Nutzungsbedingungen",
+        "emailTaken": "Für diese E-Mail-Adresse existiert bereits ein Konto. Melde dich stattdessen an oder setze dein Passwort zurück, falls du es vergessen hast.",
+        "signInInstead": "Stattdessen anmelden",
+        "googleCreateTitle": "Ein MeadTools-Konto erstellen?",
+        "googleCreateMessage": "Kein MeadTools-Konto verwendet {{email}}. Möchtest du mit diesem Google-Konto eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "googleCreateMessageNoEmail": "Kein MeadTools-Konto verwendet diese Google-Adresse. Möchtest du mit diesem Google-Konto eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "googleCreateAction": "Konto erstellen",
+        "appleCreateMessage": "Kein MeadTools-Konto verwendet {{email}}. Möchtest du mit deiner Apple-ID eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "appleError": "Die Anmeldung mit Apple ist fehlgeschlagen. Versuch es erneut.",
+        "appleNoEmail": "Apple hat keine E-Mail-Adresse übermittelt, daher kann MeadTools dein Konto nicht finden oder erstellen. Entferne MeadTools in den Einstellungen deiner Apple-ID aus „Mit Apple anmelden“, versuch es erneut und gib deine E-Mail-Adresse frei.",
+        "appleLinkedElsewhere": "Dieses MeadTools-Konto ist bereits mit einer anderen Apple-ID verknüpft. Melde dich mit dieser Apple-ID oder mit deiner E-Mail-Adresse und deinem Passwort an."
     }
 }
