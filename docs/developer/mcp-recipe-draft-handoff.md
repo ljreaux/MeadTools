@@ -22,6 +22,8 @@ The [MCP server](../../apps/web/lib/mcp/server.ts) adds a name, recipe data, ass
 
 ## Resume edits
 
+The web chat’s draft card also uses this step. It has the draft already, so it skips the MCP link and goes straight to a local address. See [Hosted chat](hosted-chat.md#recipe-draft-card).
+
 [Local hydration](../../apps/web/lib/draft-handoff.ts) creates a new browser UUID, stores separate copies of the handoff and editable recipe, and replaces the fragment with the local address. Reopening the original link starts a fresh copy. Missing nutrient data receives shared defaults. A legacy encoded fragment can still be decoded locally. Treat those links as private because they carry recipe data.
 
 ## Verify the boundary

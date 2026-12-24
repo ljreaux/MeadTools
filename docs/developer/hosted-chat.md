@@ -75,6 +75,13 @@ Limits are in `packages/chat-domain/src/index.ts`:
 
 Tables: `chat_conversations` (the thread), `chat_messages` (visible text and photo notes, never prompts, hidden reasoning or raw tool data), `chat_drafts` (recipe drafts), `chat_generations` (usage per answer), `chat_message_contexts` (which recipe or brew was attached) and `chat_photos` (private photos). Deleting a conversation deletes all of these, but not the billing records. Photo files follow within about 15 minutes.
 
+### Recipe draft card
+
+Web and mobile show the conversation’s latest draft in a card at the end of the chat. The model doesn’t write a draft link, unlike with [MCP](mcp-recipe-draft-handoff.md). Both cards use `inspectChatDraft` and `summarizeRecipe` from `packages/recipe-workflows`, so they agree on which drafts can open and which numbers to show.
+
+- **Web** (`apps/web/components/chat/RecipeDraftCard.tsx`) copies the draft into browser storage with `openDraftHandoff` and opens `/recipe-draft?draft=…`. Each open makes a new copy.
+- **Mobile** (`apps/mobile/src/chat/recipe-draft-card.tsx`) checks the draft revision with the server first, then resumes any local edits to that revision.
+
 Two things the model can never do alone:
 
 - **Save a recipe.** A draft stays a draft until the user names and saves it in the normal recipe flow.

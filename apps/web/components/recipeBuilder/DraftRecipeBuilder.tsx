@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { DraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 import { openDraftHandoff } from "@/lib/draft-handoff";
 import { getStoredAccessToken } from "@/lib/auth/client-token";
@@ -22,7 +23,13 @@ export default function DraftRecipeBuilder() {
 
   const [signInHref, setSignInHref] = useState<string | null>(null);
 
+  // The chat popup can open another draft while this page is already showing.
+  const requestedDraft = useSearchParams().get("draft");
+  const openedDraft = useRef<string | null>(null);
+
   useEffect(() => {
+    // Opening a link rewrites the address to the copy that is already showing.
+    if (requestedDraft && requestedDraft === openedDraft.current) return;
     const controller = new AbortController();
 
     async function open() {
@@ -58,7 +65,13 @@ export default function DraftRecipeBuilder() {
           () => crypto.randomUUID(),
           resolvedDraft
         );
+        openedDraft.current = new URL(
+          opened.returnPath,
+          url.origin
+        ).searchParams.get("draft");
         window.history.replaceState(null, "", opened.returnPath);
+        setFailed(false);
+        setSignInHref(null);
         setDraft(opened);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
@@ -70,7 +83,7 @@ export default function DraftRecipeBuilder() {
       window.cancelAnimationFrame(frame);
       controller.abort();
     };
-  }, []);
+  }, [requestedDraft]);
 
   if (signInHref)
     return (
@@ -88,7 +101,7 @@ export default function DraftRecipeBuilder() {
     );
   if (!draft) return null;
   return (
-    <RecipeProvider>
+    <RecipeProvider key={draft.key}>
       <aside
         className="flex w-full justify-center pt-24"
         aria-label={t("draftHandoff.title")}

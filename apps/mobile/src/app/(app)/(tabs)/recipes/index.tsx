@@ -18,9 +18,9 @@ import { RECIPE_SCOPES, type RecipeScope } from "@/recipes/public-recipes";
 import {
   queryRecipeList,
   RECIPE_SORTS,
-  summarizeRecipe,
   type RecipeSort
 } from "@/recipes/recipe-summary";
+import { summarizeRecipe } from "@meadtools/recipe-workflows/recipe-summary";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 import { numberFormat } from "@/number-format";
 

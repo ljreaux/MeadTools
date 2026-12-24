@@ -8,7 +8,7 @@ import type { ChatDraftResponse } from "@meadtools/api-contract/contracts";
 import { inspectChatDraft } from "@meadtools/recipe-workflows/chat-draft";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockButton, StockText } from "@/inventory/stock-ui";
-import { summarizeRecipe } from "@/recipes/recipe-summary";
+import { summarizeRecipe } from "@meadtools/recipe-workflows/recipe-summary";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 
 export function ChatRecipeDraftCard({ conversationId, snapshot, disabled }: {
