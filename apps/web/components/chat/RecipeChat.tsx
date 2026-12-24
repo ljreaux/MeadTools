@@ -57,6 +57,7 @@ import {
   type ChatMessagePhotoSource,
 } from "@/components/chat/ChatMessagePhoto";
 import { PhotoReadingCard } from "@/components/chat/PhotoReadingCard";
+import { RecipeDraftCard } from "@/components/chat/RecipeDraftCard";
 import Header from "@/components/account/header";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -74,6 +75,7 @@ import {
 } from "@/hooks/useFullscreenChatViewport";
 import { prepareBrewImage } from "@/lib/brews/prepareBrewImage";
 import { qk } from "@/lib/db/queryKeys";
+import { openDraftHandoff } from "@/lib/draft-handoff";
 import { cn } from "@/lib/utils";
 import { isRecipeData } from "@/types/recipeData";
 import {
@@ -102,6 +104,7 @@ import {
   defaultRecipeDraftName,
   type BuildRecipeDraftInput,
 } from "@meadtools/recipe-workflows";
+import type { DraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 import {
   chatAnswerEventSchema,
   chatPhotoCheckSchema,
@@ -1010,6 +1013,30 @@ export default function RecipeChat({
     setSaveDialogOpen(true);
   }
 
+  function openDraftInBuilder(handoff: DraftHandoff) {
+    let returnPath: string;
+    try {
+      ({ returnPath } = openDraftHandoff(
+        new URL("/recipe-draft", window.location.origin).href,
+        localStorage,
+        () => crypto.randomUUID(),
+        handoff,
+      ));
+    } catch {
+      // Browser storage can be full or turned off.
+      toast({
+        title: t("errorLabel"),
+        description: t("chatbotTest.errors.openDraftFailed"),
+        variant: "destructive",
+      });
+      return;
+    }
+    router.push(returnPath);
+    // Keep the popup from covering the builder it just opened.
+    if (window.matchMedia(PHONE_MEDIA_QUERY).matches) onClose?.();
+    else if (fullscreen) onToggleFullscreen?.();
+  }
+
   async function saveDraft() {
     if (!activeRecipeData || !isRecipeData(activeRecipeData)) {
       toast({
@@ -1527,6 +1554,17 @@ export default function RecipeChat({
                         })
                       )}
 
+                      {activeRecipeData && !isSubmitting && !isLoadingThread ? (
+                        <MessageScrollerItem messageId="recipe-draft">
+                          <RecipeDraftCard
+                            disabled={createRecipeMutation.isPending}
+                            onOpen={openDraftInBuilder}
+                            onSave={openSaveDraft}
+                            recipeData={activeRecipeData}
+                            recipeDraftInput={recipeDraftInput}
+                          />
+                        </MessageScrollerItem>
+                      ) : null}
                       {isSubmitting && answerPreview ? (
                         <MessageScrollerItem messageId="recipe-answer-preview">
                           <Bubble align="start" variant="outline">

@@ -453,6 +453,7 @@
       "insufficientCredits": "You do not have enough prompt credits for this chat request.",
       "negativeCreditBalance": "Your last chat used more credits than the preauthorized amount. Add credits to continue.",
       "noToken": "Sign in again before using the MeadTools assistant.",
+      "openDraftFailed": "Could not open the draft in the builder. Allow browser storage, then try again.",
       "requestFailed": "The chatbot request failed.",
       "saveFailed": "Could not save the recipe draft.",
       "threadCapacity": "This chat has reached its limit. Start a new chat to continue.",

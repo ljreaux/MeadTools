@@ -12,7 +12,7 @@ import { formatCalculatorResult } from "@/tools/calculator-input";
 
 import { BuilderButton, BuilderRow, PINNED_TEXT_MAX_SCALE } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
-import { summarizeDerivedRecipe } from "./recipe-summary";
+import { summarizeDerivedRecipe } from "@meadtools/recipe-workflows/recipe-summary";
 
 type Colors = typeof colorThemes.light;
 

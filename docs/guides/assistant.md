@@ -8,7 +8,13 @@ Open [Chat](https://meadtools.com/account/chat) or the mobile Chat tab. Try a re
 
 > I have orange blossom honey and water. Plan a 5 L traditional mead with an OG of 1.100. How much honey do I need?
 
-Stay in the same conversation to adjust the draft. Open the recipe in the builder, check ingredient units and sugar values, then review the results. Sign in and confirm the save if you want a permanent recipe.
+Stay in the same conversation to adjust the draft. When the assistant has a calculated recipe, a card at the end of the chat shows its name, ABV, volume and ingredients.
+
+1. Choose **Open draft in builder**. This doesn’t save a recipe to your account.
+2. Check ingredient units and sugar values, then review the results.
+3. Save the recipe from the builder if you want to keep it.
+
+On the web, you can also choose **Save draft** on the card to save it without opening the builder. The web builder keeps your edits in that browser. Opening the draft from the chat again starts a fresh copy, and changes you make in the builder don’t go back to the chat.
 
 If a reply is pending, reopen the conversation and check its status before submitting again. If you can’t send another message, check your connection and [credit activity](account.md).
 

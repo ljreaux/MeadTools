@@ -31,7 +31,7 @@ import { RateRecipe } from "@/recipes/rate-recipe";
 import { RecipeComments } from "@/recipes/recipe-comments-section";
 import { useRecipeBuilder } from "@/recipes/recipe-builder-provider";
 import { copiedRecipeDraft, recipeCopyKey } from "@/recipes/recipe-copy";
-import { summarizeDerivedRecipe } from "@/recipes/recipe-summary";
+import { summarizeDerivedRecipe } from "@meadtools/recipe-workflows/recipe-summary";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import {
