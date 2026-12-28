@@ -2,7 +2,7 @@
 
 The `meadtools/` directory holds the ChatGPT plugin source. It points at the production MCP endpoint. Packaging is independent of deploying the service.
 
-The [December 13 submission record](../../docs/archive/mcp/mcp-marketplace-readiness.md#e-openai-submission) documents the 0.1.0 upload, tool scan and review status at submission. Check the publisher portal before describing present availability. The [recording log](../recording-run-sheet.md#8-production-submission-recording--december-13-2026) covers five positive and three negative cases.
+The [December 13 submission record](../../docs/archive/mcp/mcp-marketplace-readiness.md#e-openai-submission) documents the 0.1.0 upload, tool scan and rejection. OpenAI rejected it in December 2026 because plugins must suit users aged 13–17. Resubmit when OpenAI supports 18+ plugins; manual setup still works. The [recording log](../recording-run-sheet.md#8-production-submission-recording--december-13-2026) covers five positive and three negative cases.
 
 ## Before the next submission
 
