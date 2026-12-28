@@ -325,7 +325,7 @@
     "claudeTab": "Claude",
     "otherTab": "Other clients",
     "chatgptTitle": "ChatGPT and Codex desktop",
-    "chatgptAvailability": "MeadTools is not in ChatGPT's plugin directory yet. For now, add it as a custom MCP server.",
+    "chatgptAvailability": "MeadTools is not available in ChatGPT's plugin directory. Add it as a custom MCP server instead.",
     "chatgptStep1": "Open ChatGPT Plugins and choose Add custom MCP server. Name it MeadTools and paste the server URL above.",
     "chatgptStep2": "Choose OAuth authentication, review the connection, and create the plugin. Open it in Personal plugins and install it.",
     "chatgptStep3": "Start a new Work chat or Codex task. In ChatGPT Work, type @ and select MeadTools. Sign in to MeadTools and allow the connection when prompted.",
