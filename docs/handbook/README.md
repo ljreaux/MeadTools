@@ -23,7 +23,7 @@ The separate Vercel project `meadtools-docs` connects to this GitHub repository.
 
 | Vercel setting | Value |
 | --- | --- |
-| Framework and Node | Other, Node 22 |
+| Framework and Node | Other, Node 26 |
 | Root directory | `docs/handbook`, with files outside the root included for the build |
 | Install | `cd ../.. && npm ci --legacy-peer-deps --ignore-scripts` |
 | Build | `cd ../.. && npm run docs:build` |

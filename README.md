@@ -12,7 +12,7 @@ Plan mead, wine and cider recipes, track a batch through packaging and manage in
 
 ## Local development
 
-Use Node.js 22, npm and the root lockfile. For a **fresh** web setup, start Docker first.
+Use Node.js 26, npm and the root lockfile. For a **fresh** web setup, start Docker first.
 
 ```sh
 git clone https://github.com/ljreaux/MeadTools.git MeadTools
