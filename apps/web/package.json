@@ -2,6 +2,9 @@
   "name": "@meadtools/web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "prisma:generate": "node ../../scripts/generate-prisma-client.mjs",
     "dev": "npm run prisma:generate && concurrently \"node ../../scripts/run-next.mjs dev\" \"npx prisma studio\" \"npx wait-on --simultaneous 1 --interval 1000 tcp:localhost:3000 && npx open-cli http://localhost:3000\"",

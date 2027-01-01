@@ -1,6 +1,6 @@
 # Run MeadTools locally
 
-You need Node.js 22, npm and Docker. Everything installs from the root lockfile into one checkout.
+Use Node.js 26, npm and Docker for local development. Mobile CI uses Node.js 22 to match Expo’s build images. Everything installs from the root lockfile into one checkout.
 
 ## First run
 

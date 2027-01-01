@@ -33,7 +33,7 @@ The classification rules and original helper summaries are based on the **BJCP 2
 
 ## Development
 
-Run these commands from the monorepo root. Use Node.js 22.12 or newer.
+Run these commands from the monorepo root. Use Node.js 26.
 Run `npm run typecheck --workspace @meadtools/bjcp-helper` for the standalone typecheck.
 See [BJCP helper](../../docs/developer/bjcp.md) for how it works and [Running the services](../../docs/maintainer/operations.md) for hosting.
 

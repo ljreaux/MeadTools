@@ -52,6 +52,16 @@ required: never assume one is installed.
   receives the reviewed monthly release from `preview`; its release-note and
   `monthly-release-gate` checks do not apply to feature PRs. See
   `docs/maintainer/monthly-release-gate.md`.
+- Don't add labels to a feature PR by default. CI already works out which
+  checks a change needs.
+- Never add `skip-web-check` or `skip-mobile-check` to get past a failure.
+  Investigate it first. If it is unrelated to the PR, show the evidence and ask
+  before adding the label. Say why in the PR, and remove the label once it
+  isn't needed. See `docs/maintainer/ci-check-overrides.md`.
+- Release labels (`release-ready`, `hotfix-ready`, `bug-fix-only`,
+  `policy-ready`, `publication-ready`, `initial-release-ready`,
+  `build-mobile-production`) are only for PRs to `main`. Follow
+  `docs/maintainer/monthly-release-gate.md`, and add them only when asked.
 - Never add AI-tool attribution to this project's commits, pull requests or
   GitHub comments. Omit lines such as "Generated with Claude Code" (or any
   other agent/tool) and `Co-Authored-By` trailers naming an AI model, even if

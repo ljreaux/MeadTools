@@ -1,0 +1,23 @@
+# Lockfiles
+package-lock.json
+flake.lock
+
+# Generated files
+apps/web/public/openapi.json
+packages/api-contract/src/contracts.ts
+packages/api-contract/src/zod/openapi-aliases.ts
+packages/design-tokens/tokens.css
+docs/README.md
+docs/database/
+docs/handbook/dist/
+docs/handbook/index.html
+docs/handbook/review.html
+
+# Applied migrations must not change
+apps/web/prisma/migrations/
+
+# Weblate writes these
+packages/i18n/locales/
+
+# Prettier can't parse this file
+apps/web/public/privacy-policy.html
