@@ -25,6 +25,6 @@ Each walkthrough follows one realistic batch from start to finish and points to 
 
 You can use the [recipe builder](https://meadtools.com/) and every calculator without signing in. Sign in to save recipes and track brews. Some features need Premium, including inventory, costs, QR labels and connecting an outside AI assistant. Each page says when Premium is needed. [Manage your account](account.md) explains membership and chat credits.
 
-The [phone and tablet app](mobile.md) uses the same account, so a batch you start on the web is waiting for you on your phone.
+The [phone and tablet app](mobile.md) is currently available only to invited testers, not the general public. If you’re a tester, the app uses the same account, so a batch you start on the web is waiting for you on your phone. Mobile-specific steps in these guides are for testers with the app installed. Everyone else can use MeadTools on the web from a phone or tablet.
 
 For brewing background beyond MeadTools itself, the [MeadTools Wiki](https://wiki.meadtools.com/en/home) covers ingredients, techniques and troubleshooting.

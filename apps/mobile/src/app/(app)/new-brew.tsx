@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
+import * as Crypto from "expo-crypto";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -70,6 +71,7 @@ export default function NewBrewScreen() {
   const apiClient = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
+  const navigation = useNavigation();
   const online = useIsOnline();
   const splitMode = useSplitLayoutMode();
   // A recipe page (another brewer's public recipe) opens this for one recipe.
@@ -85,6 +87,9 @@ export default function NewBrewScreen() {
   const [failure, setFailure] = useState<CreateFailure | null>(null);
   // A second tap before the first request settles must not start a second brew.
   const inFlight = useRef(false);
+  // Starting the same recipe again after a lost reply sends the same ID, so the
+  // server returns the brew it already made instead of a second one.
+  const brewId = useRef<{ recipeId: number; id: string } | null>(null);
 
   const recipesQuery = useQuery({
     queryKey: ["recipes", session?.id],
@@ -102,11 +107,15 @@ export default function NewBrewScreen() {
   );
 
   const create = useMutation({
-    mutationFn: (recipe: NewBrewRecipeOption) =>
-      apiClient.createBrew({
+    mutationFn: (recipe: NewBrewRecipeOption) => {
+      if (brewId.current?.recipeId !== recipe.id)
+        brewId.current = { recipeId: recipe.id, id: Crypto.randomUUID() };
+      return apiClient.createBrew({
         recipe_id: recipe.id,
-        name: newBrewName(nameDraft, recipe.name)
-      })
+        name: newBrewName(nameDraft, recipe.name),
+        client_brew_id: brewId.current.id
+      });
+    }
   });
 
   function choose(recipe: NewBrewRecipeOption) {
@@ -132,6 +141,8 @@ export default function NewBrewScreen() {
     try {
       const brew = await create.mutateAsync(selected);
       void queryClient.invalidateQueries({ queryKey: ["brews", session?.id] });
+      // Left while it was on its way: the brew is in the list.
+      if (!navigation.isFocused()) return;
       const href = {
         pathname: "/brews/[id]",
         params: { id: brew.id }
@@ -143,7 +154,11 @@ export default function NewBrewScreen() {
         router.push(href);
       }
     } catch (error) {
-      setFailure(failureFor(error));
+      const failed = failureFor(error);
+      setFailure(failed);
+      // The server may have made the brew before the connection was lost.
+      if (failed === "offline")
+        void queryClient.invalidateQueries({ queryKey: ["brews", session?.id] });
     } finally {
       inFlight.current = false;
     }

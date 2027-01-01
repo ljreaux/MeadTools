@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/button";
 import { FormActions } from "@/components/form";
+import { InventoryLoadError } from "./load-error";
 import { StockCard, StockText } from "./stock-ui";
 import { numberFormat } from "@/number-format";
 
@@ -21,13 +22,7 @@ export function CollectionGate({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (error)
-    return (
-      <StockCard>
-        <StockText kind="error">{t("inventory.loadError")}</StockText>
-        <Button label={t("equipment.retry")} onPress={retry} />
-      </StockCard>
-    );
+  if (error) return <InventoryLoadError retry={retry} />;
   if (pending)
     return <ActivityIndicator accessibilityLabel={t("inventory.loading")} />;
   if (!allowed)

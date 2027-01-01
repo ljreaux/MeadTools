@@ -74,6 +74,7 @@ import { NITROGEN_KEYS } from "@/components/nutrient-sections";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockLinkGroup, StockLinkRow } from "@/inventory/stock-ui";
 import { BuilderAmountRow } from "@/recipes/builder-ui";
@@ -108,6 +109,7 @@ import {
   validateGravityInput
 } from "@/outbox/gravity-entry-form";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { localizeDecimalText } from "@/tools/calculator-input";
 import { KeyboardAwareScreen } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { numberFormat } from "@/number-format";
@@ -177,6 +179,7 @@ export default function AddEntryScreen() {
   const outbox = useBrewEntryOutbox();
   const { session } = useSession();
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const apiClient = useApiClient();
   const online = useIsOnline();
   // Stock deduction (online only): the choice, and stable IDs so a retry of
@@ -859,7 +862,7 @@ export default function AddEntryScreen() {
         void queryClient.invalidateQueries({
           queryKey: ["inventory", session?.id]
         });
-        router.back();
+        closeScreen();
       } catch (error) {
         const code = inventoryErrorCode(error);
         if (
@@ -897,7 +900,7 @@ export default function AddEntryScreen() {
           payload: { ...input.payload, datetime }
         }))
       );
-      router.back();
+      closeScreen();
     } catch {
       setSaveFailed(true);
       submitting.current = false;
@@ -1073,7 +1076,7 @@ export default function AddEntryScreen() {
         placeholder={placeholder}
         invalid={invalid}
         style={large && styles.largeInput}
-        value={value}
+        value={localizeDecimalText(i18n.language, value)}
       />
     );
   }

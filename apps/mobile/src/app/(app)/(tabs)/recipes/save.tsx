@@ -1,10 +1,12 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { FormFields } from "@/components/form-fields";
+import { HeaderButton } from "@/components/header-button";
+import { useStayWhileSaving } from "@/hooks/use-stay-while-saving";
 import { DraftChoice } from "@/recipes/draft-choice";
 import {
   useRecipeBuilder,
@@ -35,11 +37,19 @@ export default function SaveRecipeScreen() {
   });
   const [attempt, setAttempt] = useState(0);
   const isCopy = copy === "1";
+  useStayWhileSaving(saving);
+  const [savedId, setSavedId] = useState<number | null>(null);
 
   async function submit() {
     setAttempt((count) => count + 1);
-    const recipeId = await saveNew(details, { advanced: draft?.advanced });
-    if (recipeId === null) return;
+    setSavedId(await saveNew(details, { advanced: draft?.advanced }));
+  }
+
+  // Runs once `saving` no longer holds the screen open.
+  const finished = useRef(false);
+  useEffect(() => {
+    if (savedId === null || saving || finished.current) return;
+    finished.current = true;
     // As on the web: a new recipe clears the builder, a copy leaves the
     // edited recipe without saving its changes there, and a saved draft is
     // removed from the device while the brewer's own draft stays.
@@ -48,14 +58,25 @@ export default function SaveRecipeScreen() {
     router.back();
     router.replace({
       pathname: "/recipes/[id]",
-      params: { id: String(recipeId) }
+      params: { id: String(savedId) }
     });
-  }
+  }, [draft, isCopy, reset, savedId, saving, stopEditing]);
 
   if (draftChoice) return <DraftChoice />;
 
   return (
     <CalculatorScreen>
+      <Stack.Screen
+        options={{
+          headerLeft: () => (
+            <HeaderButton
+              disabled={saving}
+              label={t("cancel")}
+              onPress={() => router.back()}
+            />
+          )
+        }}
+      />
       <FormFields attempt={attempt}>
         <RecipeDetailsFields
           details={details}

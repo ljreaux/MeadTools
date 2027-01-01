@@ -6,7 +6,7 @@ import { Button } from "@/components/button";
 import { CalculatorScreen } from "@/components/calculator-ui";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockCard, StockText } from "@/inventory/stock-ui";
-import { useApiClient } from "@/providers/app-providers";
+import { useApiClient, useSession } from "@/providers/app-providers";
 
 /** Direct routes have the same access gate as the chat entry point. */
 export function ChatAccessBoundary({
@@ -19,6 +19,7 @@ export function ChatAccessBoundary({
   const api = useApiClient();
   const { colors } = useThemeColors();
   const { t } = useTranslation();
+  const { sessionExpired, signOut } = useSession();
   const access = useQuery({
     queryKey: ["chat-access", userId],
     queryFn: () => api.getChatAccess(),
@@ -26,6 +27,7 @@ export function ChatAccessBoundary({
     refetchOnMount: "always",
     retry: false
   });
+  const expired = access.isError && sessionExpired;
   if (
     access.data?.chatEnabled &&
     !access.data.paymentRestricted &&
@@ -44,18 +46,29 @@ export function ChatAccessBoundary({
           <>
             <StockText kind={access.isError ? "error" : "body"}>
               {access.isError
-                ? t("mobileChat.accessError")
+                ? t(
+                    expired
+                      ? "mobileBrews.sessionExpiredTitle"
+                      : "mobileChat.accessError"
+                  )
                 : access.data?.paymentRestricted
                   ? t("chatbotTest.paymentReviewDescription")
                   : t("mobileChat.accessUnavailable")}
             </StockText>
-            <Button
-              label={t("credits.refresh")}
-              disabled={access.isFetching}
-              onPress={() => {
-                void access.refetch();
-              }}
-            />
+            {expired ? (
+              <Button
+                label={t("mobileBrews.signInAgain")}
+                onPress={() => void signOut({ expired: true })}
+              />
+            ) : (
+              <Button
+                label={t("credits.refresh")}
+                disabled={access.isFetching}
+                onPress={() => {
+                  void access.refetch();
+                }}
+              />
+            )}
           </>
         )}
       </StockCard>

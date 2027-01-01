@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserByEmail } from "@/lib/db/users";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-
-const { ACCESS_TOKEN_SECRET = "", REFRESH_TOKEN_SECRET = "" } = process.env;
+import { issueSessionTokens } from "@/lib/auth/refresh-token";
 
 /**
  * Log in
@@ -34,12 +32,7 @@ export async function POST(req: NextRequest) {
       user.password &&
       (await bcrypt.compare(password, user.password))
     ) {
-      const accessToken = jwt.sign({ id: user.id }, ACCESS_TOKEN_SECRET, {
-        expiresIn: "1w",
-      });
-      const refreshToken = jwt.sign({ id: user.id }, REFRESH_TOKEN_SECRET, {
-        expiresIn: "2w",
-      });
+      const { accessToken, refreshToken } = issueSessionTokens(user.id);
 
       return NextResponse.json(
         {

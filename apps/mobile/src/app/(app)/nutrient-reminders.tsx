@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   Linking,
@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/button";
 import { DateTimeField } from "@/components/date-time-field";
 import { Pressable } from "@/components/pressable";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 import { useBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
@@ -125,6 +126,7 @@ function NutrientForm({
   const { t, i18n } = useTranslation();
   const account = useReminderAccount();
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const [drafts, setDrafts] = useState<NutrientDraft[]>(() =>
     nutrientDrafts({ rows, anchor, now: new Date(), existing })
   );
@@ -186,7 +188,7 @@ function NutrientForm({
         t,
         language: i18n.language
       });
-      router.back();
+      closeScreen();
     } catch {
       setProblem("failed");
     } finally {
@@ -202,7 +204,7 @@ function NutrientForm({
     setBusy(true);
     try {
       await deleteBrewReminders(existing.map((reminder) => reminder.id));
-      router.back();
+      closeScreen();
     } catch {
       setProblem("failed");
     } finally {

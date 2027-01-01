@@ -16,7 +16,7 @@ To call an authenticated operation:
 
 1. `POST /api/auth/login` with the user’s email and password. The response has an `accessToken` and a `refreshToken`.
 2. Send `Authorization: Bearer <accessToken>` with each request.
-3. When a request returns 401, call `POST /api/auth/refresh` and retry with the new token.
+3. When a request returns 401, call `POST /api/auth/refresh` and retry with the new token. Keep the new `refreshToken` from that response too; it replaces the old one, which lasts 90 days.
 
 Access tokens last a week. See [Authentication](sessions.md) for details.
 

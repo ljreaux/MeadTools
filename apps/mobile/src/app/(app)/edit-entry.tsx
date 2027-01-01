@@ -40,6 +40,7 @@ import {
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { VOLUME_UNITS } from "@/outbox/entry-forms";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -67,6 +68,7 @@ export default function EditEntryScreen() {
   const apiClient = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const online = useIsOnline();
 
   const brewKey = ["brew", session?.id, brewId];
@@ -150,7 +152,7 @@ export default function EditEntryScreen() {
     // its recorded stock use, and that stock now needs review.
     if (needsStockReview(inventory))
       Alert.alert(t("brewInventory.reconciliation"));
-    router.back();
+    closeScreen();
   }
 
   async function save() {
