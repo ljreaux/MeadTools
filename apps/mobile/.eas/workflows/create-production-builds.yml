@@ -2,7 +2,11 @@ name: Create Production Builds
 
 on:
   # A main push may include unreleased Mobile work; dispatch only for an
-  # explicitly approved Mobile release.
+  # explicitly approved Mobile release. The same approval covers production
+  # over-the-air updates: a dispatch whose native fingerprint matches an
+  # existing production build publishes an update instead of building.
+  # New builds go to testers only (TestFlight and Play internal testing);
+  # releasing to the stores is a separate step in each console.
   workflow_dispatch: {}
 
 jobs:
@@ -13,18 +17,87 @@ jobs:
       - uses: eas/install_node_modules
       - run: npm run typecheck
 
+  fingerprint:
+    name: Fingerprint native code
+    needs: [quality]
+    type: fingerprint
+    environment: production
+
+  get_android_build:
+    name: Find a compatible Android production build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: production
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      wait_for_in_progress: true
+
+  get_ios_build:
+    name: Find a compatible iOS production build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: ios
+      profile: production
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+      wait_for_in_progress: true
+
   build_android:
     name: Build Android
-    needs: [quality]
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
     type: build
     params:
       platform: android
       profile: production
 
+  submit_android:
+    name: Send Android build to Play internal testing
+    needs: [build_android]
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      profile: production
+
   build_ios:
     name: Build iOS
-    needs: [quality]
+    needs: [get_ios_build]
+    if: ${{ !needs.get_ios_build.outputs.build_id }}
     type: build
     params:
       platform: ios
       profile: production
+
+  submit_ios:
+    name: Send iOS build to TestFlight
+    needs: [build_ios]
+    type: submit
+    params:
+      # Needs submit.production.ios.ascAppId in eas.json.
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
+
+  update_android:
+    name: Publish Android production update
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: production
+    params:
+      platform: android
+      channel: production
+      # Needs SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT in this environment.
+      upload_sentry_sourcemaps: true
+
+  update_ios:
+    name: Publish iOS production update
+    needs: [get_ios_build]
+    if: ${{ needs.get_ios_build.outputs.build_id }}
+    type: update
+    environment: production
+    params:
+      platform: ios
+      channel: production
+      # Needs SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT in this environment.
+      upload_sentry_sourcemaps: true

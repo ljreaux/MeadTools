@@ -18,7 +18,7 @@ Packages are plain TypeScript with no React, Next.js or Prisma imports, so web, 
 | --- | --- |
 | `core` | Brewing math: gravity, ABV, nutrients, stabilizers, blending, transfer loss, the standalone calculators |
 | `recipe-builder` | Recipe builder state and transforms: default units, scaling, primary targets, unit changes |
-| `recipe-workflows` | Multi-step recipe tasks shared by chat and MCP, such as building a draft from a description |
+| `recipe-workflows` | Multi-step recipe tasks shared by chat and MCP, such as building a draft from a description, and the headline numbers shown for a recipe |
 | `schemas` | Zod schemas for stored recipe and nutrient JSON, and the types every other package uses for them |
 | `brew-domain` | Brew stages and which entries belong to them, reading entry data, which OG and latest gravity count, gravity readings and refractometer correction, ABV estimates, timeline, entry payloads, recipe snapshots, hydrometer chart data, QR destinations, hydrometer setup text |
 | `inventory-domain` | Stock quantities, unit conversion, matching, deductions, finished mead, equipment, spreadsheet import |

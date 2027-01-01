@@ -15,8 +15,11 @@ stays on the web (see below).
 
 - **The first store release waits for parity** with the web feature set below,
   instead of shipping a smaller companion in January 2027.
-- Monthly web releases continue with `Mobile production build: skip` until the
-  parity areas and release readiness are complete. #439 covers the first `run`.
+- Monthly web releases use `Mobile production build: skip` until the parity areas
+  and release readiness are complete, except for builds that only go to testers.
+  The January 4, 2027 release is the first of those: it says `run`, and its
+  builds go to TestFlight and Play internal testing. #439 covers the first
+  public release.
 - **Premium is not purchasable on Mobile.** Accounts that bought Premium (or
   chat credits) on the web get the matching features on Mobile. Mobile has no
   purchase flow, prices, or calls to action to buy; Premium-only screens explain
@@ -66,6 +69,20 @@ reached through links to the web.
   nutrient addition reminders from the recipe's schedule, offered when a brew
   moves to Primary (#701). A 1/3 sugar break reminder needs server push and
   waits for the hydrometer work after the first release.
+- Accounts and sign-in (#694): sign-in screen links and a clear Google
+  no-account message (#658), account creation in the app (#668), Sign in with
+  Apple on iOS (#659) and account deletion that starts in the app (#669)
+- Over-the-air updates on `preview` and `production` channels, limited to
+  builds with the same native fingerprint; `preview` pushes publish an update
+  instead of a build when native code is unchanged (#664)
+- MeadTools app icon (light, dark and tinted on iOS; adaptive and themed on
+  Android), notification icon and light and dark splash from the website's
+  logo (#657)
+- Crash and error reporting with Sentry, without personal data (#660)
+- Universal Links and App Links: MeadTools website links and brew QR codes
+  scanned with the camera open the matching screen (#663)
+- Use without an account: calculators, public recipes and the recipe builder;
+  sign-in opens when something needs an account (#705)
 
 ## Parity areas
 
@@ -85,13 +102,18 @@ web can't offer:
 
 - **1A: Accounts and sign-in (#694):** sign-in screen links and a clear Google
   no-account message (#658), account creation in the app (#668), Sign in with
-  Apple on iOS (#659) and account deletion that starts in the app (#669). The
-  server and web changes ship in the February 1, 2027 release.
+  Apple on iOS (#659) and account deletion that starts in the app (#669). It
+  merged to `preview` on December 19, so the server and web changes ship in
+  the January 4, 2027 release.
 - **1B: Builds, tester distribution and app services (#695):** branding (#657),
   crash and error reporting (#660), over-the-air updates per channel (#664),
   Universal Links and App Links for `https://meadtools.com` (#663), production
-  build configuration (#661) and TestFlight and Play internal testing (#662).
-  Aiming for the February 1 release, otherwise March 1.
+  build configuration (#661), TestFlight and Play internal testing (#662) and
+  using the app without an account (#705).
+  Aiming for the January 4, 2027 release, so the website's app-link files are
+  live before links are checked on tester builds. The first tester builds were
+  made locally in December; the production workflow makes the first EAS ones
+  after that release, for testers only.
 - **1C: Device testing and store submission (#696):** Google Play's closed test
   (#667; it applies to the account), real-device checks of every area (#665)
   and the store listings (#666), landing with the March 1 release and the first
@@ -169,6 +191,8 @@ Mostly shared math in `@meadtools/core`; available offline.
 ### 11. AI chat (Premium) (#559)
 
 - Chat with conversations and drafts
+- Send a photo with a message, and check the numbers read from it (#709)
+- Review and save brew entries the assistant drafts (#709)
 - Credit balance and usage (no purchases)
 
 ### 12. Account (#560)

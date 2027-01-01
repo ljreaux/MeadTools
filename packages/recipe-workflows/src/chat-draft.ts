@@ -23,7 +23,7 @@ const metadataSchema = z.object({
 });
 
 /** Only persisted, validated recipe data can become a builder handoff. */
-export function inspectChatDraft(snapshot: ChatDraftSnapshot):
+export function inspectChatDraft(snapshot: Pick<ChatDraftSnapshot, "recipeData" | "recipeDraftInput">):
   | { status: "planning" }
   | { status: "invalid" }
   | { status: "ready"; handoff: DraftHandoff } {

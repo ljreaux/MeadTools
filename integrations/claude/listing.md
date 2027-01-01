@@ -1,7 +1,11 @@
-# MeadTools — Claude connector submission draft
+# MeadTools — Claude connector listing
 
-This is a preparation worksheet for the Claude developer portal, not an
-installable plugin manifest or proof of directory approval. All countries
+**Live:** <https://claude.ai/directory/meadtools>, labeled Community. Approved
+December 12, 2026; public page checked December 21, 2026. The live page is the
+source of truth for published copy.
+
+The rest of this file is the worksheet prepared before submission, not an
+installable plugin manifest. All countries
 supported by the store; individual publisher intent: Larry Reaux. Confirm the
 portal's publisher/account fields against the verified submission account.
 
@@ -28,8 +32,8 @@ repository marketplace and directory paths in `docs/archive/mcp/mcp-plugin-distr
   tool. External AI-provider charges are separate from MeadTools chat credits.
 - **Permissions:** basic tools by default; owned records require explicit
   account-read consent. All tools are read-only; drafts are unsaved.
-- **Category:** Education (proposed; actual portal option verified November 7).
-- **Slug:** meadtools (proposed; availability unchecked and permanent after submission).
+- **Category:** Education.
+- **Slug:** meadtools (permanent).
 - **Author name/URL:** Larry Reaux; https://meadtools.com
 - **Ongoing maintenance contact:** Larry Reaux, contact@meadtools.com (confirmed).
 - **Icon handling:** the portal recommends using the server favicon. A custom

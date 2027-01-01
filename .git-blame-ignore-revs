@@ -1,0 +1,4 @@
+# Formatting-only commits. Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Files changed for the Mobile release (#704), formatted with Prettier
+19121943bbc55639b2d5f8318df5e935b387cdeb

@@ -2,21 +2,17 @@ import { useMutation } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Platform,
-  Linking,
-  ScrollView,
-  Text,
-  TextInput,
-  View
-} from "react-native";
+import { Alert, Platform, Linking, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MeadToolsApiError } from "@meadtools/api-client";
 import { spacing } from "@meadtools/design-tokens";
 
+import { isConnectionError } from "@/api/errors";
+import { PasswordField } from "@/components/password-field";
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
+import { CalculatorField } from "@/components/calculator-ui";
 import { Pressable } from "@/components/pressable";
 import { useSession } from "@/providers/app-providers";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
@@ -56,7 +52,11 @@ export default function SignInScreen() {
     signInMutation.error instanceof MeadToolsApiError &&
     signInMutation.error.status === 401
       ? t("auth.login.error")
-      : t("error");
+      : t(
+          isConnectionError(signInMutation.error)
+            ? "mobileAuth.offline"
+            : "error"
+        );
   const googleAuthConfigured = isGoogleAuthConfigured();
 
   function openWebPage(path: string) {
@@ -94,54 +94,41 @@ export default function SignInScreen() {
             style={styles.mark}
           />
           <Text accessibilityRole="header" selectable style={styles.heading}>
-            {t("accountPage.login")}
+            {t("mobileGuest.signIn")}
           </Text>
-          <TextInput
-            accessibilityLabel={t("accountPage.email")}
-            autoCapitalize="none"
-            autoComplete="email"
-            inputMode="email"
-            onChangeText={setEmail}
-            placeholder={t("accountPage.email")}
-            placeholderTextColor={colors.placeholder}
-            style={styles.input}
-            textContentType="emailAddress"
-            value={email}
-          />
-          <TextInput
-            accessibilityLabel={t("accountPage.password")}
-            autoCapitalize="none"
-            autoComplete="current-password"
-            onChangeText={setPassword}
-            onSubmitEditing={handleSignIn}
-            placeholder={t("accountPage.password")}
-            placeholderTextColor={colors.placeholder}
-            secureTextEntry
-            style={styles.input}
-            textContentType="password"
-            value={password}
-          />
+          <CalculatorField label={t("accountPage.email")}>
+            <TextField
+              accessibilityLabel={t("accountPage.email")}
+              autoCapitalize="none"
+              autoComplete="email"
+              inputMode="email"
+              onChangeText={setEmail}
+              textContentType="emailAddress"
+              value={email}
+            />
+          </CalculatorField>
+          <CalculatorField label={t("accountPage.password")}>
+            <PasswordField
+              accessibilityLabel={t("accountPage.password")}
+              autoComplete="current-password"
+              onChangeText={setPassword}
+              onSubmitEditing={handleSignIn}
+              textContentType="password"
+              value={password}
+            />
+          </CalculatorField>
           {signInMutation.isError ? (
             <Text accessibilityRole="alert" selectable style={styles.error}>
               {errorMessage}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            busy={signInMutation.isPending}
             disabled={!canSubmit}
+            label={t("mobileGuest.signIn")}
             onPress={handleSignIn}
-            style={({ pressed }) => [
-              styles.button,
-              !canSubmit && styles.buttonDisabled,
-              pressed && canSubmit && styles.buttonPressed
-            ]}
-          >
-            {signInMutation.isPending ? (
-              <ActivityIndicator color={colors.onAccent} />
-            ) : (
-              <Text style={styles.buttonText}>{t("accountPage.login")}</Text>
-            )}
-          </Pressable>
+            primary
+          />
           {/* Sign in with Apple is iOS only; Google needs its client ids. */}
           {googleAuthConfigured || Platform.OS === "ios" ? (
             <>
@@ -152,13 +139,15 @@ export default function SignInScreen() {
               {googleAuthConfigured ? <GoogleSignInButton /> : null}
             </>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/sign-up", params: email.trim() ? { email: email.trim() } : {} })}
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
-          >
-            <Text style={styles.secondaryButtonText}>{t("mobileAuth.createAccount")}</Text>
-          </Pressable>
+          <Button
+            label={t("mobileAuth.createAccount")}
+            onPress={() =>
+              router.push({
+                pathname: "/sign-in/sign-up",
+                params: email.trim() ? { email: email.trim() } : {}
+              })
+            }
+          />
           <View style={styles.links}>
             <Pressable
               accessibilityRole="link"

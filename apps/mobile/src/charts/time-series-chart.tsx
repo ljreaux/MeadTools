@@ -17,6 +17,8 @@ export type TimeSeries = {
   color: string;
   samples: readonly ChartSample[];
   digits?: number;
+  /** Always shown decimals, such as 3 for a gravity. */
+  minDigits?: number;
   initiallyVisible?: boolean;
   note?: string;
 };
@@ -39,28 +41,50 @@ export function TimeSeriesChart({
   const axisHeadingHeight = 44 * axisScale;
   const [width, setWidth] = useState(200);
   const [hidden, setHidden] = useState(
-    () => new Set(series.filter((item) => item.initiallyVisible === false).map((item) => item.key))
+    () =>
+      new Set(
+        series
+          .filter((item) => item.initiallyVisible === false)
+          .map((item) => item.key)
+      )
   );
   const [selectedTime, setSelectedTime] = useState<number | null>(null);
-  const visible = useMemo(() => series.filter((item) => !hidden.has(item.key)), [series, hidden]);
-  const geometry = useMemo(() => overlayChartGeometry(visible, width, 210), [visible, width]);
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
+  const visible = useMemo(
+    () => series.filter((item) => !hidden.has(item.key)),
+    [series, hidden]
+  );
+  const geometry = useMemo(
+    () => overlayChartGeometry(visible, width, 210),
+    [visible, width]
+  );
+  const date = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "short",
+    timeStyle: "short"
+  });
   // Adding 0 turns -0 into 0, so a value that rounds to zero never shows as "-0".
-  const formatNumber = (value: number, digits: number) =>
-    numberFormat(i18n.language, { maximumFractionDigits: digits }).format(
-      Number(value.toFixed(digits)) + 0
-    );
-  const format = (value: number, item: TimeSeries) => `${formatNumber(value, item.digits ?? 2)} ${item.unit}`.trim();
+  const formatNumber = (
+    value: number,
+    { digits = 2, minDigits = 0 }: TimeSeries
+  ) =>
+    numberFormat(i18n.language, {
+      minimumFractionDigits: minDigits,
+      maximumFractionDigits: digits
+    }).format(Number(value.toFixed(digits)) + 0);
+  const format = (value: number, item: TimeSeries) =>
+    `${formatNumber(value, item)} ${item.unit}`.trim();
   const configs = new Map(series.map((item) => [item.key, item]));
   const currentTime =
     geometry && selectedTime !== null && geometry.times.includes(selectedTime)
       ? selectedTime
       : geometry?.to;
   const currentIndex =
-    geometry && currentTime !== undefined ? geometry.times.indexOf(currentTime) : -1;
+    geometry && currentTime !== undefined
+      ? geometry.times.indexOf(currentTime)
+      : -1;
   const nearest = (samples: readonly ChartSample[], time: number) =>
     samples.reduce((best, point) =>
-      Math.abs(Date.parse(point.date) - time) < Math.abs(Date.parse(best.date) - time)
+      Math.abs(Date.parse(point.date) - time) <
+      Math.abs(Date.parse(best.date) - time)
         ? point
         : best
     );
@@ -94,7 +118,9 @@ export function TimeSeriesChart({
   function selectAt(position: number) {
     if (!geometry) return;
     const time =
-      geometry.from + Math.max(0, Math.min(1, position / width)) * (geometry.to - geometry.from);
+      geometry.from +
+      Math.max(0, Math.min(1, position / width)) *
+        (geometry.to - geometry.from);
     setSelectedTime(
       geometry.times.reduce((best, value) =>
         Math.abs(value - time) < Math.abs(best - time) ? value : best
@@ -113,7 +139,10 @@ export function TimeSeriesChart({
       >
         <Text
           {...axisTextProps}
-          style={[styles.axis, { color: config.color, height: axisHeadingHeight }]}
+          style={[
+            styles.axis,
+            { color: config.color, height: axisHeadingHeight }
+          ]}
         >
           {config.unit || config.label}
         </Text>
@@ -136,7 +165,7 @@ export function TimeSeriesChart({
                 }
               ]}
             >
-              {formatNumber(value, config.digits ?? 2)}
+              {formatNumber(value, config)}
             </Text>
           ))}
         </View>
@@ -145,7 +174,10 @@ export function TimeSeriesChart({
   };
   return (
     <View style={styles.card}>
-      <View accessibilityLabel={t("mobileHydrometers.chartMetric")} style={styles.legend}>
+      <View
+        accessibilityLabel={t("mobileHydrometers.chartMetric")}
+        style={styles.legend}
+      >
         {series.map((item) => (
           <Pressable
             key={item.key}
@@ -161,14 +193,19 @@ export function TimeSeriesChart({
             }
             style={[
               styles.legendItem,
-              { borderColor: colors.border, opacity: hidden.has(item.key) ? 0.55 : 1 }
+              {
+                borderColor: colors.border,
+                opacity: hidden.has(item.key) ? 0.55 : 1
+              }
             ]}
           >
             <View
               style={[
                 styles.swatch,
                 {
-                  backgroundColor: hidden.has(item.key) ? "transparent" : item.color,
+                  backgroundColor: hidden.has(item.key)
+                    ? "transparent"
+                    : item.color,
                   borderColor: item.color
                 }
               ]}
@@ -181,7 +218,11 @@ export function TimeSeriesChart({
       </View>
       {!geometry ? (
         <Text style={{ color: colors.textMuted }}>
-          {t(visible.length ? "mobileHydrometers.noReadings" : "mobileHydrometers.chooseSeries")}
+          {t(
+            visible.length
+              ? "mobileHydrometers.noReadings"
+              : "mobileHydrometers.chooseSeries"
+          )}
         </Text>
       ) : (
         <>
@@ -189,7 +230,9 @@ export function TimeSeriesChart({
             {scale(0)}
             <View
               style={[styles.plot, { paddingTop: axisHeadingHeight }]}
-              onLayout={(event) => setWidth(Math.max(40, event.nativeEvent.layout.width))}
+              onLayout={(event) =>
+                setWidth(Math.max(40, event.nativeEvent.layout.width))
+              }
             >
               {/* The per-series summary is read here instead of being printed
                   under the chart, where five series made it longer than the chart. */}
@@ -197,11 +240,20 @@ export function TimeSeriesChart({
                 accessible
                 accessibilityLabel={summary}
                 onStartShouldSetResponder={() => true}
-                onResponderRelease={(event) => selectAt(event.nativeEvent.locationX)}
+                onResponderRelease={(event) =>
+                  selectAt(event.nativeEvent.locationX)
+                }
               >
                 <Svg width={width} height={210} viewBox={`0 0 ${width} 210`}>
                   {[0, 105, 210].map((y) => (
-                    <Line key={y} x1={0} x2={width} y1={y} y2={y} stroke={colors.border} />
+                    <Line
+                      key={y}
+                      x1={0}
+                      x2={width}
+                      y1={y}
+                      y2={y}
+                      stroke={colors.border}
+                    />
                   ))}
                   {geometry.lines.map((line) => {
                     const config = configs.get(line.key)!;
@@ -272,7 +324,13 @@ export function TimeSeriesChart({
           </View>
           {/* Side-by-side dates break mid-number at large text sizes, so stack them.
               They line up with the plot, not the axis columns. */}
-          <View style={[styles.dates, { marginLeft: axisWidth + spacing.xs }, fontScale > AXIS_MAX_SCALE && styles.datesStacked]}>
+          <View
+            style={[
+              styles.dates,
+              { marginLeft: axisWidth + spacing.xs },
+              fontScale > AXIS_MAX_SCALE && styles.datesStacked
+            ]}
+          >
             <Text style={[styles.date, { color: colors.textMuted }]}>
               {date.format(new Date(geometry.from))}
             </Text>
@@ -290,28 +348,36 @@ export function TimeSeriesChart({
           {markers
             .filter((marker) => Number.isFinite(Date.parse(marker.date)))
             .map((marker) => (
-              <Text key={`${marker.date}-${marker.label}`} style={{ color: colors.textMuted }}>
+              <Text
+                key={`${marker.date}-${marker.label}`}
+                style={{ color: colors.textMuted }}
+              >
                 {marker.label}: {date.format(new Date(marker.date))}
               </Text>
             ))}
           <View accessibilityLiveRegion="polite" style={styles.readout}>
             {selection.map(({ line, point, config }) => (
               <Text key={line.key} style={{ color: colors.text }}>
-                {config.label}: {format(point.value, config)} · {date.format(new Date(point.date))}
+                {config.label}: {format(point.value, config)} ·{" "}
+                {date.format(new Date(point.date))}
               </Text>
             ))}
           </View>
           <View style={styles.actions}>
             {([-1, 1] as const).map((direction) => {
               const disabled =
-                direction < 0 ? currentIndex <= 0 : currentIndex >= geometry.times.length - 1;
+                direction < 0
+                  ? currentIndex <= 0
+                  : currentIndex >= geometry.times.length - 1;
               return (
                 <Pressable
                   key={direction}
                   accessibilityRole="button"
                   accessibilityState={{ disabled }}
                   disabled={disabled}
-                  onPress={() => setSelectedTime(geometry.times[currentIndex + direction])}
+                  onPress={() =>
+                    setSelectedTime(geometry.times[currentIndex + direction])
+                  }
                   style={[
                     styles.button,
                     { borderColor: colors.border, opacity: disabled ? 0.45 : 1 }
@@ -360,7 +426,11 @@ const styles = StyleSheet.create({
   plot: { flex: 1 },
   scale: { width: 62, minHeight: 252, justifyContent: "space-between" },
   axis: { fontSize: typography.size.caption, fontVariant: ["tabular-nums"] },
-  dates: { flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
+  dates: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: spacing.md
+  },
   datesStacked: { flexDirection: "column", gap: spacing.xs },
   date: { flexGrow: 1, flexShrink: 1, fontSize: typography.size.caption },
   readout: { gap: spacing.xs },

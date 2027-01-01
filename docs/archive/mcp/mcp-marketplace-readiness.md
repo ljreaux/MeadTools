@@ -43,8 +43,8 @@ are selected.
 
 | Priority / destination | Eligibility and official requirements | Implementation gaps / next action | Submitted | Review status | Live listing |
 | --- | --- | --- | --- | --- | --- |
-| Primary: ChatGPT plugin directory | [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission), checked Nov 7 and rechecked Dec 13. Publisher identity verified; policy eligibility unconfirmed (13–17 audience rule, see A.1). | Await review; corrections need a new ZIP and only one review can be active. See [E status](#e-openai-submission). | December 13, 2026 (version 0.1.0) | In review; portal estimate December 27, 2026 | None |
-| Primary: Claude Connectors Directory | [Claude submission guide](https://claude.com/docs/connectors/building/submission), checked Nov 7. | Add the listing link to the setup page and `integrations/claude/listing.md` with the January release. See [F status](#f-claude-submission). | December 12, 2026 (resubmitted after #655) | Approved for publishing December 12, 2026, no follow-up requested | Link pending January setup-page update |
+| Primary: ChatGPT plugin directory | [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission), checked Nov 7 and rechecked Dec 13. Publisher identity verified; not eligible under the 13–17 audience rule (guideline 3.2). | No appeal or reduced version planned. Resubmit when OpenAI supports 18+ plugins; keep ZIP and custom-connector setup until then. See [E status](#e-openai-submission). | December 13, 2026 (version 0.1.0) | Rejected December 2026 under guideline 3.2 | None |
+| Primary: Claude Connectors Directory | [Claude submission guide](https://claude.com/docs/connectors/building/submission), checked Nov 7. | Ship the setup-page listing link with the January release. See [F status](#f-claude-submission). | December 12, 2026 (resubmitted after #655) | Approved for publishing December 12, 2026, no follow-up requested | [claude.ai/directory/meadtools](https://claude.ai/directory/meadtools) (Community label; public page checked December 21, 2026) |
 | Secondary candidate: official MCP Registry | [Remote-server guide](https://modelcontextprotocol.io/registry/remote-servers). Requirements not yet rechecked. Discovery registry, not a chatbot marketplace. | Decide whether to include; audit released metadata and ownership verification before implementing registry-specific changes. | Not submitted | Deferred evaluation | None |
 | Secondary candidate: Smithery | [Publishing guide](https://smithery.ai/docs/build/publish). Requirements not yet rechecked. | Decide whether to include; investigate client-registration compatibility only if selected. | Not submitted | Deferred evaluation | None |
 | Additional: Gemini, Grok, Perplexity | No public marketplace submission route verified in this assessment. | Establish an official listing route and verify client behavior before adding targets. Custom connection support alone is insufficient. | Not submitted | Deferred evaluation | None |
@@ -241,8 +241,15 @@ with all eight cases passing; URL and details in the
 4. Confirm commerce is off, countries are all supported, publisher is Larry
    Reaux (individual), support contact is set; submit. Record the date here.
 
-Status (December 13): submitted; version 0.1.0 is in review with a portal
-estimate of December 27, 2026.
+Status (December 28): version 0.1.0 was rejected under guideline 3.2, which
+requires plugins to suit general audiences, including users aged 13–17. The
+reviewer asked for the mead-making guidance to be removed from the recipe
+builder, brewing calculations and starter prompts. Those are the core of the
+product, so no appeal or reduced version is planned. Resubmit the full plugin
+when OpenAI supports 18+ experiences. ZIP and custom-connector setup are
+unaffected.
+
+Submission record (December 13):
 
 - Package: the `--no-public` draft ZIP with complete DCR OAuth settings and the
   brewing skill (#671) and the demo recording URL (#672). Metadata had no
@@ -259,9 +266,8 @@ estimate of December 27, 2026.
 - Review details were entered by Larry in the portal. The December 13
   production recording covers all five positive and three negative cases with
   the reviewer account.
-- Largest open risk: the 13–17 audience requirement (A.1). If rejected, keep
-  direct ZIP and custom-connector distribution and resubmit when OpenAI supports
-  adult experiences.
+- Largest risk at submission: the 13–17 audience requirement (A.1), which became
+  the reason for rejection.
 
 ### F. Claude submission
 

@@ -1,16 +1,30 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { compatibleQuantityUnits, inventoryCurrencyCodes, type QuantityUnit } from "@meadtools/inventory-domain";
+import {
+  compatibleQuantityUnits,
+  inventoryCurrencyCodes,
+  type QuantityUnit
+} from "@meadtools/inventory-domain";
 
-import { CalculatorField, Chips } from "@/components/calculator-ui";
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
+import { CalculatorField } from "@/components/calculator-ui";
+import { useApiClient } from "@/providers/app-providers";
+import { BuilderAmountRow } from "@/recipes/builder-ui";
+import { ChoiceMenu, UnitPicker } from "@/recipes/line-menu";
 
-import { type PriceDraft } from "./price-draft";
-import { StockButton, StockCard, StockInput, StockText } from "./stock-ui";
+import type { PriceDraft } from "./price-draft";
+import { StockLinkGroup, StockLinkRow, StockText } from "./stock-ui";
+import { useInventoryChange } from "./use-inventory-change";
 
 const commonCurrencies = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD"];
 
-export function CurrencyPicker({ value, onChange, disabled }: {
+export function CurrencyPicker({
+  value,
+  onChange,
+  disabled
+}: {
   value: string | null;
   onChange: (code: string) => void;
   disabled: boolean;
@@ -18,64 +32,202 @@ export function CurrencyPicker({ value, onChange, disabled }: {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useState("");
   const language = i18n.resolvedLanguage ?? i18n.language;
-  const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames([language], { type: "currency" }) : null;
+  const names =
+    typeof Intl.DisplayNames === "function"
+      ? new Intl.DisplayNames([language], { type: "currency" })
+      : null;
   const label = (code: string) => {
     const name = names?.of(code);
     return name && name !== code ? `${code} · ${name}` : code;
   };
   const filter = search.trim().toLocaleLowerCase(language);
-  const options = filter ? inventoryCurrencyCodes().filter((code) => label(code).toLocaleLowerCase(language).includes(filter)).slice(0, 8)
-    : [...new Set([...(value ? [value] : []), ...commonCurrencies])];
+  const matches = filter
+    ? inventoryCurrencyCodes()
+        .filter((code) =>
+          label(code).toLocaleLowerCase(language).includes(filter)
+        )
+        .slice(0, 8)
+    : [];
+  // Without currency names on the device, only codes can be searched.
+  const searchLabel = t(
+    names
+      ? "inventoryCosts.currencySearch"
+      : "mobileInventory.currencyCodeSearch"
+  );
+  const choose = (code: string) => {
+    onChange(code);
+    setSearch("");
+  };
   return (
     <CalculatorField label={t("inventoryCosts.currency")}>
-      <StockInput accessibilityLabel={t("inventoryCosts.currencySearch")} placeholder={t("inventoryCosts.currencySearch")}
-        autoCorrect={false} value={search} onChangeText={setSearch} editable={!disabled} />
-      {options.length ? (
-        <Chips label={t("inventoryCosts.currency")} options={options} value={value}
-          onChange={(code) => { if (!disabled) { onChange(code); setSearch(""); } }}
-          optionLabel={label} />
-      ) : <StockText kind="muted">{t("mobileInventory.noCurrencies")}</StockText>}
+      <ChoiceMenu
+        label={t("inventoryCosts.currency")}
+        placeholder={t("mobileInventory.chooseCurrency")}
+        disabled={disabled}
+        options={[...new Set([...(value ? [value] : []), ...commonCurrencies])]}
+        value={value}
+        onChange={choose}
+        optionLabel={label}
+      />
+      <TextField
+        accessibilityLabel={searchLabel}
+        placeholder={searchLabel}
+        autoCorrect={false}
+        value={search}
+        onChangeText={setSearch}
+        editable={!disabled}
+      />
+      {matches.length ? (
+        <StockLinkGroup>
+          {matches.map((code, index) => (
+            <StockLinkRow
+              key={code}
+              first={index === 0}
+              label={label(code)}
+              disabled={disabled}
+              onPress={() => choose(code)}
+            />
+          ))}
+        </StockLinkGroup>
+      ) : filter ? (
+        <StockText kind="muted">{t("mobileInventory.noCurrencies")}</StockText>
+      ) : null}
     </CalculatorField>
   );
 }
 
-export function StockPriceFields({ currency, stockUnit, draft, required, disabled, onChange, onCurrency }: {
+/**
+ * What was paid for stock. A brewer without an inventory currency chooses it
+ * here, so the form they started stays open.
+ */
+export function StockPriceFields({
+  currency,
+  stockUnit,
+  draft,
+  required,
+  disabled,
+  warning,
+  onChange
+}: {
   currency: string | null;
   stockUnit: QuantityUnit;
   draft: PriceDraft;
   required: boolean;
   disabled: boolean;
+  warning?: string | null;
   onChange: (value: PriceDraft) => void;
-  onCurrency: () => void;
 }) {
   const { t } = useTranslation();
   const units: readonly QuantityUnit[] = compatibleQuantityUnits(stockUnit);
   const currentUnit = units.includes(draft.perUnit) ? draft.perUnit : stockUnit;
+  if (!currency)
+    return <CurrencySetup disabled={disabled} required={required} />;
+  const paidLabel = `${t(required ? "inventoryCosts.priceRequired" : "inventoryCosts.priceOptional")} · ${currency}`;
   return (
-    <StockCard>
-      <StockText kind="heading">{t(required ? "inventoryCosts.priceRequired" : "inventoryCosts.priceOptional")}</StockText>
-      {currency ? (
-        <>
-          <CalculatorField label={`${t("inventoryCosts.pricePaid")} (${currency})`}>
-            <StockInput accessibilityLabel={t("inventoryCosts.pricePaid")} inputMode="decimal" value={draft.amount}
-              editable={!disabled} onChangeText={(amount) => onChange({ ...draft, amount })} />
-          </CalculatorField>
-          {required || draft.amount.trim() ? (
-            <CalculatorField label={t("inventoryCosts.priceFor")} hint={t(required ? "inventoryCosts.valuationHelp" : "inventoryCosts.perDefaultHelp")}>
-              <StockInput accessibilityLabel={t("inventoryCosts.priceFor")} inputMode="decimal" value={draft.perAmount}
-                editable={!disabled} onChangeText={(perAmount) => onChange({ ...draft, perAmount })} />
-              {units.length > 1 ? (
-                <Chips label={t("inventoryCosts.priceUnit")} options={units} value={currentUnit}
-                  onChange={(perUnit) => { if (!disabled) onChange({ ...draft, perUnit }); }}
-                  optionLabel={(unit) => t(`inventory.units.${unit}`)} />
-              ) : <StockText kind="muted">{t(`inventory.units.${currentUnit}`)}</StockText>}
-            </CalculatorField>
-          ) : null}
-          <StockText kind="muted">{t("inventoryCosts.priceHelp")}</StockText>
-        </>
-      ) : (
-        <StockButton label={t("inventoryCosts.currencyChoose")} onPress={onCurrency} disabled={disabled} />
+    <>
+      <CalculatorField
+        label={paidLabel}
+        hint={t("inventoryCosts.priceHelp")}
+        warning={warning}
+      >
+        <TextField
+          accessibilityLabel={`${t("inventoryCosts.pricePaid")} (${currency})`}
+          inputMode="decimal"
+          value={draft.amount}
+          invalid={Boolean(warning)}
+          placeholder={t("inventoryCosts.pricePaid")}
+          editable={!disabled}
+          onChangeText={(amount) => onChange({ ...draft, amount })}
+        />
+      </CalculatorField>
+      {required || draft.amount.trim() ? (
+        <CalculatorField
+          label={t("inventoryCosts.priceFor")}
+          hint={t(
+            required
+              ? "inventoryCosts.valuationHelp"
+              : "inventoryCosts.perDefaultHelp"
+          )}
+        >
+          <BuilderAmountRow
+            field={
+              <TextField
+                accessibilityLabel={t("inventoryCosts.priceFor")}
+                inputMode="decimal"
+                value={draft.perAmount}
+                editable={!disabled}
+                onChangeText={(perAmount) => onChange({ ...draft, perAmount })}
+              />
+            }
+            unit={
+              <UnitPicker
+                label={t("inventoryCosts.priceUnit")}
+                options={units}
+                value={currentUnit}
+                onChange={(perUnit) => {
+                  if (!disabled) onChange({ ...draft, perUnit });
+                }}
+                optionLabel={(unit) => t(`inventory.units.${unit}`)}
+              />
+            }
+          />
+        </CalculatorField>
+      ) : null}
+    </>
+  );
+}
+
+function CurrencySetup({
+  disabled,
+  required
+}: {
+  disabled: boolean;
+  required: boolean;
+}) {
+  const { t } = useTranslation();
+  const api = useApiClient();
+  const change = useInventoryChange("costs");
+  const [open, setOpen] = useState(required);
+  const [chosen, setChosen] = useState<string | null>(null);
+  // The price fields replace this once the saved currency has loaded.
+  const save = (currency: string | null) => {
+    if (currency) setChosen(currency);
+    void change.save(
+      currency ? () => api.updateInventoryCurrency({ currency }) : null,
+      () => undefined,
+      () => undefined
+    );
+  };
+
+  return (
+    <CalculatorField
+      label={t(
+        required
+          ? "inventoryCosts.priceRequired"
+          : "inventoryCosts.priceOptional"
       )}
-    </StockCard>
+      hint={open ? t("inventoryCosts.currencyFirstHelp") : undefined}
+      warning={change.error}
+    >
+      {change.retryOnly ? (
+        <Button
+          label={t("equipment.retry")}
+          onPress={() => save(null)}
+          disabled={disabled || change.busy}
+        />
+      ) : open ? (
+        <CurrencyPicker
+          value={change.error ? null : chosen}
+          onChange={save}
+          disabled={disabled || change.busy}
+        />
+      ) : (
+        <Button
+          label={t("inventoryCosts.currencyChoose")}
+          onPress={() => setOpen(true)}
+          disabled={disabled}
+        />
+      )}
+    </CalculatorField>
   );
 }

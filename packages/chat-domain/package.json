@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@meadtools/api-contract": "*",
+    "@meadtools/brew-domain": "*",
     "@meadtools/credit-accounting": "*",
     "zod": "^4.0.0"
   },

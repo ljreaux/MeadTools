@@ -1,11 +1,11 @@
 # Running the services
 
-| Service | Hosted on | Deploys from |
-| --- | --- | --- |
-| Web app and API (meadtools.com) | Vercel | `main` for production, `preview` for the preview site. Migrations run in the build (`prisma migrate deploy`). |
-| Mobile | EAS | Preview builds follow `preview`. Production builds are dispatched separately for a release that says `Mobile production build: run`. |
-| BJCP helper (style-help.meadtools.com) | Its own Vercel project, `meadtools-style-helper`, with root `apps/bjcp-helper` (`apps/bjcp-helper/vercel.json`) | `main`. It skips builds when `scripts/app-impact.mjs bjcp-helper` finds no helper changes. Its chat settings live on the web app. See [BJCP helper](../developer/bjcp.md#configuration). |
-| Weblate (translations.meadtools.com) | Own server | See the [Weblate operations guide](../../ops/weblate/README.md) |
+| Service                                | Hosted on                                                                                                       | Deploys from                                                                                                                                                                                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web app and API (meadtools.com)        | Vercel                                                                                                          | `main` for production, `preview` for the preview site. Migrations run in the build (`prisma migrate deploy`).                                                                                                                                  |
+| Mobile                                 | EAS                                                                                                             | `preview` pushes publish an over-the-air update on the `preview` channel, or start new preview builds when native code changed. Production builds or updates are dispatched separately for a release that says `Mobile production build: run`. |
+| BJCP helper (style-help.meadtools.com) | Its own Vercel project, `meadtools-style-helper`, with root `apps/bjcp-helper` (`apps/bjcp-helper/vercel.json`) | `main`. It skips builds when `scripts/app-impact.mjs bjcp-helper` finds no helper changes. Its chat settings live on the web app. See [BJCP helper](../developer/bjcp.md#configuration).                                                       |
+| Weblate (translations.meadtools.com)   | Own server                                                                                                      | See the [Weblate operations guide](../../ops/weblate/README.md)                                                                                                                                                                                |
 
 Vercel skips a web build when `scripts/app-impact.mjs web` says nothing web-related changed. That’s the `ignoreCommand` in `vercel.json`.
 
@@ -24,13 +24,13 @@ If a migration ran, write down whether the previous deploy can still run against
 
 Defined in `vercel.json` and authorized with `CRON_SECRET`. Times are UTC.
 
-| Job | Runs | Does |
-| --- | --- | --- |
-| [`premium-allowances`](../../apps/web/app/api/cron/premium-allowances/route.ts) | Every 15 min | Grants monthly chat credits due to annual Premium members. See [Annual Premium](../developer/premium.md#monthly-credits-on-annual-plans). |
-| [`daily-recipe-activity`](../../apps/web/app/api/cron/daily-recipe-activity/route.ts) | 02:00 daily | Emails recipe owners about yesterday’s comments and ratings, clears old activity and deletes expired hosted chats |
-| [`reconcile-chat-reservations`](../../apps/web/app/api/cron/reconcile-chat-reservations/route.ts) | Every 5 min | Settles credit reservations left by interrupted chat turns and purges expired anonymous BJCP chat sessions |
-| [`product-updates`](../../apps/web/app/api/cron/product-updates/route.ts) | Every 5 min | Sends the [product-update email](monthly-release-emails.md), production only |
-| [`cleanup-brew-images`](../../apps/web/app/api/cron/cleanup-brew-images/route.ts) | Every 15 min | Deletes stored files for removed brew, recipe and chat photos |
+| Job                                                                                               | Runs         | Does                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [`premium-allowances`](../../apps/web/app/api/cron/premium-allowances/route.ts)                   | Every 15 min | Grants monthly chat credits due to annual Premium members. See [Annual Premium](../developer/premium.md#monthly-credits-on-annual-plans). |
+| [`daily-recipe-activity`](../../apps/web/app/api/cron/daily-recipe-activity/route.ts)             | 02:00 daily  | Emails recipe owners about yesterday’s comments and ratings, clears old activity and deletes expired hosted chats                         |
+| [`reconcile-chat-reservations`](../../apps/web/app/api/cron/reconcile-chat-reservations/route.ts) | Every 5 min  | Settles credit reservations left by interrupted chat turns and purges expired anonymous BJCP chat sessions                                |
+| [`product-updates`](../../apps/web/app/api/cron/product-updates/route.ts)                         | Every 5 min  | Sends the [product-update email](monthly-release-emails.md), production only                                                              |
+| [`cleanup-brew-images`](../../apps/web/app/api/cron/cleanup-brew-images/route.ts)                 | Every 15 min | Deletes stored files for removed brew, recipe and chat photos                                                                             |
 
 If a job looks stuck:
 

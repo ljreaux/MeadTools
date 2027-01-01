@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@meadtools/brew-domain": "*",
+    "@meadtools/chat-domain": "*",
     "@meadtools/recipe-workflows": "*",
     "@meadtools/wiki-knowledge": "*",
     "zod": "^4.0.0",

@@ -8,7 +8,7 @@ This walkthrough follows a five-gallon blackberry melomel. The fruit ferments in
 
 In the [recipe builder](https://meadtools.com/), choose pounds and gallons under **Units**.
 
-1. Open **Initial Details**, enter `1.110` for OG and `5` for volume, and choose **Submit**. You now have honey and water only.
+1. Open **Initial Details**, enter `1.110` for OG and `5` for volume, and choose **Submit** (**Apply** in the mobile app). You now have honey and water only.
 2. Choose **Add new Ingredient**, search for **Blackberry** and enter `10` lb. The catalog fills in the sugar content. Leave **Secondary Addition?** unchecked, because this fruit goes in at the start.
 3. The fruit added sugar and volume, so OG is now above 1.110. Choose **Set Primary Targets**, enter `1.110` and keep the volume. Keep **Using current ratios** and choose **Submit**. The builder reduces the honey and water so the fruit stays at 10 lb. You end up with about **13.9 lb of honey**.
 

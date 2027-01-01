@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildRecipeDraft, createTraditionalMead } from "@meadtools/recipe-workflows";
+import { inspectChatDraft } from "@meadtools/recipe-workflows/chat-draft";
 import { encodeDraftHandoff } from "@meadtools/recipe-workflows/draft-handoff";
 import { openDraftHandoff } from "./draft-handoff";
 
@@ -126,4 +127,61 @@ test("an authorized MCP draft opens in the same editable builder and strips the 
   assert.equal(opened.returnPath, `/recipe-draft?draft=${id}`);
   assert.deepEqual(opened.handoff, handoff);
   assert.deepEqual(JSON.parse(values.get(opened.key)!).notes, handoff.recipeData.notes);
+});
+
+test("a chat draft opens as a local copy and leaves earlier copies alone", () => {
+  const recipeDraftInput = {
+    name: "Chat traditional",
+    batchVolume: { value: 1, unit: "gal" as const },
+    targetAbv: 10,
+    fermentationFinalGravity: 0.999,
+    ingredients: [
+      { name: "Honey", role: "adjustable_fermentable" as const }
+    ],
+    allowWaterFill: true,
+    nutrients: {
+      enabled: true as const,
+      yeastBrand: "Lalvin",
+      yeastStrain: "71B",
+      nitrogenRequirement: "Medium" as const,
+      schedule: "tosna" as const,
+      numberOfAdditions: 4,
+      goFermType: "Go-Ferm" as const
+    },
+    stabilizers: { enabled: false as const }
+  };
+  const built = buildRecipeDraft(recipeDraftInput);
+  if (built.status !== "recipe") throw new Error("Invalid fixture");
+  const inspected = inspectChatDraft({
+    recipeData: built.recipeData,
+    recipeDraftInput
+  });
+  if (inspected.status !== "ready") throw new Error("Draft should be ready");
+
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value)
+  };
+  const ids = [
+    "00000000-0000-4000-8000-000000000001",
+    "00000000-0000-4000-8000-000000000002"
+  ];
+  const open = () =>
+    openDraftHandoff(
+      "https://meadtools.com/recipe-draft",
+      storage,
+      () => ids.shift()!,
+      inspected.handoff
+    );
+  const first = open();
+  assert.equal(
+    first.returnPath,
+    "/recipe-draft?draft=00000000-0000-4000-8000-000000000001"
+  );
+  assert.equal(first.handoff.name, "Chat traditional");
+  storage.setItem(first.key, "edited");
+  const second = open();
+  assert.notEqual(second.key, first.key);
+  assert.equal(storage.getItem(first.key), "edited");
 });

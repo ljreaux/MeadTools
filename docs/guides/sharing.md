@@ -4,16 +4,16 @@ Recipes and brews start out private. You can share a recipe so others can make i
 
 ## Give a friend a copy
 
-The simplest option is a PDF. Open your recipe and choose **Recipe PDF**, then **Download PDF**. On mobile, open your saved recipe and choose **Share PDF**. Nothing becomes public.
+The simplest option is a PDF. Open your recipe and choose **Recipe PDF**, then **Download PDF**. On mobile, open your saved recipe, choose **Recipe PDF**, then **Share PDF**. Nothing becomes public.
 
 ## Publish a recipe
 
 1. Set a public username in your [account](account.md). It’s shown as the recipe’s author.
 2. Open the recipe and read the name, notes and photos as a stranger would.
-3. Uncheck **Private Recipe?** and choose **Save Changes**.
+3. Uncheck **Private Recipe?** and choose **Save Changes**. In the app, turn off **Private recipe** and save.
 4. Open the link in a signed-out browser window to check it.
 
-Turn on **Receive Activity Emails?** for a daily email when someone comments on or rates it. Others can choose **Create brew** to make it, or **Save a Copy of this Recipe** to change it. Your original stays as it is.
+Turn on **Receive Activity Emails?** (**Email me about activity** in the app) for a daily email when someone comments on or rates it. Others can choose **Create brew** to make it, or **Save a Copy of this Recipe** to change it. Your original stays as it is.
 
 If someone made your recipe, their public brews show up under **Public brews** on the recipe page, which is a good way to see how it turned out for other people.
 

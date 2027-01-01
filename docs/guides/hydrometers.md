@@ -4,7 +4,7 @@ A floating hydrometer such as an iSpindel, Tilt or RAPT Pill sends a gravity rea
 
 ## Connect the device once
 
-Open [Hydrometer setup](https://meadtools.com/account/hydrometer/setup) while signed in, or on mobile go to **Tools → Hydrometers**. Choose your device and connection method and follow the steps on that screen. You set this up once per device, not once per batch.
+Open [Hydrometer setup](https://meadtools.com/account/hydrometer/setup) while signed in, or on mobile go to **Tools → Hydrometers → Hydrometer setup**. Choose your device and connection method and follow the steps on that screen. You set this up once per device, not once per batch.
 
 - **iSpindel:** enter the MeadTools address and your token in the iSpindel’s configuration page, then add your calibration formula.
 - **Tilt:** set up logging in the Tilt app with the address MeadTools gives you.
@@ -22,6 +22,8 @@ Starting the other way around, from a device that’s already floating in a new 
 
 ## Use the curve
 
+In the app, open a hydrometer and tap **Hydrometer readings**. Pick **24 hours**, **7 days**, **30 days** or **All** above the chart, or **Custom** to choose the dates yourself.
+
 - **Nutrient timing:** the curve tells you when gravity has dropped to the 1/3 sugar break without waiting for a manual reading. Log the last addition when it gets there.
 - **A stall:** if the line flattens well above your estimated FG, check temperature and nutrients before the yeast settle out.
 - **The finish:** when the line stays flat for several days, fermentation has probably finished.
@@ -34,11 +36,11 @@ When you rack, take the hydrometer out and choose **Unlink hydrometer** in the b
 
 ## If readings stop
 
-| What you see | Check |
-| --- | --- |
-| Device isn’t listed | It hasn’t sent anything yet. Check its Wi-Fi or bridge, the address and that the token belongs to this account. |
-| Device updates, brew chart doesn’t | The device is linked to a different brew, or the chart’s date range excludes recent readings. |
+| What you see                       | Check                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Device isn’t listed                | It hasn’t sent anything yet. Check its Wi-Fi or bridge, the address and that the token belongs to this account.   |
+| Device updates, brew chart doesn’t | The device is linked to a different brew, or the chart’s date range excludes recent readings.                     |
 | Readings jump around or seem wrong | Battery, a stuck bubble, or calibration. Compare with a manual reading. For an iSpindel, check the saved formula. |
-| Only a RAPT cloud stream stopped | Compare the stream settings in RAPT Brew with the current setup screen. |
+| Only a RAPT cloud stream stopped   | Compare the stream settings in RAPT Brew with the current setup screen.                                           |
 
 If you contact support, include the device type, roughly when readings stopped and which screen is missing them. Leave out the logging address.
