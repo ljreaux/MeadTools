@@ -3,12 +3,19 @@ import { useRef, useState } from "react";
 
 import { recipeDataForSave } from "@meadtools/recipe-builder";
 
+import { isConnectionError } from "@/api/errors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 
 import { useRecipeBuilder, type RecipeDetails } from "./recipe-builder-provider";
 import { recipeSaveFailure, type RecipeSaveFailure } from "./recipe-save-failure";
 
 export type RecipeSaveProblem = RecipeSaveFailure | "nameRequired";
+
+/**
+ * A save whose reply was lost may have reached the server. Kept outside the
+ * hook, since the save sheet can be closed and opened again before the retry.
+ */
+let replyLost = false;
 
 /**
  * Saves the builder's recipe like the web: a new recipe (or a copy of the one
@@ -57,12 +64,19 @@ export function useRecipeSave() {
    */
   const saveNew = async (details: RecipeDetails, options?: { advanced?: boolean }) => {
     const result = await run(details, async (name) => {
-      const created = await apiClient.createRecipe({
-        name,
-        dataV2: recipeDataForSave(view.data, { private: details.private, advanced: options?.advanced }),
-        private: details.private,
-        activityEmailsEnabled: details.notify
-      });
+      const created = await apiClient
+        .createRecipe({
+          name,
+          dataV2: recipeDataForSave(view.data, { private: details.private, advanced: options?.advanced }),
+          private: details.private,
+          activityEmailsEnabled: details.notify,
+          ...(replyLost ? { retry: true } : {})
+        })
+        .catch((error: unknown) => {
+          if (isConnectionError(error)) replyLost = true;
+          throw error;
+        });
+      replyLost = false;
       void queryClient.invalidateQueries({ queryKey: ["recipes", session?.id] });
       return created.id;
     });

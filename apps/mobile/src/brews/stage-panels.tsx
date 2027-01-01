@@ -1706,16 +1706,17 @@ function ItemRow({
   detail?: string | null;
   amount: string;
 }) {
+  const { i18n } = useTranslation();
   const { styles } = usePanelTools();
   return (
     <View style={styles.row}>
       <View style={styles.grow}>
         <Text style={styles.rowTitle}>{title}</Text>
         {detail ? (
-          <Text style={styles.muted}>{roundAmountText(detail)}</Text>
+          <Text style={styles.muted}>{roundAmountText(detail, i18n.language)}</Text>
         ) : null}
       </View>
-      <Text style={styles.rowAmount}>{roundAmountText(amount)}</Text>
+      <Text style={styles.rowAmount}>{roundAmountText(amount, i18n.language)}</Text>
     </View>
   );
 }
@@ -1764,13 +1765,14 @@ function WorkRow({
   disabledReason?: string | null;
   onLog: () => void;
 }) {
+  const { i18n } = useTranslation();
   const { styles } = usePanelTools();
   return (
     <View style={[styles.row, status && styles.rowDone]}>
       <View style={styles.grow}>
         <Text style={styles.rowTitle}>{title}</Text>
         {detail ? (
-          <Text style={styles.muted}>{roundAmountText(detail)}</Text>
+          <Text style={styles.muted}>{roundAmountText(detail, i18n.language)}</Text>
         ) : null}
         {!status && disabled && disabledReason ? (
           <Text style={styles.muted}>{disabledReason}</Text>
@@ -1778,7 +1780,7 @@ function WorkRow({
       </View>
       <View style={styles.rowEnd}>
         {amount ? (
-          <Text style={styles.rowAmount}>{roundAmountText(amount)}</Text>
+          <Text style={styles.rowAmount}>{roundAmountText(amount, i18n.language)}</Text>
         ) : null}
         {status ? (
           <Text style={styles.muted}>{statusLabel(status)}</Text>

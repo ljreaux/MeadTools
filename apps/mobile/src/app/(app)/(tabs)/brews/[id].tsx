@@ -509,7 +509,7 @@ export default function BrewScreen() {
               <View key={ingredient.id} style={styles.ingredientRow}>
                 <Text style={styles.ingredientName}>{ingredient.name}</Text>
                 <Text style={styles.muted}>
-                  {roundAmountText(`${ingredient.amount} ${ingredient.unit}`)}
+                  {roundAmountText(`${ingredient.amount} ${ingredient.unit}`, i18n.language)}
                 </Text>
               </View>
             ))}

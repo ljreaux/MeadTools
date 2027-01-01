@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useNavigation } from "expo-router";
+import * as Crypto from "expo-crypto";
 import { usePreventRemove } from "expo-router/react-navigation";
 import {
   createContext,
@@ -187,8 +188,8 @@ export function RecipeComments({ recipeId }: { recipeId: number }) {
                 kind="new"
                 label={t("mobileCommunity.comments.new")}
                 onSaved={reloadComments}
-                submit={(text) =>
-                  api.createRecipeComment(recipeId, { comment: text })
+                submit={(text, id) =>
+                  api.createRecipeComment(recipeId, { comment: text, id })
                 }
                 submitLabel={t("mobileCommunity.comments.post")}
               />
@@ -428,9 +429,10 @@ function CommentRow({
             setShowReplies(true);
             reloadComments();
           }}
-          submit={(text) =>
+          submit={(text, id) =>
             api.createRecipeComment(recipeId, {
               comment: text,
+              id,
               parentId: comment.id
             })
           }
@@ -514,7 +516,8 @@ function CommentComposer({
   kind: DraftKind;
   label: string;
   submitLabel: string;
-  submit: (text: string) => Promise<unknown>;
+  /** `id` stays the same until a save succeeds, so a retry never posts twice. */
+  submit: (text: string, id: string) => Promise<unknown>;
   onSaved: () => void;
   onCancel?: () => void;
   initial?: string;
@@ -535,9 +538,11 @@ function CommentComposer({
   const [placedSelection, setPlacedSelection] = useState<
     Selection | undefined
   >();
+  const [commentId, setCommentId] = useState<string>(() => Crypto.randomUUID());
   const save = useMutation({
-    mutationFn: (value: string) => submit(value),
+    mutationFn: (value: string) => submit(value, commentId),
     onSuccess: () => {
+      setCommentId(Crypto.randomUUID());
       setText("");
       setMode("write");
       onSaved();

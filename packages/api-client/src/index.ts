@@ -1477,7 +1477,12 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
     /** Posts a comment on a recipe as the account, or a reply when `parentId` is given. */
     async createRecipeComment(
       recipeId: number,
-      input: { comment: string; parentId?: string | null }
+      input: {
+        comment: string;
+        parentId?: string | null;
+        /** A UUID kept across retries, so a lost reply never posts twice. */
+        id?: string;
+      }
     ): Promise<RecipeCommentResponse> {
       const body = await request(
         `/api/recipes/${encodeURIComponent(String(recipeId))}/comments`,
@@ -1485,7 +1490,8 @@ export function createMeadToolsApiClient(options: MeadToolsApiClientOptions) {
           method: "POST",
           body: JSON.stringify({
             comment: input.comment,
-            parent_id: input.parentId ?? null
+            parent_id: input.parentId ?? null,
+            ...(input.id ? { client_comment_id: input.id } : {})
           })
         }
       );

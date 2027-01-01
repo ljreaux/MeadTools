@@ -1,6 +1,8 @@
+import { createBrewRequestBodySchema } from "@meadtools/api-contract";
 import { verifyUser } from "@/lib/userAccessFunctions";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  BrewIdConflictError,
   createBrewForApp,
   getBrewsForApp,
   removeDeviceFromBrew
@@ -39,13 +41,14 @@ export async function GET(req: NextRequest) {
 
 /**
  * Create brew
- * @description Starts a private brew from an owned or public recipe and snapshots its current data.
+ * @description Starts a private brew from an owned or public recipe and snapshots its current data. Sending the same client_brew_id again returns the brew already created.
  * @body CreateBrewRequestBody
  * @response 201:CreateBrewResponse
  * @responseSet none
  * @add 400:BrewValidationErrorResponse
  * @add 401:AuthenticatedRouteErrorResponse
  * @add 404:BrewRecipeNotFoundErrorResponse
+ * @add 409:BrewIdConflictErrorResponse
  * @add 500:BrewCreateErrorResponse
  * @auth BearerAuth
  * @tag Brews
@@ -67,16 +70,26 @@ export async function POST(req: NextRequest) {
   if (!body?.recipe_id) {
     return NextResponse.json({ error: "Missing recipe_id" }, { status: 400 });
   }
+  const clientBrewId = createBrewRequestBodySchema.shape.client_brew_id.safeParse(
+    body.client_brew_id
+  );
+  if (!clientBrewId.success) {
+    return NextResponse.json({ error: "Invalid client_brew_id" }, { status: 400 });
+  }
 
   try {
     const brew = await createBrewForApp(userId, {
       recipe_id: body.recipe_id,
       name: body?.name,
-      current_volume_liters: body?.current_volume_liters
+      current_volume_liters: body?.current_volume_liters,
+      client_brew_id: clientBrewId.data
     });
 
     return NextResponse.json({ brew }, { status: 201 });
   } catch (err) {
+    if (err instanceof BrewIdConflictError) {
+      return NextResponse.json({ error: err.message }, { status: 409 });
+    }
     if (err instanceof Error && err.message === "Invalid recipe_id") {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }

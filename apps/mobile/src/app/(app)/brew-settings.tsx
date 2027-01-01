@@ -38,6 +38,7 @@ import {
   useBrewEntryOutbox,
   useBrewEntryOutboxRecords
 } from "@/outbox/entry-outbox-provider";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { KeyboardInsetView } from "@/layout/keyboard-inset";
@@ -72,6 +73,7 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
   const apiClient = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const online = useIsOnline();
 
   // Shares the brew detail query, so the screen opens from the cached brew.
@@ -143,7 +145,7 @@ function BrewSettingsForm({ brewId }: { brewId: string }) {
         }),
         queryClient.invalidateQueries({ queryKey: ["brews", session?.id] })
       ]);
-      router.back();
+      closeScreen();
     } catch (error) {
       setFailure(failureFor(error));
     } finally {

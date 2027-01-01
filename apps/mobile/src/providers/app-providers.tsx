@@ -10,7 +10,10 @@ import {
   useState
 } from "react";
 
-import type { MeadToolsApiClient } from "@meadtools/api-client";
+import {
+  MeadToolsApiError,
+  type MeadToolsApiClient
+} from "@meadtools/api-client";
 
 import { createMobileApiClient } from "@/api/client";
 import {
@@ -22,9 +25,15 @@ import {
 import { createSessionManager } from "@/auth/session-manager";
 import { isAccessTokenExpired } from "@/auth/token";
 
+import { useRetryFailedQueries } from "./retry-failed-queries";
+
 type SessionContextValue = {
   session: MobileSession | null;
   status: "authenticated" | "loading" | "unauthenticated";
+  /** The server refused this account's session, so it has to sign in again. */
+  sessionExpired: boolean;
+  /** The account chose to sign out on this run, rather than its session expiring. */
+  leftAccount: boolean;
   /**
    * Returns a usable access token only while `userId` is the signed-in
    * account, refreshing an expired token once for concurrent callers.
@@ -92,6 +101,8 @@ function SessionProvider({
   const [session, setSession] = useState<MobileSession | null>(null);
   const [status, setStatus] =
     useState<SessionContextValue["status"]>("loading");
+  const [leftAccount, setLeftAccount] = useState(false);
+  const [refused, setRefused] = useState(false);
   // Signing in and refreshing never send the current account's token.
   const [authClient] = useState(() => createMobileApiClient());
 
@@ -103,16 +114,18 @@ function SessionProvider({
         load: loadSession,
         save: saveSession,
         clear: clearSession,
-        refresh: async ({ email, refreshToken }) =>
-          (await authClient.refreshAccessToken({ email, refreshToken }))
-            .accessToken,
+        refresh: ({ email, refreshToken }) =>
+          authClient.refreshAccessToken({ email, refreshToken }),
         isExpired: isAccessTokenExpired,
         onChange(next, expired) {
           const nextId = next?.id ?? null;
           // One account's data never stays for another, or for nobody.
           if (accountId !== null && accountId !== nextId) queryClient.clear();
+          setLeftAccount(accountId !== null && nextId === null && !expired);
           accountId = nextId;
           signInPrompt = expired;
+          // A new session or a refreshed one starts clean.
+          setRefused(false);
           setSession(next);
           setStatus(next ? "authenticated" : "unauthenticated");
         }
@@ -131,6 +144,21 @@ function SessionProvider({
   useEffect(() => {
     void manager.restore();
   }, [manager]);
+
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (
+          event.type === "updated" &&
+          event.action.type === "error" &&
+          event.action.error instanceof MeadToolsApiError &&
+          event.action.error.status === 401 &&
+          manager.get()
+        )
+          setRefused(true);
+      }),
+    [manager, queryClient]
+  );
 
   const signIn = useCallback(
     async (input: { email: string; password: string }) => {
@@ -179,6 +207,8 @@ function SessionProvider({
         getAccessTokenForUser: manager.getAccessTokenForUser,
         session,
         status,
+        leftAccount,
+        sessionExpired: session !== null && refused,
         register,
         signIn,
         signInWithApple,
@@ -207,6 +237,7 @@ export function AppProviders({ children }: PropsWithChildren) {
         }
       })
   );
+  useRetryFailedQueries(queryClient);
 
   return (
     <MobileQueryClientProvider client={queryClient}>

@@ -24,7 +24,7 @@ const rejected = () =>
     })
   );
 
-function setup(stored: MobileSession | null, refresh: () => Promise<string>) {
+function setup(stored: MobileSession | null, refresh: () => Promise<{ accessToken: string; refreshToken?: string }>) {
   const state = {
     stored,
     refresh,
@@ -63,7 +63,7 @@ test("an expired token without a connection keeps the account and refreshes late
   assert.equal(state.stored?.id, 7);
   await assert.rejects(manager.getAccessToken(), ConnectionError);
 
-  state.refresh = async () => "fresh";
+  state.refresh = async () => ({ accessToken: "fresh" });
   assert.equal(await manager.getAccessToken(), "fresh");
   assert.equal(state.stored?.accessToken, "fresh");
 });
@@ -77,7 +77,7 @@ test("a refused refresh signs the account out and asks it to sign in again", asy
 });
 
 test("callers share one refresh", async () => {
-  const { manager, state } = setup(session(), async () => "fresh");
+  const { manager, state } = setup(session(), async () => ({ accessToken: "fresh" }));
   await manager.signIn(session());
   assert.deepEqual(
     await Promise.all([
@@ -91,7 +91,7 @@ test("callers share one refresh", async () => {
 });
 
 test("signing out or in during a refresh never brings the old session back", async () => {
-  let finish = (_token: string) => {};
+  let finish = (_tokens: { accessToken: string }) => {};
   const { manager, state } = setup(
     session(),
     () =>
@@ -102,14 +102,14 @@ test("signing out or in during a refresh never brings the old session back", asy
   await manager.signIn(session());
   const first = manager.getAccessToken();
   await manager.signOut();
-  finish("fresh");
+  finish({ accessToken: "fresh" });
   assert.equal(await first, null);
   assert.equal(state.stored, null);
 
   await manager.signIn(session());
   const second = manager.getAccessToken();
   await manager.signIn(session(8, "other"));
-  finish("fresh");
+  finish({ accessToken: "fresh" });
   assert.equal(await second, null);
   assert.equal(await manager.getAccessToken(), "other");
   assert.equal(state.stored?.id, 8);
@@ -130,4 +130,22 @@ test("only the server's refusal ends a session", () => {
     refreshFailure(new ConnectionError(new Error("offline"))),
     "unavailable"
   );
+});
+
+test("a refresh keeps the newer refresh token, so an account in use stays signed in", async () => {
+  const { manager, state } = setup(session(), async () => ({
+    accessToken: "fresh",
+    refreshToken: "renewed"
+  }));
+  await manager.restore();
+  assert.equal(state.stored?.accessToken, "fresh");
+  assert.equal(state.stored?.refreshToken, "renewed");
+});
+
+test("a server that sends no new refresh token leaves the old one in place", async () => {
+  const { manager, state } = setup(session(), async () => ({
+    accessToken: "fresh"
+  }));
+  await manager.restore();
+  assert.equal(state.stored?.refreshToken, "refresh-7");
 });

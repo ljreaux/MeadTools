@@ -107,6 +107,7 @@ import {
   brewEntryUpdateErrorResponseSchema,
   brewEntryWithBrewIdResponseSchema,
   brewFetchErrorResponseSchema,
+  brewIdConflictErrorResponseSchema,
   brewImageAccessQueryParamsSchema,
   brewImageAccessResponseSchema,
   brewImageErrorResponseSchema,
@@ -401,6 +402,7 @@ import {
   rebuildEstimatedAbvResponseSchema,
   recipeAmountInputResponseSchema,
   recipeCommentAuthorResponseSchema,
+  recipeCommentIdConflictErrorResponseSchema,
   recipeCommentListItemResponseSchema,
   recipeCommentListPathParamsSchema,
   recipeCommentListQueryParamsSchema,
@@ -638,6 +640,7 @@ export type BrewEntryTypeResponse = z.infer<typeof brewEntryTypeResponseSchema>;
 export type BrewEntryUpdateErrorResponse = z.infer<typeof brewEntryUpdateErrorResponseSchema>;
 export type BrewEntryWithBrewIdResponse = z.infer<typeof brewEntryWithBrewIdResponseSchema>;
 export type BrewFetchErrorResponse = z.infer<typeof brewFetchErrorResponseSchema>;
+export type BrewIdConflictErrorResponse = z.infer<typeof brewIdConflictErrorResponseSchema>;
 export type BrewImageAccessQueryParams = z.infer<typeof brewImageAccessQueryParamsSchema>;
 export type BrewImageAccessResponse = z.infer<typeof brewImageAccessResponseSchema>;
 export type BrewImageErrorResponse = z.infer<typeof brewImageErrorResponseSchema>;
@@ -932,6 +935,7 @@ export type RateRecipeValidationErrorResponse = z.infer<typeof rateRecipeValidat
 export type RebuildEstimatedAbvResponse = z.infer<typeof rebuildEstimatedAbvResponseSchema>;
 export type RecipeAmountInputResponse = z.infer<typeof recipeAmountInputResponseSchema>;
 export type RecipeCommentAuthorResponse = z.infer<typeof recipeCommentAuthorResponseSchema>;
+export type RecipeCommentIdConflictErrorResponse = z.infer<typeof recipeCommentIdConflictErrorResponseSchema>;
 export type RecipeCommentListItemResponse = z.infer<typeof recipeCommentListItemResponseSchema>;
 export type RecipeCommentListPathParams = z.infer<typeof recipeCommentListPathParamsSchema>;
 export type RecipeCommentListQueryParams = z.infer<typeof recipeCommentListQueryParamsSchema>;

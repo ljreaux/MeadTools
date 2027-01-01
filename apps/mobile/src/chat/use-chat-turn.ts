@@ -81,7 +81,8 @@ export function useChatTurn(userId: number, conversationId: string) {
   );
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") active.current?.abort();
+      // "inactive" is only Control Center or a notification over the app.
+      if (state === "background") active.current?.abort();
     });
     return () => subscription.remove();
   }, []);

@@ -106,6 +106,7 @@ import {
   brewEntryUpdateErrorResponseSchema,
   brewEntryWithBrewIdResponseSchema,
   brewFetchErrorResponseSchema,
+  brewIdConflictErrorResponseSchema,
   brewImageAccessQueryParamsSchema,
   brewImageAccessResponseSchema,
   brewImageErrorResponseSchema,
@@ -400,6 +401,7 @@ import {
   rebuildEstimatedAbvResponseSchema,
   recipeAmountInputResponseSchema,
   recipeCommentAuthorResponseSchema,
+  recipeCommentIdConflictErrorResponseSchema,
   recipeCommentListItemResponseSchema,
   recipeCommentListPathParamsSchema,
   recipeCommentListQueryParamsSchema,
@@ -637,6 +639,7 @@ export const BrewEntryTypeResponse = brewEntryTypeResponseSchema;
 export const BrewEntryUpdateErrorResponse = brewEntryUpdateErrorResponseSchema;
 export const BrewEntryWithBrewIdResponse = brewEntryWithBrewIdResponseSchema;
 export const BrewFetchErrorResponse = brewFetchErrorResponseSchema;
+export const BrewIdConflictErrorResponse = brewIdConflictErrorResponseSchema;
 export const BrewImageAccessQueryParams = brewImageAccessQueryParamsSchema;
 export const BrewImageAccessResponse = brewImageAccessResponseSchema;
 export const BrewImageErrorResponse = brewImageErrorResponseSchema;
@@ -931,6 +934,7 @@ export const RateRecipeValidationErrorResponse = rateRecipeValidationErrorRespon
 export const RebuildEstimatedAbvResponse = rebuildEstimatedAbvResponseSchema;
 export const RecipeAmountInputResponse = recipeAmountInputResponseSchema;
 export const RecipeCommentAuthorResponse = recipeCommentAuthorResponseSchema;
+export const RecipeCommentIdConflictErrorResponse = recipeCommentIdConflictErrorResponseSchema;
 export const RecipeCommentListItemResponse = recipeCommentListItemResponseSchema;
 export const RecipeCommentListPathParams = recipeCommentListPathParamsSchema;
 export const RecipeCommentListQueryParams = recipeCommentListQueryParamsSchema;

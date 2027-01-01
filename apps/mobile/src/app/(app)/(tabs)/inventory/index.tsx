@@ -19,6 +19,7 @@ import { TextField } from "@/components/text-field";
 import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StaleNotice } from "@/inventory/collection-ui";
+import { InventoryLoadError } from "@/inventory/load-error";
 import { loadState } from "@/inventory/load-state";
 import { useShortStockCost } from "@/inventory/stock-costs";
 import {
@@ -200,13 +201,7 @@ export function StockList() {
         {isPending ? (
           <ActivityIndicator accessibilityLabel={t("inventory.loading")} />
         ) : loaded === "failed" ? (
-          <StockCard>
-            <StockText kind="error">{t("inventory.loadError")}</StockText>
-            <Button
-              label={t("equipment.retry")}
-              onPress={() => void refetch()}
-            />
-          </StockCard>
+          <InventoryLoadError retry={() => void refetch()} />
         ) : (
           <StockCard>
             <StockText kind="heading">{t("inventory.access.title")}</StockText>

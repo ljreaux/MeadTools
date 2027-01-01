@@ -42,6 +42,7 @@ import {
   prerequisiteRoute
 } from "@/brews/stage-guidance";
 import { Pressable } from "@/components/pressable";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
   useBrewEntryOutbox,
@@ -75,6 +76,7 @@ export default function ChangeStageScreen() {
   const [saveFailed, setSaveFailed] = useState(false);
   const [containerError, setContainerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const containerData = useBrewContainerData(brewId);
   const containerDraft = useContainerDraft(brewId, containerData);
 
@@ -156,7 +158,7 @@ export default function ChangeStageScreen() {
           buildStageChangeInput({ brewId, to, from: current, measuredAt })
         );
       }
-      router.back();
+      closeScreen();
       if (to === "PRIMARY") {
         void offerNutrientReminders({
           brew: brew!,

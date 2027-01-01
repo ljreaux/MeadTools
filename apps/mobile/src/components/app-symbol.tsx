@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { useWindowDimensions } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 /**
  * `SymbolView` that keeps its icon whole when the system text size changes.
@@ -12,6 +12,15 @@ import { useWindowDimensions } from "react-native";
  */
 export function AppSymbol({ size = 24, style, ...props }: SymbolViewProps) {
   const { fontScale } = useWindowDimensions();
-  if (process.env.EXPO_OS !== "android" || fontScale === 1) return <SymbolView {...props} size={size} style={style} />;
-  return <SymbolView {...props} size={size / fontScale} style={[{ width: size, height: size }, style]} />;
+  const keepsSize = process.env.EXPO_OS !== "android" || fontScale === 1;
+  return (
+    // Icons only decorate text or a labeled button, so screen readers skip them.
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {keepsSize ? (
+        <SymbolView {...props} size={size} style={style} />
+      ) : (
+        <SymbolView {...props} size={size / fontScale} style={[{ width: size, height: size }, style]} />
+      )}
+    </View>
+  );
 }

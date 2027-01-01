@@ -51,6 +51,8 @@ import {
 import { inventoryErrorCode } from "@/entries/inventory-deduction";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { useIsOnline } from "@/hooks/useIsOnline";
+import { isConnectionError } from "@/api/errors";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { StockCard, StockText } from "@/inventory/stock-ui";
 import { useApiClient, useSession } from "@/providers/app-providers";
@@ -143,6 +145,7 @@ function BottlingForm({
   const { t, i18n } = useTranslation();
   const api = useApiClient();
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const { session } = useSession();
   const [initial] = useState(() => {
     const data = (entry?.data ?? {}) as Partial<BrewPackagingData>;
@@ -312,7 +315,9 @@ function BottlingForm({
             })
           : error instanceof MeadToolsApiError
             ? t("inventory.loadError")
-            : t("mobileBrews.bottling.invalid")
+            : isConnectionError(error)
+              ? t("mobileBrews.offlineBody")
+              : t("mobileBrews.bottling.invalid")
       );
     } finally {
       locked.current = false;
@@ -329,7 +334,9 @@ function BottlingForm({
     if (!code)
       return error instanceof MeadToolsApiError
         ? t("inventory.saveError")
-        : t("bottlingInventory.errors.INVALID_QUANTITY");
+        : isConnectionError(error)
+          ? t("mobileBrews.bottling.retrySame")
+          : t("bottlingInventory.errors.INVALID_QUANTITY");
     const inventoryKey = `inventory.errors.${code}`;
     const bottlingKey = `bottlingInventory.errors.${code}`;
     return t(stockError ? inventoryKey : bottlingKey, {
@@ -415,7 +422,7 @@ function BottlingForm({
           t("bottlingInventory.pending")
         );
       }
-      router.back();
+      closeScreen();
     } catch (error) {
       if (
         error instanceof MeadToolsApiError &&
