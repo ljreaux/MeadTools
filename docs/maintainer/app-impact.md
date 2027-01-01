@@ -1,8 +1,8 @@
 # Which CI jobs run
 
-Mobile checks (typecheck, config tests, Expo compatibility and an Android export) are slow, so the quality workflow only runs them when a PR could affect the mobile app. Web checks and the docs check always run.
+The quality workflow runs Web, Mobile and BJCP helper checks when the changed paths affect those apps. Mobile checks include typecheck, config tests, Expo compatibility and an Android export. The docs check always runs, even for documentation-only changes.
 
-The **Determine affected apps** job in `.github/workflows/quality.yml` runs `node scripts/app-impact.mjs --quality --github-output` and sets a `mobile` output that the mobile jobs depend on.
+The **Determine affected apps** job in `.github/workflows/quality.yml` runs `node scripts/app-impact.mjs --quality --github-output` and sets separate `web`, `mobile` and `bjcp-helper` outputs that determine which app jobs run.
 
 ## What counts as a mobile change
 
@@ -14,7 +14,7 @@ Mobile checks run when a PR changes:
 - root `package.json`, shared TypeScript config, npm or Node config, anything in `scripts/`, or GitHub workflow files. These are treated conservatively because they can affect any build.
 - a package path the script doesn’t recognize
 
-They don’t run for documentation-only changes, locale-only changes, or packages mobile doesn’t use, such as `recipe-agent` and `recipe-workflows`. If the script can’t read a manifest or lockfile, it runs the checks to be safe.
+They don’t run for documentation-only changes, locale-only changes, or packages mobile doesn’t use, such as `recipe-agent`. Shared packages that mobile imports, including `recipe-workflows`, do trigger mobile checks. If the script can’t read a manifest or lockfile, it runs the checks to be safe.
 
 ## Docs
 
