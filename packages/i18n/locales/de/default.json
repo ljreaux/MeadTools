@@ -2523,7 +2523,8 @@
                 "TASTING": "Verkostung",
                 "TEMPERATURE": "Temperatur",
                 "VOLUME": "Volumen"
-            }
+            },
+            "emptyPublic": "Noch keine Aktivitäten im Zeitverlauf."
         },
         "bottling": {
             "action": "Abfüllung erfassen",
@@ -2545,7 +2546,18 @@
             "invalid": "Gib ganze positive Stückzahlen, gültige Größen und ein Verpackungsvolumen ein.",
             "untracked": "Die Verpackung wird ohne Bestandsverfolgung gespeichert. Für Bestandsverfolgung benötigst du Premium.",
             "confirmRemoval": "Entfernen der Abfüllung bestätigen",
-            "retrySame": "Speichern konnte nicht bestätigt werden. Versuch es erneut, um dieselbe Abfüllung zu prüfen."
+            "retrySame": "Speichern konnte nicht bestätigt werden. Versuch es erneut, um dieselbe Abfüllung zu prüfen.",
+            "count": "Abgefüllte Flaschen",
+            "removeSize": "Diese Größe entfernen",
+            "closureNumber": "Verschluss {{index}}",
+            "closure": "Name des Verschlusses",
+            "closuresUsed": "Verwendete Verschlüsse",
+            "removeClosure": "Diesen Verschluss entfernen",
+            "volumeOptional": "Abgefülltes Volumen (optional)",
+            "backToForm": "Zurück zum Formular",
+            "edit": "Abfüllung bearbeiten",
+            "more": "Weitere Flaschen erfassen",
+            "latestOnly": "Diese Zahlen stammen aus der letzten Abfüllung. Öffne den Zeitverlauf, um frühere Abfüllungen anzusehen oder zu bearbeiten."
         },
         "plannedAdditions": {
             "title": "Geplante Zugaben",
@@ -2751,7 +2763,8 @@
                 "session": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um einen Ansatz zu starten.",
                 "notFound": "Dieses Rezept ist nicht mehr verfügbar.",
                 "failed": "Beim Starten des Ansatzes ist etwas schiefgelaufen. Versuche es erneut."
-            }
+            },
+            "noRecipesHint": "Erstelle zuerst ein Rezept und starte dann einen Ansatz daraus."
         },
         "list": {
             "show": "Ansätze anzeigen",
@@ -2782,7 +2795,14 @@
         },
         "stagePanel": {
             "linkOnWeb": "Verknüpfe ein Rezept auf der MeadTools-Website.",
-            "nutrientTotal": "{{total}} g gesamt / {{each}} g je"
+            "nutrientTotal": "{{total}} g gesamt / {{each}} g je",
+            "markGoFermNotUsed": "Go-Ferm als nicht verwendet markieren",
+            "logAllMissing_one": "{{count}} fehlende Position erfassen",
+            "logAllMissing_other": "Alle {{count}} fehlenden Positionen erfassen",
+            "logAllTitle_one": "{{count}} Position erfassen?",
+            "logAllTitle_other": "{{count}} Positionen erfassen?",
+            "logAllBody": "Jede Position wird jetzt mit der Menge aus dem Rezept zum Zeitverlauf hinzugefügt.",
+            "logAllConfirm": "Erfassen"
         },
         "photos": {
             "takePhoto": "Foto aufnehmen",
@@ -2822,14 +2842,18 @@
             "charts": "Diagramme",
             "photos": "Fotos",
             "details": "Details",
-            "label": "Abschnitte des Ansatzes"
+            "label": "Abschnitte des Ansatzes",
+            "stage": "Phase"
         },
         "quick": {
             "readings": "Messwerte",
             "planned": "Geplante Zugaben"
         },
         "listSyncFailed": "Nicht gespeichert. Öffne den Ansatz zur Überprüfung.",
-        "splitPlaceholder": "Wähle einen Ansatz, um seine Details anzusehen."
+        "splitPlaceholder": "Wähle einen Ansatz, um seine Details anzusehen.",
+        "unsent_one": "{{count}} Eintrag noch nicht synchronisiert",
+        "unsent_other": "{{count}} Einträge noch nicht synchronisiert",
+        "viewUnsent": "Zeitverlauf ansehen"
     },
     "releaseNotes": {
         "title": "Versionshinweise",
@@ -4057,7 +4081,8 @@
         },
         "signedInAs": "Angemeldet als",
         "version": "Version {{version}}",
-        "chat": "Chat"
+        "chat": "Chat",
+        "versionWithUpdate": "Version {{version}} · Update {{update}}"
     },
     "mobileTools": {
         "groups": {
@@ -4173,7 +4198,8 @@
             "count_other": "{{count}} Hefen",
             "noMatches": "Keine Hefen entsprechen deiner Suche.",
             "showMore_one": "Zeige noch {{count}} weiteren Hefestamm",
-            "showMore_other": "Zeige noch {{count}} weitere Hefestämme"
+            "showMore_other": "Zeige noch {{count}} weitere Hefestämme",
+            "reverseOrder": "Reihenfolge umkehren"
         },
         "nutrients": {
             "strainSearch": "Hefestämme suchen",
@@ -4189,7 +4215,8 @@
                 "results": "Ergebnisse"
             },
             "showResults": "Ergebnisse anzeigen",
-            "stepOf": "Schritt {{step}} von {{total}}"
+            "stepOf": "Schritt {{step}} von {{total}}",
+            "browseStrains": "Hefestämme durchsuchen"
         },
         "splitPlaceholder": "Wähle ein Tool, um es hier zu öffnen."
     },
@@ -4271,7 +4298,11 @@
             "remove": "Entfernen",
             "resultsEmpty": "Ergebnisse werden angezeigt, sobald das Rezept ein Volumen und vergärbaren Zucker enthält.",
             "adjustBacksweetening": "Auf Ziel‑Dichte einstellen",
-            "done": "Fertig"
+            "done": "Fertig",
+            "scaleBy": "Zu skalierendes Volumen",
+            "scaleTotal": "Gesamt",
+            "scalePrimary": "Hauptgärung",
+            "apply": "Anwenden"
         },
         "save": {
             "detailsHeading": "Rezeptdetails",
@@ -4286,7 +4317,13 @@
                 "missing": "Dieses Rezept ist nicht mehr in deinem Konto. Speichere es stattdessen als neues Rezept.",
                 "failed": "Das Rezept konnte nicht gespeichert werden. Überprüfe es und versuche es erneut."
             },
-            "leaveBody": "Speichere deine Änderungen an diesem Rezept, bevor du die Seite verlässt, oder verwerfe sie."
+            "leaveBody": "Speichere deine Änderungen an diesem Rezept, bevor du die Seite verlässt, oder verwerfe sie.",
+            "name": "Rezeptname",
+            "private": "Privates Rezept",
+            "activityEmails": "Bei Aktivität per E-Mail benachrichtigen",
+            "activityEmailsHint": "Bei neuen Kommentaren oder Bewertungen erhältst du täglich eine E-Mail.",
+            "privateHint": "Nur du kannst dieses Rezept sehen.",
+            "publicHint": "Jeder kann dieses Rezept unter „Öffentliche Rezepte“ sehen."
         },
         "draft": {
             "opening": "Entwurf des Rezepts wird geöffnet…",
@@ -4302,7 +4339,8 @@
             }
         },
         "editRecipe": "Rezept bearbeiten",
-        "splitPlaceholder": "Wähle ein Rezept, um seine Details anzusehen."
+        "splitPlaceholder": "Wähle ein Rezept, um seine Details anzusehen.",
+        "pdfMenu": "Rezept-PDF"
     },
     "accountDeletion": {
         "accountEmail": "E-Mail deines MeadTools-Kontos",
@@ -4417,7 +4455,47 @@
         "minimumEquipment_other": "Behalte mindestens {{count}} Gegenstände, da sie in Gebrauch sind.",
         "invalidEquipment": "Gib einen Namen, ggf. eine gültige Kapazität und eine Menge von 1 bis 100 ein, die auch in Gebrauch befindliche Ausrüstung einschließt.",
         "splitPlaceholder": "Wähle einen Eintrag, um seine Details anzusehen.",
-        "meadsSplitPlaceholder": "Wähle einen Met, um seine Details anzusehen."
+        "meadsSplitPlaceholder": "Wähle einen Met, um seine Details anzusehen.",
+        "manage": "Verwalten",
+        "allCategories": "Alle Kategorien",
+        "nameSearch": "Namen suchen oder eingeben",
+        "nameHint": "Wähle einen Treffer, um ihn mit dem Katalog zu verknüpfen, oder behalte deinen eigenen Namen.",
+        "customName": "Keine Treffer. Dieser Name wird als eigener Artikel gespeichert.",
+        "linkedTo": "Verknüpft mit {{name}}",
+        "removeLink": "Verknüpfung entfernen",
+        "bottleSizeNumber": "Flaschengröße {{number}}",
+        "availableOf": "{{available}} von {{total}} frei",
+        "fieldErrors": {
+            "name": "Gib einen Namen ein.",
+            "amount": "Gib eine Menge ein.",
+            "positive": "Gib eine Menge größer als null ein.",
+            "precision": "Verwende eine Zahl mit höchstens sechs Nachkommastellen.",
+            "whole": "Verwende eine ganze Zahl.",
+            "count": "Gib an, wie viele du besitzt, von 1 bis 100.",
+            "countInUse": "Gib mindestens {{count}} ein, da so viele in Gebrauch sind.",
+            "capacity": "Gib ein Fassungsvermögen größer als null ein oder lass das Feld leer."
+        },
+        "assign": "Zuweisen",
+        "changeBrew": "Ändern",
+        "individualItems": "Einzelne Artikel",
+        "equipmentSplitPlaceholder": "Wähle ein Ausrüstungsteil, um seine Details anzuzeigen.",
+        "inBrew": "In {{name}}",
+        "leaveTitle": "Änderungen verwerfen?",
+        "leaveBody": "Deine Eingaben in diesem Formular wurden nicht gespeichert.",
+        "staleNotice": "Aktualisierung fehlgeschlagen. Du siehst den zuletzt geladenen Stand.",
+        "createCategories": "Kategorie erstellen",
+        "createLocations": "Standort erstellen",
+        "save": {
+            "receipt": "Zum Bestand hinzufügen",
+            "use": "Verbrauch erfassen",
+            "correction": "Korrektur speichern",
+            "details": "Details speichern",
+            "unitCost": "Stückpreis speichern",
+            "mead": "Met speichern",
+            "bottles": "Flaschen hinzufügen"
+        },
+        "chooseCurrency": "Währung auswählen",
+        "currencyCodeSearch": "Anderer Währungscode, z. B. JPY"
     },
     "mobileHydrometers": {
         "title": "Hydrometer",
@@ -4454,7 +4532,7 @@
         "invalidRange": "Wähle eine Endzeit, die nach der Startzeit liegt.",
         "applyRange": "Zeitraum anwenden",
         "allReadings": "Alle Messwerte",
-        "liveRefresh": "Neue Messwerte werden alle 30 Sekunden aktualisiert, solange die App aktiv ist. Wende einen festen Zeitraum an, um ältere Einträge zu prüfen oder zu löschen.",
+        "liveRefresh": "Solange die App geöffnet ist, erscheinen alle 30 Sekunden neue Messwerte.",
         "chartMetric": "Diagramm-Messwert",
         "gravityUnit": "Dichteeinheit",
         "metrics": {
@@ -4482,14 +4560,14 @@
         },
         "invalidLog": "Gib ganze Zahlen ein. Das Intervall muss eine nicht-negative ganze Zahl sein.",
         "saveError": "Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
-        "fixedRange": "Ein fester Bereich wird angezeigt. Wähle 'Alle Messwerte' für Live-Aktualisierungen.",
+        "fixedRange": "Diese Daten werden bei neuen Messwerten nicht aktualisiert.",
         "allHistory": "Alle verfügbaren Aufzeichnungen werden angezeigt.",
         "chooseRange": "Zeitraum wählen",
         "done": "Fertig",
         "chooseSeries": "Wähle eine Messung zur Anzeige.",
         "axisRange": "Achsenbereich: {{from}} bis {{to}}.",
         "lifecycle": {
-            "brews": "Hydrometer-Ansätze",
+            "brews": "Ansätze verwalten",
             "manageBrew": "Ansatz verwalten",
             "start": "Neuen Ansatz starten",
             "brewName": "Ansatzname",
@@ -4559,7 +4637,17 @@
             "invalidCoefficients": "Gib vier vollständige Zahlen ein. Negative Werte und wissenschaftliche Schreibweise werden unterstützt.",
             "calibrationSaved": "Kalibrierungskoeffizienten gespeichert.",
             "removeConfirm": "{{device}} entfernen? Dadurch werden seine nicht zugewiesenen Messwerte dauerhaft gelöscht und der Geräte-Link aus Messwerten entfernt, die mit Gebräuen verbunden sind. Die Gebräue und ihre Messwerte bleiben erhalten. Dies kann nicht rückgängig gemacht werden."
-        }
+        },
+        "yourDevices": "Deine Hydrometer",
+        "ranges": {
+            "label": "Anzuzeigende Messwerte",
+            "day": "24 Stunden",
+            "week": "7 Tage",
+            "month": "30 Tage",
+            "all": "Alle",
+            "custom": "Benutzerdefiniert"
+        },
+        "customHint": "Wähle „Benutzerdefiniert“, um ältere Messwerte anzusehen oder zu löschen."
     },
     "mobileCommunity": {
         "scope": "Rezepte anzeigen",
@@ -4671,7 +4759,9 @@
                 "quote": "zitat",
                 "spoiler": "spoiler"
             },
-            "image": "Bild: {{name}}"
+            "image": "Bild: {{name}}",
+            "leaveTitle": "Deinen Kommentar verwerfen?",
+            "leaveBody": "Dein Kommentar wurde nicht gespeichert."
         }
     },
     "mobileChat": {
@@ -4748,7 +4838,30 @@
         "draftChanged": "Dieser Entwurf ist nicht verfügbar oder wurde geändert. Geh zurück zur Unterhaltung und aktualisiere, um die neueste Revision zu öffnen.",
         "backToConversation": "Zurück zur Unterhaltung",
         "conversationActions": "Unterhaltungsaktionen",
-        "creditBalance": "{{count, number}} Credits verfügbar"
+        "creditBalance": "{{count, number}} Credits verfügbar",
+        "cameraDenied": "MeadTools kann die Kamera nicht verwenden. Erlaube den Kamerazugriff in den Einstellungen oder wähle stattdessen ein Foto aus.",
+        "brewEntry": {
+            "heading": "Zu deinem Ansatz hinzufügen?",
+            "brew": "Ansatz",
+            "type": "Eintrag",
+            "value": "Details",
+            "startingVolume": "Anfangsvolumen",
+            "title": "Titel",
+            "note": "Notiz",
+            "date": "Datum",
+            "dateNow": "Beim Speichern",
+            "inventoryNote": "Dein Inventar wird dadurch nicht verändert.",
+            "kinds": {
+                "INGREDIENT": "Zutat",
+                "NUTRIENT": "Nährstoff",
+                "YEAST": "Hefe",
+                "OTHER": "Sonstiges"
+            },
+            "retry": "Erneut versuchen",
+            "saved": "In deinem Ansatz gespeichert.",
+            "failed": "Dieser Eintrag konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut. Er wird nicht doppelt hinzugefügt.",
+            "open": "Ansatz öffnen"
+        }
     },
     "mobileReminders": {
         "finished": "Dieser Ansatz ist abgeschlossen und hat daher keine Erinnerungen.",
@@ -4857,6 +4970,61 @@
         "appleCreateMessage": "Kein MeadTools-Konto verwendet {{email}}. Möchtest du mit deiner Apple-ID eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
         "appleError": "Die Anmeldung mit Apple ist fehlgeschlagen. Versuch es erneut.",
         "appleNoEmail": "Apple hat keine E-Mail-Adresse übermittelt, daher kann MeadTools dein Konto nicht finden oder erstellen. Entferne MeadTools in den Einstellungen deiner Apple-ID aus „Mit Apple anmelden“, versuch es erneut und gib deine E-Mail-Adresse frei.",
-        "appleLinkedElsewhere": "Dieses MeadTools-Konto ist bereits mit einer anderen Apple-ID verknüpft. Melde dich mit dieser Apple-ID oder mit deiner E-Mail-Adresse und deinem Passwort an."
+        "appleLinkedElsewhere": "Dieses MeadTools-Konto ist bereits mit einer anderen Apple-ID verknüpft. Melde dich mit dieser Apple-ID oder mit deiner E-Mail-Adresse und deinem Passwort an.",
+        "showPassword": "Passwort anzeigen",
+        "hidePassword": "Passwort verbergen",
+        "offline": "MeadTools konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "mobileCrashReports": {
+        "testTitle": "Absturzberichte testen",
+        "testBody": "Sende einen Testbericht, um zu prüfen, ob Absturzberichte bei MeadTools ankommen. Beim Absturz wird die App geschlossen; der Bericht wird gesendet, wenn du sie erneut öffnest.",
+        "sendTestError": "Testfehler senden",
+        "testErrorSent": "Testfehler gesendet.",
+        "crashApp": "App zum Absturz bringen"
+    },
+    "mobileGuest": {
+        "signIn": "Anmelden",
+        "signInToRate": "Melde dich an, um dieses Rezept zu bewerten",
+        "signInToComment": "Melde dich an, um zu kommentieren",
+        "areas": {
+            "account": {
+                "title": "Melde dich an, um fortzufahren",
+                "body": "Für diesen Bereich von MeadTools brauchst du ein Konto."
+            },
+            "brews": {
+                "title": "Behalte deine Ansätze im Blick",
+                "body": "Melde dich an, um Ansätze zu starten, Messwerte zu erfassen und Erinnerungen einzurichten."
+            },
+            "chat": {
+                "title": "KI-Chat",
+                "body": "Melde dich an, um mit dem Rezeptassistenten zu chatten. Er ist Teil von Premium."
+            },
+            "hydrometers": {
+                "title": "Hydrometer",
+                "body": "Melde dich an, um deine Hydrometer zu verknüpfen und ihre Messwerte anzusehen."
+            },
+            "inventory": {
+                "title": "Inventar",
+                "body": "Melde dich an, um deinen Vorrat, fertigen Met und deine Ausrüstung zu verwalten. Das Inventar ist Teil von Premium."
+            },
+            "recipeDraft": {
+                "title": "Diesen Rezeptentwurf öffnen",
+                "body": "Melde dich mit dem Konto an, für das dieser Entwurf erstellt wurde."
+            },
+            "recipes": {
+                "title": "Deine Rezepte",
+                "body": "Melde dich an, um die in deinem Konto gespeicherten Rezepte zu sehen."
+            },
+            "saveRecipe": {
+                "title": "Dieses Rezept speichern",
+                "body": "Melde dich an oder erstelle ein Konto, um es zu speichern. Dein Rezept bleibt dabei erhalten."
+            }
+        },
+        "draftChoice": {
+            "title": "Welches Rezept möchtest du behalten?",
+            "body": "Du hast vor der Anmeldung ein Rezept begonnen, und für dieses Konto gibt es auf diesem Gerät bereits ein ungespeichertes Rezept. Das Rezept, das du nicht behältst, wird entfernt.",
+            "guest": "Das gerade erstellte Rezept behalten",
+            "account": "Das Rezept meines Kontos behalten"
+        }
     }
 }
