@@ -31,6 +31,7 @@ import {
   parseNumber
 } from "@/lib/utils/validateInput";
 
+import type { PackagingBottleRow } from "@meadtools/brew-domain/entry-payload";
 import {
   L_PER_GAL,
   FL_OZ_PER_L,
@@ -55,16 +56,6 @@ export type BottleRow = {
   totalVolumeL: number;
   customSizeValue: string;
   customSizeUnits: CustomUnit;
-};
-
-export type PackagingBottleRow = {
-  id?: string;
-  label: string;
-  quantity: number;
-  sizeLiters: number;
-  totalLiters: number;
-  customSizeValue?: number;
-  customSizeUnits?: CustomUnit;
 };
 
 function safeFloat(s: string | undefined) {

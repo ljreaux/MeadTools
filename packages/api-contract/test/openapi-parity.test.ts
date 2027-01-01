@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const baselineCanonicalSha256 =
-  "5381220e6c8178b795cf9c1bf795e8e9300cf7ca5e8f1e042cffe48272178e63";
+  "8510ef970bdd2e350218bf7109970b3427d3295894b8d3008307e673c0cebed6";
 const retainedHistoricalPathsCanonicalSha256 =
   "04af6c89cd661d8d14053ee217d9121e02a835ba0241109c2bb55b21ec2d347e";
 
@@ -167,6 +167,13 @@ test("approved API changes preserve the retained historical endpoint documentati
   const pathsWithoutApprovedAdditions = structuredClone(document.paths);
   // #620 adds an explicitly reviewed public BJCP namespace.
   for (const path of ["/bjcp/catalog", "/bjcp/styles", "/bjcp/classify", "/bjcp/chat/sessions", "/bjcp/chat/sessions/current", "/bjcp/chat/turns"]) delete pathsWithoutApprovedAdditions[path];
+  // Repeated creates return the first result, and a refresh renews the refresh token.
+  pathsWithoutApprovedAdditions["/auth/refresh"].post!.description = "Exchanges a valid refresh token for a new access token.";
+  pathsWithoutApprovedAdditions["/brews"].post!.description = "Starts a private brew from an owned or public recipe and snapshots its current data.";
+  delete pathsWithoutApprovedAdditions["/brews"].post!.responses?.["409"];
+  pathsWithoutApprovedAdditions["/recipes"].post!.description = "Creates a recipe for the authenticated user. New clients should send dataV2.";
+  pathsWithoutApprovedAdditions["/recipes/{id}/comments"].post!.description = "Adds a comment or reply to a recipe as the authenticated user.";
+  delete pathsWithoutApprovedAdditions["/recipes/{id}/comments"].post!.responses?.["409"];
   // Bottling adds private reviewed output selections to the existing entry writes.
   pathsWithoutApprovedAdditions["/brews/{brew_id}/entries"].post!.description = "Adds a timeline entry to a brew. STAGE_CHANGE entries are handled by updating the brew stage and return the refreshed brew.";
   pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/{entry_id}"].patch!.description = "Updates a timeline entry for a brew. Stage change entries only allow datetime and note edits.";
@@ -272,6 +279,11 @@ test("approved API changes preserve the retained historical endpoint documentati
   delete pathsWithoutApprovedAdditions["/account/equipment"];
   delete pathsWithoutApprovedAdditions["/account/equipment/{equipment_id}"];
   delete pathsWithoutApprovedAdditions["/brews/{brew_id}/entries/batch"];
+  // Sign in with Apple (#659) for the iOS app.
+  delete pathsWithoutApprovedAdditions["/auth/apple"];
+  // Self-service account deletion (#669).
+  delete pathsWithoutApprovedAdditions["/account/deletion"];
+  delete pathsWithoutApprovedAdditions["/account/deletion/confirm"];
   const canonicalPaths = JSON.stringify(
     sortJson(pathsWithoutApprovedAdditions),
   );

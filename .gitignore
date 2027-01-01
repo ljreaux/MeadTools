@@ -52,7 +52,7 @@ next-env.d.ts
 # (AGENTS.md files and their one-line CLAUDE.md imports) are tracked; put
 # machine-only notes in CLAUDE.local.md. AGENTS.override.md is ignored so a
 # personal Codex override is never committed. Optional tooling worth sharing is
-# listed in docs/agent-tooling.md.
+# listed in docs/developer/agent-tooling.md.
 .vscode/
 .codex/
 .claude/

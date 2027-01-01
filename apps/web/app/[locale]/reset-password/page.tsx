@@ -3,6 +3,7 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import type { ResetPasswordSuccessResponse } from "@meadtools/api-contract/contracts";
 import { Label } from "@/components/ui/label";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { useToast } from "@/hooks/use-toast";
@@ -21,7 +22,9 @@ async function resetPassword({ token, password }: ResetPayload) {
     body: JSON.stringify({ token, password })
   });
 
-  const result = await res.json();
+  const result = (await res.json()) as ResetPasswordSuccessResponse & {
+    error?: string;
+  };
 
   if (!res.ok) {
     throw new Error(result.error || "Failed to reset password.");

@@ -153,7 +153,7 @@ function RecipeBuilderTutorial({ recipe }: { recipe: RecipeWithParsedFields }) {
   // ✅ hook recipe  -> feed nutrients provider in controlled mode (same as RecipeBuilder)
   const {
     derived: { nutrientValueForRecipe },
-    meta: { setNutrients }
+    meta: { setNutrients, updateNutrients }
   } = useRecipe();
 
   const resetFlow = useCallback(() => {
@@ -165,6 +165,7 @@ function RecipeBuilderTutorial({ recipe }: { recipe: RecipeWithParsedFields }) {
       mode="controlled"
       value={nutrientValueForRecipe}
       onChange={setNutrients}
+      onUpdate={updateNutrients}
     >
       <div className="w-full flex flex-col justify-center items-center py-[6rem] relative">
         {tutorial}

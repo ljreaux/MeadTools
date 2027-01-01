@@ -1,6 +1,7 @@
 export { entryPayload } from "@meadtools/brew-domain/entry-payload";
 export type {
   BrewAbvEstimateData,
+  BrewAdditionComponent,
   BrewAdditionData,
   BrewAdditionKind,
   BrewAdditionSource,

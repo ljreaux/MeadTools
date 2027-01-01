@@ -1,9 +1,13 @@
+import type { BjcpIngredientResponse } from "@meadtools/api-contract/contracts";
 import { createContext, useContext } from "react";
 
 export type Sweetness = "sweet" | "semisweet" | "dry";
 export type Carb = "still" | "petillant" | "sparkling";
 export type Strength = "hydromel" | "standard" | "sack";
-export type Ingredient = { label: string; value: string; category: string };
+/** A catalog ingredient with everything the 2015 wizard needs filled in. */
+export type Ingredient = {
+  [K in "label" | "value" | "category"]: NonNullable<BjcpIngredientResponse[K]>;
+};
 export type MeadStyleStateType = {
   isTraditional: boolean;
   toggleTraditional: () => void;

@@ -2,7 +2,7 @@
 
 Generated from `apps/web/prisma/schema.prisma`; regenerate with `npm run db:erd`. Do not edit generated files by hand.
 
-**77 tables · 658 columns · 88 foreign keys · 19 enums.**
+**81 tables · 700 columns · 95 foreign keys · 19 enums.**
 
 Open [the interactive viewer](./erd.html) locally in your browser for search, zoom, pan, and focused areas. It works offline and contains no account or database data.
 
@@ -30,16 +30,18 @@ The SVGs below are directly viewable in the repository and on GitHub:
 
 ## Schema and migration fingerprints
 
-Schema SHA-256: `d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e`
+Schema SHA-256: `9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b`
 
-Migration-set SHA-256: `5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47`
+Migration-set SHA-256: `08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f`
 
 Both fingerprints are checked by `npm run db:erd:check`; adding or editing a migration requires regenerating these artifacts even when model geometry is unchanged.
 
 ## Table index
 
 - [Account](#table-account) — Identity, authentication & MCP
+- [account_deletion_requests](#table-account_deletion_requests) — Other tables
 - [additives](#table-additives) — Recipes, catalog & community
+- [apple_accounts](#table-apple_accounts) — Other tables
 - [bjcp_chat_control](#table-bjcpchatcontrol) — Other tables
 - [bjcp_chat_sessions](#table-bjcpchatsession) — Other tables
 - [bjcp_chat_turns](#table-bjcpchatturn) — Other tables
@@ -56,6 +58,7 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 - [chat_generations](#table-chat_generations) — Chat & model usage
 - [chat_message_contexts](#table-chat_message_contexts) — Chat & model usage
 - [chat_messages](#table-chat_messages) — Chat & model usage
+- [chat_photos](#table-chat_photos) — Chat & model usage
 - [chatbot_usage_events](#table-chatbot_usage_events) — Chat & model usage
 - [chatbot_usage_windows](#table-chatbot_usage_windows) — Chat & model usage
 - [comments](#table-comments) — Recipes, catalog & community
@@ -101,6 +104,7 @@ Both fingerprints are checked by `npm run db:erd:check`; adding or editing a mig
 - [premium_kofi_link_challenges](#table-premium_kofi_link_challenges) — Billing & premium
 - [premium_kofi_links](#table-premium_kofi_links) — Billing & premium
 - [premium_kofi_payments](#table-premium_kofi_payments) — Billing & premium
+- [premium_manual_changes](#table-premium_manual_changes) — Billing & premium
 - [premium_memberships](#table-premium_memberships) — Billing & premium
 - [premium_stripe_allowances](#table-premium_stripe_allowances) — Billing & premium
 - [premium_stripe_checkouts](#table-premium_stripe_checkouts) — Billing & premium
@@ -149,6 +153,35 @@ Foreign keys:
 
 - (`userId`) → `User` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 
+<a id="table-account_deletion_requests"></a>
+
+### account_deletion_requests
+
+Prisma model: `account_deletion_requests`. Area: Other tables.
+
+Emailed confirmation links for self-service account deletion (#669).\nOnly the SHA-256 of the link's token is stored.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `user_id` | `Int` | FK |  |
+| `token_hash` | `VarChar(64)` | UK |  |
+| `keep_public_recipes` | `Boolean` |  | false |
+| `password_fingerprint` | `VarChar(64)?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `expires_at` | `Timestamptz(6)` |  |  |
+| `used_at` | `Timestamptz(6)?` |  |  |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id, created_at])`
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
+
 <a id="table-additives"></a>
 
 ### additives
@@ -164,6 +197,28 @@ Prisma model: `additives`. Area: Recipes, catalog & community.
 | `unit` | `additive_unit` ([enum](#enum-additive_unit)) |  |  |
 
 Primary key: `id`.
+
+<a id="table-apple_accounts"></a>
+
+### apple_accounts
+
+Prisma model: `apple_accounts`. Area: Other tables.
+
+Sign in with Apple link for an account (#659). The refresh token is kept,\nencrypted, so account deletion can revoke the Apple sign-in (#669).
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `user_id` | `Int` | PK, FK |  |
+| `apple_sub` | `VarChar(255)` | UK |  |
+| `refresh_token_encrypted` | `String?` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+| `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
+
+Primary key: `user_id`.
+
+Foreign keys:
+
+- (`user_id`) → `users` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 
 <a id="table-bjcpchatcontrol"></a>
 
@@ -477,6 +532,7 @@ The single rollout policy for private chatbot access. It is intentionally\ndatab
 | --- | --- | --- | --- |
 | `id` | `Boolean` | PK | true |
 | `mode` | `chat_access_mode` ([enum](#enum-chat_access_mode)) |  | &quot;beta_allowlist&quot; |
+| `photos_enabled` | `Boolean` |  | false |
 | `updated_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} @updatedAt |
 | `updated_by_user_id` | `Int?` | FK |  |
 
@@ -627,6 +683,7 @@ Stores only the transcript the user can see. Provider prompts, hidden\nreasoning
 | `status` | `chat_message_status` ([enum](#enum-chat_message_status)) |  | &quot;pending&quot; |
 | `content` | `Text` |  |  |
 | `citations` | `JsonB?` |  |  |
+| `photo_notes` | `JsonB?` |  |  |
 | `draft_id` | `Uuid?` | FK |  |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `completed_at` | `Timestamptz(6)?` |  |  |
@@ -643,6 +700,40 @@ Foreign keys:
 
 - (`conversation_id`) → `chat_conversations` (`id`); delete **Cascade**, update **Cascade (Prisma default)**.
 - (`draft_id`) → `chat_drafts` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+
+<a id="table-chat_photos"></a>
+
+### chat_photos
+
+Prisma model: `chat_photos`. Area: Chat & model usage.
+
+A private photo on a user's chat message. A row without a message is a\nphoto whose stored files still need deleting.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `id` | `Uuid` | PK | {&quot;name&quot;:&quot;dbgenerated&quot;,&quot;args&quot;:[&quot;gen_random_uuid()&quot;]} |
+| `message_id` | `Uuid?` | FK, UK |  |
+| `user_id` | `Int` | FK |  |
+| `status` | `VarChar(16)` |  |  |
+| `image_key` | `String` |  |  |
+| `thumbnail_key` | `String` |  |  |
+| `width` | `Int` |  |  |
+| `height` | `Int` |  |  |
+| `size_bytes` | `Int` |  |  |
+| `cleanup_after` | `Timestamptz(6)` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id])`
+- `@@index([status, cleanup_after])`
+
+Foreign keys:
+
+- (`message_id`) → `chat_messages` (`id`); delete **SetNull**, update **Cascade (Prisma default)**.
+- (`user_id`) → `users` (`id`); delete **NoAction**, update **Cascade (Prisma default)**.
 
 <a id="table-chatbot_usage_events"></a>
 
@@ -667,6 +758,12 @@ Stores request metadata and provider usage only; it intentionally never stores c
 | `total_tokens` | `Int` |  | 0 |
 | `provider_request_ids` | `String[]` |  | [] |
 | `provider_attempt_count` | `Int` |  | 0 |
+| `photo_model` | `VarChar(255)?` |  |  |
+| `photo_pricing_version_id` | `Uuid?` | FK |  |
+| `photo_request_id` | `String?` |  |  |
+| `photo_input_tokens` | `Int` |  | 0 |
+| `photo_cached_input_tokens` | `Int` |  | 0 |
+| `photo_output_tokens` | `Int` |  | 0 |
 | `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
 | `completed_at` | `Timestamptz(6)?` |  |  |
 
@@ -679,6 +776,10 @@ Declared table indexes/constraints:
 - `@@index([model, created_at])`
 - `@@index([environment, created_at])`
 - `@@index([status, created_at])`
+
+Foreign keys:
+
+- (`photo_pricing_version_id`) → `credit_pricing_versions` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
 
 <a id="table-chatbot_usage_windows"></a>
 
@@ -1947,6 +2048,37 @@ Declared table indexes/constraints:
 
 - `@@index([email_digest, paid_at])`
 
+<a id="table-premium_manual_changes"></a>
+
+### premium_manual_changes
+
+Prisma model: `premium_manual_changes`. Area: Billing & premium.
+
+Append-only operator decisions; operation ID makes confirmed retries safe.
+
+| Column | Type | Keys | Default / behavior |
+| --- | --- | --- | --- |
+| `operation_id` | `Uuid` | PK |  |
+| `user_id` | `Int` | FK |  |
+| `actor_user_id` | `Int` | FK |  |
+| `action` | `VarChar(16)` |  |  |
+| `reason` | `VarChar(500)` |  |  |
+| `request` | `Json` |  |  |
+| `before` | `Json` |  |  |
+| `after` | `Json` |  |  |
+| `created_at` | `Timestamptz(6)` |  | {&quot;name&quot;:&quot;now&quot;,&quot;args&quot;:[]} |
+
+Primary key: `operation_id`.
+
+Declared table indexes/constraints:
+
+- `@@index([user_id, created_at])`
+
+Foreign keys:
+
+- (`actor_user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+- (`user_id`) → `users` (`id`); delete **Restrict**, update **Cascade (Prisma default)**.
+
 <a id="table-premium_memberships"></a>
 
 ### premium_memberships
@@ -2256,6 +2388,7 @@ Prisma model: `users`. Area: Identity, authentication & MCP.
 | `product_updates_opt_in` | `Boolean?` |  |  |
 | `product_updates_last_emailed_date` | `Date?` |  |  |
 | `inventory_currency` | `Char(3)?` |  |  |
+| `deleted_at` | `Timestamptz(6)?` |  |  |
 
 Primary key: `id`.
 

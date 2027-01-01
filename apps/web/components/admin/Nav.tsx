@@ -2,6 +2,7 @@
 
 import {
   Beer,
+  Crown,
   FlaskConical,
   LayoutDashboard,
   Wrench,
@@ -44,6 +45,12 @@ const navLinks = [
     icon: NotebookText,
   },
   { key: "users", fallback: "Users", to: `${baseRoute}/users`, icon: Users },
+  {
+    key: "premium",
+    fallback: "Premium",
+    to: `${baseRoute}/premium`,
+    icon: Crown,
+  },
   {
     key: "chat",
     fallback: "Chat operations",
@@ -139,6 +146,7 @@ function AdminNavLink({
   return (
     <Link
       href={to}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-9 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
         active && "bg-muted font-medium text-foreground",

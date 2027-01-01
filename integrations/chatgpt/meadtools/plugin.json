@@ -31,6 +31,7 @@
       "review": {
         "commerce": false,
         "commerce_description": "Existing eligible MeadTools accounts only. The connection does not sell subscriptions, promote upgrades, initiate checkout or purchase supplies.",
+        "demo_recording_url": "https://pub-0e7d1c8acacd400483bae42dc303e495.r2.dev/videos/meadtools-chatgpt-review-demo-2026-12-13.mp4",
         "prompts": [
           "Find Lalvin 71B in the yeast catalog and show its nitrogen requirement and temperature range.",
           "Estimate ABV from original gravity 1.100 and fermentation final gravity 1.000.",

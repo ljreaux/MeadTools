@@ -3,15 +3,7 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { qk } from "@/lib/db/queryKeys";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
-import { RecipeApiResponse } from "./useRecipeQuery";
-
-type AdminRecipesPage = {
-  recipes: RecipeApiResponse[];
-  totalCount: number;
-  totalPages: number;
-  page: number;
-  limit: number;
-};
+import type { AdminRecipesPageResponse } from "@meadtools/api-contract/contracts";
 
 type UseAdminRecipesArgs = {
   page: number;
@@ -26,10 +18,10 @@ export function useAdminRecipesQuery({
 }: UseAdminRecipesArgs) {
   const fetchWithAuth = useFetchWithAuth();
 
-  return useQuery<AdminRecipesPage>({
+  return useQuery<AdminRecipesPageResponse>({
     queryKey: qk.adminRecipes(page, limit, search ?? ""),
     queryFn: () =>
-      fetchWithAuth<AdminRecipesPage>(
+      fetchWithAuth<AdminRecipesPageResponse>(
         `/api/recipes?page=${page}&limit=${limit}${
           search ? `&query=${encodeURIComponent(search)}` : ""
         }`

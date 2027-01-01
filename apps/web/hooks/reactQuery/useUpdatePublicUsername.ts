@@ -6,6 +6,7 @@ import type { AccountInfo, AuthUser } from "@/lib/api/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type { UpdateAccountInfoResponse } from "@meadtools/api-contract/contracts";
 
 export function useUpdatePublicUsername() {
   const queryClient = useQueryClient();
@@ -15,7 +16,7 @@ export function useUpdatePublicUsername() {
 
   return useMutation({
     mutationFn: async (username: string) => {
-      const data = await fetchWithAuth<{ public_username?: string }>(
+      const data = await fetchWithAuth<UpdateAccountInfoResponse>(
         "/api/auth/account-info",
         {
           method: "PATCH",

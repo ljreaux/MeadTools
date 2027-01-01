@@ -1,6 +1,8 @@
 import "server-only";
 
 import {
+  assertNonNegativeBigInt,
+  assertNonNegativeInteger,
   assertSufficientCredits,
   availableCreditsFromLedger,
   reservationCreditsDelta,
@@ -16,7 +18,9 @@ import { Prisma, credit_ledger_entry_type } from "@prisma/client";
 import {
   completeChatbotUsage,
   getChatbotUsageCheckpoint,
+  photoSettlementMetadata,
 } from "@/lib/db/chatbot-usage";
+import { modelTokenPricing } from "@/lib/db/credit-pricing";
 import prisma from "@/lib/prisma";
 
 export class CreditReservationNotFoundError extends Error {
@@ -171,16 +175,8 @@ export async function reverseAbandonedCreditReservations(options?: {
             outputTokens: checkpoint.usage.outputTokens,
           },
           providerCallCount: checkpoint.checkpointedProviderCallCount,
-          pricing: {
-            uncachedInputPicousdPerMillionTokens:
-              reservation.pricing_version
-                .uncached_input_picousd_per_million_tokens,
-            cachedInputPicousdPerMillionTokens:
-              reservation.pricing_version
-                .cached_input_picousd_per_million_tokens,
-            outputPicousdPerMillionTokens:
-              reservation.pricing_version.output_picousd_per_million_tokens,
-          },
+          pricing: modelTokenPricing(reservation.pricing_version),
+          photo: checkpoint.photo,
           feePolicy: {
             markupBasisPoints:
               reservation.fee_policy_version.markup_basis_points,
@@ -201,6 +197,9 @@ export async function reverseAbandonedCreditReservations(options?: {
           providerCostPicousd: quote.providerCostPicousd,
           pricingVersionId: reservation.pricing_version.id,
           feePolicyVersionId: reservation.fee_policy_version.id,
+          ...(checkpoint.photo
+            ? { metadata: photoSettlementMetadata(checkpoint.photo) }
+            : {}),
           now: options?.now,
         });
         await completeChatbotUsage({
@@ -671,6 +670,7 @@ export async function settleCreditReservation(options: {
   providerCostPicousd: bigint;
   pricingVersionId?: string;
   feePolicyVersionId?: string;
+  metadata?: Prisma.InputJsonValue;
   now?: Date;
 }): Promise<StoredCreditSettlement> {
   return prisma.$transaction(async (tx) => {
@@ -719,6 +719,7 @@ export async function settleCreditReservation(options: {
         pricing_version_id: options.pricingVersionId,
         fee_policy_version_id: options.feePolicyVersionId,
         provider_cost_picousd: options.providerCostPicousd,
+        metadata: options.metadata,
         created_at: options.now,
       },
     });
@@ -916,16 +917,6 @@ function assertMatchingSettlement(
     entry.provider_cost_picousd !== options.providerCostPicousd
   ) {
     throw new CreditLedgerIdempotencyConflictError();
-  }
-}
-
-function assertNonNegativeBigInt(value: bigint, label: string): void {
-  if (value < BigInt(0)) throw new RangeError(`${label} cannot be negative.`);
-}
-
-function assertNonNegativeInteger(value: number, label: string): void {
-  if (!Number.isSafeInteger(value) || value < 0) {
-    throw new RangeError(`${label} must be a non-negative safe integer.`);
   }
 }
 

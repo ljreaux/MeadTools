@@ -1,94 +1,56 @@
-import { bjcpStyles, type BjcpStyleCode } from "@meadtools/bjcp-domain";
+import {
+  bjcpPolishVarieties,
+  bjcpStyles,
+  type BjcpGroup,
+  type BjcpStyleCode
+} from "@meadtools/bjcp-domain";
 
 // Original helper summaries of the BJCP 2026 Mead Style Guidelines.
 // Source: https://www.bjcp.org/style/2026/mead/ (and ?pg=2).
 
-export const styles = {
-  M1A: {
-    name: "Dry Mead",
-    description:
-      "Traditional mead with minimal perceived sweetness and a dry wine-like balance."
-  },
-  M1B: {
-    name: "Semi-Sweet Mead",
-    description:
-      "Traditional mead with noticeable honey sweetness balanced by acidity and tannin."
-  },
-  M1C: {
-    name: "Sweet Mead",
-    description:
-      "Traditional mead with prominent sweetness and a balanced dessert-wine character."
-  },
-  M2A: {
-    name: "Cyser",
-    description:
-      "Mead with pome fruit: apples, pears, quince, or a combination of these."
-  },
-  M2B: {
-    name: "Pyment",
-    description:
-      "Mead with wine or table grapes, including red, white, and rosé versions."
-  },
-  M2C: {
-    name: "Berry Mead",
-    description:
-      "Mead with one or more berries, using culinary fruit groupings."
-  },
-  M2D: {
-    name: "Stone Fruit Mead",
-    description:
-      "Mead with stone fruit such as cherry, plum, peach, apricot, or mango."
-  },
-  M2E: {
-    name: "Other Fruit Mead",
-    description:
-      "Mead with other fruit, or fruit combined across the preceding fruit groups."
-  },
-  M3A: {
-    name: "Metheglin",
-    description:
-      "Mead with perceivable herbs or spices, including tea, coffee, chocolate, nuts, and citrus zest."
-  },
-  M3B: {
-    name: "Vegetable Mead",
-    description:
-      "Mead with at least one vegetable, optionally with herbs or spices. Includes rhubarb, pumpkin, and chile peppers."
-  },
-  M3C: {
-    name: "Fruit and Spice Mead",
-    description: "Mead combining fruit with herbs, spices, or vegetables."
-  },
-  M4A: {
-    name: "Braggot",
-    description:
-      "Mead with a malt or beer component. Hops are allowed; other specialty additions lead to Experimental Mead."
-  },
-  M4B: {
-    name: "Bochet",
-    description:
-      "Mead with noticeable caramelized honey character. Fruit and spices may support the bochet at a background level."
-  },
-  M4C: {
-    name: "Polish Mead",
-    description:
-      "A specified Polish variety with traditional ingredients, ratios, maturation, and distinctive Polish character."
-  },
-  M4D: {
-    name: "Wood-Aged Mead",
-    description:
-      "A qualifying base mead with wood character above a background level."
-  },
-  M4E: {
-    name: "Barrel-Aged Mead",
-    description:
-      "Mead with noticeable character from both wood and the previous contents of a used barrel or wood product."
-  },
-  M4F: {
-    name: "Experimental Mead",
-    description:
-      "Mead with ingredients, processes, or combinations that do not fit an established style. Explain the experimental nature."
-  }
-} as const;
+const descriptions: Record<BjcpStyleCode, string> = {
+  M1A:
+    "Traditional mead with minimal perceived sweetness and a dry wine-like balance.",
+  M1B:
+    "Traditional mead with noticeable honey sweetness balanced by acidity and tannin.",
+  M1C:
+    "Traditional mead with prominent sweetness and a balanced dessert-wine character.",
+  M2A:
+    "Mead with pome fruit: apples, pears, quince, or a combination of these.",
+  M2B:
+    "Mead with wine or table grapes, including red, white, and rosé versions.",
+  M2C:
+    "Mead with one or more berries, using culinary fruit groupings.",
+  M2D:
+    "Mead with stone fruit such as cherry, plum, peach, apricot, or mango.",
+  M2E:
+    "Mead with other fruit, or fruit combined across the preceding fruit groups.",
+  M3A:
+    "Mead with perceivable herbs or spices, including tea, coffee, chocolate, nuts, and citrus zest.",
+  M3B:
+    "Mead with at least one vegetable, optionally with herbs or spices. Includes rhubarb, pumpkin, and chile peppers.",
+  M3C:
+    "Mead combining fruit with herbs, spices, or vegetables.",
+  M4A:
+    "Mead with a malt or beer component. Hops are allowed; other specialty additions lead to Experimental Mead.",
+  M4B:
+    "Mead with noticeable caramelized honey character. Fruit and spices may support the bochet at a background level.",
+  M4C:
+    "A specified Polish variety with traditional ingredients, ratios, maturation, and distinctive Polish character.",
+  M4D:
+    "A qualifying base mead with wood character above a background level.",
+  M4E:
+    "Mead with noticeable character from both wood and the previous contents of a used barrel or wood product.",
+  M4F:
+    "Mead with ingredients, processes, or combinations that do not fit an established style. Explain the experimental nature."
+};
+
+export const styles = Object.fromEntries(
+  Object.values(bjcpStyles).map(({ code, name }) => [
+    code,
+    { name, description: descriptions[code] }
+  ])
+) as Record<BjcpStyleCode, { name: string; description: string }>;
 
 export type StyleCode = BjcpStyleCode;
 
@@ -105,9 +67,9 @@ export const ingredientGroups = {
   malt: "Malt / beer",
   hops: "Hops",
   experimental: "Other / experimental"
-} as const;
+} as const satisfies Record<BjcpGroup, string>;
 
-export type IngredientGroup = keyof typeof ingredientGroups;
+export type IngredientGroup = BjcpGroup;
 
 export type Ingredient2026 = { name: string; group: IngredientGroup };
 
@@ -166,39 +128,40 @@ export const ingredients: Ingredient2026[] = Object.entries(groups).flatMap(
     names.map((name) => ({ name, group: group as IngredientGroup }))
 );
 
+const limits = (variety: keyof typeof bjcpPolishVarieties) => {
+  const { water, age, min, max } = bjcpPolishVarieties[variety];
+  return {
+    ratio: `1:${water}`,
+    minAge: age < 12 ? `${age} months` : age === 12 ? "1 year" : `${age / 12} years`,
+    abv: `${min}–${max}%`
+  };
+};
+
 // M4C vital statistics. Strength and carbonation (still) are assumed from the
 // variety; sweetness must still be declared, so `sweetness` is only the
 // variety's typical level ("roughly" semi-sweet or sweet, per the guidelines,
 // and above 1.065 FG for Dwójniak and Półtorak).
 export const polishVarieties = {
   Czwórniak: {
-    ratio: "1:3",
-    minAge: "9 months",
-    abv: "9–12%",
+    ...limits("czworniak"),
     fg: "1.012–1.033",
     strength: "Standard",
     sweetness: "Semi-Sweet"
   },
   Trójniak: {
-    ratio: "1:2",
-    minAge: "1 year",
-    abv: "12–15%",
+    ...limits("trojniak"),
     fg: "1.024–1.045",
     strength: "Standard or Sack",
     sweetness: "Sweet"
   },
   Dwójniak: {
-    ratio: "1:1",
-    minAge: "2 years",
-    abv: "15–18%",
+    ...limits("dwojniak"),
     fg: "1.065–1.089",
     strength: "Sack",
     sweetness: "Sweet"
   },
   Półtorak: {
-    ratio: "1:0.5",
-    minAge: "3 years",
-    abv: "15–18%",
+    ...limits("poltorak"),
     fg: "1.150–1.170",
     strength: "Sack",
     sweetness: "Sweet"

@@ -25,13 +25,14 @@ export default BrewLayout;
 const Nutrients = ({ children }: { children: ReactNode }) => {
   const {
     derived: { nutrientValueForRecipe },
-    meta: { setNutrients }
+    meta: { setNutrients, updateNutrients }
   } = useRecipe();
   return (
     <NutrientProvider
       mode="controlled"
       value={nutrientValueForRecipe}
       onChange={setNutrients}
+      onUpdate={updateNutrients}
     >
       {children}
     </NutrientProvider>

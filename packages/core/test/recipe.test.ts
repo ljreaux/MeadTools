@@ -8,6 +8,7 @@ import {
   convertAdditiveAmount,
   dosageToAmount,
   isEffectivelyEmptyNumericInput,
+  listedRecipeGravities,
   normalizeAdditiveUnit,
   normalizeIngredientLine,
   shouldConvertAdditiveAmount,
@@ -104,4 +105,30 @@ test("empty numeric input detection accepts localized zero placeholders", () => 
   assert.equal(isEffectivelyEmptyNumericInput("00,000"), true);
   assert.equal(isEffectivelyEmptyNumericInput("0٫0"), true);
   assert.equal(isEffectivelyEmptyNumericInput("0.1"), false);
+});
+
+test("listedRecipeGravities reads list OG and FG like the public recipe list", () => {
+  const close = (actual: number | null, expected: number) => {
+    assert.notEqual(actual, null);
+    assert.ok(Math.abs((actual as number) - expected) < 1e-9, `${actual} ≈ ${expected}`);
+  };
+  const v2 = listedRecipeGravities({ dataV2: { fg: "0.996", nutrients: { inputs: { sg: "1.104" } } } });
+  close(v2.og, 1.1);
+  close(v2.fg, 0.996);
+  // Comma decimals are read like the calculators read them.
+  close(listedRecipeGravities({ dataV2: { fg: "1,010", nutrients: { inputs: { sg: "1,090" } } } }).og, 1.1);
+  assert.deepEqual(listedRecipeGravities({ dataV2: { fg: "", nutrients: { inputs: { sg: "1.1" } } } }), { og: null, fg: null });
+  const noNutrients = listedRecipeGravities({ dataV2: { fg: "1.000" } });
+  assert.equal(noNutrients.og, null);
+  close(noNutrients.fg, 1);
+  // dataV2 wins over legacy text.
+  assert.equal(listedRecipeGravities({ dataV2: { fg: "x" }, recipeData: '{"OG":"1.1","FG":"1.0"}' }).fg, null);
+
+  const legacy = listedRecipeGravities({ dataV2: null, recipeData: '{"OG":"1.120","FG":1.02}' });
+  close(legacy.og, 1.12);
+  close(legacy.fg, 1.02);
+  assert.deepEqual(listedRecipeGravities({ recipeData: '{"OG":null}' }), { og: null, fg: null });
+  assert.deepEqual(listedRecipeGravities({ recipeData: "not json" }), { og: null, fg: null });
+  assert.deepEqual(listedRecipeGravities({ recipeData: "" }), { og: null, fg: null });
+  assert.deepEqual(listedRecipeGravities({}), { og: null, fg: null });
 });

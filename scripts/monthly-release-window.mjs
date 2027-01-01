@@ -89,6 +89,12 @@ export function releaseApproval(pr, mode, expectedHead) {
   if (!build || labels.has("build-mobile-production") !== (build === "run")) {
     return "The Mobile build decision and build-mobile-production label disagree.";
   }
+  if (mode === "monthly") {
+    const reviews = body.split(/\r?\n/).filter(line => /^Docs verified:/i.test(line));
+    if (reviews.length !== 1 || reviews[0].trimEnd() !== `Docs verified: ${base}..${head}`) {
+      return "Documentation review is missing or stale. Verify docs for the current base and head.";
+    }
+  }
   if (mode === "initial" && !labels.has("initial-release-ready")) {
     return "The initial promotion needs the initial-release-ready label.";
   }
@@ -229,7 +235,10 @@ function postStatus(sha, state, description) {
   api(`statuses/${sha}`, "POST", { state, context, description });
 }
 
-export function releaseChecksPassed(checks) {
+export function releaseChecksPassed(checks, mode) {
+  if (mode === "monthly" && !checks.some(
+    check => check.name === "Verify MeadTools Docs" && check.bucket === "pass",
+  )) return false;
   const blocking = checks.filter(
     (check) =>
       check.name !== context &&
@@ -270,7 +279,7 @@ function allChecksPassed(number, mode) {
     throw new Error(
       `Could not read checks for PR #${number}: ${result.stderr}`,
     );
-  if (!releaseChecksPassed(JSON.parse(result.stdout))) return false;
+  if (!releaseChecksPassed(JSON.parse(result.stdout), mode)) return false;
   if (!["publication", "policy"].includes(mode)) return true;
   // Required checks must also pass, including any required Expo check that the
   // normal promotion policy excludes from its visible-check scan.

@@ -1,3 +1,4 @@
+import type { YeastsResponse } from "@meadtools/api-contract/contracts";
 import YeastTable from "@/components/yeastTable/YeastTable";
 
 async function fetchYeasts() {
@@ -7,7 +8,7 @@ async function fetchYeasts() {
   if (!res.ok) {
     throw new Error("Failed to fetch yeasts data");
   }
-  return res.json();
+  return (await res.json()) as YeastsResponse;
 }
 
 export default async function YeastsPage() {

@@ -115,7 +115,7 @@ Offset (ppm) = (primary fruit weight in lb × 25) / primary volume in gal
 
 This means:
 
-- only **primary** fruit is counted
+- only primary rows in the **fruit** category count toward the automatic offset. Dried fruit and secondary additions are excluded
 - the estimate is based on **25 ppm per pound of fruit per gallon**
 - the result is scaled to the primary batch volume
 
@@ -140,7 +140,7 @@ Offset = (4 × 25) / 2
 Once the offset has been estimated:
 
 ```txt
-Final target YAN = calculated target YAN - offset
+Final target YAN = round(calculated target YAN - offset)
 ```
 
 So if the yeast target is 212 ppm, and the estimated offset is 50 ppm:
@@ -190,7 +190,7 @@ Target YAN is estimated by:
 In short:
 
 ```txt
-Target YAN = (Brix × SG × 10 × yeast multiplier) - offset
+Target YAN = round((Brix × SG × 10 × yeast multiplier) - offset)
 ```
 
 This gives MeadTools a practical way to estimate how much nitrogen a must may need before converting that target into specific nutrient additions.

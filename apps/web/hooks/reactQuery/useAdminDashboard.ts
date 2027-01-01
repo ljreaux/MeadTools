@@ -3,17 +3,20 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
-import type { AdminChatUsageReportResponse } from "@meadtools/api-contract/contracts";
-import type { AdminBrewsPage, AdminSummary } from "@/lib/db/admin";
+import type {
+  AdminBrewDetailResponse,
+  AdminBrewsPageResponse,
+  AdminChatUsageReportResponse,
+  AdminSummaryResponse,
+} from "@meadtools/api-contract/contracts";
 import { qk } from "@/lib/db/queryKeys";
-import type { BrewViewDetail } from "@/types/brewView";
 
 export function useAdminSummary() {
   const fetchWithAuth = useFetchWithAuth();
 
-  return useQuery<AdminSummary>({
+  return useQuery<AdminSummaryResponse>({
     queryKey: qk.adminSummary,
-    queryFn: () => fetchWithAuth<AdminSummary>("/api/admin/summary"),
+    queryFn: () => fetchWithAuth<AdminSummaryResponse>("/api/admin/summary"),
     staleTime: 60 * 1000,
   });
 }
@@ -69,7 +72,7 @@ export function useAdminBrews({
   if (stage) searchParams.set("stage", stage);
   if (status) searchParams.set("status", status);
 
-  return useQuery<AdminBrewsPage>({
+  return useQuery<AdminBrewsPageResponse>({
     queryKey: qk.adminBrews.list(
       page,
       limit,
@@ -78,7 +81,7 @@ export function useAdminBrews({
       status ?? "",
     ),
     queryFn: () =>
-      fetchWithAuth<AdminBrewsPage>(
+      fetchWithAuth<AdminBrewsPageResponse>(
         `/api/admin/brews?${searchParams.toString()}`,
       ),
     placeholderData: keepPreviousData,
@@ -89,10 +92,10 @@ export function useAdminBrews({
 export function useAdminBrew(brewId?: string) {
   const fetchWithAuth = useFetchWithAuth();
 
-  return useQuery<BrewViewDetail>({
+  return useQuery<AdminBrewDetailResponse>({
     queryKey: qk.adminBrews.detail(brewId ?? ""),
     enabled: Boolean(brewId),
-    queryFn: () => fetchWithAuth<BrewViewDetail>(`/api/admin/brews/${brewId}`),
+    queryFn: () => fetchWithAuth<AdminBrewDetailResponse>(`/api/admin/brews/${brewId}`),
     staleTime: 60 * 1000,
   });
 }

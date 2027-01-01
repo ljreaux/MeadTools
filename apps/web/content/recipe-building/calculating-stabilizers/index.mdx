@@ -43,10 +43,12 @@ The sorbate side of the calculator is based on the stabilization guidance summar
 MeadTools uses this formula:
 
 ```txt
-Sorbate grams = ((-25 × ABV + 400) / 750) × volume in liters
+Sorbate grams = max(0, ((-25 × ABV + 400) / 750) × volume in liters)
 ```
 
-Where:
+At 16% ABV the result reaches zero. Higher values also return zero.
+
+The inputs are
 
 - **ABV** is the final alcohol percentage
 - **volume in liters** is the total finished batch volume
@@ -82,7 +84,7 @@ This is also why potassium sorbate becomes less important at very high ABV, and 
 
 The sulfite side starts with a target **free SO2** amount based on pH.
 
-MeadTools uses the following pH-to-ppm mapping:
+The builder rounds pH to one decimal place before looking up the target. For example, 3.54 uses the 3.5 row and 3.56 uses the 3.6 row.
 
 | pH           | Target free SO2 |
 | ------------ | --------------- |

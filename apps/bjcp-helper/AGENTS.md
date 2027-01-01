@@ -9,4 +9,4 @@ do not add a second package lockfile or restore Bun as a prerequisite.
 - Preserve `bjcp-mead-helper:2026` storage and `#mead=` share compatibility.
 - Tests use fake responses. Live model calls require explicit spend approval.
 - Run workspace `typecheck`, `lint`, `test`, and `build` before handoff.
-- Deployment settings and cutover status live in `../../docs/bjcp-helper-migration.md`.
+- How it works and its server API: `../../docs/developer/bjcp.md`. Hosting: `../../docs/maintainer/operations.md`.

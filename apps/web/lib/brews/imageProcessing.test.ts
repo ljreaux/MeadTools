@@ -76,3 +76,19 @@ test("actual content, declared type, corruption, animation, pixel and byte limit
     message: "INVALID_IMAGE",
   });
 });
+
+test("a transparent label is readable by a vision model, and brew photos keep transparency", async () => {
+  const input = await sharp({
+    create: { width: 8, height: 8, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .png()
+    .toBuffer();
+  const reading = await normalizeBrewImage(input, "image/png", { forReading: true });
+  for (const bytes of [reading.image, reading.thumbnail]) {
+    const { data, info } = await sharp(bytes).raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.channels, 3);
+    assert.ok(data.every((value) => value > 250), "transparent areas become white, not black");
+  }
+  const brew = await normalizeBrewImage(input, "image/png");
+  assert.equal((await sharp(brew.image).metadata()).hasAlpha, true);
+});

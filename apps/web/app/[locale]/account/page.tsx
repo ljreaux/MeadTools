@@ -44,7 +44,7 @@ import {
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { cn } from "@/lib/utils";
 import { useFuzzySearch } from "@/hooks/useFuzzySearch";
-import { RecipeApiResponse } from "@/hooks/reactQuery/useRecipeQuery";
+import type { AccountRecipeResponse } from "@meadtools/api-contract/contracts";
 import { AccountPagination } from "@/components/account/pagination";
 import { PagedResults } from "@/components/ui/paged-results";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -77,7 +77,7 @@ function Account() {
   const [sortBy, setSortBy] = useState<
     Record<
       string,
-      (fieldOne: RecipeApiResponse, fieldTwo: RecipeApiResponse) => number
+      (fieldOne: AccountRecipeResponse, fieldTwo: AccountRecipeResponse) => number
     >
   >({});
   const {
@@ -112,11 +112,11 @@ function Account() {
     sortBy: Object.values(sortBy),
   });
 
-  const nameAlpha = (a: RecipeApiResponse, b: RecipeApiResponse) => {
+  const nameAlpha = (a: AccountRecipeResponse, b: AccountRecipeResponse) => {
     return a.name.localeCompare(b.name);
   };
 
-  const nameReverse = (a: RecipeApiResponse, b: RecipeApiResponse) => {
+  const nameReverse = (a: AccountRecipeResponse, b: AccountRecipeResponse) => {
     return b.name.localeCompare(a.name);
   };
 
@@ -135,11 +135,11 @@ function Account() {
     }
   };
 
-  const recipeId = (a: RecipeApiResponse, b: RecipeApiResponse) => {
+  const recipeId = (a: AccountRecipeResponse, b: AccountRecipeResponse) => {
     return a.id - b.id;
   };
 
-  const recipeIdReverse = (a: RecipeApiResponse, b: RecipeApiResponse) => {
+  const recipeIdReverse = (a: AccountRecipeResponse, b: AccountRecipeResponse) => {
     return b.id - a.id;
   };
 
@@ -394,7 +394,7 @@ const RecipeCard = ({
   recipe,
   deleteRecipe,
 }: {
-  recipe: RecipeApiResponse;
+  recipe: AccountRecipeResponse;
   deleteRecipe: () => Promise<void>;
 }) => {
   const { t } = useTranslation();

@@ -22,6 +22,7 @@ type RecipeData = {
 import prisma from "@/lib/prisma";
 import { RecipeData as RecipeDataV2 } from "@/types/recipeData";
 import { Prisma } from "@prisma/client";
+import { findRepeatedRecipe } from "@/lib/utils/repeatedRecipe";
 
 export function concatNotes(notes: string[]): string[][] {
   const newNotes = [];
@@ -106,7 +107,7 @@ async function getRecipesPageBase(opts: RecipesPageOpts) {
 
   if (totalCount === 0) {
     return {
-      recipes: [] as any[],
+      recipes: [],
       totalCount: 0,
       totalPages: 0,
       page,
@@ -139,6 +140,8 @@ async function getRecipesPageBase(opts: RecipesPageOpts) {
 
     return {
       ...rec,
+      // Stored as JSON, so the database can't tell us its type
+      dataV2: rec.dataV2 as RecipeDataV2 | null,
       primaryNotes,
       secondaryNotes,
       public_username: rec.users?.active
@@ -176,6 +179,30 @@ export async function getAdminRecipesPage(opts: {
   query?: string;
 }) {
   return getRecipesPageBase({ ...opts, onlyPublic: false });
+}
+
+/** How many of the account's newest recipes a repeated save is compared with. */
+const REPEATED_SAVE_LOOKBACK = 10;
+
+/**
+ * The recipe an earlier try of this save already created, when its reply never
+ * reached the client; null when the recipe differs or was not created.
+ */
+export async function findRecipeFromEarlierSave(data: RecipeData) {
+  const newest = await prisma.recipes.findMany({
+    where: { user_id: data.userId },
+    orderBy: { id: "desc" },
+    take: REPEATED_SAVE_LOOKBACK
+  });
+  return findRepeatedRecipe(
+    data.dataV2,
+    newest.filter(
+      (recipe) =>
+        recipe.name === data.name &&
+        recipe.private === (data.private ?? false) &&
+        recipe.activityEmailsEnabled === (data.activityEmailsEnabled ?? false)
+    )
+  );
 }
 
 export async function createRecipe(data: RecipeData) {

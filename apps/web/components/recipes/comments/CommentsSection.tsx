@@ -13,25 +13,9 @@ import CommentInput from "./CommentInput";
 import { CommentItem } from "./CommentItem";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/auth/useAuth";
+import type { RecipeCommentListItemResponse } from "@meadtools/api-contract/contracts";
 
-type CommentWithAuthor = {
-  id: string;
-  recipe_id: number;
-  user_id: number;
-  comment: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-  parent_id: string | null;
-  // roots will have this, replies usually won't
-  reply_count?: number;
-  author: {
-    public_username: string | null;
-    avatarUrl?: string | null;
-  } | null;
-};
-
-export type CommentNode = CommentWithAuthor;
+export type CommentNode = RecipeCommentListItemResponse;
 
 const MAX_DEPTH = 3;
 
@@ -78,9 +62,7 @@ function CommentRow({
   const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useCommentThread(recipeId, comment.id, 20, order, showReplies);
 
-  const replies = (data?.pages ?? []).flatMap(
-    (p: { data: CommentNode[] }) => p.data
-  ) as CommentNode[];
+  const replies = (data?.pages ?? []).flatMap((p) => p.data);
 
   const isReplyTarget = replyingTo?.id === comment.id;
   const canReply = isLoggedIn && depth < MAX_DEPTH;
@@ -227,14 +209,9 @@ export default function CommentsSection({ recipeId }: { recipeId: number }) {
   const [replyingTo, setReplyingTo] = useState<CommentNode | null>(null);
   const [replyText, setReplyText] = useState("");
 
-  const roots = (data?.pages ?? []).flatMap(
-    (p: { data: CommentNode[] }) => p.data
-  ) as CommentNode[];
+  const roots = (data?.pages ?? []).flatMap((p) => p.data);
 
-  const totalCount =
-    ((data?.pages?.[0] as any)?.totalCount as number | undefined) ??
-    roots.length ??
-    0;
+  const totalCount = data?.pages?.[0]?.totalCount ?? roots.length;
 
   const handlePostRoot = () => {
     const trimmed = rootText.trim();

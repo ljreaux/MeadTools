@@ -21,6 +21,129 @@
       }
     },
     "schemas": {
+      "AccountDeletionConfirmBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "AccountDeletionConfirmResponse": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "AccountDeletionConfirmErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid request",
+              "This link is invalid or has expired",
+              "Admin accounts can't be deleted here",
+              "Couldn't cancel the Premium subscription",
+              "Account deletion failed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AccountDeletionSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "canDelete": {
+            "type": "boolean"
+          },
+          "premiumPaidThrough": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasStripeSubscription": {
+            "type": "boolean"
+          },
+          "hasKofiLink": {
+            "type": "boolean"
+          },
+          "creditBalance": {
+            "type": "number"
+          },
+          "publicRecipeCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "canDelete",
+          "premiumPaidThrough",
+          "hasStripeSubscription",
+          "hasKofiLink",
+          "creditBalance",
+          "publicRecipeCount"
+        ]
+      },
+      "AccountDeletionErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Unauthorized",
+              "Account not found",
+              "Admin accounts can't be deleted here",
+              "Wait a minute before requesting another link",
+              "Couldn't send the confirmation email",
+              "Invalid request"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AccountDeletionRequestBody": {
+        "type": "object",
+        "properties": {
+          "keepPublicRecipes": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountDeletionRequestResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "expiresAt"
+        ]
+      },
       "UpdateEquipmentRequestBody": {
         "oneOf": [
           {
@@ -4901,6 +5024,108 @@
           "error"
         ]
       },
+      "AppleSignInRequestBody": {
+        "type": "object",
+        "properties": {
+          "identityToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorizationCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16
+          },
+          "createAccount": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "identityToken",
+          "nonce"
+        ]
+      },
+      "AppleSignInSuccessResponse": {
+        "$ref": "#/components/schemas/VerifyTokenSuccessResponse"
+      },
+      "AppleSignInValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid request",
+              "Apple did not share an email address"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInUnauthorizedErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Invalid Apple token"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInNotFoundErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "User not found"
+            ]
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "email"
+        ]
+      },
+      "AppleSignInConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Account is linked to another Apple ID"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AppleSignInFailureErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Authentication failed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
       "CreateUsernameRequestBody": {
         "type": "object",
         "properties": {
@@ -5072,6 +5297,9 @@
         "properties": {
           "accessToken": {
             "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
           }
         },
         "required": [
@@ -5160,6 +5388,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "id": {
+            "type": "number"
           }
         },
         "required": [
@@ -5167,7 +5398,8 @@
           "accessToken",
           "refreshToken",
           "role",
-          "email"
+          "email",
+          "id"
         ]
       },
       "RegisterValidationErrorResponse": {
@@ -5310,6 +5542,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "createAccount": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -8604,6 +8839,12 @@
               }
             ]
           },
+          "linked_devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrewLinkedDeviceResponse"
+            }
+          },
           "entries": {
             "type": "array",
             "items": {
@@ -8650,6 +8891,7 @@
               "Missing brew_id",
               "Missing entry_id",
               "Invalid client_entry_id",
+              "Invalid client_brew_id",
               "Invalid entry request",
               "Invalid recipe_id",
               "Only ongoing brews can update their recipe snapshot",
@@ -8851,6 +9093,7 @@
                   "Missing brew_id",
                   "Missing entry_id",
                   "Invalid client_entry_id",
+                  "Invalid client_brew_id",
                   "Invalid entry request",
                   "Invalid recipe_id",
                   "Only ongoing brews can update their recipe snapshot",
@@ -9164,6 +9407,10 @@
           "current_volume_liters": {
             "type": "number",
             "nullable": true
+          },
+          "client_brew_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -9188,6 +9435,20 @@
             "type": "string",
             "enum": [
               "Recipe not found"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "BrewIdConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Brew ID is already in use"
             ]
           }
         },
@@ -10070,6 +10331,10 @@
           "parent_id": {
             "type": "string",
             "nullable": true
+          },
+          "client_comment_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -10094,7 +10359,22 @@
             "type": "string",
             "enum": [
               "Invalid recipe ID",
-              "Comment text is required"
+              "Comment text is required",
+              "Invalid client_comment_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "RecipeCommentIdConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Comment ID is already in use"
             ]
           }
         },
@@ -11158,7 +11438,32 @@
         ]
       },
       "CreateRecipeRequestBody": {
-        "$ref": "#/components/schemas/createRecipeRequestObjectSchema"
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dataV2": {
+            "$ref": "#/components/schemas/RecipeDataV2Response"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "activityEmailsEnabled": {
+            "type": "boolean"
+          },
+          "lastActivityEmailAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "retry": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "dataV2"
+        ]
       },
       "CreateRecipeResponse": {
         "type": "object",
@@ -11264,196 +11569,6 @@
         },
         "required": [
           "error"
-        ]
-      },
-      "accountUserResponseObjectSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "null"
-          },
-          "google_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "role": {
-            "type": "string",
-            "nullable": true
-          },
-          "hydro_token": {
-            "type": "string",
-            "nullable": true
-          },
-          "public_username": {
-            "type": "string",
-            "nullable": true
-          },
-          "google_avatar_url": {
-            "type": "string",
-            "nullable": true
-          },
-          "show_google_avatar": {
-            "type": "boolean"
-          },
-          "active": {
-            "type": "boolean"
-          },
-          "isGoogleUser": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "google_id",
-          "role",
-          "hydro_token",
-          "public_username",
-          "google_avatar_url",
-          "show_google_avatar",
-          "active",
-          "isGoogleUser"
-        ]
-      },
-      "recipeRecordSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "user_id": {
-            "type": "number",
-            "nullable": true
-          },
-          "name": {
-            "type": "string"
-          },
-          "recipeData": {
-            "type": "string"
-          },
-          "yanFromSource": {
-            "type": "string",
-            "nullable": true
-          },
-          "yanContribution": {
-            "type": "string"
-          },
-          "nutrientData": {
-            "type": "string"
-          },
-          "advanced": {
-            "type": "boolean"
-          },
-          "nuteInfo": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryNotes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "secondaryNotes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "dataV2": {
-            "type": "object"
-          },
-          "version": {
-            "type": "number"
-          },
-          "private": {
-            "type": "boolean"
-          },
-          "lastActivityEmailAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "activityEmailsEnabled": {
-            "type": "boolean"
-          },
-          "cover_image_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "user_id",
-          "name",
-          "recipeData",
-          "yanFromSource",
-          "yanContribution",
-          "nutrientData",
-          "advanced",
-          "nuteInfo",
-          "primaryNotes",
-          "secondaryNotes",
-          "dataV2",
-          "version",
-          "private",
-          "lastActivityEmailAt",
-          "activityEmailsEnabled",
-          "cover_image_id"
-        ]
-      },
-      "createRecipeRequestObjectSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "dataV2": {
-            "$ref": "#/components/schemas/RecipeDataV2Response"
-          },
-          "private": {
-            "type": "boolean"
-          },
-          "activityEmailsEnabled": {
-            "type": "boolean"
-          },
-          "lastActivityEmailAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "name",
-          "dataV2"
-        ]
-      },
-      "nutrientAmountsByKeyNumberSchema": {
-        "type": "object",
-        "properties": {
-          "fermO": {
-            "type": "number"
-          },
-          "fermK": {
-            "type": "number"
-          },
-          "dap": {
-            "type": "number"
-          },
-          "other": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "fermO",
-          "fermK",
-          "dap",
-          "other"
         ]
       },
       "jsonObjectSchema": {
@@ -11898,6 +12013,171 @@
           "entry_count"
         ]
       },
+      "accountUserResponseObjectSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "null"
+          },
+          "google_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "hydro_token": {
+            "type": "string",
+            "nullable": true
+          },
+          "public_username": {
+            "type": "string",
+            "nullable": true
+          },
+          "google_avatar_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "show_google_avatar": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "isGoogleUser": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "google_id",
+          "role",
+          "hydro_token",
+          "public_username",
+          "google_avatar_url",
+          "show_google_avatar",
+          "active",
+          "isGoogleUser"
+        ]
+      },
+      "recipeRecordSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "user_id": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "recipeData": {
+            "type": "string"
+          },
+          "yanFromSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "yanContribution": {
+            "type": "string"
+          },
+          "nutrientData": {
+            "type": "string"
+          },
+          "advanced": {
+            "type": "boolean"
+          },
+          "nuteInfo": {
+            "type": "string",
+            "nullable": true
+          },
+          "primaryNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secondaryNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dataV2": {
+            "type": "object"
+          },
+          "version": {
+            "type": "number"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "lastActivityEmailAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "activityEmailsEnabled": {
+            "type": "boolean"
+          },
+          "cover_image_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "name",
+          "recipeData",
+          "yanFromSource",
+          "yanContribution",
+          "nutrientData",
+          "advanced",
+          "nuteInfo",
+          "primaryNotes",
+          "secondaryNotes",
+          "dataV2",
+          "version",
+          "private",
+          "lastActivityEmailAt",
+          "activityEmailsEnabled",
+          "cover_image_id"
+        ]
+      },
+      "nutrientAmountsByKeyNumberSchema": {
+        "type": "object",
+        "properties": {
+          "fermO": {
+            "type": "number"
+          },
+          "fermK": {
+            "type": "number"
+          },
+          "dap": {
+            "type": "number"
+          },
+          "other": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fermO",
+          "fermK",
+          "dap",
+          "other"
+        ]
+      },
       "hydrometerDeviceObjectSchema": {
         "type": "object",
         "properties": {
@@ -12227,6 +12507,11 @@
           },
           "activityEmailsEnabled": {
             "type": "boolean"
+          },
+          "cover_image_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "users": {
             "allOf": [
@@ -12929,6 +13214,22 @@
           }
         ]
       },
+      "BrewLinkedDeviceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "device_name"
+        ]
+      },
       "BrewListItemResponse": {
         "$ref": "#/components/schemas/brewListItemObjectSchema"
       },
@@ -13598,6 +13899,11 @@
           },
           "activityEmailsEnabled": {
             "type": "boolean"
+          },
+          "cover_image_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "users": {
             "allOf": [
@@ -14354,6 +14660,139 @@
     }
   },
   "paths": {
+    "/account/deletion": {
+      "get": {
+        "operationId": "get-account-deletion",
+        "summary": "Account deletion summary",
+        "description": "What deleting the signed-in account removes or ends: Premium time, a Stripe subscription that will be canceled, chat credits, a Ko-fi link and public recipes.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionSummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "post-account-deletion",
+        "summary": "Request account deletion",
+        "description": "Emails the signed-in account a one-time link that confirms deletion. Nothing is deleted until the link's page is confirmed. The link works once and expires in 30 minutes.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/account-info": {
       "get": {
         "operationId": "get-auth-account-info",
@@ -14554,6 +14993,78 @@
         }
       }
     },
+    "/account/deletion/confirm": {
+      "post": {
+        "operationId": "post-account-deletion-confirm",
+        "summary": "Confirm account deletion",
+        "description": "Deletes the account behind an emailed deletion link. The link's token is the credential, so no sign-in is needed. Deletion is immediate and permanent; an open Stripe subscription is canceled first.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionConfirmBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionConfirmErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/additives": {
       "get": {
         "operationId": "get-additives",
@@ -14649,6 +15160,88 @@
         }
       }
     },
+    "/auth/apple": {
+      "post": {
+        "operationId": "post-auth-apple",
+        "summary": "Sign in with Apple",
+        "description": "Verifies an Apple identity token from the iOS app and returns MeadTools tokens. An account is matched by its Apple ID, then by verified email; a missing account is created only when createAccount is true.",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleSignInRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInUnauthorizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInConflictErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInFailureErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/login": {
       "post": {
         "operationId": "post-auth-login",
@@ -14715,7 +15308,7 @@
       "post": {
         "operationId": "post-auth-refresh",
         "summary": "Refresh access token",
-        "description": "Exchanges a valid refresh token for a new access token.",
+        "description": "Exchanges a valid refresh token for a new access token and a new refresh token.",
         "tags": [
           "Authentication"
         ],
@@ -16147,7 +16740,7 @@
       "post": {
         "operationId": "post-brews",
         "summary": "Create brew",
-        "description": "Starts a private brew from an owned or public recipe and snapshots its current data.",
+        "description": "Starts a private brew from an owned or public recipe and snapshots its current data. Sending the same client_brew_id again returns the brew already created.",
         "tags": [
           "Brews"
         ],
@@ -16203,6 +16796,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BrewRecipeNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrewIdConflictErrorResponse"
                 }
               }
             }
@@ -21778,7 +22381,7 @@
       "post": {
         "operationId": "post-recipes",
         "summary": "Create recipe",
-        "description": "Creates a recipe for the authenticated user. New clients should send dataV2.",
+        "description": "Creates a recipe for the authenticated user. New clients should send dataV2. With retry, an identical recipe among the newest ones is returned instead of a second copy.",
         "tags": [
           "Recipes"
         ],
@@ -22390,7 +22993,7 @@
       "post": {
         "operationId": "post-recipes-{id}-comments",
         "summary": "Create recipe comment",
-        "description": "Adds a comment or reply to a recipe as the authenticated user.",
+        "description": "Adds a comment or reply to a recipe as the authenticated user. Sending the same client_comment_id again returns the comment already posted.",
         "tags": [
           "Recipes"
         ],
@@ -22456,6 +23059,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticatedRouteErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeCommentIdConflictErrorResponse"
                 }
               }
             }

@@ -59,8 +59,10 @@ export default function AdditiveEditForm({ additive }: Props) {
 
   const [formData, setFormData] = useState({
     ...additive,
+    // Text while editing; converted back to a number on save.
+    dosage: String(additive.dosage),
     // normalize fl_oz -> "fl oz" for the UI
-    unit: additive.unit === "fl_oz" ? "fl oz" : additive.unit
+    unit: (additive.unit === "fl_oz" ? "fl oz" : additive.unit) as string
   });
 
   const updateMutation = useMutation({
@@ -69,7 +71,7 @@ export default function AdditiveEditForm({ additive }: Props) {
       const payload = {
         ...data,
         unit: data.unit === "fl oz" ? "fl_oz" : data.unit,
-        dosage: parseFloat(String(data.dosage))
+        dosage: parseFloat(data.dosage)
       };
 
       return await fetchWithAuth<Additive>(`/api/additives/${additive.id}`, {

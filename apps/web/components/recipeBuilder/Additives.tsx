@@ -22,7 +22,7 @@ import { Trash } from "lucide-react";
 import { Separator } from "../ui/separator";
 import DragList from "../ui/DragList";
 
-import type { Additive } from "@/types/recipeDataTypes";
+import type { AdditiveCatalogItem } from "@/types/recipeData";
 import type { AdditiveLine as AdditiveLine } from "@/types/recipeData";
 import { useRecipe } from "../providers/RecipeProvider";
 
@@ -106,7 +106,7 @@ const AdditiveLine = ({
   changeAmount,
   remove,
 }: {
-  additiveList: Additive[];
+  additiveList: AdditiveCatalogItem[];
   add: AdditiveLine;
   changeAdditive: (val: string) => void;
   changeUnit: (val: string) => void;
@@ -115,7 +115,7 @@ const AdditiveLine = ({
 }) => {
   const { t } = useTranslation();
 
-  const handleAdditiveSelect = (selected: Additive) => {
+  const handleAdditiveSelect = (selected: AdditiveCatalogItem) => {
     changeAdditive(selected.name);
   };
 

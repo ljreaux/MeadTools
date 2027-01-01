@@ -63,7 +63,7 @@ function near(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
 }
 
-test("every calculator is registered once and stateless, with hosted discovery for scalar calculators", async () => {
+test("every calculator is registered once and stateless, and hosted chat skips only the volume calculator", async () => {
   assert.equal(calculatorToolNames.length, 14);
   assert.equal(
     new Set(mcpAgentToolDefinitions.map((t) => t.name)).size,
@@ -78,12 +78,13 @@ test("every calculator is registered once and stateless, with hosted discovery f
     assert.equal(isMcpAccountReadTool(tool.name), false);
     assert.ok(mcpAgentToolDefinitions.some((t) => t.name === tool.name));
     const isScalar = tool.name !== "calculate_ingredient_volumes" && tool.name !== "evaluate_recipe";
-    assert.equal(hostedAgentToolDefinitions.some((t) => t.name === tool.name), isScalar);
+    const isHosted = tool.name !== "calculate_ingredient_volumes";
+    assert.equal(hostedAgentToolDefinitions.some((t) => t.name === tool.name), isHosted);
     assert.equal(tool.parameters.additionalProperties, false);
     assert.equal(tool.outputSchema.type, "object");
     const mcpResult = await executeMcpAgentTool(tool.name, samples[tool.name]);
     const hostedResult = await executeHostedAgentTool(tool.name, samples[tool.name]);
-    if (isScalar) assert.deepEqual(mcpResult, hostedResult);
+    if (isHosted) assert.deepEqual(mcpResult, hostedResult);
     else assert.equal(hostedResult.status, "unknown_tool");
     const result = await tool.execute(samples[tool.name]);
     assert.equal(result.status, "ok");
@@ -94,6 +95,17 @@ test("every calculator is registered once and stateless, with hosted discovery f
     );
     assert.equal(tool.execute({}).status, "invalid_input");
   }
+});
+
+test("hosted chat's evaluate_recipe leaves out the saved-recipe inputs, and MCP keeps them", () => {
+  const properties = (tools: readonly { name: string; parameters: Record<string, unknown> }[]) =>
+    Object.keys(tools.find((t) => t.name === "evaluate_recipe")!.parameters.properties as object);
+  const hosted = properties(hostedAgentToolDefinitions);
+  const mcp = properties(mcpAgentToolDefinitions);
+  assert.deepEqual(mcp.filter((name) => !hosted.includes(name)).sort(), ["nutrients", "recipeData"]);
+  // Every definition is sent with each model call and counts toward the turn's
+  // token limit, which a photo-to-recipe turn already comes close to.
+  assert.ok(JSON.stringify(hostedAgentToolDefinitions.map(({ name, description, parameters }) => ({ name, description, parameters }))).length < 54_000);
 });
 
 test("gravity calculators agree with web formula paths and OG estimation stays distinct from target planning", async () => {

@@ -7,7 +7,7 @@ import {
 } from "@meadtools/brew-domain/original-gravity";
 
 import type { BrewEntryOutboxRecord, EnqueueEntryInput } from "@/outbox/entry-outbox-record";
-import type { GravityReading } from "@/outbox/gravity-entry-form";
+import type { GravityReading } from "@meadtools/brew-domain/gravity-reading";
 import { brewStageState } from "@/outbox/stage-change";
 
 export type OriginalGravitySuggestion = {

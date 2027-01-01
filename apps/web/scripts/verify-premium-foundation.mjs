@@ -35,6 +35,10 @@ const { recordCreditGrant, recordCreditAdjustmentInTransaction } =
   await import("../lib/db/credit-accounting.ts");
 const { reverseAbandonedCreditReservations, reconcileFinalizedChatbotUsageEvents } =
   await import("../lib/db/credit-accounting.ts");
+const { reserveCreditBalance } = await import("../lib/db/credit-accounting.ts");
+const { getActiveCreditPricing } = await import("../lib/db/credit-pricing.ts");
+const chatUsage = await import("../lib/db/chatbot-usage.ts");
+const { getAdminChatUsageReport } = await import("../lib/db/chat-usage-reporting.ts");
 const stripe = getStripeClient();
 stripe._requestSender.request = () => {
   throw new Error("Unmocked Stripe request in offline database fixture");
@@ -101,6 +105,105 @@ test("credit reconciliation binds enum parameters and repairs each stale operati
   assert.equal(await prisma.credit_ledger_entries.count({ where: {
     operation_id: abandoned, entry_type: "reversal",
   } }), 1);
+});
+async function interruptedPhotoTurn({ attempts, chat, photo }) {
+  const u = await user();
+  await recordCreditGrant({ userId: u.id, operationId: randomUUID(),
+    idempotencyKey: randomUUID(), creditAmount: 1000 });
+  const requestId = randomUUID();
+  const policy = await prisma.credit_fee_policy_versions.upsert({
+    where: { version: "photo-fixture" }, update: {},
+    create: { version: "photo-fixture", markup_basis_points: 7500,
+      fixed_turn_credits: 0, minimum_turn_credits: 1, effective_at: new Date("2020-01-01") },
+  });
+  // Both prices come from the deployed migrations.
+  const [luna, sol] = await Promise.all(["gpt-5.6-luna", "gpt-6.2-sol"].map((model) =>
+    getActiveCreditPricing({ provider: "openai", model, at: new Date("2027-01-01") })));
+  const created = new Date("2027-01-01T00:00:00Z");
+  await reserveCreditBalance({ userId: u.id, operationId: requestId,
+    idempotencyKey: randomUUID(), reservationCredits: 80,
+    pricingVersionId: luna.id, feePolicyVersionId: policy.id, now: created });
+  await chatUsage.recordChatbotUsageStart({ requestId, userId: u.id,
+    environment: "test", model: "gpt-5.6-luna" });
+  for (let i = 0; i < attempts; i++) await chatUsage.recordChatbotProviderAttempt({ requestId });
+  const photoUsage = { requestId, model: "gpt-6.2-sol", pricingVersionId: sol.id,
+    providerRequestId: "resp_photo",
+    usage: { inputTokens: 2900, cachedInputTokens: 0, outputTokens: 300 } };
+  if (photo) await chatUsage.recordChatbotPhotoUsage(photoUsage);
+  const chatTotals = { provider: "openai", model: "gpt-5.6-luna", inputTokens: 10000,
+    cachedInputTokens: 0, outputTokens: 500, totalTokens: 10500,
+    requestIds: ["resp_chat"], toolCalls: 0, latencyMs: 1 };
+  if (chat) await chatUsage.recordChatbotUsageProgress({ requestId, usage: chatTotals });
+  return { u, requestId, photoUsage, sol,
+    recover: (hours) => reverseAbandonedCreditReservations({
+      now: new Date(created.getTime() + hours * 3600_000) }) };
+}
+const settlementFor = (operation_id) => prisma.credit_ledger_entries.findFirst({
+  where: { operation_id, entry_type: "settlement" } });
+
+test("an interrupted photo turn settles each model at its own price, once", async () => {
+  const turn = await interruptedPhotoTurn({ attempts: 2, chat: true, photo: true });
+  await assert.rejects(chatUsage.recordChatbotPhotoUsage(turn.photoUsage), /unavailable/);
+  assert.deepEqual(await turn.recover(2), { reversed: 0, settled: 1, skipped: 0 });
+  assert.deepEqual(await turn.recover(3), { reversed: 0, settled: 0, skipped: 0 });
+  assert.equal(await balance(turn.u.id), 980);
+  const settlement = await settlementFor(turn.requestId);
+  assert.equal(settlement.provider_cost_picousd, 11_400_000_000n);
+  assert.deepEqual(settlement.metadata, { photo: {
+    pricingVersionId: turn.sol.id, providerCostPicousd: "8800000000" } });
+  const windows = await prisma.chatbot_usage_windows.findMany({ where: { user_id: turn.u.id } });
+  assert.equal(windows.length, 2);
+  for (const window of windows) {
+    assert.equal(Number(window.provider_calls), 2);
+    assert.equal(Number(window.total_tokens), 13700);
+  }
+  const report = await getAdminChatUsageReport({ userId: turn.u.id });
+  const { summary } = report;
+  assert.equal(summary.providerCalls, 2);
+  assert.equal(summary.inputTokens, 12900);
+  assert.equal(summary.totalTokens, 13700);
+  assert.equal(summary.chargedCredits, 20);
+  const pick = (row) => [row.model, row.requestCount, row.providerCalls,
+    row.totalTokens, row.providerCostPicousd, row.chargedCredits];
+  // Each model carries its own usage, and the lines add up to the turn.
+  assert.deepEqual(report.models.map(pick), [
+    ["gpt-6.2-sol", 1, 1, 3200, "8800000000", 15],
+    ["gpt-5.6-luna", 1, 1, 10500, "2600000000", 5],
+  ]);
+  assert.equal(summary.requestCount, 1, "a photo turn is still one turn");
+  assert.equal(report.users[0].chargedCredits, 20);
+  assert.equal(report.daily.length, 1);
+  const sol = await getAdminChatUsageReport({ userId: turn.u.id, model: "sol" });
+  assert.deepEqual(sol.models.map(pick), [["gpt-6.2-sol", 1, 1, 3200, "8800000000", 15]]);
+  assert.equal(sol.summary.totalTokens, 3200);
+  assert.equal(sol.summary.chargedCredits, 15);
+});
+
+test("a photo read is charged when the chat model never answered", async () => {
+  const turn = await interruptedPhotoTurn({ attempts: 1, chat: false, photo: true });
+  assert.deepEqual(await turn.recover(2), { reversed: 0, settled: 1, skipped: 0 });
+  assert.equal(await balance(turn.u.id), 984);
+  const { models, summary } = await getAdminChatUsageReport({ userId: turn.u.id });
+  assert.deepEqual(models.map((m) => [m.model, m.chargedCredits]), [["gpt-6.2-sol", 16]]);
+  assert.equal(summary.requestCount, 1);
+});
+
+test("an unconfirmed call beside a photo keeps the hold, then charges only what is known", async () => {
+  const turn = await interruptedPhotoTurn({ attempts: 2, chat: false, photo: true });
+  assert.deepEqual(await turn.recover(2), { reversed: 0, settled: 0, skipped: 1 });
+  assert.equal(await balance(turn.u.id), 920);
+  assert.deepEqual(await turn.recover(25), { reversed: 0, settled: 1, skipped: 0 });
+  assert.equal(await balance(turn.u.id), 984);
+});
+
+test("a turn without a photo settles as before", async () => {
+  const turn = await interruptedPhotoTurn({ attempts: 1, chat: true, photo: false });
+  assert.deepEqual(await turn.recover(2), { reversed: 0, settled: 1, skipped: 0 });
+  assert.equal(await balance(turn.u.id), 995);
+  assert.equal((await settlementFor(turn.requestId)).metadata, null);
+  const { models } = await getAdminChatUsageReport({ userId: turn.u.id });
+  assert.deepEqual(models.map((m) => [m.provider, m.model, m.chargedCredits, m.providerCostPicousd]),
+    [["openai", "gpt-5.6-luna", 5, "2600000000"]]);
 });
 const future = () => new Date(Date.now() + 30 * 86400_000);
 async function premiumUser() {

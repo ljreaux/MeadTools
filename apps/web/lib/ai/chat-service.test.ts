@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { FireworksCompletionRequest } from "./fireworks";
+import type { ChatCompletionRequest } from "./chat-model";
 import {chatRequestSchema,runChatTurn,runDeterministicChatTurn} from "./chat-service";
 
 function completion(options: {
@@ -37,7 +37,7 @@ function completion(options: {
 }
 
 test("hosted classification preserves the requested explanation after the deterministic tool call", async () => {
-  const requests: FireworksCompletionRequest[] = [];
+  const requests: ChatCompletionRequest[] = [];
   const explanation = "Best fit: [M1A Dry Mead](https://www.bjcp.org/style/2026/M1/M1A/dry-mead/). You described dry mead made only from honey and water, with no special flavor ingredients or processes.";
   const result = await runChatTurn({
     client: { complete: async request => {
@@ -57,7 +57,7 @@ test("hosted classification preserves the requested explanation after the determ
 });
 
 test("medium reasoning reaches tool requests and stops when the tool budget is exhausted", async () => {
-  const requests: FireworksCompletionRequest[] = [];
+  const requests: ChatCompletionRequest[] = [];
   const result = await runChatTurn({
     client: {
       async complete(request) {

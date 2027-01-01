@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-function ChartDownload({ data }: { data: any[] }) {
+function ChartDownload({ data }: { data: object[] }) {
   const { t } = useTranslation();
   const [fileName, setFileName] = useState("");
   return (

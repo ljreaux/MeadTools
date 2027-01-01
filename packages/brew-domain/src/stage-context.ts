@@ -1,5 +1,6 @@
 import { parseNumber } from "@meadtools/core/numeric";
 
+import { brewEntryData, entryTime, isSystemEntry } from "./entry-data";
 import type { BrewRecipeStageData } from "./recipe-stage";
 import type { StageContext } from "./stage-flow";
 
@@ -44,22 +45,6 @@ function hasUnlogged(planned: Set<string>, logged: readonly string[]) {
 }
 
 /**
- * Rows the server adds for its own calculations (the ABV estimate, the
- * nutrient basis gravity) and hidden rows such as image attachments. They are
- * not readings the brewer took, so they never satisfy a follow-up reading.
- */
-function isSystemEntry(entry: StageEntry) {
-  const data = entry.data as { hidden?: unknown; source?: unknown } | null | undefined;
-  return data?.hidden === true || data?.source === "abv_estimate" || data?.source === "nutrient_basis";
-}
-
-function time(value?: string | null) {
-  if (!value) return 0;
-  const parsed = new Date(value).getTime();
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-/**
  * Builds the facts stage prerequisites and warnings read, from a brew's
  * recipe stage data and entries. Recipe items only count as missing when the
  * brew has a linked recipe.
@@ -101,7 +86,7 @@ export function buildStageContext({
   let latestSecondaryAddition = 0;
   for (const id of plannedSecondary) {
     for (const addition of actual.additionsByRecipeIngredientId[id] ?? []) {
-      latestSecondaryAddition = Math.max(latestSecondaryAddition, time(addition.datetime));
+      latestSecondaryAddition = Math.max(latestSecondaryAddition, entryTime(addition.datetime));
     }
   }
   const readingAfter = (type: string) =>
@@ -109,15 +94,14 @@ export function buildStageContext({
       (entry) =>
         entry.type === type &&
         !isSystemEntry(entry) &&
-        time(entry.datetime ?? entry.createdAt) >= latestSecondaryAddition
+        entryTime(entry.datetime ?? entry.createdAt) >= latestSecondaryAddition
     );
   const needsSecondaryFollowupReadings =
     latestSecondaryAddition > 0 && (!readingAfter("GRAVITY") || !readingAfter("VOLUME"));
 
   const hasCurrentVolume = positive(currentVolumeLiters);
   const packaging = entries.find((entry) => entry.type === "PACKAGING");
-  const packagedLiters = (packaging?.data as { packagedVolumeLiters?: unknown } | null | undefined)
-    ?.packagedVolumeLiters;
+  const packagedLiters = brewEntryData(packaging).packagedVolumeLiters;
 
   return {
     hasRecipeLinked,

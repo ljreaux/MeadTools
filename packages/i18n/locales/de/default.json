@@ -149,7 +149,8 @@
         "recipeBuilderDocs": "Rezept-Builder-Dokumentation",
         "wiki": "Met-Wiki",
         "releaseNotes": "Versionshinweise",
-        "bjcpStyleHelper": "BJCP Met-Stilhilfe"
+        "bjcpStyleHelper": "BJCP Met-Stilhilfe",
+        "docs": "MeadTools-Dokumentation"
     },
     "additives": {
         "addNew": "Neuen Zusatzstoff hinzufügen",
@@ -1692,7 +1693,8 @@
             "recipes": "Rezepte",
             "yeasts": "Hefen",
             "users": "Benutzer",
-            "chat": "Chat-Aktionen"
+            "chat": "Chat-Aktionen",
+            "premium": "Premium"
         },
         "users": {
             "resetSentTitle": "Zurücksetzungslink gesendet",
@@ -1814,7 +1816,163 @@
             "chatOperations": "Chat-Operationen",
             "grantAccess": "Chat-Zugriff gewähren",
             "invitationOnly": "Nur auf Einladung",
+            "photosTitle": "Fotos im Chat",
+            "photosDescription": "Gilt für alle, die den Chat nutzen können, und wirkt sofort. Beim Ausschalten bleiben bereits gesendete Fotos erhalten.",
+            "photosLabel": "Fotos zulassen",
             "returnToInvitationOnly": "Auf 'Nur auf Einladung' zurücksetzen"
+        },
+        "premium": {
+            "stat": {
+                "expired": "Abgelaufen",
+                "current": "Aktuelle Mitglieder",
+                "effective": "Mit Zugriff",
+                "blocked": "Zugriff gesperrt",
+                "attention": "Handlungsbedarf",
+                "expiring": "Endet innerhalb von 30 Tagen",
+                "canceling": "Verlängerung gekündigt",
+                "revoked": "Widerrufen"
+            },
+            "asOf": "Stand: {{date}}.",
+            "disabled": "Die Premium-Zugriffsfunktion ist in dieser Umgebung deaktiviert; es besteht kein tatsächlicher Zugriff.",
+            "sources": "Aktuelle Mitglieder nach Quelle",
+            "searchLabel": "Suche",
+            "all": "Alle",
+            "status": "Status",
+            "activeAccount": "Aktives Konto",
+            "paidThrough": "Bezahlt bis",
+            "changeError": "Die Änderung konnte nicht gespeichert werden. Schließe diesen Dialog und prüfe die aktualisierte Mitgliedschaft, bevor du es erneut versuchst. Falls die Anfrage wegen einer Zeitüberschreitung abgebrochen wurde, kannst du dieselbe Bestätigung gefahrlos erneut versuchen.",
+            "title": "Premium-Mitgliedschaften",
+            "description": "Prüfe bezahlte Mitgliedschaftszeiträume, tatsächlichen Zugriff und Supportaufgaben für Mitgliedschaften.",
+            "viewMemberships": "Mitgliedschaften ansehen",
+            "recoveryTools": "Chat-Zugriff und Wiederherstellung",
+            "blockedDetail_one": "{{count}} gesperrt",
+            "blockedDetail_other": "{{count}} blockiert",
+            "snapshotHelp": "Gezählt werden eindeutige Konten. Aktuelle Mitglieder haben einen nicht widerrufenen Mitgliedschaftszeitraum über Stripe, Ko-fi oder einen manuellen Eintrag. Mitglieder mit Zugriff haben außerdem ein aktives Konto ohne Zahlungseinschränkungen. Nach einer gekündigten Verlängerung bleibt der Zugriff bis zum Ende des bezahlten Zeitraums bestehen. „Endet innerhalb von 30 Tagen“ bedeutet, dass der letzte aktuelle Mitgliedschaftszeitraum des Kontos innerhalb der nächsten 30 Tage endet. Abgelaufen und widerrufen können sich überschneiden, wenn ein Konto mehrere frühere Quellen hat.",
+            "stripe": "Stripe",
+            "kofi": "Ko-fi",
+            "manual": "Manuell",
+            "sourceDetail": {
+                "monthly_one": "{{count}} monatlich",
+                "monthly_other": "{{count}} monatlich",
+                "annual_one": "{{count}} jährlich",
+                "annual_other": "{{count}} jährlich",
+                "unknownInterval_one": "{{count}} mit unbekanntem Intervall",
+                "unknownInterval_other": "{{count}} mit unbekanntem Intervall",
+                "grandfathered_one": "{{count}} mit Bestandsschutz",
+                "grandfathered_other": "{{count}} mit Bestandsschutz"
+            },
+            "sourcesHelp": "Die Quellzahlen umfassen aktuelle, nicht widerrufene Laufzeiten und überschneiden sich, wenn ein Konto mehrere Quellen hat. Aktuelle Stripe-Konten werden anhand der zuletzt erfassten Rechnung für das verknüpfte Abonnement in monatliche, jährliche und unbekannte Intervalle aufgeteilt. Ko-fi-Konten mit Bestandsschutz sind eine Teilmenge der aktuellen Ko-fi-Konten.",
+            "members": "Mitglieder",
+            "search": "E-Mail, Benutzername oder Konto-ID",
+            "filter": {
+                "source": "Quelle",
+                "interval": "Abrechnungsintervall",
+                "status": "Status"
+            },
+            "month": "Monatlich",
+            "year": "Jährlich",
+            "unknown": "Unbekannt",
+            "clearFilter": "Filter zurücksetzen",
+            "column": {
+                "account": "Konto",
+                "memberships": "Mitgliedschaften",
+                "access": "Zugriff",
+                "currency": "Währung",
+                "paid": "Bezahlt",
+                "collected": "Eingezogen",
+                "refunded": "Erstattet",
+                "overdue": "Überfällig",
+                "date": "Datum",
+                "admin": "Administrator",
+                "change": "Änderung",
+                "billing": "Stripe-Abrechnung",
+                "source": "Quelle",
+                "state": "Status",
+                "invoice": "Rechnung"
+            },
+            "accessEffective": "Hat Zugriff",
+            "accessBlocked": "Zugriff gesperrt",
+            "accessNone": "Kein Zugriff",
+            "endingSoon": "Endet bald",
+            "throughDate": "Bis einschließlich {{date}}",
+            "revokedOn": "Widerrufen am {{date}}",
+            "loadError": "Die Daten zur Premium-Mitgliedschaft konnten nicht geladen werden. Bitte versuche es erneut.",
+            "empty": "Keine passenden Konten.",
+            "total_one": "{{count}} passendes Konto",
+            "total_other": "{{count}} passende Konten",
+            "reporting": "Zahlungen und Aktivitäten",
+            "window": "Von {{from}} bis {{to}} (Endzeitpunkt ausgenommen).",
+            "apply": "Anwenden",
+            "history": {
+                "firstRecordedAccounts": {
+                    "label": "Neue Mitgliedskonten",
+                    "detail": "Erste erfasste Mitgliedschaft in diesem Zeitraum erstellt"
+                },
+                "currentTermsEnding": {
+                    "label": "Endende Laufzeiten",
+                    "detail": "Aktuelle, nicht widerrufene Laufzeiten, die in diesem Zeitraum enden"
+                },
+                "stripeInvoices": {
+                    "label": "Stripe-Rechnungen",
+                    "detail": "In diesem Zeitraum erfasste bezahlte Rechnungen"
+                },
+                "kofiPayments": {
+                    "label": "Ko-fi-Zahlungen",
+                    "detail": "In diesem Zeitraum erfasste und überprüfte Zahlungsbelege"
+                }
+            },
+            "historyHelp": "Standardmäßig werden die vergangenen 30 Tage betrachtet. Der Beginn eines Zeitraums ist eingeschlossen, das Ende ausgeschlossen. Momentaufnahmen und Listenfilter sind von diesem Zeitraum unabhängig. Mitgliedschaftseinträge enthalten die aktuellen Laufzeiten. Daher kann die erste erfasste Mitgliedschaft nach dem tatsächlichen Kauf angelegt worden sein, und Laufzeitenden stellen keine historischen Ablaufdaten dar. Zahlungsbelege umfassen auch Verlängerungen, können aber nicht alle Erstkäufe zuverlässig von Verlängerungen unterscheiden. Historische Kündigungen, Trends bei neuen zahlenden Mitgliedern und Abwanderungsraten sind nicht verfügbar.",
+            "revenueHelp": "Dies sind erfasste Zahlungseingänge, keine Schätzungen wiederkehrender Einnahmen oder ein vollständiger Buchhaltungsbericht. Quellen und Währungen bleiben getrennt; manuelle Gewährungen erzeugen keine Einnahmen. Stripe-Belege sind verifizierte Rechnungen in USD. Erstattungen werden für Rechnungen aufsummiert, die im ausgewählten Zeitraum bezahlt wurden, nicht für Erstattungen, die in diesem Zeitraum erfolgt sind. Ko-fi-Gesamtsummen enthalten verifizierte, nicht zugeordnete Belege; Ko-fi-Erstattungen, Anbietergebühren und Auszahlungen sind nicht verfügbar.",
+            "stripeSubscription": "Stripe-Abo",
+            "paymentRestricted": "Zahlungen eingeschränkt",
+            "subscriptionStatus": "Abo-Status",
+            "interval": "Abrechnungsintervall",
+            "scheduledInterval": "Geplanter Tarifwechsel",
+            "overdueAllowances": "Nicht bereitgestelltes Guthaben",
+            "openRecoveries": "Offene Zahlungsfälle",
+            "yes": "Ja",
+            "no": "Nein",
+            "termCurrent": "Aktuell",
+            "termEnded": "Beendet",
+            "noMemberships": "Keine Premium-Mitgliedschaften erfasst.",
+            "manualManagement": "Manuelles Premium",
+            "actionShort": {
+                "grant": "Gewähren",
+                "extend": "Verlängern",
+                "revoke": "Entziehen"
+            },
+            "grant": "Premium manuell gewähren",
+            "extend": "Manuell gewährtes Premium verlängern",
+            "revoke": "Manuell gewährtes Premium entziehen",
+            "paidThroughUtc": "Bezahlt bis (UTC)",
+            "reason": "Grund",
+            "review": "Änderung prüfen",
+            "saved": "Manuelle Mitgliedschaftsänderung gespeichert und protokolliert.",
+            "confirmTitle": "Manuelle Premium-Änderung bestätigen",
+            "confirmHelp": "Prüfe das Konto, die Daten und den Grund. Die bestätigte Entscheidung wird im Prüfprotokoll festgehalten. Vom Anbieter verwaltete Abonnements bleiben davon unabhängig.",
+            "previousThrough": "Bisheriges manuelles Bezahlt-bis-Datum",
+            "revokeNow": "Jetzt entziehen",
+            "confirm": "Änderung bestätigen",
+            "saving": "Wird gespeichert…",
+            "paymentHistory": "Zahlungen und Guthabenkontingente",
+            "detailHistoryHelp": "Angezeigt werden die letzten 50 Stripe-Rechnungen, 50 angerechneten Ko-fi-Zahlungen und 50 manuellen Entscheidungen. Es können ältere Einträge vorhanden sein. Eine fällige Bereitstellung ist kein Beleg für einen Ausfall des Hintergrundprozesses. Gestoppte Zeitpläne werden bei der Anzahl nicht bereitgestellter Leistungen nicht berücksichtigt; prüfe Erstattungen und Einschränkungen mit den vorhandenen Wiederherstellungstools.",
+            "grantedCredits": "Guthaben gutgeschrieben",
+            "allowancesStoppedOn": "Kontingente eingestellt am {{date}}",
+            "noInvoices": "Keine Stripe-Rechnungen erfasst.",
+            "auditHistory": "Verlauf manueller Änderungen",
+            "noChanges": "Mit diesem Tool wurden keine manuellen Entscheidungen erfasst.",
+            "actor": "Admin #{{id}}",
+            "grandfathered": "Ko-fi mit Bestandsschutz",
+            "loading": "Premium-Mitgliedschaften werden geladen…",
+            "from": "Von (UTC)",
+            "to": "Bis (UTC, ausgenommen)",
+            "unavailable": "Nicht verfügbar",
+            "noPayments": "Keine erfassten Zahlungen in diesem Zeitraum.",
+            "manualHelp": "Nur die manuelle Quelle gewähren, verlängern oder widerrufen. Die Laufzeiten von Stripe und Ko-fi sind unabhängig davon. Diese Aktion gewährt kein Chat-Guthaben. Inaktive Konten und Zahlungseinschränkungen blockieren weiterhin den Zugang.",
+            "action": "Aktion",
+            "collected": "Eingenommen",
+            "refunds": "Erstattungen (kumuliert)",
+            "stripeCustomer": "Stripe-Kunde"
         }
     },
     "add": "Hinzufügen",
@@ -2162,7 +2320,8 @@
             "threadCapacity": "Dieser Chat hat sein Limit erreicht. Starte einen neuen Chat, um fortzufahren.",
             "threadDeleteFailed": "Konnte den Chat nicht löschen.",
             "threadFailed": "Konnte den gespeicherten Chat nicht laden.",
-            "threadUpdateFailed": "Konnte den Chat nicht aktualisieren."
+            "threadUpdateFailed": "Konnte den Chat nicht aktualisieren.",
+            "openDraftFailed": "Der Entwurf konnte nicht im Builder geöffnet werden. Erlaube den Browserspeicher und versuche es erneut."
         },
         "inputLabel": "Chatbot-Nachricht",
         "availableCredits": "Verfügbar: {{credits}} Credits.",
@@ -2221,6 +2380,7 @@
         "progressCalculation": "Berechne dein Rezept…",
         "progressSources": "Prüfe Brauquellen…",
         "progressCatalog": "Prüfe Zutaten und Hefe…",
+        "progressPhoto": "Dein Foto wird gelesen…",
         "progressPlan": "Aktualisiere den Rezeptplan…",
         "progressProposal": "Bereite eine Änderung zur Überprüfung vor…",
         "progressSubject": "{{activity}} {{subject}}",
@@ -2249,6 +2409,43 @@
         "progressField_nutrients": "Nährstoffplan",
         "progressField_ingredient_amount": "Zutatenmenge",
         "progressField_additive_amount": "Zusatzstoffmenge",
+        "photo": {
+            "alt": "Foto in diesem Chat",
+            "attach": "Foto anhängen",
+            "checkDescription": "Korrigiere, was nicht stimmt. Aus dem Foto wird nichts verwendet, bevor du es bestätigst.",
+            "checkTitle": "Diese Werte prüfen",
+            "confirm": "Bestätigen",
+            "confirmMessage": "Aus dem Foto bestätigt: {{values}}",
+            "errors": {
+                "CONVERSATION_LIMIT": "Dieser Chat hat sein Fotolimit erreicht. Starte einen neuen Chat, um weitere zu senden.",
+                "DAILY_LIMIT": "Du hast das tägliche Fotolimit erreicht. Versuche es morgen wieder oder schreibe deine Frage.",
+                "INVALID_PHOTO": "Dieses Foto kann nicht verwendet werden. Wähle ein JPEG-, PNG- oder WebP-Bild. HEIC-Fotos müssen vorher umgewandelt werden.",
+                "PHOTOS_UNAVAILABLE": "Fotos sind im Chat gerade nicht verfügbar. Du kannst weiterhin Nachrichten senden.",
+                "PHOTO_TOO_LARGE": "Dieses Foto ist zu groß. Wähle eines mit höchstens 20 MB und 40 Megapixeln.",
+                "STORAGE_FULL": "Dein Speicher für Chat-Fotos ist voll. Lösche einen alten Chat, um Platz zu schaffen."
+            },
+            "help": "Das Lesen eines Fotos verbraucht zusätzliche Credits. Es wird mit diesem Chat gespeichert.",
+            "loading": "Foto wird geladen…",
+            "notSaved": "Foto nicht gespeichert",
+            "open": "Foto öffnen",
+            "preparing": "Foto wird vorbereitet…",
+            "preview": "Zu sendendes Foto",
+            "range": "Wahrscheinlich zwischen {{low}} und {{high}}",
+            "reading": {
+                "brix": "Brix",
+                "other": "Messwert",
+                "ph": "pH",
+                "serving_size": "Portionsgröße",
+                "specific_gravity": "Dichte (SG)",
+                "temperature": "Temperatur",
+                "total_sugar": "Gesamtzucker"
+            },
+            "remove": "Foto entfernen",
+            "scaleMessage": "Die Skala des Hydrometers auf dem Foto ist: {{scale}}",
+            "sendAgain": "Hänge das Foto erneut an, um es noch einmal zu senden.",
+            "unavailable": "Foto nicht verfügbar",
+            "whichScale": "Welche Skala ist zu sehen?"
+        },
         "attachmentsComingSoon": "Anhänge folgen in Kürze.",
         "retry": "Erneut versuchen",
         "retryMessage": "Diese Nachricht erneut senden",
@@ -2326,7 +2523,8 @@
                 "TASTING": "Verkostung",
                 "TEMPERATURE": "Temperatur",
                 "VOLUME": "Volumen"
-            }
+            },
+            "emptyPublic": "Noch keine Aktivitäten im Zeitverlauf."
         },
         "bottling": {
             "action": "Abfüllung erfassen",
@@ -2348,7 +2546,18 @@
             "invalid": "Gib ganze positive Stückzahlen, gültige Größen und ein Verpackungsvolumen ein.",
             "untracked": "Die Verpackung wird ohne Bestandsverfolgung gespeichert. Für Bestandsverfolgung benötigst du Premium.",
             "confirmRemoval": "Entfernen der Abfüllung bestätigen",
-            "retrySame": "Speichern konnte nicht bestätigt werden. Versuch es erneut, um dieselbe Abfüllung zu prüfen."
+            "retrySame": "Speichern konnte nicht bestätigt werden. Versuch es erneut, um dieselbe Abfüllung zu prüfen.",
+            "count": "Abgefüllte Flaschen",
+            "removeSize": "Diese Größe entfernen",
+            "closureNumber": "Verschluss {{index}}",
+            "closure": "Name des Verschlusses",
+            "closuresUsed": "Verwendete Verschlüsse",
+            "removeClosure": "Diesen Verschluss entfernen",
+            "volumeOptional": "Abgefülltes Volumen (optional)",
+            "backToForm": "Zurück zum Formular",
+            "edit": "Abfüllung bearbeiten",
+            "more": "Weitere Flaschen erfassen",
+            "latestOnly": "Diese Zahlen stammen aus der letzten Abfüllung. Öffne den Zeitverlauf, um frühere Abfüllungen anzusehen oder zu bearbeiten."
         },
         "plannedAdditions": {
             "title": "Geplante Zugaben",
@@ -2554,7 +2763,8 @@
                 "session": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um einen Ansatz zu starten.",
                 "notFound": "Dieses Rezept ist nicht mehr verfügbar.",
                 "failed": "Beim Starten des Ansatzes ist etwas schiefgelaufen. Versuche es erneut."
-            }
+            },
+            "noRecipesHint": "Erstelle zuerst ein Rezept und starte dann einen Ansatz daraus."
         },
         "list": {
             "show": "Ansätze anzeigen",
@@ -2585,7 +2795,14 @@
         },
         "stagePanel": {
             "linkOnWeb": "Verknüpfe ein Rezept auf der MeadTools-Website.",
-            "nutrientTotal": "{{total}} g gesamt / {{each}} g je"
+            "nutrientTotal": "{{total}} g gesamt / {{each}} g je",
+            "markGoFermNotUsed": "Go-Ferm als nicht verwendet markieren",
+            "logAllMissing_one": "{{count}} fehlende Position erfassen",
+            "logAllMissing_other": "Alle {{count}} fehlenden Positionen erfassen",
+            "logAllTitle_one": "{{count}} Position erfassen?",
+            "logAllTitle_other": "{{count}} Positionen erfassen?",
+            "logAllBody": "Jede Position wird jetzt mit der Menge aus dem Rezept zum Zeitverlauf hinzugefügt.",
+            "logAllConfirm": "Erfassen"
         },
         "photos": {
             "takePhoto": "Foto aufnehmen",
@@ -2625,12 +2842,18 @@
             "charts": "Diagramme",
             "photos": "Fotos",
             "details": "Details",
-            "label": "Abschnitte des Ansatzes"
+            "label": "Abschnitte des Ansatzes",
+            "stage": "Phase"
         },
         "quick": {
             "readings": "Messwerte",
             "planned": "Geplante Zugaben"
-        }
+        },
+        "listSyncFailed": "Nicht gespeichert. Öffne den Ansatz zur Überprüfung.",
+        "splitPlaceholder": "Wähle einen Ansatz, um seine Details anzusehen.",
+        "unsent_one": "{{count}} Eintrag noch nicht synchronisiert",
+        "unsent_other": "{{count}} Einträge noch nicht synchronisiert",
+        "viewUnsent": "Zeitverlauf ansehen"
     },
     "releaseNotes": {
         "title": "Versionshinweise",
@@ -2718,6 +2941,31 @@
                     "api": {
                         "items": [
                             "Premium beinhaltet MCP-Zugriff für kompatible KI-Clients, mit optionaler Zustimmung für das Lesen privater Kontodaten. MCP-Tools verbrauchen keine Prompt-Guthaben des gehosteten Chats; dein KI-Anbieter kann separat Gebühren erheben."
+                        ]
+                    }
+                }
+            },
+            "2026-12-07": {
+                "title": "Veröffentlichung Dezember 2026",
+                "summary": "Verfolge fertiges Met von der Abfüllung bis zur Lagerung, personalisiere gespeicherte Rezepte und Ansätze mit Premium-Covern und erkunde die BJCP-Met-Richtlinien 2026 im neuen Style Helper.",
+                "products": {
+                    "web": {
+                        "items": [
+                            "Füge fertiges Met dem Inventar hinzu, wenn du eine Abfüllung erfasst. Verfolge Flaschengrößen, Lagerorte und Etiketten, damit du findest, was du abgefüllt hast.",
+                            "Mit Premium kannst du gespeicherten Rezepten und Ansätzen Coverbilder hinzufügen, Zutatpreise erfassen und diese nutzen, um Rezept- und Ansatzkosten abzuschätzen.",
+                            "Füge MeadTools mit einem aktualisierten App-Symbol zu deinem Startbildschirm hinzu. Mehrere Rechner haben außerdem verbesserte Layouts auf Deutsch.",
+                            "Öffne den BJCP Met Style Helper direkt aus MeadTools, um die Richtlinien von 2015 und 2026 zu erkunden."
+                        ]
+                    },
+                    "chat": {
+                        "items": [
+                            "Hosted Chat ist jetzt für berechtigte, aktive Konten allgemein verfügbar. Dieses Update verbessert den Nachrichten-Editor auf Smartphones und fügt eine Vollbildansicht sowie eine Schaltfläche zum erneuten Senden hinzu.",
+                            "Hosted Chat zeigt klarere Meldungen, wenn eine Unterhaltung ihr Kontextlimit erreicht, und geht besser mit fehlgeschlagenen Rezeptsuchen um."
+                        ]
+                    },
+                    "api": {
+                        "items": [
+                            "Die öffentliche BJCP-API stellt jetzt die Met-Stil- und Zutatenkataloge 2026 bereit, einschließlich Stilreferenzen und Anforderungen an Einträge."
                         ]
                     }
                 }
@@ -2840,13 +3088,13 @@
         "title": "MeadTools mit einem KI-Assistenten verbinden",
         "intro": "Nutze die schreibgeschützten Funktionen von MeadTools — Rezepte, Zutaten, Hefen, das Wiki und Berechnungstools — in einer KI-App, die Remote-MCP unterstützt. Verbinde dich einmal mit deinem MeadTools-Konto und bitte anschließend deinen Assistenten, MeadTools zu verwenden.",
         "beforeTitle": "Bevor du beginnst",
-        "beforeBody": "Du benötigst ein MeadTools-Konto mit aktivem Premium-Zugang und eine KI-App, die Remote-MCP unterstützt. Premium-Abonnements sind während der Chat-Beta nicht verfügbar; eingeladene, berechtigte Konten können auf Preview testen, solange die Funktion dort aktiviert ist.",
-        "readOnly": "Die Verbindung kann Kataloge und Wiki-Seiten durchsuchen, ein Dichteziel berechnen und einen nicht gespeicherten Rezeptentwurf erstellen. Sie kann jedoch keine Rezepte speichern, deine Ansätze ändern oder Einkäufe tätigen.",
+        "beforeBody": "Du brauchst ein MeadTools-Konto mit aktivem Premium-Zugang und eine KI-App, die Konnektoren oder Remote-MCP unterstützt.",
+        "readOnly": "Über die Verbindung kannst du Zutaten, Hefe, Zusatzstoffe und Wiki-Seiten nachschlagen, öffentliche Rezepte und Ansätze durchsuchen, Brauberechnungen durchführen und einen ungespeicherten Rezeptentwurf erstellen. Rezepte speichern, Ansätze ändern oder Käufe tätigen kann sie nicht.",
         "credits": "MCP-Toolaufrufe verbrauchen keine MeadTools-Prompt-Credits. Deine KI-App kann für die Nutzung ihres Modells Gebühren erheben.",
         "premiumLink": "Premium-Zugriff prüfen",
         "serverTitle": "Deine Server-URL",
         "serverLabel": "MCP-URL",
-        "serverBody": "Kopiere diese URL in deine KI-App, wenn sie nach einem entfernten MCP-Server fragt. Verwende OAuth oder melde dich bei MeadTools an, wenn es angeboten wird.",
+        "serverBody": "Das kannst du überspringen, wenn du MeadTools aus Claudes Verzeichnis hinzufügst. Kopiere andernfalls diese URL in deine KI-App, wenn sie nach einem Remote-MCP-Server fragt. Verwende OAuth oder melde dich mit MeadTools an, wenn dir das angeboten wird.",
         "copy": "Server-URL kopieren",
         "copied": "Server-URL kopiert",
         "localNote": "Diese localhost-URL funktioniert nur für Clients auf diesem Computer. Für ChatGPT oder Claude öffne diese Anleitung in deiner öffentlichen Preview-Bereitstellung und kopiere stattdessen die HTTPS-URL.",
@@ -2896,11 +3144,11 @@
         "helpRefreshTitle": "Der Client zeigt veraltete Tools an",
         "helpRefresh": "Wenn der Client weiterhin veraltete Tools oder eine veraltete Verbindung anzeigt, aktualisiere sein Plugin oder den Connector und starte eine neue Unterhaltung. Du kannst die alte Verbindung hier widerrufen.",
         "accountReadEnabled": "Tools und Lesezugriff auf privates Konto",
-        "publicToolsOnly": "Nur sieben öffentliche/zustandslose Tools",
+        "publicToolsOnly": "Nur Tools, kein Zugriff auf private Kontodaten",
         "accountReadChoice": "Erlaube das Lesen deiner eigenen Ansätze, deiner Historie und Notizen sowie gespeicherter Rezepte, einschließlich privater Rezepte. Der verbundene KI-Dienst kann diese Daten erhalten.",
-        "accountReadHelp": "Lesezugriff auf private Kontodaten erfordert eine separate Berechtigung. Bestehende Verbindungen behalten ihre sieben Tools. Um teilzunehmen, verbinde dich erneut über OAuth und wähle auf der Zustimmungsseite den Lesezugriff auf das private Konto aus, oder erstelle ein neues persönliches Token mit ausgewählten Konto-Leserechten. Widerrufe hier eine Verbindung, um ihren Zugriff zu entfernen. Konto-Tools werden verfügbar, wenn die Einführung des Konto-Lesezugriffs aktiviert ist.",
+        "accountReadHelp": "Für den Lesezugriff auf deine eigenen Ansätze und Rezepte ist eine separate Berechtigung erforderlich. Wähle beim Verbinden auf der Zustimmungsseite den privaten Kontolesezugriff aus. Um dies später zu ändern, widerrufe hier die Verbindung und verbinde dich erneut. Erstelle für ein persönliches Token ein neues Token und wähle dabei den Kontolesezugriff aus.",
         "zipTitle": "Optional: Plugin-ZIP installieren",
-        "zipPreview": "Vorschau-Download: Der ZIP-Importablauf wird noch geprüft. Diese Pakete verbinden sich mit meadtools.com, auch wenn sie von einer Entwicklungs- oder Preview-Site heruntergeladen werden. Verwende dein eigenes Konto mit aktivem Premium-Zugang; Anmeldung und Einwilligung sind weiterhin erforderlich. Die oben beschriebenen manuellen Connector-Schritte bleiben verfügbar.",
+        "zipPreview": "Diese Pakete verbinden sich mit meadtools.com, auch wenn sie von einer Entwicklungs- oder Vorschauseite heruntergeladen werden. Verwende dein eigenes Konto mit aktivem Premium-Zugang; Anmeldung und Zustimmung sind weiterhin erforderlich.",
         "claudeZipBody": "Bei berechtigten, kostenpflichtigen Claude-Plänen kannst du ein Plugin-ZIP hochladen, statt die Server-URL selbst einzugeben. Deine Organisation kann Uploads einschränken oder verlangen, dass ein Inhaber den Connector hinzufügt.",
         "claudeZipDownload": "Claude-Plugin-ZIP herunterladen",
         "claudeZipStep1": "Lade die ZIP herunter und behalte sie gezippt. In Claude (Web oder Desktop) öffne Anpassen → Plugins → Hinzufügen → Plugin hochladen.",
@@ -2910,7 +3158,16 @@
         "chatgptZipDownload": "ChatGPT-Plugin-ZIP herunterladen",
         "chatgptZipStep1": "Öffne, falls verfügbar, die Admin-Konsole von ChatGPT, wähle deinen Workspace aus, dann öffne Plugins → Hinzufügen → Plugin hochladen.",
         "chatgptZipStep2": "Wähle die MeadTools-ZIP und schließe die erforderliche Verbindungs-Einrichtung ab. Installiere das resultierende Plugin, falls es noch nicht installiert ist.",
-        "chatgptZipStep3": "Melde dich bei MeadTools an und prüfe die Einwilligung, dann starte einen neuen Chat. Wenn du keine Upload-Funktion hast, nutze die oben beschriebenen benutzerdefinierten MCP-Verbindungs-Schritte."
+        "chatgptZipStep3": "Melde dich bei MeadTools an und prüfe die Einwilligung, dann starte einen neuen Chat. Wenn du keine Upload-Funktion hast, nutze die oben beschriebenen benutzerdefinierten MCP-Verbindungs-Schritte.",
+        "chatgptAvailability": "MeadTools ist nicht im Plugin-Verzeichnis von ChatGPT verfügbar. Füge es stattdessen als benutzerdefinierten MCP-Server hinzu.",
+        "claudeDirectoryBody": "MeadTools ist in Claudes Konnektorverzeichnis verfügbar. Du kannst es daher hinzufügen, ohne eine Server-URL zu kopieren.",
+        "claudeDirectoryLink": "MeadTools in Claudes Verzeichnis öffnen",
+        "claudeDirectoryStep1": "Öffne den MeadTools-Eintrag, melde dich bei Claude an und wähle „Mit Claude verbinden“ oder „Hinzufügen“.",
+        "claudeDirectoryStep2": "Melde dich bei MeadTools an und prüfe die Berechtigungen. Erlaube den Lesezugriff auf private Kontodaten nur, wenn Claude deine eigenen Ansätze und Rezepte lesen soll.",
+        "claudeDirectoryStep3": "Wähle in einem Chat das + im Nachrichtenfeld und prüfe, ob MeadTools unter „Konnektoren“ oder „Plugins“ aktiviert ist.",
+        "claudeDirectoryTeams": "Bei Team- und Enterprise-Tarifen muss möglicherweise zuerst ein Inhaber MeadTools für deine Organisation hinzufügen.",
+        "claudeDirectoryProduction": "Der Verzeichniseintrag verbindet sich immer mit meadtools.com. Um stattdessen diese Seite zu testen, stelle die Verbindung per URL her.",
+        "claudeCustomTitle": "Stattdessen per URL verbinden"
     },
     "draftHandoff": {
         "title": "Rezeptentwurf",
@@ -3823,7 +4080,9 @@
             "inventory": "Dein Bestand, fertige Gebräue und Ausrüstung werden hier angezeigt."
         },
         "signedInAs": "Angemeldet als",
-        "version": "Version {{version}}"
+        "version": "Version {{version}}",
+        "chat": "Chat",
+        "versionWithUpdate": "Version {{version}} · Update {{update}}"
     },
     "mobileTools": {
         "groups": {
@@ -3939,7 +4198,8 @@
             "count_other": "{{count}} Hefen",
             "noMatches": "Keine Hefen entsprechen deiner Suche.",
             "showMore_one": "Zeige noch {{count}} weiteren Hefestamm",
-            "showMore_other": "Zeige noch {{count}} weitere Hefestämme"
+            "showMore_other": "Zeige noch {{count}} weitere Hefestämme",
+            "reverseOrder": "Reihenfolge umkehren"
         },
         "nutrients": {
             "strainSearch": "Hefestämme suchen",
@@ -3955,8 +4215,10 @@
                 "results": "Ergebnisse"
             },
             "showResults": "Ergebnisse anzeigen",
-            "stepOf": "Schritt {{step}} von {{total}}"
-        }
+            "stepOf": "Schritt {{step}} von {{total}}",
+            "browseStrains": "Hefestämme durchsuchen"
+        },
+        "splitPlaceholder": "Wähle ein Tool, um es hier zu öffnen."
     },
     "mobileRecipes": {
         "search": "Rezepte suchen",
@@ -3996,7 +4258,89 @@
         "rowOg": "Anfangsdichte {{value}}",
         "rowAbv": "{{value}} Alkoholgehalt",
         "showMore": "Mehr anzeigen",
-        "showLess": "Weniger anzeigen"
+        "showLess": "Weniger anzeigen",
+        "builder": {
+            "loading": "Lade deinen Rezeptentwurf…",
+            "emptyIngredients": "Füge eine Zutat hinzu, um mit dem Erstellen deines Rezepts zu beginnen.",
+            "ingredientSearch": "Suche oder gib einen Namen ein",
+            "ingredientHint": "Wähle einen Treffer, um dessen Brix auszufüllen, oder behalte deinen eigenen Namen für eine benutzerdefinierte Zutat.",
+            "customIngredient": "Keine Treffer. Dieser Name wird als benutzerdefinierte Zutat verwendet.",
+            "catalogUnavailable": "Die Zutatenliste ist nicht verfügbar. Du kannst trotzdem Namen von Zutaten und Brix eingeben.",
+            "weightUnit": "Gewichtseinheit",
+            "volumeUnit": "Volumeneinheit",
+            "targetUnit": "Zieleinheit",
+            "unnamedAdditive": "Unbenannter Zusatzstoff",
+            "customAdditive": "Keine Treffer. Dieser Name wird als benutzerdefinierter Zusatzstoff verwendet.",
+            "additiveCatalogUnavailable": "Die Liste der Zusatzstoffe ist nicht verfügbar. Du kannst trotzdem Namen und Mengen von Zusatzstoffen eingeben.",
+            "additiveUnit": "Zusatzstoff-Einheit",
+            "phReading": "pH-Wert",
+            "noteNumber": "Notiz {{number}}",
+            "moveToSecondary": "In Sekundärgärung umfüllen",
+            "moveToPrimary": "In Hauptgärung umfüllen",
+            "lineMenu": "Aktionen für {{name}}",
+            "moreInfo": "Mehr Infos",
+            "steps": {
+                "ingredients": "Zutaten",
+                "nutrients": "Nährstoffe",
+                "stabilizers": "Stabilisatoren",
+                "additives": "Zusatzstoffe",
+                "notes": "Notizen"
+            },
+            "stepsLabel": "Schritte im Rezept-Editor",
+            "nextStep": "Weiter: {{step}}",
+            "previousStep": "Zurück: {{step}}",
+            "settings": "Rezept-Einstellungen",
+            "settingsSummary": "Einheiten, Verluste und Skalierung",
+            "saved": "Gespeichert",
+            "resultsBar": "Rezept-Ergebnisse",
+            "moveUp": "Nach oben",
+            "moveDown": "Nach unten",
+            "remove": "Entfernen",
+            "resultsEmpty": "Ergebnisse werden angezeigt, sobald das Rezept ein Volumen und vergärbaren Zucker enthält.",
+            "adjustBacksweetening": "Auf Ziel‑Dichte einstellen",
+            "done": "Fertig",
+            "scaleBy": "Zu skalierendes Volumen",
+            "scaleTotal": "Gesamt",
+            "scalePrimary": "Hauptgärung",
+            "apply": "Anwenden"
+        },
+        "save": {
+            "detailsHeading": "Rezeptdetails",
+            "restored": "Die ungespeicherten Änderungen deines letzten Besuchs wurden auf diesem Gerät wiederhergestellt.",
+            "discard": "Änderungen verwerfen",
+            "discardTitle": "Deine Änderungen verwerfen?",
+            "discardBody": "Das Rezept wird auf den zuletzt gespeicherten Zustand zurückgesetzt.",
+            "keepEditing": "Weiter bearbeiten",
+            "errors": {
+                "offline": "Das Rezept konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut. Dein Rezept ist weiterhin auf diesem Gerät.",
+                "session": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um zu speichern. Dein Rezept ist weiterhin auf diesem Gerät.",
+                "missing": "Dieses Rezept ist nicht mehr in deinem Konto. Speichere es stattdessen als neues Rezept.",
+                "failed": "Das Rezept konnte nicht gespeichert werden. Überprüfe es und versuche es erneut."
+            },
+            "leaveBody": "Speichere deine Änderungen an diesem Rezept, bevor du die Seite verlässt, oder verwerfe sie.",
+            "name": "Rezeptname",
+            "private": "Privates Rezept",
+            "activityEmails": "Bei Aktivität per E-Mail benachrichtigen",
+            "activityEmailsHint": "Bei neuen Kommentaren oder Bewertungen erhältst du täglich eine E-Mail.",
+            "privateHint": "Nur du kannst dieses Rezept sehen.",
+            "publicHint": "Jeder kann dieses Rezept unter „Öffentliche Rezepte“ sehen."
+        },
+        "draft": {
+            "opening": "Entwurf des Rezepts wird geöffnet…",
+            "unsaved": "Dieses Rezept ist nicht gespeichert. Überprüfe und bearbeite es unten, und speichere es dann in deinem Konto. Deine Änderungen bleiben auf diesem Gerät; öffne den Link erneut, um zu ihnen zurückzukehren.",
+            "tryAgain": "Erneut versuchen",
+            "backToRecipes": "Zurück zu Rezepten",
+            "errors": {
+                "invalid": "Dieser Entwurfslink ist ungültig, nicht unterstützt oder zu groß. Fordere einen neuen Entwurfslink an.",
+                "unavailable": "Dieser Entwurf ist abgelaufen oder wurde für ein anderes Konto erstellt. Fordere einen neuen Entwurfslink an.",
+                "offline": "Der Entwurf konnte nicht geöffnet werden. Prüfe deine Verbindung und versuche es erneut.",
+                "session": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um diesen Entwurf zu öffnen.",
+                "failed": "Der Entwurf konnte nicht geöffnet werden. Versuche es später erneut."
+            }
+        },
+        "editRecipe": "Rezept bearbeiten",
+        "splitPlaceholder": "Wähle ein Rezept, um seine Details anzusehen.",
+        "pdfMenu": "Rezept-PDF"
     },
     "accountDeletion": {
         "accountEmail": "E-Mail deines MeadTools-Kontos",
@@ -4005,7 +4349,45 @@
         "submitted": "Anfrage eingegangen. Schau in dein E-Mail-Postfach für den nächsten Schritt zur Bestätigung.",
         "timing": "Verifizierte Anfragen werden innerhalb von 30 Tagen bearbeitet. Wir können Aufzeichnungen aufbewahren, die für rechtliche Verpflichtungen, Streitigkeiten oder die Verhinderung von Missbrauch erforderlich sind.",
         "title": "Löschung deines MeadTools-Kontos anfordern",
-        "verification": "Verwende die E-Mail-Adresse deines MeadTools-Kontos. Wir kontaktieren dich dort, um deine Anfrage zu verifizieren, bevor wir dein Konto und die zugehörigen Daten löschen."
+        "verification": "Verwende die E-Mail-Adresse deines MeadTools-Kontos. Wir kontaktieren dich dort, um deine Anfrage zu verifizieren, bevor wir dein Konto und die zugehörigen Daten löschen.",
+        "self": {
+            "title": "Konto löschen",
+            "description": "Lösche dein MeadTools-Konto und seine Daten dauerhaft. Wir schicken dir einen Bestätigungslink per E-Mail.",
+            "open": "Konto löschen…",
+            "dialogTitle": "Dein MeadTools-Konto löschen?",
+            "removes": "Dadurch werden deine Ansätze, Rezepte, Messwerte, dein Inventar, deine Ausrüstung, Fotos, Kommentare, Bewertungen und Chats dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.",
+            "premium": "Dein Premium-Zugang endet jetzt. Die verbleibende Zeit bis zum {{date}} verfällt.",
+            "stripe": "Dein Premium-Abo wird gekündigt. Für die verbleibende Laufzeit erhältst du keine Rückerstattung.",
+            "kofi": "Das Löschen deines Kontos beendet deine Zahlungen an Ko-fi nicht. Kündige deine Mitgliedschaft auf Ko-fi.",
+            "recipesDelete": "Löschen",
+            "recipesKeep": "Ohne meinen Namen öffentlich lassen",
+            "recipesKeepNote": "Behaltene Rezepte bleiben mit ihren Fotos, Kommentaren und Bewertungen öffentlich. Du kannst sie später nicht mehr bearbeiten oder entfernen.",
+            "send": "Bestätigungslink per E-Mail senden",
+            "sent": "Wir haben einen Link an {{email}} gesendet. Öffne ihn innerhalb von 30 Minuten, um dein Konto endgültig zu löschen.",
+            "protected": "Admin-Konten können hier nicht gelöscht werden. Entferne zuerst die Admin-Rolle.",
+            "cooldown": "Ein Link wurde gerade erst gesendet. Warte eine Minute, bevor du einen weiteren anforderst.",
+            "error": "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Versuch es erneut.",
+            "confirmTitle": "Kontolöschung bestätigen",
+            "confirmFor": "Dadurch wird {{email}} gelöscht.",
+            "confirmKeep": "Deine öffentlichen Rezepte bleiben ohne deinen Namen öffentlich.",
+            "confirmDeleteRecipes": "Deine öffentlichen Rezepte werden ebenfalls gelöscht.",
+            "confirm": "Mein Konto löschen",
+            "deleting": "Wird gelöscht…",
+            "deleted": "Dein Konto wurde gelöscht. Wir haben dir eine Bestätigungs-E-Mail gesendet.",
+            "invalid": "Dieser Link ist ungültig oder abgelaufen. Fordere in deinen Kontoeinstellungen einen neuen an.",
+            "billingError": "Dein Premium-Abo konnte nicht gekündigt werden, daher wurde nichts gelöscht. Versuche es in ein paar Minuten erneut.",
+            "confirmError": "Etwas ist schiefgelaufen und es wurde nichts gelöscht. Versuche es erneut.",
+            "close": "Schließen",
+            "loading": "Wird geladen…",
+            "credits_one": "Dein {{count}} Chat-Credit verfällt.",
+            "credits_other": "Deine {{count}} Chat-Credits verfallen.",
+            "recipesTitle_one": "Dein öffentliches Rezept",
+            "recipesTitle_other": "Deine {{count}} öffentlichen Rezepte",
+            "mobileRecipesDeleted_one": "Dein öffentliches Rezept wird gelöscht. Aktiviere diese Option, um es zu behalten.",
+            "mobileRecipesDeleted_other": "Deine {{count}} öffentlichen Rezepte werden gelöscht. Aktiviere diese Option, um sie zu behalten."
+        },
+        "signInPrompt": "Melde dich an, um dein Konto selbst auf dieser Seite oder in deinen Kontoeinstellungen zu löschen. Wenn du dich nicht anmelden kannst, sende unten eine Anfrage.",
+        "signIn": "Anmelden"
     },
     "mobileAccount": {
         "creditsLoadFailed": "Dein Guthaben konnte nicht geladen werden.",
@@ -4022,7 +4404,11 @@
         "premiumUnavailable": "Deine Mitgliedschaft ist vermerkt. Premium-Vorteile sind derzeit nicht verfügbar.",
         "retry": "Erneut versuchen",
         "saveUsername": "Benutzernamen speichern",
-        "usernameRequired": "Gib einen öffentlichen Benutzernamen ein."
+        "usernameRequired": "Gib einen öffentlichen Benutzernamen ein.",
+        "done": "Fertig",
+        "profile": "Profil",
+        "premiumAndCredits": "Premium und Guthaben",
+        "deleteAccount": "Konto löschen"
     },
     "mobileInventory": {
         "equipmentCount_one": "{{count}} Einheit",
@@ -4067,7 +4453,49 @@
         "noRecipeEstimates": "Keine gespeicherten Rezepte passen.",
         "minimumEquipment_one": "Behalte mindestens {{count}} Gegenstand, da er in Gebrauch ist.",
         "minimumEquipment_other": "Behalte mindestens {{count}} Gegenstände, da sie in Gebrauch sind.",
-        "invalidEquipment": "Gib einen Namen, ggf. eine gültige Kapazität und eine Menge von 1 bis 100 ein, die auch in Gebrauch befindliche Ausrüstung einschließt."
+        "invalidEquipment": "Gib einen Namen, ggf. eine gültige Kapazität und eine Menge von 1 bis 100 ein, die auch in Gebrauch befindliche Ausrüstung einschließt.",
+        "splitPlaceholder": "Wähle einen Eintrag, um seine Details anzusehen.",
+        "meadsSplitPlaceholder": "Wähle einen Met, um seine Details anzusehen.",
+        "manage": "Verwalten",
+        "allCategories": "Alle Kategorien",
+        "nameSearch": "Namen suchen oder eingeben",
+        "nameHint": "Wähle einen Treffer, um ihn mit dem Katalog zu verknüpfen, oder behalte deinen eigenen Namen.",
+        "customName": "Keine Treffer. Dieser Name wird als eigener Artikel gespeichert.",
+        "linkedTo": "Verknüpft mit {{name}}",
+        "removeLink": "Verknüpfung entfernen",
+        "bottleSizeNumber": "Flaschengröße {{number}}",
+        "availableOf": "{{available}} von {{total}} frei",
+        "fieldErrors": {
+            "name": "Gib einen Namen ein.",
+            "amount": "Gib eine Menge ein.",
+            "positive": "Gib eine Menge größer als null ein.",
+            "precision": "Verwende eine Zahl mit höchstens sechs Nachkommastellen.",
+            "whole": "Verwende eine ganze Zahl.",
+            "count": "Gib an, wie viele du besitzt, von 1 bis 100.",
+            "countInUse": "Gib mindestens {{count}} ein, da so viele in Gebrauch sind.",
+            "capacity": "Gib ein Fassungsvermögen größer als null ein oder lass das Feld leer."
+        },
+        "assign": "Zuweisen",
+        "changeBrew": "Ändern",
+        "individualItems": "Einzelne Artikel",
+        "equipmentSplitPlaceholder": "Wähle ein Ausrüstungsteil, um seine Details anzuzeigen.",
+        "inBrew": "In {{name}}",
+        "leaveTitle": "Änderungen verwerfen?",
+        "leaveBody": "Deine Eingaben in diesem Formular wurden nicht gespeichert.",
+        "staleNotice": "Aktualisierung fehlgeschlagen. Du siehst den zuletzt geladenen Stand.",
+        "createCategories": "Kategorie erstellen",
+        "createLocations": "Standort erstellen",
+        "save": {
+            "receipt": "Zum Bestand hinzufügen",
+            "use": "Verbrauch erfassen",
+            "correction": "Korrektur speichern",
+            "details": "Details speichern",
+            "unitCost": "Stückpreis speichern",
+            "mead": "Met speichern",
+            "bottles": "Flaschen hinzufügen"
+        },
+        "chooseCurrency": "Währung auswählen",
+        "currencyCodeSearch": "Anderer Währungscode, z. B. JPY"
     },
     "mobileHydrometers": {
         "title": "Hydrometer",
@@ -4104,7 +4532,7 @@
         "invalidRange": "Wähle eine Endzeit, die nach der Startzeit liegt.",
         "applyRange": "Zeitraum anwenden",
         "allReadings": "Alle Messwerte",
-        "liveRefresh": "Neue Messwerte werden alle 30 Sekunden aktualisiert, solange die App aktiv ist. Wende einen festen Zeitraum an, um ältere Einträge zu prüfen oder zu löschen.",
+        "liveRefresh": "Solange die App geöffnet ist, erscheinen alle 30 Sekunden neue Messwerte.",
         "chartMetric": "Diagramm-Messwert",
         "gravityUnit": "Dichteeinheit",
         "metrics": {
@@ -4132,14 +4560,14 @@
         },
         "invalidLog": "Gib ganze Zahlen ein. Das Intervall muss eine nicht-negative ganze Zahl sein.",
         "saveError": "Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
-        "fixedRange": "Ein fester Bereich wird angezeigt. Wähle 'Alle Messwerte' für Live-Aktualisierungen.",
+        "fixedRange": "Diese Daten werden bei neuen Messwerten nicht aktualisiert.",
         "allHistory": "Alle verfügbaren Aufzeichnungen werden angezeigt.",
         "chooseRange": "Zeitraum wählen",
         "done": "Fertig",
         "chooseSeries": "Wähle eine Messung zur Anzeige.",
         "axisRange": "Achsenbereich: {{from}} bis {{to}}.",
         "lifecycle": {
-            "brews": "Hydrometer-Ansätze",
+            "brews": "Ansätze verwalten",
             "manageBrew": "Ansatz verwalten",
             "start": "Neuen Ansatz starten",
             "brewName": "Ansatzname",
@@ -4209,6 +4637,394 @@
             "invalidCoefficients": "Gib vier vollständige Zahlen ein. Negative Werte und wissenschaftliche Schreibweise werden unterstützt.",
             "calibrationSaved": "Kalibrierungskoeffizienten gespeichert.",
             "removeConfirm": "{{device}} entfernen? Dadurch werden seine nicht zugewiesenen Messwerte dauerhaft gelöscht und der Geräte-Link aus Messwerten entfernt, die mit Gebräuen verbunden sind. Die Gebräue und ihre Messwerte bleiben erhalten. Dies kann nicht rückgängig gemacht werden."
+        },
+        "yourDevices": "Deine Hydrometer",
+        "ranges": {
+            "label": "Anzuzeigende Messwerte",
+            "day": "24 Stunden",
+            "week": "7 Tage",
+            "month": "30 Tage",
+            "all": "Alle",
+            "custom": "Benutzerdefiniert"
+        },
+        "customHint": "Wähle „Benutzerdefiniert“, um ältere Messwerte anzusehen oder zu löschen."
+    },
+    "mobileCommunity": {
+        "scope": "Rezepte anzeigen",
+        "scopes": {
+            "mine": "Meine",
+            "public": "Öffentlich"
+        },
+        "search": "Suche nach Rezept oder Brauer",
+        "publicCount_one": "{{count, number}} öffentliches Rezept",
+        "publicCount_other": "{{count, number}} öffentliche Rezepte",
+        "matchCount_one": "{{count, number}} Treffer",
+        "matchCount_other": "{{count, number}} Treffer",
+        "empty": "Noch keine öffentlichen Rezepte.",
+        "noMatches": "Keine öffentlichen Rezepte entsprechen deiner Suche.",
+        "listError": "Öffentliche Rezepte konnten nicht geladen werden.",
+        "loadingMore": "Lade mehr Rezepte…",
+        "loadMoreError": "Weitere Rezepte konnten nicht geladen werden.",
+        "anonymous": "Anonym",
+        "rowFg": "Enddichte {{value}}",
+        "noRatings": "Noch keine Bewertungen",
+        "ratingSummary_one": "{{count, number}} Bewertung, durchschnittlich {{average}} von 5",
+        "ratingSummary_other": "{{count, number}} Bewertungen, durchschnittlich {{average}} von 5",
+        "unavailable": "Dieses Rezept ist privat oder nicht mehr verfügbar.",
+        "brewTitle": "Geteilter Ansatz",
+        "brewsLoading": "Lade öffentliche Ansätze…",
+        "brewsError": "Die öffentlichen Ansätze konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "copy": {
+            "title": "Rezeptkopie",
+            "unsaved": "Dies ist eine ungespeicherte Kopie eines Rezepts von {{public_username}}. Überprüfe und bearbeite sie unten, und speichere sie dann in deinem Konto. Deine Änderungen bleiben auf diesem Gerät, sodass du von der Rezeptseite wieder darauf zugreifen kannst."
+        },
+        "rateTitle": "Deine Bewertung",
+        "rateHint": "Wähle 1 bis 5 Krüge und speichere. Du kannst deine Bewertung später ändern.",
+        "mugs_one": "{{count}} Krug",
+        "mugs_other": "{{count}} Krüge",
+        "yourRating_one": "Du hast dieses Rezept mit {{count}} Krug bewertet. Wähle erneut, um die Bewertung zu ändern.",
+        "yourRating_other": "Du hast dieses Rezept mit {{count}} Krügen bewertet. Wähle erneut, um die Bewertung zu ändern.",
+        "saveRating": "Bewertung speichern",
+        "savingRating": "Bewertung wird gespeichert…",
+        "rateError": "Deine Bewertung konnte nicht gespeichert werden. Versuche es erneut.",
+        "rateOffline": "Du bist offline. Stelle eine Verbindung her, um deine Bewertung zu speichern.",
+        "comments": {
+            "title": "Kommentare",
+            "show": "Kommentare anzeigen",
+            "showCount_one": "Kommentare anzeigen ({{count}})",
+            "showCount_other": "Kommentare anzeigen ({{count}})",
+            "hide": "Kommentare ausblenden",
+            "sort": "Kommentare sortieren",
+            "oldest": "Älteste",
+            "newest": "Neueste",
+            "new": "Neuer Kommentar",
+            "post": "Posten",
+            "loading": "Kommentare werden geladen…",
+            "loadError": "Kommentare konnten nicht geladen werden. Bitte versuche es erneut.",
+            "empty": "Sei der Erste, der kommentiert.",
+            "loadMore": "Weitere Kommentare laden",
+            "loadMoreReplies": "Mehr Antworten laden",
+            "loadingMore": "Lädt…",
+            "loadingReplies": "Antworten werden geladen…",
+            "repliesError": "Antworten konnten nicht geladen werden. Tippe, um es erneut zu versuchen.",
+            "showReplies_one": "Antworten anzeigen ({{count}})",
+            "showReplies_other": "Antworten anzeigen ({{count}})",
+            "hideReplies": "Antworten ausblenden",
+            "reply": "Antworten",
+            "replyTo": "Antwort an {{name}}",
+            "replyLabel": "Antworten an {{name}}",
+            "edit": "Bearbeiten",
+            "editYours": "Deinen Kommentar bearbeiten",
+            "editLabel": "Kommentar bearbeiten",
+            "save": "Speichern",
+            "saving": "Wird gespeichert…",
+            "cancel": "Abbrechen",
+            "delete": "Löschen",
+            "deleting": "Wird gelöscht…",
+            "deleteYours": "Deinen Kommentar löschen",
+            "deleteTitle": "Kommentar löschen?",
+            "deleteMessage": "Dein Kommentar wird durch einen Hinweis ersetzt, dass er gelöscht wurde. Antworten bleiben erhalten.",
+            "deleted": "Dieser Kommentar wurde vom Autor gelöscht.",
+            "deletedTag": "Gelöscht",
+            "edited": "(bearbeitet)",
+            "mode": "Kommentaransicht",
+            "write": "Schreiben",
+            "preview": "Vorschau",
+            "placeholder": "Schreib einen Kommentar… Markdown wird unterstützt.",
+            "markdownHint": "Markdown wird unterstützt, z. B. **fett**, _kursiv_, Listen, Links und ||Spoiler||.",
+            "nothingToPreview": "Nichts zur Vorschau…",
+            "lengthLabel": "{{count}} von {{max}} Zeichen",
+            "tooLong": "Kommentare können bis zu {{max}} Zeichen.",
+            "saveError": "Dein Kommentar konnte nicht gespeichert werden. Versuch es erneut.",
+            "deleteError": "Dein Kommentar konnte nicht gelöscht werden. Versuch es erneut.",
+            "offline": "Du bist offline. Verbinde dich, um deine Änderungen zu speichern.",
+            "showSpoilers": "Spoiler anzeigen",
+            "hideSpoilers": "Spoiler verbergen",
+            "formatting": "Formatierung",
+            "format": {
+                "bold": "Fett",
+                "italic": "Kursiv",
+                "quote": "Zitat",
+                "numberedList": "Nummerierte Liste",
+                "bulletedList": "Aufzählung",
+                "link": "Link",
+                "code": "Code",
+                "spoiler": "Spoiler"
+            },
+            "formatPlaceholder": {
+                "text": "text",
+                "code": "code",
+                "linkText": "linktext",
+                "item": "eintrag",
+                "quote": "zitat",
+                "spoiler": "spoiler"
+            },
+            "image": "Bild: {{name}}",
+            "leaveTitle": "Deinen Kommentar verwerfen?",
+            "leaveBody": "Dein Kommentar wurde nicht gespeichert."
+        }
+    },
+    "mobileChat": {
+        "title": "KI-Chat",
+        "loadingAccess": "Chat-Zugriff wird geladen",
+        "accessError": "Chat-Zugriff konnte nicht geladen werden. Aktualisiere die Seite, um es erneut zu versuchen.",
+        "accessUnavailable": "Der Rezept-Assistent ist Teil von Premium. Chat-Zugriff ist für dein Konto derzeit nicht verfügbar.",
+        "negativeBalance": "Dein Prompt-Guthaben ist negativ. Der Chat kann keine neue Runde starten.",
+        "conversations": "Unterhaltungen",
+        "conversation": "Unterhaltung",
+        "newConversation": "Neue Unterhaltung",
+        "conversationState": "Status der Unterhaltung",
+        "active": "Aktiv",
+        "archived": "Archiviert",
+        "search": "Unterhaltungen suchen",
+        "loadingConversations": "Unterhaltungen werden geladen",
+        "loadingThread": "Unterhaltung wird geladen",
+        "noConversations": "Keine Unterhaltungen passen zu dieser Ansicht.",
+        "untitled": "Neue Unterhaltung",
+        "onlineRequired": "Verbinde dich mit dem Internet, um zwischen Unterhaltungen zu wechseln.",
+        "createError": "Die Unterhaltung konnte nicht erstellt werden. Aktualisiere die Liste und versuche es erneut.",
+        "listError": "Unterhaltungen konnten nicht geladen werden. Aktualisiere die Liste und versuche es erneut.",
+        "threadError": "Die Unterhaltung konnte nicht geladen werden. Aktualisiere die Liste und versuche es erneut.",
+        "threadUnavailable": "Diese Unterhaltung ist nicht verfügbar, abgelaufen oder nicht mehr zugänglich.",
+        "titleLabel": "Titel der Unterhaltung",
+        "titleRequired": "Gib einen Titel für die Unterhaltung ein.",
+        "saveTitle": "Titel speichern",
+        "rename": "Umbenennen",
+        "archive": "Archivieren",
+        "restore": "Wiederherstellen",
+        "delete": "Unterhaltung löschen",
+        "deleteTitle": "Unterhaltung löschen?",
+        "deleteDescription": "Diese Unterhaltung, ihre Nachrichten und Entwurfssnapshots dauerhaft löschen? Das kann nicht rückgängig gemacht werden.",
+        "updateError": "Die Unterhaltung konnte nicht aktualisiert werden. Versuch es erneut.",
+        "deleteError": "Die Unterhaltung konnte nicht gelöscht werden. Aktualisiere die Seite, bevor du es erneut versuchst.",
+        "loadOlder": "Ältere Nachrichten laden",
+        "you": "du",
+        "assistant": "Rezeptassistent",
+        "citationError": "Diese Quelle konnte nicht geöffnet werden.",
+        "messageStatus": {
+            "pending": "Antwort ausstehend",
+            "failed": "Antwort fehlgeschlagen",
+            "cancelled": "Antwort abgebrochen"
+        },
+        "messageLabel": "Nachricht",
+        "messagePlaceholder": "Frag nach einem Met-Rezept oder zum Brauen…",
+        "send": "Senden",
+        "progressChecking": "Deine Frage wird geprüft…",
+        "progressWorking": "Mit MeadTools arbeiten…",
+        "progressRecovering": "Versuche es anders…",
+        "progressWriting": "Antwort wird verfasst…",
+        "serverPending": "Auf dem Server ist noch eine Antwort ausstehend. Aktualisiere, um den Status zu prüfen.",
+        "deliveryUnknown": "Der Server könnte diese Anfrage noch fertigstellen. Prüfe die Zustellung, bevor du eine weitere Nachricht sendest.",
+        "checkDelivery": "Zustellung prüfen",
+        "retrySameMessage": "Diese Anfrage erneut versuchen",
+        "sendStopped": "Der Empfang der Antwort wurde unterbrochen. Der Server könnte sie noch fertigstellen; prüfe die Zustellung, bevor du es erneut versuchst.",
+        "sendUnknown": "Die Antwort konnte nicht bestätigt werden. Auf deinem Guthaben könnte eine vorübergehende Sperre liegen. Prüfe die Zustellung, bevor du es erneut versuchst.",
+        "sendInvalid": "Gib eine Nachricht mit 1 bis 4.000 Zeichen ein.",
+        "sendSession": "Melde dich erneut an, um Nachrichten zu senden.",
+        "sendCredits": "Nicht genügend Prompt-Credits für diese Anfrage.",
+        "sendAccess": "Der Chatzugriff ist für dieses Konto nicht verfügbar.",
+        "sendConflict": "Dieser Chat ist möglicherweise beschäftigt, archiviert oder hat sein Limit erreicht. Aktualisiere ihn oder starte eine neue Unterhaltung.",
+        "sendRateLimit": "Zu viele Anfragen. Warte einen Moment und prüfe dann die Zustellung, bevor du es erneut versuchst.",
+        "creditWarning": "Dein Prompt-Credit-Guthaben ist niedrig. Eine vom Anbieter bereitgestellte Antwort könnte nicht verfügbar sein.",
+        "archivedReadOnly": "Stelle diese Unterhaltung wieder her, um eine Nachricht zu senden.",
+        "recipeDraft": "Rezeptentwurf",
+        "draftRevision": "Revision des Entwurfs {{revision}}",
+        "reviewDraft": "Überprüfe diesen Entwurf im Builder, bevor du ihn speicherst. Das Öffnen speichert das Rezept nicht.",
+        "openDraftBuilder": "Entwurf im Builder öffnen",
+        "draftPlanning": "Der Rezeptplan wird noch ausgearbeitet. Ein berechneter Entwurf erscheint hier, sobald er fertig ist.",
+        "draftInvalid": "Dieser Rezeptentwurf konnte nicht geöffnet werden, weil seine Daten ungültig sind.",
+        "draftSaved": "Ein gespeichertes Rezept ist mit diesem Entwurf verknüpft. Das Öffnen des Entwurfs erstellt eine ungespeicherte Arbeitskopie.",
+        "viewSavedRecipe": "Gespeichertes Rezept anzeigen",
+        "draftChanged": "Dieser Entwurf ist nicht verfügbar oder wurde geändert. Geh zurück zur Unterhaltung und aktualisiere, um die neueste Revision zu öffnen.",
+        "backToConversation": "Zurück zur Unterhaltung",
+        "conversationActions": "Unterhaltungsaktionen",
+        "creditBalance": "{{count, number}} Credits verfügbar",
+        "cameraDenied": "MeadTools kann die Kamera nicht verwenden. Erlaube den Kamerazugriff in den Einstellungen oder wähle stattdessen ein Foto aus.",
+        "brewEntry": {
+            "heading": "Zu deinem Ansatz hinzufügen?",
+            "brew": "Ansatz",
+            "type": "Eintrag",
+            "value": "Details",
+            "startingVolume": "Anfangsvolumen",
+            "title": "Titel",
+            "note": "Notiz",
+            "date": "Datum",
+            "dateNow": "Beim Speichern",
+            "inventoryNote": "Dein Inventar wird dadurch nicht verändert.",
+            "kinds": {
+                "INGREDIENT": "Zutat",
+                "NUTRIENT": "Nährstoff",
+                "YEAST": "Hefe",
+                "OTHER": "Sonstiges"
+            },
+            "retry": "Erneut versuchen",
+            "saved": "In deinem Ansatz gespeichert.",
+            "failed": "Dieser Eintrag konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut. Er wird nicht doppelt hinzugefügt.",
+            "open": "Ansatz öffnen"
+        }
+    },
+    "mobileReminders": {
+        "finished": "Dieser Ansatz ist abgeschlossen und hat daher keine Erinnerungen.",
+        "addHeading": "Erinnerung hinzufügen",
+        "title": "Erinnerungen",
+        "action": "Erinnerungen",
+        "actionCount_one": "Erinnerungen ({{count}})",
+        "actionCount_other": "Erinnerungen ({{count}})",
+        "deviceOnly": "Erinnerungen werden auf diesem Gerät gespeichert und benachrichtigen dich hier, auch ohne Verbindung. Auf deinen anderen Geräten erscheinen sie nicht.",
+        "permissionDenied": "Benachrichtigungen für MeadTools sind deaktiviert, daher können Erinnerungen dich nicht benachrichtigen. Aktiviere sie in den Einstellungen.",
+        "openSettings": "Einstellungen öffnen",
+        "editHeading": "Erinnerung bearbeiten",
+        "whenLabel": "Wann",
+        "noteLabel": "Notiz",
+        "notePlaceholder": "Zum Beispiel zur Nachgärung umfüllen",
+        "save": "Erinnerung speichern",
+        "saveChanges": "Änderungen speichern",
+        "cancelEdit": "Bearbeitung abbrechen",
+        "upcoming": "Bevorstehend",
+        "none": "Noch keine Erinnerungen.",
+        "recent": "Kürzlich",
+        "recentHint": "Erinnerungen der letzten 7 Tage bleiben hier, bis du sie ausblendest.",
+        "firedTitle": "Erinnerung · {{when}}",
+        "passed_one": "1 Erinnerung ist abgelaufen",
+        "passed_other": "{{count}} Erinnerungen sind abgelaufen",
+        "passedHint": "Zeigt Erinnerungen an, die ausgelöst wurden und noch nicht erledigt sind.",
+        "noNote": "Keine Notiz",
+        "edit": "Bearbeiten",
+        "editA11y": "Erinnerung für {{when}} bearbeiten",
+        "delete": "Löschen",
+        "deleteA11y": "Erinnerung für {{when}} löschen",
+        "deleteTitle": "Diese Erinnerung löschen?",
+        "dismiss": "Verwerfen",
+        "dismissA11y": "Erinnerung verwerfen: {{reminder}}",
+        "fallbackBody": "Zeit, nach diesem Ansatz zu sehen.",
+        "channelName": "Ansatz-Erinnerungen",
+        "errors": {
+            "invalidDate": "Wähle ein Datum und eine Uhrzeit.",
+            "past": "Wähle einen Zeitpunkt in der Zukunft.",
+            "noteTooLong": "Beschränke die Notiz auf 200 Zeichen.",
+            "denied": "Aktiviere Benachrichtigungen für MeadTools, um Erinnerungen zu speichern.",
+            "failed": "Die Erinnerung konnte nicht gespeichert werden. Versuch es erneut."
+        },
+        "nutrient": {
+            "title": "Nährstoff-Erinnerungen",
+            "sectionHeading": "Nährstoffgaben",
+            "sectionOffer_one": "Dieses Rezept sieht {{count}} Nährstoffgabe vor. Lass dich erinnern, wenn sie fällig ist.",
+            "sectionOffer_other": "Dieses Rezept sieht {{count}} Nährstoffgaben vor. Lass dich erinnern, wenn sie jeweils fällig sind.",
+            "sectionSet_one": "{{count}} Nährstoff-Erinnerung ist eingerichtet.",
+            "sectionSet_other": "{{count}} Nährstoff-Erinnerungen sind eingerichtet.",
+            "setUp": "Nährstoff-Erinnerungen einrichten",
+            "body": "Nährstoffgabe {{index}} von {{total}}: {{amounts}}",
+            "offerTitle": "An Nährstoffe erinnern?",
+            "offerBodyThree": "Dieses Rezept verteilt die Nährstoffe auf 3 Gaben. MeadTools kann dich in 24, 48 und 72 Stunden daran erinnern.",
+            "offerBodyFour": "Dieses Rezept verteilt die Nährstoffe auf 4 Gaben. MeadTools kann dich in 24, 48 und 72 Stunden sowie an Tag 7 daran erinnern.",
+            "offerBodyOther_one": "Dieses Rezept sieht {{count}} Nährstoffgabe vor. Wähle, wann du erinnert werden möchtest.",
+            "offerBodyOther_other": "Dieses Rezept verteilt die Nährstoffe auf {{count}} Gaben. Wähle, wann du jeweils erinnert werden möchtest.",
+            "notNow": "Jetzt nicht",
+            "chooseTimes": "Zeiten wählen",
+            "remindMe": "Erinnere mich",
+            "introDefaults": "Die Zeiten zählen ab Beginn der Hauptgärung des Ansatzes ({{when}}). Du kannst sie ändern oder einzelne Erinnerungen ausschalten.",
+            "introPick_one": "Wähle, wann die Gabe fällig ist.",
+            "introPick_other": "Wähle, wann die einzelnen Gaben fällig sind. Schalte Erinnerungen aus, die du nicht möchtest.",
+            "additionHeading": "Gabe {{index}} von {{total}}",
+            "includeA11y": "Erinnere mich an {{addition}}",
+            "pickDay": "Noch keine Zeit festgelegt. Wähle einen Tag ab heute:",
+            "fromNow": "Oder lege die Zeit ab jetzt fest:",
+            "inDays_one": "In {{count}} Tag",
+            "inDays_other": "In {{count}} Tagen",
+            "days_one": "{{count}} Tag",
+            "days_other": "{{count}} Tage",
+            "save": "Nährstoff-Erinnerungen speichern",
+            "removeAll": "Nährstoff-Erinnerungen entfernen",
+            "allLogged": "Alle geplanten Nährstoffgaben sind protokolliert.",
+            "noPlan": "Das Rezept dieses Ansatzes hat keinen Nährstoffplan.",
+            "dueTitle": "Nährstoffgabe {{index}} ist fällig",
+            "logAddition": "Gabe {{index}} protokollieren",
+            "errors": {
+                "missingTime": "Wähle für jede Gabe, an die du erinnert werden möchtest, eine Zeit oder schalte die Erinnerung aus.",
+                "past": "Wähle Zeiten in der Zukunft.",
+                "nothing": "Schalte mindestens eine Gabe ein.",
+                "denied": "Benachrichtigungen für MeadTools sind ausgeschaltet. Aktiviere sie in den Einstellungen, um Erinnerungen zu erhalten.",
+                "failed": "Die Erinnerungen konnten nicht gespeichert werden. Versuche es erneut."
+            },
+            "change": "Nährstoff-Erinnerungen ändern"
+        }
+    },
+    "anonymousAuthor": "Anonym",
+    "mobileAuth": {
+        "privacyPolicy": "Datenschutzerklärung",
+        "linkError": "Die Seite konnte nicht geöffnet werden. Versuche es erneut.",
+        "googleNoAccount": "Kein MeadTools-Konto verwendet diese Google-Adresse. Erstelle ein Konto, melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder wähle ein anderes Google-Konto.",
+        "createAccount": "Konto erstellen",
+        "signUpTitle": "Erstelle dein Konto",
+        "usernameOptional": "Öffentlicher Benutzername (optional)",
+        "usernameHint": "Wird neben Rezepten angezeigt, die du öffentlich teilst. Du kannst ihn später ändern.",
+        "signUp": "Konto erstellen",
+        "agreement": "Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "termsOfService": "Nutzungsbedingungen",
+        "emailTaken": "Für diese E-Mail-Adresse existiert bereits ein Konto. Melde dich stattdessen an oder setze dein Passwort zurück, falls du es vergessen hast.",
+        "signInInstead": "Stattdessen anmelden",
+        "googleCreateTitle": "Ein MeadTools-Konto erstellen?",
+        "googleCreateMessage": "Kein MeadTools-Konto verwendet {{email}}. Möchtest du mit diesem Google-Konto eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "googleCreateMessageNoEmail": "Kein MeadTools-Konto verwendet diese Google-Adresse. Möchtest du mit diesem Google-Konto eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "googleCreateAction": "Konto erstellen",
+        "appleCreateMessage": "Kein MeadTools-Konto verwendet {{email}}. Möchtest du mit deiner Apple-ID eines erstellen? Mit der Erstellung eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung von MeadTools zu.",
+        "appleError": "Die Anmeldung mit Apple ist fehlgeschlagen. Versuch es erneut.",
+        "appleNoEmail": "Apple hat keine E-Mail-Adresse übermittelt, daher kann MeadTools dein Konto nicht finden oder erstellen. Entferne MeadTools in den Einstellungen deiner Apple-ID aus „Mit Apple anmelden“, versuch es erneut und gib deine E-Mail-Adresse frei.",
+        "appleLinkedElsewhere": "Dieses MeadTools-Konto ist bereits mit einer anderen Apple-ID verknüpft. Melde dich mit dieser Apple-ID oder mit deiner E-Mail-Adresse und deinem Passwort an.",
+        "showPassword": "Passwort anzeigen",
+        "hidePassword": "Passwort verbergen",
+        "offline": "MeadTools konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "mobileCrashReports": {
+        "testTitle": "Absturzberichte testen",
+        "testBody": "Sende einen Testbericht, um zu prüfen, ob Absturzberichte bei MeadTools ankommen. Beim Absturz wird die App geschlossen; der Bericht wird gesendet, wenn du sie erneut öffnest.",
+        "sendTestError": "Testfehler senden",
+        "testErrorSent": "Testfehler gesendet.",
+        "crashApp": "App zum Absturz bringen"
+    },
+    "mobileGuest": {
+        "signIn": "Anmelden",
+        "signInToRate": "Melde dich an, um dieses Rezept zu bewerten",
+        "signInToComment": "Melde dich an, um zu kommentieren",
+        "areas": {
+            "account": {
+                "title": "Melde dich an, um fortzufahren",
+                "body": "Für diesen Bereich von MeadTools brauchst du ein Konto."
+            },
+            "brews": {
+                "title": "Behalte deine Ansätze im Blick",
+                "body": "Melde dich an, um Ansätze zu starten, Messwerte zu erfassen und Erinnerungen einzurichten."
+            },
+            "chat": {
+                "title": "KI-Chat",
+                "body": "Melde dich an, um mit dem Rezeptassistenten zu chatten. Er ist Teil von Premium."
+            },
+            "hydrometers": {
+                "title": "Hydrometer",
+                "body": "Melde dich an, um deine Hydrometer zu verknüpfen und ihre Messwerte anzusehen."
+            },
+            "inventory": {
+                "title": "Inventar",
+                "body": "Melde dich an, um deinen Vorrat, fertigen Met und deine Ausrüstung zu verwalten. Das Inventar ist Teil von Premium."
+            },
+            "recipeDraft": {
+                "title": "Diesen Rezeptentwurf öffnen",
+                "body": "Melde dich mit dem Konto an, für das dieser Entwurf erstellt wurde."
+            },
+            "recipes": {
+                "title": "Deine Rezepte",
+                "body": "Melde dich an, um die in deinem Konto gespeicherten Rezepte zu sehen."
+            },
+            "saveRecipe": {
+                "title": "Dieses Rezept speichern",
+                "body": "Melde dich an oder erstelle ein Konto, um es zu speichern. Dein Rezept bleibt dabei erhalten."
+            }
+        },
+        "draftChoice": {
+            "title": "Welches Rezept möchtest du behalten?",
+            "body": "Du hast vor der Anmeldung ein Rezept begonnen, und für dieses Konto gibt es auf diesem Gerät bereits ein ungespeichertes Rezept. Das Rezept, das du nicht behältst, wird entfernt.",
+            "guest": "Das gerade erstellte Rezept behalten",
+            "account": "Das Rezept meines Kontos behalten"
         }
     }
 }

@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserByEmail, createUser } from "@/lib/db/users";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-
-const { ACCESS_TOKEN_SECRET = "", REFRESH_TOKEN_SECRET = "" } = process.env;
+import { issueSessionTokens } from "@/lib/auth/refresh-token";
 
 /**
  * Register
@@ -46,19 +44,15 @@ export async function POST(req: NextRequest) {
       show_google_avatar: false
     });
 
-    const accessToken = jwt.sign({ id: newUser.id }, ACCESS_TOKEN_SECRET, {
-      expiresIn: "1w"
-    });
-    const refreshToken = jwt.sign({ id: newUser.id }, REFRESH_TOKEN_SECRET, {
-      expiresIn: "2w"
-    });
+    const { accessToken, refreshToken } = issueSessionTokens(newUser.id);
 
     return NextResponse.json({
       message: "Thank you for signing up!",
       accessToken,
       refreshToken,
       role: newUser.role,
-      email
+      email,
+      id: newUser.id
     });
   } catch (error) {
     console.error("Error registering user:", error);

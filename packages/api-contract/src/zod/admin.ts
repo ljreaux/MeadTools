@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { recipeDataV2Schema } from "@meadtools/schemas";
+import { publicBrewDetailResponseSchema, publicBrewListItemResponseSchema } from "./brews";
 import { apiErrorResponseSchema } from "./catalog";
 
 const adminFailure = <T extends string>(values: [T, ...T[]]) =>
@@ -38,6 +39,7 @@ export const adminRecipeListItemResponseSchema = z.object({
   private: z.boolean(),
   lastActivityEmailAt: z.string().nullable(),
   activityEmailsEnabled: z.boolean(),
+  cover_image_id: z.string().uuid().nullable().optional(),
   users: z
     .object({
       public_username: z.string().nullable(),
@@ -119,8 +121,42 @@ export const createBjcpIngredientRequestBodySchema = z.object({
   category: z.string().nullable().optional(),
   value: z.string().nullable().optional(),
 });
+/** Existing entries are skipped, so the reply is how many were added. */
+export const createBjcpIngredientResponseSchema = z.object({
+  count: z.number(),
+});
 export const createBjcpIngredientFailureErrorResponseSchema =
   apiErrorResponseSchema;
+
+export const adminSummaryResponseSchema = z.object({
+  users: z.number(),
+  brews: z.number(),
+  activeBrews: z.number(),
+  recipes: z.number(),
+  privateRecipes: z.number(),
+  yeasts: z.number(),
+  ingredients: z.number(),
+  additives: z.number(),
+});
+/** Admins see any brew in the shape a public brew is shared in. */
+export const adminBrewListItemResponseSchema = publicBrewListItemResponseSchema;
+export const adminBrewDetailResponseSchema = publicBrewDetailResponseSchema;
+export const adminBrewsPageResponseSchema = z.object({
+  brews: z.array(adminBrewListItemResponseSchema),
+  totalCount: z.number(),
+  totalPages: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+export const rebuildEstimatedAbvResponseSchema = z.object({
+  scope: z.enum(["brew", "all"]),
+  dryRun: z.boolean(),
+  total: z.number(),
+  processed: z.number(),
+  remaining: z.number(),
+  /** Pass this back to continue; null once every brew is done. */
+  nextCursor: z.string().nullable(),
+});
 
 export const chatAccessModeSchema = z.enum([
   "beta_allowlist",
@@ -128,6 +164,8 @@ export const chatAccessModeSchema = z.enum([
 ]);
 export const chatAccessStatusResponseSchema = z.object({
   chatEnabled: z.boolean(),
+  /** Whether a photo can be attached to a message. */
+  photosEnabled: z.boolean().default(false),
   mode: chatAccessModeSchema,
   granted: z.boolean(),
   paymentRestricted: z.boolean(),
@@ -140,14 +178,20 @@ export const chatAccessGrantResponseSchema = z.object({
 });
 export const chatAccessAdministrationResponseSchema = z.object({
   mode: chatAccessModeSchema,
+  photosEnabled: z.boolean(),
   updatedAt: z.string().datetime().nullable(),
   grants: z.array(chatAccessGrantResponseSchema),
 });
 export const updateChatAccessAdministrationRequestBodySchema = z
   .object({
-    mode: chatAccessModeSchema,
+    mode: chatAccessModeSchema.optional(),
+    photosEnabled: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => value.mode !== undefined || value.photosEnabled !== undefined,
+    { message: "At least one setting is required." },
+  );
 export const createChatAccessGrantRequestBodySchema = z
   .object({
     userId: z.number().int().positive(),
@@ -296,4 +340,161 @@ export const adminChatUsageReportResponseSchema = z.object({
   models: z.array(adminChatUsageModelRowSchema),
   users: z.array(adminChatUsageUserRowSchema),
   totalUsers: z.number().int().nonnegative(),
+});
+
+// Staff-only Premium administration; excluded from the public API reference.
+export const adminPremiumQueryParamsSchema = z
+  .object({
+    grandfathered: z.enum(["true"]).optional(),
+    query: z.string().max(200).default(""),
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+    source: z.enum(["all", "stripe", "kofi", "manual"]).default("all"),
+    interval: z.enum(["all", "month", "year", "unknown"]).default("all"),
+    status: z
+      .enum([
+        "all",
+        "current",
+        "effective",
+        "blocked",
+        "expired",
+        "revoked",
+        "expiring",
+        "canceling",
+        "attention",
+      ])
+      .default("all"),
+    from: z.iso.datetime().optional(),
+    to: z.iso.datetime().optional(),
+  })
+  .refine((v) => !v.from || !v.to || Date.parse(v.from) < Date.parse(v.to), {
+    message: "The reporting end must follow its start.",
+  });
+export const adminPremiumManualRequestBodySchema = z
+  .object({
+    operationId: z.uuid(),
+    action: z.enum(["grant", "extend", "revoke"]),
+    expectedUpdatedAt: z.iso.datetime().nullable(),
+    paidThrough: z.iso.datetime().optional(),
+    reason: z.string().trim().min(1).max(500),
+    confirmed: z.literal(true),
+  })
+  .strict()
+  .refine((v) =>
+    v.action === "revoke" ? !v.paidThrough : Boolean(v.paidThrough),
+  );
+export const adminPremiumErrorResponseSchema = z.object({ error: z.string() });
+const adminPremiumMembershipSchema = z.object({
+  source: z.enum(["stripe", "kofi", "manual"]),
+  paidThrough: z.iso.datetime(),
+  revokedAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+export const adminPremiumMemberResponseSchema = z.object({
+  id: z.number().int(),
+  email: z.string(),
+  name: z.string().nullable(),
+  active: z.boolean(),
+  paymentRestricted: z.boolean(),
+  grandfathered: z.boolean(),
+  overdueAllowances: z.number().int(),
+  openRecoveries: z.number().int(),
+  interval: z.string().nullable(),
+  subscriptionStatus: z.string().nullable(),
+  cancelAtRenewal: z.boolean(),
+  scheduledInterval: z.string().nullable(),
+  customerUrl: z.string().nullable(),
+  subscriptionUrl: z.string().nullable(),
+  memberships: z.array(adminPremiumMembershipSchema),
+  current: z.boolean(),
+  effective: z.boolean(),
+  blocked: z.boolean(),
+  expired: z.boolean(),
+  revoked: z.boolean(),
+  expiring: z.boolean(),
+  canceling: z.boolean(),
+  attention: z.boolean(),
+  paidThrough: z.iso.datetime().nullable(),
+});
+const premiumCount = z.number().int().nonnegative();
+export const adminPremiumReportResponseSchema = z.object({
+  asOf: z.iso.datetime(),
+  premiumEnabled: z.boolean(),
+  from: z.iso.datetime(),
+  to: z.iso.datetime(),
+  summary: z.object({
+    current: premiumCount,
+    effective: premiumCount,
+    blocked: premiumCount,
+    expired: premiumCount,
+    revoked: premiumCount,
+    expiring: premiumCount,
+    canceling: premiumCount,
+    attention: premiumCount,
+    sources: z.object({
+      stripe: premiumCount,
+      kofi: premiumCount,
+      manual: premiumCount,
+      monthly: premiumCount,
+      annual: premiumCount,
+      unknownInterval: premiumCount,
+      grandfathered: premiumCount,
+    }),
+  }),
+  history: z.object({
+    firstRecordedAccounts: premiumCount,
+    currentTermsEnding: premiumCount,
+    stripeInvoices: premiumCount,
+    kofiPayments: premiumCount,
+  }),
+  payments: z.array(
+    z.object({
+      source: z.enum(["stripe", "kofi"]),
+      currency: z.string(),
+      collectedCents: z.number().int(),
+      cumulativeRefundsCents: z.number().int().nullable(),
+    }),
+  ),
+  members: z.array(adminPremiumMemberResponseSchema),
+  totalCount: premiumCount,
+  page: premiumCount,
+  totalPages: premiumCount,
+});
+export const adminPremiumDetailResponseSchema = z.object({
+  member: adminPremiumMemberResponseSchema,
+  invoices: z.array(
+    z.object({
+      id: z.string(),
+      paidAt: z.iso.datetime(),
+      paidThrough: z.iso.datetime(),
+      interval: z.string(),
+      collectedCents: z.number().int(),
+      refundedCents: z.number().int(),
+      grantedCredits: z.number().int(),
+      allowancesStoppedAt: z.iso.datetime().nullable(),
+      overdueAllowances: premiumCount,
+    }),
+  ),
+  kofiPayments: z.array(
+    z.object({
+      paidAt: z.iso.datetime(),
+      amountCents: z.number().int(),
+      currency: z.string(),
+    }),
+  ),
+  changes: z.array(
+    z.object({
+      operationId: z.string(),
+      actorUserId: z.number().int(),
+      action: z.string(),
+      reason: z.string(),
+      before: z.unknown(),
+      after: z.unknown(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  historyLimited: z.literal(true),
+});
+export const adminPremiumManualResponseSchema = z.object({
+  operationId: z.string(),
+  replayed: z.boolean(),
 });

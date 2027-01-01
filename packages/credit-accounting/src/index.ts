@@ -277,11 +277,11 @@ function assertTokenUsage(usage: TokenUsage): void {
   }
 }
 
-function assertNonNegativeBigInt(value: bigint, label: string): void {
+export function assertNonNegativeBigInt(value: bigint, label: string): void {
   if (value < BigInt(0)) throw new RangeError(`${label} cannot be negative.`);
 }
 
-function assertNonNegativeInteger(value: number, label: string): void {
+export function assertNonNegativeInteger(value: number, label: string): void {
   assertSafeInteger(value, label);
   if (value < 0) throw new RangeError(`${label} cannot be negative.`);
 }

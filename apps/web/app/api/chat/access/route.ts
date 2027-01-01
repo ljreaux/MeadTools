@@ -25,10 +25,12 @@ export async function GET(request: NextRequest) {
   }
 
   const status = await getChatAccessStatus(userId);
+  const configured = Boolean(getChatbotConfig());
   return NextResponse.json(
     chatAccessStatusResponseSchema.parse({
       ...status,
-      chatEnabled: status.chatEnabled && Boolean(getChatbotConfig()),
+      chatEnabled: status.chatEnabled && configured,
+      photosEnabled: status.photosEnabled && configured,
     }),
   );
 }

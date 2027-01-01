@@ -71,7 +71,7 @@ function LinkBrew() {
 
   const recipes: RecipeRow[] = useMemo(() => {
     const list = accountInfo?.recipes ?? [];
-    return list.map((r: any) => ({
+    return list.map((r) => ({
       id: Number(r.id),
       name: r.name ?? t("untitledRecipe")
     }));

@@ -117,3 +117,23 @@ test("the Tools status is ready only when every catalog is available", () => {
     { kind: "missing" }
   );
 });
+
+test("the additive catalog is saved and read back for the recipe builder offline", async () => {
+  const { fileSystem } = createMemoryFileSystem();
+  const store = createCatalogStore(fileSystem);
+  const additives = [
+    { id: "a1", created_at: "2026-01-01T00:00:00.000Z", name: "Oak Chips", dosage: 1.5, unit: "g" as const }
+  ];
+
+  await resolveCatalog({ name: "additives", online: true, fetchRemote: async () => additives, store, now });
+
+  const offline = await resolveCatalog({
+    name: "additives",
+    online: false,
+    fetchRemote: async () => {
+      throw new Error("offline");
+    },
+    store
+  });
+  assert.deepEqual(offline, { fetchedAt: "2026-11-15T12:00:00.000Z", data: additives, source: "cache" });
+});

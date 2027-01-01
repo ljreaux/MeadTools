@@ -27,14 +27,19 @@ function isSupportedLocale(locale: string): locale is SupportedLocale {
   return supportedLocales.includes(locale as SupportedLocale);
 }
 
-function getInitialLocale(): SupportedLocale {
-  const deviceLanguageCode = Localization.getLocales()[0]?.languageCode;
-
+/** The app language for a device language; unsupported languages use English. */
+function resolveAppLocale(
+  deviceLanguageCode: string | null | undefined
+): SupportedLocale {
   if (deviceLanguageCode && isSupportedLocale(deviceLanguageCode)) {
     return deviceLanguageCode;
   }
 
   return fallbackLocale;
+}
+
+function getInitialLocale(): SupportedLocale {
+  return resolveAppLocale(Localization.getLocales()[0]?.languageCode);
 }
 
 async function loadResourcesForLocale(
@@ -81,6 +86,32 @@ export async function initI18n() {
   });
 
   return i18n;
+}
+
+/**
+ * Follows a language change made while the app runs. On Android the
+ * activity stays alive when the language changes (expo-localization's
+ * allowDynamicLocaleChangesAndroid), so the app switches itself; iOS
+ * restarts the app instead.
+ */
+export async function changeToDeviceLanguage(
+  deviceLanguageCode: string | null | undefined
+) {
+  const locale = resolveAppLocale(deviceLanguageCode);
+
+  if (i18n.language === locale) {
+    return;
+  }
+
+  if (!i18n.hasResourceBundle(locale, defaultNamespace)) {
+    const resources = await loadResourcesForLocale(locale);
+
+    for (const [namespace, resource] of Object.entries(resources)) {
+      i18n.addResourceBundle(locale, namespace, resource, true, true);
+    }
+  }
+
+  await i18n.changeLanguage(locale);
 }
 
 export default i18n;

@@ -25,7 +25,7 @@ let ownerReads = 0;
 let premiumReads = 0;
 prisma.users.findUnique = async ({ where, select }) => {
   assert.deepEqual(where, { id: 42 });
-  if (!select) return { id: 42 };
+  if (!select) return { id: 42, active: true, deleted_at: null };
   premiumReads++;
   return {
     active,

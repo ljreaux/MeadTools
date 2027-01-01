@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { BrewImageError } from "@meadtools/brew-domain/images";
 import { verifyUser } from "@/lib/userAccessFunctions";
 import { brewImageCacheHeaders } from "@/lib/db/brew-images";
+import { readBoundedBody } from "@/lib/http/bounded-body";
 
 export async function imageViewer(req: NextRequest) {
   return req.nextUrl.searchParams.get("public") === "true"
@@ -36,33 +37,12 @@ export function imageRouteError(error: unknown) {
   );
 }
 
-/** Bound the stream even when Content-Length is missing or dishonest. */
 export async function readImageJson(req: NextRequest) {
-  const max = 4_200_000;
-  const declared = req.headers.get("content-length");
-  if (declared && Number(declared) > max)
-    throw new BrewImageError("IMAGE_TOO_LARGE");
-  const reader = req.body?.getReader();
-  if (!reader) throw new BrewImageError("INVALID_IMAGE");
-  const chunks: Uint8Array[] = [];
-  let size = 0;
+  const body = await readBoundedBody(req, 4_200_000);
+  if (!body) throw new BrewImageError("IMAGE_TOO_LARGE");
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > max) {
-        await reader.cancel();
-        throw new BrewImageError("IMAGE_TOO_LARGE");
-      }
-      chunks.push(value);
-    }
-    try {
-      return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      throw new BrewImageError("INVALID_IMAGE");
-    }
-  } finally {
-    reader.releaseLock();
+    return JSON.parse(body.toString("utf8"));
+  } catch {
+    throw new BrewImageError("INVALID_IMAGE");
   }
 }

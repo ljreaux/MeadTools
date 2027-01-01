@@ -64,9 +64,9 @@ const referenceUrls: Record<Topic, string> = {
   fermentation: "https://wiki.meadtools.com/en/process/fermentation",
   stabilization: "https://wiki.meadtools.com/en/process/stabilization",
   backsweetening:
-    "https://wiki.meadtools.com/en/faq/stabilization_and_backsweetening",
-  nutrients: "https://wiki.meadtools.com/en/process/nutrient_schedules",
-  troubleshooting: "https://wiki.meadtools.com/en/faq/basic_problems"
+    "https://wiki.meadtools.com/en/faq/stabilization-and-backsweetening",
+  nutrients: "https://wiki.meadtools.com/en/process/nutrient-schedules",
+  troubleshooting: "https://wiki.meadtools.com/en/faq/basic-problems"
 };
 export const mcpWikiGuidanceSchema = z.strictObject({
   source: z.literal("reviewed_wiki_catalog"),

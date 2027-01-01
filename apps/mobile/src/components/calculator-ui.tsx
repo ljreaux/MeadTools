@@ -1,48 +1,37 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { type ReactNode, type Ref } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { isImplausibleAbv } from "@meadtools/core/extra-calculators";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { formatCalculatorResult } from "@/tools/calculator-input";
+import { useAndroidKeyboardInset } from "@/layout/keyboard-inset";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import {
+  formatCalculatorResult,
+  localizeDecimalText
+} from "@/tools/calculator-input";
 
 type Colors = typeof colorThemes.light;
 
 function useStyles() {
   const { colors } = useThemeColors();
   return { colors, styles: createStyles(colors) };
-}
-
-/**
- * Room for the Android keyboard. Android draws edge to edge, so the window no
- * longer shrinks when the keyboard opens. This measures where the screen really
- * sits in the window (below the header, above the tabs) and returns how much of
- * it the keyboard covers. KeyboardAvoidingView measures from its parent instead
- * and leaves fields near the bottom hidden.
- */
-function useAndroidKeyboardInset() {
-  const containerRef = useRef<View>(null);
-  const [inset, setInset] = useState(0);
-
-  useEffect(() => {
-    if (process.env.EXPO_OS !== "android") return;
-    const show = Keyboard.addListener("keyboardDidShow", (event) => {
-      // The container keeps its height while padded, so this stays correct
-      // when the keyboard changes size while open.
-      containerRef.current?.measureInWindow((_x, y, _width, height) => {
-        setInset(Math.max(0, y + height - event.endCoordinates.screenY));
-      });
-    });
-    const hide = Keyboard.addListener("keyboardDidHide", () => setInset(0));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
-
-  return { containerRef, inset };
 }
 
 /**
@@ -59,6 +48,7 @@ export function CalculatorScreen({
   stickyHeaderIndices?: number[];
 }) {
   const { styles } = useStyles();
+  const contentWidth = useScrollContentWidth("readable", spacing.xl);
   const { containerRef, inset } = useAndroidKeyboardInset();
   // iOS insets the scroll view itself. On Android the padding shrinks the
   // scroll view, which scrolls the focused field back into view.
@@ -66,7 +56,8 @@ export function CalculatorScreen({
     <View ref={containerRef} style={[styles.screen, { paddingBottom: inset }]}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={styles.content}
+        onLayout={contentWidth.onLayout}
+        contentContainerStyle={[styles.content, contentWidth.style]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
@@ -107,18 +98,23 @@ export function CalculatorField({
   );
 }
 
+/** A number field. Values filled in with a decimal point show the language's separator. */
 export function DecimalInput({
   label,
   value,
   onChangeText,
-  invalid = false
+  invalid = false,
+  compact = false
 }: {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
   invalid?: boolean;
+  /** A smaller field, for several inputs in one row. */
+  compact?: boolean;
 }) {
   const { colors, styles } = useStyles();
+  const { i18n } = useTranslation();
   return (
     <TextInput
       accessibilityLabel={label}
@@ -127,8 +123,12 @@ export function DecimalInput({
       onChangeText={onChangeText}
       placeholderTextColor={colors.placeholder}
       selectTextOnFocus
-      style={[styles.input, invalid && styles.inputInvalid]}
-      value={value}
+      style={[
+        styles.input,
+        compact && styles.inputCompact,
+        invalid && styles.inputInvalid
+      ]}
+      value={localizeDecimalText(i18n.language, value)}
     />
   );
 }
@@ -183,10 +183,10 @@ export function Segmented<T extends string>({
               minimumFontScale={0.75}
               numberOfLines={1}
               style={[
-              styles.segmentText,
-              compact && styles.segmentTextCompact,
-              selected && styles.segmentTextSelected
-            ]}
+                styles.segmentText,
+                compact && styles.segmentTextCompact,
+                selected && styles.segmentTextSelected
+              ]}
             >
               {optionLabel(option)}
             </Text>
@@ -203,6 +203,10 @@ export type ResultValue = { label: string; value: string | null };
  * The calculator's answer, shown above the inputs so the keyboard never covers
  * it. A `null` value is shown as a dash until every input is a number.
  */
+
+/** From this text scale, side-by-side parts stack (like the brew list's heading). */
+const STACK_TEXT_SCALE = 1.35;
+
 export function ResultCard({
   title,
   values,
@@ -216,11 +220,16 @@ export function ResultCard({
 }) {
   const { styles } = useStyles();
   const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
+  // With large text the values sit one per row, so labels wrap between words.
+  const stacked = fontScale >= STACK_TEXT_SCALE;
   const shown = values.map((item) => ({ ...item, text: item.value ?? "—" }));
   const summary = [
     title,
     ...shown.map((item) =>
-      item.value === null ? `${item.label}: ${t("mobileTools.result.unavailable")}` : `${item.label}: ${item.text}`
+      item.value === null
+        ? `${item.label}: ${t("mobileTools.result.unavailable")}`
+        : `${item.label}: ${item.text}`
     ),
     note
   ]
@@ -234,23 +243,50 @@ export function ResultCard({
       style={[styles.result, tone === "error" && styles.resultError]}
     >
       {title ? <Text style={styles.resultTitle}>{title}</Text> : null}
-      <View style={styles.resultValues}>
+      <View
+        style={[styles.resultValues, stacked && styles.resultValuesStacked]}
+      >
         {shown.map((item, index) => (
-          <View key={item.label} style={[styles.resultItem, index > 0 && styles.resultDivider]}>
-            <Text adjustsFontSizeToFit numberOfLines={1} style={styles.resultValue}>
+          <View
+            key={item.label}
+            style={[
+              styles.resultItem,
+              stacked && styles.resultItemStacked,
+              index > 0 &&
+                (stacked ? styles.resultDividerStacked : styles.resultDivider)
+            ]}
+          >
+            <Text
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              style={styles.resultValue}
+            >
               {item.text}
             </Text>
             <Text style={styles.resultLabel}>{item.label}</Text>
           </View>
         ))}
       </View>
-      {note ? <Text style={[styles.resultNote, tone === "error" && styles.resultNoteError]}>{note}</Text> : null}
+      {note ? (
+        <Text
+          style={[
+            styles.resultNote,
+            tone === "error" && styles.resultNoteError
+          ]}
+        >
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 /** ABV and Delle units, flagged like the web when fermentation cannot reach it. */
-export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } | null }) {
+export function AbvResult({
+  abv
+}: {
+  abv: { abvPercent: number; delle: number } | null;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const implausible = abv !== null && isImplausibleAbv(abv.abvPercent);
@@ -263,7 +299,9 @@ export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } 
       values={[
         {
           label: t("ABV"),
-          value: abv ? `${formatCalculatorResult(locale, abv.abvPercent, 2)}%` : null
+          value: abv
+            ? `${formatCalculatorResult(locale, abv.abvPercent, 2)}%`
+            : null
         },
         {
           label: t("DU"),
@@ -274,29 +312,32 @@ export function AbvResult({ abv }: { abv: { abvPercent: number; delle: number } 
   );
 }
 
-/** A horizontal row of choice chips, for options too long or many for a segmented control. */
+/**
+ * Choice chips, for options too long or many for a segmented control. They
+ * continue on the next line; for more than about eight, use `ChoiceMenu`.
+ */
 export function Chips<T extends string>({
   label,
   options,
   value,
   onChange,
-  optionLabel
+  optionLabel,
+  compact = false
 }: {
   label: string;
   options: readonly T[];
   value: T | null;
   onChange: (next: T) => void;
   optionLabel: (option: T) => string;
+  /** Shorter chips, matching a compact segmented control. */
+  compact?: boolean;
 }) {
   const { styles } = useStyles();
   return (
-    <ScrollView
+    <View
       accessibilityLabel={label}
       accessibilityRole="radiogroup"
-      contentContainerStyle={styles.chips}
-      horizontal
-      keyboardShouldPersistTaps="handled"
-      showsHorizontalScrollIndicator={false}
+      style={styles.chips}
     >
       {options.map((option) => {
         const selected = option === value;
@@ -306,13 +347,25 @@ export function Chips<T extends string>({
             accessibilityState={{ checked: selected }}
             key={option}
             onPress={() => onChange(option)}
-            style={[styles.chip, selected && styles.segmentSelected]}
+            style={[
+              styles.chip,
+              compact && styles.chipCompact,
+              selected && styles.segmentSelected
+            ]}
           >
-            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{optionLabel(option)}</Text>
+            <Text
+              style={[
+                styles.segmentText,
+                compact && styles.segmentTextCompact,
+                selected && styles.segmentTextSelected
+              ]}
+            >
+              {optionLabel(option)}
+            </Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -339,27 +392,38 @@ export function CalculatorSwitch({
   disabled?: boolean;
 }) {
   const { styles } = useStyles();
+  const { fontScale } = useWindowDimensions();
+  // With large text the switch sits under its label, so long words keep the full width.
+  const stacked = fontScale >= STACK_TEXT_SCALE;
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
-      style={styles.switchRow}
+      style={[styles.switchRow, stacked && styles.switchRowStacked]}
     >
-      <Text style={[styles.label, styles.grow]}>{label}</Text>
+      <Text style={[styles.label, !stacked && styles.grow]}>{label}</Text>
       <Switch
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         disabled={disabled}
         onValueChange={onValueChange}
+        // React Native puts a switch at the top of its row unless told otherwise.
+        style={stacked ? undefined : styles.switch}
         value={value}
       />
     </Pressable>
   );
 }
 
-export function CalculatorLink({ label, onPress }: { label: string; onPress: () => void }) {
+export function CalculatorLink({
+  label,
+  onPress
+}: {
+  label: string;
+  onPress: () => void;
+}) {
   const { styles } = useStyles();
   return (
     <Pressable
@@ -382,21 +446,47 @@ function createStyles(colors: Colors) {
     screen: { flex: 1, backgroundColor: colors.background },
     content: { gap: spacing.lg, padding: spacing.xl },
     field: { gap: spacing.sm },
-    label: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    label: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     hint: { color: colors.textMuted, fontSize: typography.size.caption },
-    warning: { color: colors.error, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
+    warning: {
+      color: colors.error,
+      fontSize: typography.size.caption,
+      fontWeight: typography.weight.bold
+    },
     row: { alignItems: "stretch", flexDirection: "row", gap: spacing.md },
-    switchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-    chips: { gap: spacing.sm, paddingVertical: spacing.xs },
+    switchRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.md,
+      minHeight: 44
+    },
+    switch: { alignSelf: "center" },
+    switchRowStacked: {
+      alignItems: "flex-start",
+      flexDirection: "column",
+      gap: spacing.sm
+    },
+    chips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.sm,
+      paddingVertical: spacing.xs
+    },
     chip: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
       borderRadius: radii.round,
       borderWidth: 1,
       justifyContent: "center",
+      maxWidth: "100%",
       minHeight: 44,
       paddingHorizontal: spacing.lg
     },
+    chipCompact: { minHeight: 36, paddingHorizontal: spacing.md },
     section: {
       color: colors.textMuted,
       fontSize: typography.size.caption,
@@ -416,6 +506,11 @@ function createStyles(colors: Colors) {
       fontWeight: typography.weight.bold,
       minHeight: 52,
       paddingHorizontal: spacing.lg
+    },
+    inputCompact: {
+      fontSize: typography.size.action + 1,
+      minHeight: 44,
+      paddingHorizontal: spacing.md
     },
     inputInvalid: { borderColor: colors.error, borderWidth: 2 },
     segments: {
@@ -437,7 +532,11 @@ function createStyles(colors: Colors) {
       paddingHorizontal: spacing.md
     },
     segmentSelected: { backgroundColor: colors.accent },
-    segmentText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
+    segmentText: {
+      color: colors.text,
+      fontSize: typography.size.body,
+      fontWeight: typography.weight.bold
+    },
     segmentTextSelected: { color: colors.onAccent },
     result: {
       backgroundColor: colors.surface,
@@ -455,17 +554,36 @@ function createStyles(colors: Colors) {
       textAlign: "center"
     },
     resultValues: { flexDirection: "row" },
-    resultItem: { alignItems: "center", flex: 1, gap: spacing.xs, paddingHorizontal: spacing.sm },
+    resultItem: {
+      alignItems: "center",
+      flex: 1,
+      gap: spacing.xs,
+      paddingHorizontal: spacing.sm
+    },
     resultDivider: { borderLeftColor: colors.border, borderLeftWidth: 1 },
+    resultValuesStacked: { flexDirection: "column", gap: spacing.sm },
+    resultItemStacked: { flex: 0, paddingTop: spacing.sm },
+    resultDividerStacked: { borderTopColor: colors.border, borderTopWidth: 1 },
     resultValue: {
       color: colors.text,
       fontSize: typography.size.title,
       fontVariant: ["tabular-nums"],
       fontWeight: typography.weight.bold
     },
-    resultLabel: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" },
-    resultNote: { color: colors.textMuted, fontSize: typography.size.caption, textAlign: "center" },
-    resultNoteError: { color: colors.error, fontWeight: typography.weight.bold },
+    resultLabel: {
+      color: colors.textMuted,
+      fontSize: typography.size.caption,
+      textAlign: "center"
+    },
+    resultNote: {
+      color: colors.textMuted,
+      fontSize: typography.size.caption,
+      textAlign: "center"
+    },
+    resultNoteError: {
+      color: colors.error,
+      fontWeight: typography.weight.bold
+    },
     link: { justifyContent: "center", minHeight: 44 },
     linkText: {
       color: colors.text,

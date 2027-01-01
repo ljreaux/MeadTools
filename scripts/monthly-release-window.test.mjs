@@ -28,7 +28,7 @@ test("readiness is tied to head, base, labels, build choice, and auto-merge", ()
       repo: { full_name: "ljreaux/MeadTools" },
     },
     labels: [{ name: "release-ready" }],
-    body: `Release-ready head: ${head}\nRelease-ready base: ${base}\nMobile production build: skip`,
+    body: `Release-ready head: ${head}\nRelease-ready base: ${base}\nDocs verified: ${base}..${head}\nMobile production build: skip`,
   };
   assert.equal(releaseApproval(pr, "monthly"), null);
   assert.match(
@@ -89,7 +89,7 @@ function fixture() {
       repo: { full_name: "ljreaux/MeadTools" },
     },
     labels: [{ name: "release-ready" }],
-    body: `Release-ready head: ${head}\nRelease-ready base: ${base}\nMobile production build: skip`,
+    body: `Release-ready head: ${head}\nRelease-ready base: ${base}\nDocs verified: ${base}..${head}\nMobile production build: skip`,
   };
   let status;
   const posts = [];
@@ -752,4 +752,34 @@ test("live main ref overrides stale PR base snapshots before authorization", asy
   f.io.getPR = () => currentMainPR(1, read);
   assert.equal(await openGate(1, "publication", head, f.io, outside), false);
   assert.equal(f.posts.length, 0);
+});
+
+test("monthly promotion requires one current base-to-head documentation review", async () => {
+  const line = `Docs verified: ${base}..${head}`;
+  for (const replacement of [
+    "", `Docs verified: ${head}..${base}`, line + "\n" + line,
+    line.replace(base, "d".repeat(40)), line.replace(head, "e".repeat(40)),
+  ]) {
+    const f = fixture();
+    f.pr.body = f.pr.body.replace(line, replacement);
+    assert.match(releaseApproval(f.pr, "monthly"), /Documentation/);
+    assert.equal(await runMonthlyGate(f.io, inWindow), false);
+  }
+  const f = fixture();
+  f.pr.body = f.pr.body.replaceAll("\n", "\r\n");
+  assert.equal(releaseApproval(f.pr, "monthly"), null);
+  f.pr.body = f.pr.body.replace(line, "");
+  f.pr.labels.push({ name: "initial-release-ready" });
+  assert.equal(releaseApproval(f.pr, "initial"), null);
+});
+
+test("monthly checks require successful documentation CI even when skipped or absent", () => {
+  const notes = { name: "Release notes or reviewed bug fix", bucket: "pass" };
+  const docs = { name: "Verify MeadTools Docs", bucket: "pass" };
+  assert.equal(releaseChecksPassed([notes, docs], "monthly"), true);
+  assert.equal(releaseChecksPassed([notes], "monthly"), false);
+  assert.equal(releaseChecksPassed([notes], "hotfix"), true);
+  for (const bucket of ["fail", "pending", "skipping"]) {
+    assert.equal(releaseChecksPassed([notes, { ...docs, bucket }], "monthly"), false);
+  }
 });

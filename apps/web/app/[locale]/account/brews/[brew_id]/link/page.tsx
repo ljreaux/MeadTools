@@ -62,7 +62,7 @@ export default function LinkAccountBrewRecipePage() {
 
   const recipes: RecipeRow[] = useMemo(() => {
     const list = accountInfo?.recipes ?? [];
-    return list.map((recipe: any) => ({
+    return list.map((recipe) => ({
       id: Number(recipe.id),
       name: recipe.name ?? t("untitledRecipe", "Untitled recipe")
     }));

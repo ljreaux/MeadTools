@@ -83,3 +83,12 @@ export function convertQuantity(quantity: Quantity, targetUnit: QuantityUnit): Q
   }
   return { value: fromQuantityTicks(ticks), unit: targetUnit };
 }
+
+/** The units an amount in `unit` converts to. Density and packet size are never assumed. */
+export function compatibleQuantityUnits(unit: QuantityUnit): QuantityUnit[] {
+  if (unit === "units") return ["units"];
+  const volume = capacityUnitSchema.safeParse(unit).success;
+  return quantityUnitSchema.options.filter(
+    (value) => value !== "units" && capacityUnitSchema.safeParse(value).success === volume
+  );
+}

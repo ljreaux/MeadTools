@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { resolveApiBaseUrl, resolvePublicWebOrigin } from "../src/config/api";
+import { localizedWebPageUrl, resolveApiBaseUrl, resolvePublicWebOrigin } from "../src/config/api";
 
 test("uses the production API when no override is configured", () => {
   assert.equal(resolveApiBaseUrl(""), "https://meadtools.com");
@@ -36,4 +36,13 @@ test("the public web origin keeps localhost and drops any API path", () => {
   assert.equal(resolvePublicWebOrigin("http://localhost:3000"), "http://localhost:3000");
   assert.equal(resolvePublicWebOrigin(" https://preview.example.com/api/ "), "https://preview.example.com");
   assert.equal(resolvePublicWebOrigin(""), "https://meadtools.com");
+});
+
+test("opens web pages in the app's language", () => {
+  const base = "https://meadtools.com";
+  assert.equal(localizedWebPageUrl("/reset", "en", base), "https://meadtools.com/reset");
+  assert.equal(localizedWebPageUrl("/reset", "de", base), "https://meadtools.com/de/reset");
+  assert.equal(localizedWebPageUrl("privacy-policy", "de-AT", base), "https://meadtools.com/de/privacy-policy");
+  assert.equal(localizedWebPageUrl("/reset", "fr", base), "https://meadtools.com/reset");
+  assert.equal(localizedWebPageUrl("/reset", undefined, base), "https://meadtools.com/reset");
 });

@@ -18,8 +18,8 @@ export function useAuthToken() {
         ? localStorage.getItem("accessToken")
         : null;
     const nextAuthToken =
-      (session as any)?.accessToken || // if you expose accessToken via callbacks
-      (session?.user as any)?.id || // your fallback used elsewhere
+      session?.accessToken || // if you expose accessToken via callbacks
+      session?.user?.id || // your fallback used elsewhere
       null;
 
     setToken(local ?? nextAuthToken ?? null);

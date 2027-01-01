@@ -10,6 +10,18 @@ export type JsonValue =
   | { [key: string]: JsonValue };
 
 export type BrewStage = BrewStageResponse;
+
+/** Every stage a brew can be in, in order. */
+export const BREW_STAGES = Object.keys({
+  PLANNED: true,
+  PRIMARY: true,
+  SECONDARY: true,
+  BULK_AGE: true,
+  STABILIZED: true,
+  BACKSWEETENED: true,
+  PACKAGED: true,
+  COMPLETE: true
+} satisfies Record<BrewStage, true>) as BrewStage[];
 export type BrewEntryType = BrewEntryTypeResponse;
 
 export type GravityUnit = "SG" | "BRIX";
@@ -80,7 +92,7 @@ export type BrewViewEntry<TData = JsonValue> = {
   note: string | null;
   gravity: number | null;
   temperature: number | null;
-  temp_units: string | null;
+  temp_units: TemperatureUnit | null;
   data: TData | null;
 };
 
@@ -157,7 +169,7 @@ export function projectBrewViewEntry<TData = JsonValue>(
     note: entry.note,
     gravity: entry.gravity,
     temperature: entry.temperature,
-    temp_units: entry.temp_units,
+    temp_units: entry.temp_units as TemperatureUnit | null,
     data: entry.data
   };
 }

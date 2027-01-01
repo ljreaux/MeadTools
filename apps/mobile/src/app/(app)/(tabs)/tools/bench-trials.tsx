@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { benchTrial } from "@meadtools/core/extra-calculators";
@@ -13,6 +13,7 @@ import {
   DecimalInput,
   ResultCard
 } from "@/components/calculator-ui";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
   calculatorInputText,

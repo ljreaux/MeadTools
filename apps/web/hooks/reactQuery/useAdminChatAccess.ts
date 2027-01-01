@@ -2,12 +2,12 @@
 
 import type {
   ChatAccessAdministrationResponse,
-  ChatAccessMode,
   CreditPaymentRecoveryAdministrationResponse,
   CreateChatAccessGrantResponse,
   CreateChatCreditGrantResponse,
   DeleteChatAccessGrantResponse,
   ResolveCreditPaymentRecoveryResponse,
+  UpdateChatAccessAdministrationRequestBody,
 } from "@meadtools/api-contract/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
@@ -23,20 +23,20 @@ export function useAdminChatAccess() {
   });
 }
 
-export function useUpdateAdminChatAccessMode() {
+export function useUpdateAdminChatAccess() {
   const fetchWithAuth = useFetchWithAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (mode: ChatAccessMode) =>
+    mutationFn: (settings: UpdateChatAccessAdministrationRequestBody) =>
       fetchWithAuth<ChatAccessAdministrationResponse>(
         "/api/admin/chat-access",
         {
           method: "PATCH",
-          body: JSON.stringify({ mode }),
+          body: JSON.stringify(settings),
         },
       ),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: qk.adminChatAccess }),
+    onSuccess: (updated) =>
+      queryClient.setQueryData(qk.adminChatAccess, updated),
   });
 }
 

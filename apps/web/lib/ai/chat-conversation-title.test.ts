@@ -5,10 +5,10 @@ import {
   generateChatConversationTitleAfterProviderAttempt,
   sanitizeConversationTitle,
 } from "./chat-conversation-title";
-import type { FireworksCompletionRequest } from "./fireworks";
+import type { ChatCompletionRequest } from "./chat-model";
 
 test("conversation titles use one compact tool-free provider request", async () => {
-  let request: FireworksCompletionRequest | undefined;
+  let request: ChatCompletionRequest | undefined;
   const result = await generateChatConversationTitle({
     userId: 7,
     firstMessage: "Help me create a blackberry mead recipe.",

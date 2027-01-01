@@ -33,33 +33,21 @@ import {
   AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 
-import { calcABV, calcOG, toSG } from "@meadtools/core/gravity";
-import { VOLUME_TO_L } from "@meadtools/core/recipe";
+import { calcABV, calcOG } from "@meadtools/core/gravity";
+import {
+  currentPrimaryRatios,
+  normalizeRatios,
+  primaryOgBounds,
+  primaryTargetLines,
+  sumRatios,
+  type PrimaryRatioDraft
+} from "@meadtools/recipe-builder";
 import { formatSgDisplay } from "@/lib/utils/gravityFormatting";
 
 type TargetUnit = "SG" | "ABV";
 
-type RatioDraft = {
-  lineId: string;
-  name: string;
-  pct: string; // "25"
-};
-
 function round2(n: number) {
   return Math.round(n * 100) / 100;
-}
-
-function pct2(n: number) {
-  return Math.round(n * 100) / 100;
-}
-
-function toPctStr(n: number) {
-  return String(pct2(n));
-}
-
-// “sugar contribution” proxy: gravity points * liters (constant factor cancels for ratios)
-function sugarContribution(volumeL: number, sg: number) {
-  return Math.max(0, (sg - 1) * volumeL);
 }
 
 export default function PrimaryTargetsButton() {
@@ -74,62 +62,16 @@ export default function PrimaryTargetsButton() {
   const [{ og, volume }, setOgAndVolume] = useState({ og: "", volume: "" });
   const [targetUnit, setTargetUnit] = useState<TargetUnit>("SG");
 
-  const primaryLines = useMemo(() => {
-    return ingredients.filter((l) => {
-      if (l.secondary) return false;
-      if (l.category === "water") return false;
-      return true;
-    });
-  }, [ingredients]);
+  const primaryLines = useMemo(
+    () => primaryTargetLines(ingredients),
+    [ingredients]
+  );
+  const currentRatios = useMemo(
+    () => currentPrimaryRatios(ingredients),
+    [ingredients]
+  );
 
-  const currentRatios = useMemo<RatioDraft[]>(() => {
-    const fermentables = primaryLines
-      .map((l) => {
-        const sg = toSG(parseNumber(l.brix));
-        const volL =
-          parseNumber(l.amounts.volume.value) *
-          VOLUME_TO_L[l.amounts.volume.unit];
-
-        return {
-          lineId: l.lineId,
-          name: l.name || t("unnamedIngredient"),
-          contrib: sugarContribution(volL, sg)
-        };
-      })
-      .filter((x) => Number.isFinite(x.contrib) && x.contrib > 0);
-
-    const total = fermentables.reduce((s, x) => s + x.contrib, 0);
-
-    // fallback: equal split if we can’t infer
-    if (!Number.isFinite(total) || total <= 0 || fermentables.length === 0) {
-      const n = primaryLines.length;
-      const eq = n > 0 ? toPctStr(100 / n) : "0";
-      return primaryLines.map((l) => ({
-        lineId: l.lineId,
-        name: l.name || t("unnamedIngredient"),
-        pct: eq
-      }));
-    }
-
-    const drafts = fermentables.map((x) => ({
-      lineId: x.lineId,
-      name: x.name,
-      pct: toPctStr((x.contrib / total) * 100)
-    }));
-
-    // include any fermentable lines that had 0 contrib as 0% so UI doesn’t lose them
-    const zeroes = primaryLines
-      .filter((l) => !drafts.some((d) => d.lineId === l.lineId))
-      .map((l) => ({
-        lineId: l.lineId,
-        name: l.name || t("unnamedIngredient"),
-        pct: "0"
-      }));
-
-    return [...drafts, ...zeroes];
-  }, [primaryLines, t]);
-
-  const [draftRatios, setDraftRatios] = useState<RatioDraft[]>([]);
+  const [draftRatios, setDraftRatios] = useState<PrimaryRatioDraft[]>([]);
   const [lockToCurrent, setLockToCurrent] = useState(true);
 
   useEffect(() => {
@@ -145,10 +87,7 @@ export default function PrimaryTargetsButton() {
 
   const resetRatios = () => setDraftRatios(currentRatios);
 
-  const ratiosSum = useMemo(
-    () => draftRatios.reduce((sum, r) => sum + (parseNumber(r.pct) || 0), 0),
-    [draftRatios]
-  );
+  const ratiosSum = useMemo(() => sumRatios(draftRatios), [draftRatios]);
 
   const setPct = (lineId: string, next: string) => {
     if (!isValidNumber(next)) return;
@@ -157,81 +96,12 @@ export default function PrimaryTargetsButton() {
     );
   };
 
-  const normalize = () => {
-    const total = ratiosSum;
-    if (!Number.isFinite(total) || total <= 0) return;
+  const normalize = () => setDraftRatios(normalizeRatios);
 
-    setDraftRatios((prev) => {
-      const scaled = prev.map((r) => ({
-        ...r,
-        pct: String(round2((parseNumber(r.pct) / total) * 100))
-      }));
-
-      const newSum = scaled.reduce((s, r) => s + parseNumber(r.pct), 0);
-      const drift = round2(100 - newSum);
-      if (scaled.length > 0 && Math.abs(drift) > 0) {
-        const last = scaled[scaled.length - 1]!;
-        scaled[scaled.length - 1] = {
-          ...last,
-          pct: String(round2(parseNumber(last.pct) + drift))
-        };
-      }
-
-      return scaled;
-    });
-  };
-
-  // --- NEW: compute achievable OG range for current ratio settings ---
-  const ogBounds = useMemo(() => {
-    // Map lineId -> sg (from brix)
-    const sgById = new Map<string, number>();
-    primaryLines.forEach((l) => {
-      sgById.set(l.lineId, toSG(parseNumber(l.brix)));
-    });
-
-    // Use only ratios > 0
-    const pctSum = draftRatios.reduce((s, r) => {
-      const p = parseNumber(r.pct);
-      return s + (Number.isFinite(p) && p > 0 ? p : 0);
-    }, 0);
-
-    if (!Number.isFinite(pctSum) || pctSum <= 0) {
-      return { minOg: 1.0, maxOg: NaN, reason: "no-ratios" as const };
-    }
-
-    // K = Σ (r_i / gpPerL_i)
-    let K = 0;
-    for (const r of draftRatios) {
-      const p = parseNumber(r.pct);
-      if (!Number.isFinite(p) || p <= 0) continue;
-
-      const sg = sgById.get(r.lineId);
-      if (!Number.isFinite(sg!))
-        return { minOg: 1.0, maxOg: NaN, reason: "bad-sg" as const };
-      if (sg! <= 1)
-        return { minOg: 1.0, maxOg: 1.0, reason: "non-fermentable" as const };
-
-      const gpPerL = (sg! - 1) * 1000;
-      if (!Number.isFinite(gpPerL) || gpPerL <= 0)
-        return { minOg: 1.0, maxOg: NaN, reason: "bad-gp" as const };
-
-      const frac = p / pctSum; // normalized ratio
-      K += frac / gpPerL;
-    }
-
-    if (!Number.isFinite(K) || K <= 0) {
-      return { minOg: 1.0, maxOg: NaN, reason: "bad-k" as const };
-    }
-
-    const maxOg = 1 + 1 / (1000 * K);
-
-    // keep it sane for display; logic uses raw maxOg
-    return {
-      minOg: 1.0,
-      maxOg,
-      reason: null
-    };
-  }, [draftRatios, primaryLines]);
+  const ogBounds = useMemo(
+    () => primaryOgBounds(ingredients, draftRatios),
+    [draftRatios, ingredients]
+  );
 
   const estimatedFg = parseNumber(fg);
   const targetOg = useMemo(() => {
@@ -513,7 +383,9 @@ export default function PrimaryTargetsButton() {
                   key={r.lineId}
                   className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center"
                 >
-                  <p className="text-sm truncate sm:col-span-2">{r.name}</p>
+                  <p className="text-sm truncate sm:col-span-2">
+                    {r.name || t("unnamedIngredient")}
+                  </p>
 
                   <InputGroup className="h-10">
                     <InputGroupInput

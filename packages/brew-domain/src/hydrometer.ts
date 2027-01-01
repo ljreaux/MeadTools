@@ -23,6 +23,11 @@ export function readingGravity(reading: Pick<HydrometerReading, "gravity" | "cal
   return finite(reading.calculated_gravity) ? reading.calculated_gravity : reading.gravity;
 }
 
+/** The gravity a tilt angle means, from the device's calibration, cubic term first. */
+export function gravityFromAngle([a, b, c, d]: readonly number[], angle: number) {
+  return a * angle ** 3 + b * angle ** 2 + c * angle + d;
+}
+
 export function convertReadingTemperature(
   value: number,
   from: "C" | "F" | "K",

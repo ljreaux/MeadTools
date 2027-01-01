@@ -4,6 +4,7 @@ import { ChatProviderRequestError } from "./chat-model";
 import type {
   ChatCompletion,
   ChatCompletionRequest,
+  ChatImage,
   ChatModelClient,
   ChatToolCall,
 } from "./chat-model";
@@ -184,6 +185,17 @@ export class OpenAIChatClient implements ChatModelClient {
 type ResponseInputItem =
   | { role: "system" | "user" | "assistant"; content: string }
   | {
+      role: "user";
+      content: Array<
+        | { type: "input_text"; text: string }
+        | {
+            type: "input_image";
+            image_url: string;
+            detail: ChatImage["detail"];
+          }
+      >;
+    }
+  | {
       type: "function_call";
       call_id: string;
       name: string;
@@ -222,6 +234,20 @@ function responseInputFromMessages(
       if (message.content) {
         input.push({ role: "assistant", content: message.content });
       }
+      continue;
+    }
+    if (message.role === "user" && message.images?.length) {
+      input.push({
+        role: "user",
+        content: [
+          { type: "input_text", text: message.content },
+          ...message.images.map((image) => ({
+            type: "input_image" as const,
+            image_url: `data:${image.mediaType};base64,${image.base64}`,
+            detail: image.detail,
+          })),
+        ],
+      });
       continue;
     }
     input.push({ role: message.role, content: message.content });
@@ -278,6 +304,7 @@ function redactProviderErrorMessage(message: string): string {
   return message
     .replace(/(?:sk|rk|sess)-[A-Za-z0-9_-]+/g, "[redacted]")
     .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/data:image\/[^\s"']+/gi, "[image]")
     .slice(0, 500);
 }
 

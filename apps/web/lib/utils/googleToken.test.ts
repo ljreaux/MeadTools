@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { verifyGoogleTokenEmail } from "@/lib/auth/google-token";
+import { verifyGoogleTokenEmail, verifyGoogleTokenProfile } from "@/lib/auth/google-token";
 
 test("uses the verified Google access-token email and audience", async () => {
   const email = await verifyGoogleTokenEmail({
@@ -63,4 +63,32 @@ test("uses the verified email from a Google ID token", async () => {
   });
 
   assert.equal(email, "ios@example.com");
+});
+
+test("returns the verified Google account id and picture", async () => {
+  const profile = await verifyGoogleTokenProfile({
+    allowedAudiences: ["ios-client"],
+    client: {
+      getTokenInfo: async () => ({ aud: "unused" }),
+      verifyIdToken: async () => ({
+        getPayload: () => ({ email: "person@example.com", email_verified: true, sub: "google-1", picture: "https://example.com/a.png" })
+      })
+    },
+    token: "id-token"
+  });
+  assert.deepEqual(profile, { email: "person@example.com", googleId: "google-1", picture: "https://example.com/a.png" });
+});
+
+test("rejects an unverified Google email", async () => {
+  const profile = await verifyGoogleTokenProfile({
+    allowedAudiences: ["ios-client"],
+    client: {
+      getTokenInfo: async () => ({ aud: "unused" }),
+      verifyIdToken: async () => ({
+        getPayload: () => ({ email: "person@example.com", email_verified: false, sub: "google-1" })
+      })
+    },
+    token: "id-token"
+  });
+  assert.equal(profile, null);
 });

@@ -94,11 +94,17 @@ export const brewEntriesByStageResponseSchema = z.object({
   stage: brewStageResponseSchema,
   entries: z.array(brewEntryResponseSchema),
 });
+export const brewLinkedDeviceResponseSchema = z.object({
+  id: z.string(),
+  device_name: z.string().nullable(),
+});
 export const brewResponseSchema = brewListItemObjectSchema
   .omit({ requested_email_alerts: true })
   .extend({
     requested_email_alerts: z.boolean(),
     recipe_snapshot: brewRecipeSnapshotResponseSchema.nullable(),
+    /** Hydrometers attached to this brew. Older servers leave this out. */
+    linked_devices: z.array(brewLinkedDeviceResponseSchema).optional(),
     entries: z.array(brewEntryResponseSchema),
     entries_by_stage: z.array(brewEntriesByStageResponseSchema),
   });
@@ -107,6 +113,11 @@ export const createBrewRequestBodySchema = z.object({
   recipe_id: z.number(),
   name: z.string().nullable().optional(),
   current_volume_liters: z.number().nullable().optional(),
+  /** The new brew's ID. Sending it again returns the same brew. */
+  client_brew_id: z.string().uuid().optional(),
+});
+export const brewIdConflictErrorResponseSchema = z.object({
+  error: z.literal("Brew ID is already in use"),
 });
 const brewMutationResponseObjectSchema = brewListItemObjectSchema
   .omit({ requested_email_alerts: true, entry_count: true })
@@ -304,6 +315,7 @@ export const brewValidationErrorResponseSchema = errorEnum([
   "Missing brew_id",
   "Missing entry_id",
   "Invalid client_entry_id",
+  "Invalid client_brew_id",
   "Invalid entry request",
   "Invalid recipe_id",
   "Only ongoing brews can update their recipe snapshot",

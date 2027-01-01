@@ -36,7 +36,6 @@ import { useTranslation } from "react-i18next";
 import {
   getStageMoveDecision,
   STAGE_CONFIG,
-  STAGE_FLOW,
   type BrewEntry,
   type BrewStageHelpers,
   type StageStatus
@@ -45,6 +44,7 @@ import { useEffect, useState } from "react";
 import { RecordVolumeDialog } from "./RecordVolumeDialog";
 import type { BrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
 import { entryPayload } from "@/lib/utils/entryPayload";
+import { STAGE_FLOW } from "@meadtools/brew-domain/stage-flow";
 import { originalGravitySuggestion, originalGravityEntries } from "@meadtools/brew-domain/original-gravity";
 import { LogYeastDialog } from "@/components/brews/LogYeastDialog";
 import { LogOriginalGravityDialog } from "@/components/brews/LogOriginalGravityDialog";

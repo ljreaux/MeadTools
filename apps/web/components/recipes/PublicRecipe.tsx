@@ -56,7 +56,7 @@ function PublicRecipe({
   const hasBrewCovers = publicBrews.some((brew) => brew.cover_image_id);
   const {
     derived: { nutrientValueForRecipe },
-    meta: { setNutrients }
+    meta: { setNutrients, updateNutrients }
   } = useRecipe();
   return (
     <div
@@ -81,7 +81,7 @@ function PublicRecipe({
 
         <p className="w-full text-right">
           {t("byUser", {
-            public_username: recipe.public_username ?? "Anonymous"
+            public_username: recipe.public_username?.trim() || t("anonymousAuthor")
           })}
         </p>
 
@@ -100,6 +100,7 @@ function PublicRecipe({
           mode="controlled"
           value={nutrientValueForRecipe}
           onChange={setNutrients}
+          onUpdate={updateNutrients}
         >
           {isRecipeHydrated ? (
             <RecipePdf

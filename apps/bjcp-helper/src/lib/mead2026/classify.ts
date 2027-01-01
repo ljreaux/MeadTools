@@ -1,4 +1,10 @@
 import {
+  applyBjcpAging,
+  bjcpFruitGroups,
+  isDistilledSpirit,
+  selectBjcpBaseStyle
+} from "@meadtools/bjcp-domain";
+import {
   ingredientGroups,
   polishVariety,
   styles,
@@ -38,99 +44,58 @@ export const initialMead: Mead2026 = {
   allergens: ""
 };
 
-// M4C: "Modern versions may be fortified with distilled spirits." Liqueurs are
-// flavored, sweetened products and remain experimental.
-const distilledSpirit =
-  /spirit|liquor|brandy|vodka|bourbon|whisk(e)?y|\brum\b|\bgin\b|cognac|armagnac|grappa|okowita|spirytus/i;
+const sweetnessFacts = {
+  Dry: "dry",
+  "Semi-Sweet": "semi_sweet",
+  Sweet: "sweet"
+} as const;
 
-export const isDistilledSpirit = (name: string) =>
-  distilledSpirit.test(name) && !/liqueur/i.test(name);
+const baseReasons = {
+  M1: "Only honey, water, and neutral processing aids are indicated; perceived sweetness selects the traditional style.",
+  M2: "The fruit belongs to a single fruit style group.",
+  M3A: "Herbs or spices are present, without fruit or vegetables.",
+  M3B: "At least one vegetable is present, with or without herbs and spices.",
+  M3C: "Fruit is combined with herbs, spices, or vegetables.",
+  M4A: "Malt or beer is present, with no other specialty additions beyond optional hops.",
+  M4B: "Noticeable caramelized honey character defines a bochet; any fruit or spices should remain in the background.",
+  M4C: "You identified a traditional Polish mead. Fruit, spices, hops, and fortification with distilled spirits are allowed. Confirm its variety, ratios, ingredients, age, and distinctive character against M4C.",
+  M4F: "An additional ingredient, process, or style combination falls outside the established styles."
+};
+
+function reasonFor(base: StyleCode, fruitGroups: number) {
+  if (base.startsWith("M1")) return baseReasons.M1;
+  if (base.startsWith("M2"))
+    return fruitGroups > 1
+      ? "The fruit spans multiple fruit style groups."
+      : baseReasons.M2;
+  return baseReasons[base as keyof typeof baseReasons];
+}
 
 export function classifyMead(mead: Mead2026) {
-  const has = (group: Ingredient2026["group"]) =>
-    mead.ingredients.some((i) => i.group === group);
-  const fruitGroups = ["pome", "grape", "berry", "stone", "fruit"] as const;
   const polish = mead.character === "polish";
-  const experimentalIngredient = mead.ingredients.some(
-    (i) =>
-      i.group === "experimental" && !(polish && isDistilledSpirit(i.name))
+  const groups = new Set(
+    mead.ingredients
+      .filter((i) => !(polish && i.group === "experimental" && isDistilledSpirit(i.name)))
+      .map((i) => i.group)
   );
+  const has = (group: Ingredient2026["group"]) => groups.has(group);
   // Heat level is only meaningful for spice or vegetable additions.
   const heat = has("spice") || has("vegetable") ? mead.heat : "";
-  const fruit = fruitGroups.filter(has);
-  const shv = has("spice") || has("vegetable");
-
-  let base: StyleCode;
-  let reason: string;
-
-  const unusual =
-    mead.experimental.trim() ||
-    experimentalIngredient ||
-    (has("hops") && !has("malt") && mead.character !== "polish") ||
-    (has("malt") &&
-      (fruit.length > 0 || shv || mead.character !== "regular")) ||
-    (mead.character === "polish" && has("vegetable"));
-
-  if (unusual) {
-    base = "M4F";
-    reason =
-      "An additional ingredient, process, or style combination falls outside the established styles.";
-  } else if (mead.character === "polish") {
-    base = "M4C";
-    reason =
-      "You identified a traditional Polish mead. Fruit, spices, hops, and fortification with distilled spirits are allowed. Confirm its variety, ratios, ingredients, age, and distinctive character against M4C.";
-  } else if (has("malt")) {
-    base = "M4A";
-    reason =
-      "Malt or beer is present, with no other specialty additions beyond optional hops.";
-  } else if (mead.character === "bochet") {
-    base = "M4B";
-    reason =
-      "Noticeable caramelized honey character defines a bochet; any fruit or spices should remain in the background.";
-  } else if (fruit.length && shv) {
-    base = "M3C";
-    reason = "Fruit is combined with herbs, spices, or vegetables.";
-  } else if (has("vegetable")) {
-    base = "M3B";
-    reason =
-      "At least one vegetable is present, with or without herbs and spices.";
-  } else if (has("spice")) {
-    base = "M3A";
-    reason = "Herbs or spices are present, without fruit or vegetables.";
-  } else if (fruit.length) {
-    base =
-      fruit.length > 1
-        ? "M2E"
-        : (
-            {
-              pome: "M2A",
-              grape: "M2B",
-              berry: "M2C",
-              stone: "M2D",
-              fruit: "M2E"
-            } as const
-          )[fruit[0]];
-    reason =
-      fruit.length > 1
-        ? "The fruit spans multiple fruit style groups."
-        : "The fruit belongs to a single fruit style group.";
-  } else {
-    base = ({ Dry: "M1A", "Semi-Sweet": "M1B", Sweet: "M1C" } as const)[
-      mead.sweetness
-    ];
-    reason =
-      "Only honey, water, and neutral processing aids are indicated; perceived sweetness selects the traditional style.";
-  }
-
-  // M4D/E require an established base style; they do not absorb experimental additions.
-  const code: StyleCode =
-    base === "M4F"
-      ? base
-      : mead.aging === "barrel"
-        ? "M4E"
-        : mead.aging === "wood"
-          ? "M4D"
-          : base;
+  // The form always has a sweetness, so there is always a base style.
+  const base = selectBjcpBaseStyle({
+    groups,
+    experimental: !!mead.experimental.trim(),
+    polish,
+    caramelizedHoney: mead.character === "bochet",
+    // The form tells the brewer to keep a bochet's fruit and spice in the background.
+    prominentBochetAddition: false,
+    sweetness: sweetnessFacts[mead.sweetness]
+  })!;
+  const code = applyBjcpAging(base, {
+    wood: mead.aging === "wood" || mead.aging === "barrel",
+    priorContents: mead.aging === "barrel"
+  });
+  let reason = reasonFor(base, bjcpFruitGroups.filter(has).length);
 
   if (code === "M4D")
     reason =

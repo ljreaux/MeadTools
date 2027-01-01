@@ -2,6 +2,10 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type {
+  EndHydrometerBrewResponse,
+  StartHydrometerBrewResponse,
+} from "@meadtools/api-contract/contracts";
 import { qk } from "@/lib/db/queryKeys";
 
 type StartBrewArgs = {
@@ -20,8 +24,7 @@ export function useHydrometerBrews() {
 
   const startBrewMutation = useMutation({
     mutationFn: async ({ deviceId, brewName }: StartBrewArgs) => {
-      // Backend currently returns [brew, device]
-      const [brew, device] = await fetchWithAuth<[any, any]>(
+      return await fetchWithAuth<StartHydrometerBrewResponse>(
         "/api/hydrometer/brew",
         {
           method: "POST",
@@ -32,8 +35,6 @@ export function useHydrometerBrews() {
           })
         }
       );
-
-      return { brew, device };
     },
     onSuccess: () => {
       // Device card needs updated brew_id / status
@@ -45,8 +46,7 @@ export function useHydrometerBrews() {
 
   const endBrewMutation = useMutation({
     mutationFn: async ({ deviceId, brewId }: EndBrewArgs) => {
-      // Old code ignored the first tuple element; still return it in case we want it later
-      const [brew, device] = await fetchWithAuth<[any, any]>(
+      return await fetchWithAuth<EndHydrometerBrewResponse>(
         "/api/hydrometer/brew",
         {
           method: "PATCH",
@@ -57,8 +57,6 @@ export function useHydrometerBrews() {
           })
         }
       );
-
-      return { brew, device };
     },
     onSuccess: () => {
       // Device no longer has an active brew

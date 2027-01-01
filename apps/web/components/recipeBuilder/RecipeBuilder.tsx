@@ -114,7 +114,7 @@ export default function RecipeBuilder({
   useAccountUnitDefaults({ didInit, didHydrate });
   const {
     derived: { nutrientValueForRecipe },
-    meta: { setNutrients }
+    meta: { setNutrients, updateNutrients }
   } = useRecipe();
 
   const { t } = useTranslation();
@@ -136,6 +136,7 @@ export default function RecipeBuilder({
       mode="controlled"
       value={nutrientValueForRecipe}
       onChange={setNutrients}
+      onUpdate={updateNutrients}
     >
       <div className={`w-full flex flex-col justify-center items-center pb-[6rem] relative ${compactTop ? "pt-6" : "pt-[6rem]"}`}>
         <RecipeCalculatorSideBar goTo={goTo} cardNumber={currentStepIndex + 1}>

@@ -2,21 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type {
+  DeleteHydrometerLogsInRangeResponse,
+  HydrometerLogResponse,
+} from "@meadtools/api-contract/contracts";
 import { qk } from "@/lib/db/queryKeys";
 
-export type Log = {
-  id: string;
-  brew_id: string | null;
-  device_id: string;
-  angle?: number | null;
-  temperature: number;
-  temp_units?: "C" | "F" | "K";
-  battery?: number | null;
-  gravity: number;
-  interval?: number | null;
-  datetime: string; // from DB
-  calculated_gravity: number | null;
-};
+export type Log = HydrometerLogResponse;
 
 // 1) Logs for a device over a date range (used on device page, RecentLogsForm)
 type DeviceLogsArgs = {
@@ -79,13 +71,15 @@ export function useUpdateLog() {
     },
     onSuccess: (updatedLog) => {
       // Update any device log query that matches this device
-      queryClient.setQueriesData<Log[]>(
-        { queryKey: qk.hydrometerDeviceLogsPrefix(updatedLog.device_id) },
-        (old) => {
-          if (!old) return old;
-          return old.map((l) => (l.id === updatedLog.id ? updatedLog : l));
-        }
-      );
+      if (updatedLog.device_id) {
+        queryClient.setQueriesData<Log[]>(
+          { queryKey: qk.hydrometerDeviceLogsPrefix(updatedLog.device_id) },
+          (old) => {
+            if (!old) return old;
+            return old.map((l) => (l.id === updatedLog.id ? updatedLog : l));
+          }
+        );
+      }
 
       // And the brew logs query (if any)
       if (updatedLog.brew_id) {
@@ -154,7 +148,7 @@ export function useDeleteLogsInRange() {
 
   return useMutation({
     mutationFn: async ({ startDate, endDate, deviceId }: DeleteRangeArgs) => {
-      const res = await fetchWithAuth<{ message?: string }>(
+      const res = await fetchWithAuth<DeleteHydrometerLogsInRangeResponse>(
         `/api/hydrometer/logs/range?start_date=${startDate.toISOString()}&end_date=${endDate.toISOString()}&device_id=${deviceId}`,
         { method: "DELETE" }
       );

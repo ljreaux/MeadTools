@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { AccountPagination } from "@/components/account/pagination";
 import { usePagination } from "@/hooks/usePagination";
 
+import type { Log } from "@/hooks/reactQuery/useHydrometerLogs";
 import LogRow from "./LogRow";
 import LogBatchDeleteForm from "./LogBatchDeleteForm";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,7 +43,7 @@ function LogTable({
   loading,
   skeletonRows
 }: {
-  logs: any[];
+  logs: Log[];
   removeLog: (id: string) => void;
   deviceId: string;
   loading?: boolean;

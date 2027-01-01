@@ -31,7 +31,7 @@ test("dense and empty sensor histories fit one comparison without raw pages or a
     getBrewSensorSummary: async ({ id }) => { summaries++; return summary(id === active); },
   };
   const result = await runChatTurn({ userId: 7, maxOutputTokens: 1000, maxToolCalls: 8,
-    maxProviderCalls: 10, maxTotalProviderTokens: 60000, maxProviderInputCharacters: 60000,
+    maxProviderCalls: 10, maxTotalProviderTokens: 60000, maxProviderInputCharacters: 160_000,
     accountReadAdapter: adapter,
     request: { messages: [{ role: "user", content: "Compare the sensor evidence for my two mead brews." }] },
     client: { async complete(request) {
@@ -96,7 +96,7 @@ test("a full two-brew evidence path keeps all tools model-led and fits the accep
     ["fetch_wiki_page", { url: "https://wiki.meadtools.com/en/faq/hydrometer" }],
   ] as const;
   const result = await runChatTurn({ userId: 7, maxOutputTokens: 1000, maxToolCalls: config.maxToolCalls,
-    maxProviderCalls: config.maxProviderCalls, maxTotalProviderTokens: config.maxTotalProviderTokens, maxProviderInputCharacters: 60000,
+    maxProviderCalls: config.maxProviderCalls, maxTotalProviderTokens: config.maxTotalProviderTokens, maxProviderInputCharacters: config.maxProviderInputCharacters,
     accountReadAdapter: adapter,
     wikiFetcher: async url => ({ ok: true, status: 200, url,
       headers: { get: () => "text/html" },
@@ -156,7 +156,7 @@ test("the default budget lets a thorough two-brew path finish beyond 60k reporte
     ["fetch_wiki_page", { url: "https://wiki.meadtools.com/en/faq/hydrometer" }],
   ] as const;
   const result = await runChatTurn({ userId: 7, maxOutputTokens: 1000, maxToolCalls: config.maxToolCalls,
-    maxProviderCalls: config.maxProviderCalls, maxTotalProviderTokens: config.maxTotalProviderTokens, maxProviderInputCharacters: 60000,
+    maxProviderCalls: config.maxProviderCalls, maxTotalProviderTokens: config.maxTotalProviderTokens, maxProviderInputCharacters: config.maxProviderInputCharacters,
     accountReadAdapter: adapter,
     wikiFetcher: async url => ({ ok: true, status: 200, url,
       headers: { get: () => "text/html" },

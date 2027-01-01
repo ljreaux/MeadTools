@@ -6,6 +6,7 @@ import type { AccountInfo, AuthUser } from "@/lib/api/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type { UpdateAccountInfoResponse } from "@meadtools/api-contract/contracts";
 
 export function useUpdateShowGoogleAvatar() {
   const queryClient = useQueryClient();
@@ -15,7 +16,7 @@ export function useUpdateShowGoogleAvatar() {
 
   return useMutation({
     mutationFn: async (showGoogleAvatar: boolean) => {
-      const data = await fetchWithAuth<{ show_google_avatar?: boolean }>(
+      const data = await fetchWithAuth<UpdateAccountInfoResponse>(
         "/api/auth/account-info",
         {
           method: "PATCH",

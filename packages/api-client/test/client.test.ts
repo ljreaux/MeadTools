@@ -98,6 +98,125 @@ test("exchanges a Google ID token for a refreshable MeadTools session", async ()
   });
 });
 
+test("asks for a Google account only when the person agreed", async () => {
+  const bodies: unknown[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (_url, init) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "access-token",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          user: { id: 43, email: "new@example.com", role: "user" }
+        })
+      };
+    }
+  });
+
+  await client.signInWithGoogle("google-id-token", { createAccount: true });
+
+  assert.deepEqual(bodies, [{ token: "google-id-token", provider: "google", createAccount: true }]);
+});
+
+test("signs in with Apple and rejects a short nonce before sending", async () => {
+  const requests: { url: string; body: unknown }[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, body: JSON.parse(String(init.body)) });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "access-token",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          user: { id: 45, email: "relay@privaterelay.appleid.com", role: "user" }
+        })
+      };
+    }
+  });
+
+  const input = { identityToken: "apple-jwt", authorizationCode: "code", nonce: "0123456789abcdef0123", createAccount: true };
+  const session = await client.signInWithApple(input);
+
+  assert.equal(session.user.id, 45);
+  assert.deepEqual(requests, [{ url: "https://meadtools.test/api/auth/apple", body: input }]);
+  await assert.rejects(client.signInWithApple({ identityToken: "apple-jwt", nonce: "short" }), /does not match/);
+  assert.equal(requests.length, 1);
+});
+
+test("requests an account deletion link and reads the summary", async () => {
+  const requests: { url: string; method?: string; body?: unknown }[] = [];
+  const responses: unknown[] = [
+    { email: "brewer@example.com", canDelete: true, premiumPaidThrough: null, hasStripeSubscription: false, hasKofiLink: false, creditBalance: 0, publicRecipeCount: 2 },
+    { email: "brewer@example.com", expiresAt: "2026-12-19T20:30:00.000Z" }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    getAccessToken: async () => "access-token",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      return { ok: true, status: 200, json: async () => responses.shift() };
+    }
+  });
+
+  const summary = await client.getAccountDeletionSummary();
+  const sent = await client.requestAccountDeletion({ keepPublicRecipes: true });
+
+  assert.equal(summary.publicRecipeCount, 2);
+  assert.equal(sent.email, "brewer@example.com");
+  assert.deepEqual(requests, [
+    { url: "https://meadtools.test/api/account/deletion", method: "GET", body: undefined },
+    { url: "https://meadtools.test/api/account/deletion", method: "POST", body: { keepPublicRecipes: true } }
+  ]);
+});
+
+test("registers a password account and returns its session", async () => {
+  let request: { url: string; init: ApiRequestInit } | undefined;
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      request = { url, init };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          message: "Thank you for signing up!",
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          role: "user",
+          email: "new@example.com",
+          id: 44
+        })
+      };
+    }
+  });
+
+  const session = await client.register({ email: "new@example.com", password: "secret", public_username: "Brewer" });
+
+  assert.equal(session.id, 44);
+  assert.equal(request?.url, "https://meadtools.test/api/auth/register");
+  assert.deepEqual(JSON.parse(String(request?.init.body)), { email: "new@example.com", password: "secret", public_username: "Brewer" });
+});
+
+test("rejects a registration response without the account id", async () => {
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ message: "Thank you for signing up!", accessToken: "a", refreshToken: "r", role: "user", email: "new@example.com" })
+    })
+  });
+
+  await assert.rejects(client.register({ email: "new@example.com", password: "secret" }), /does not match/);
+});
+
 const recipe: RecipeDataV2Input = {
   version: 2,
   unitDefaults: { weight: "lb", volume: "gal" },
@@ -396,6 +515,106 @@ test("starts a brew from a recipe and validates the created brew", async () => {
   );
 });
 
+test("saves new recipes and recipe changes as given, returning the stored plan", async () => {
+  // A stored plan the contract would normalize: numeric YAN contributions.
+  const storedPlan = JSON.parse(
+    readFileSync(new URL("./fixtures/stored-recipe-plan.json", import.meta.url), "utf8")
+  );
+  const record = {
+    id: 7,
+    user_id: 2,
+    name: "Plain Traditional",
+    recipeData: "",
+    yanFromSource: null,
+    yanContribution: "",
+    nutrientData: "",
+    advanced: false,
+    nuteInfo: null,
+    primaryNotes: [],
+    secondaryNotes: [],
+    dataV2: storedPlan,
+    version: 2,
+    private: true,
+    lastActivityEmailAt: null,
+    activityEmailsEnabled: false,
+    cover_image_id: null
+  };
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+  let responseBody: unknown = { recipe: record };
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : undefined });
+      return { ok: true, status: 201, json: async () => responseBody };
+    }
+  });
+
+  const created = await client.createRecipe({ name: "Plain Traditional", dataV2: storedPlan, private: true });
+  assert.equal(created.id, 7);
+  assert.deepEqual(created.dataV2, storedPlan);
+  // Sent exactly as given, not as the contract would normalize it.
+  assert.deepEqual(requests[0], {
+    url: "https://meadtools.test/api/recipes",
+    method: "POST",
+    body: { name: "Plain Traditional", dataV2: storedPlan, private: true }
+  });
+
+  responseBody = { ...record, name: "Renamed" };
+  const updated = await client.updateRecipe(7, { name: "Renamed", dataV2: recipe });
+  assert.equal(updated.name, "Renamed");
+  assert.deepEqual(updated.dataV2, storedPlan);
+  assert.deepEqual(requests[1], {
+    url: "https://meadtools.test/api/recipes/7",
+    method: "PATCH",
+    body: { name: "Renamed", dataV2: recipe }
+  });
+
+  // Bad input never reaches the server.
+  await assert.rejects(client.createRecipe({ name: "No plan" } as never), MeadToolsContractError);
+  await assert.rejects(client.updateRecipe(7, { private: "yes" } as never), MeadToolsContractError);
+  assert.equal(requests.length, 2);
+
+  responseBody = { recipe: { id: 7 } };
+  await assert.rejects(client.createRecipe({ name: "x", dataV2: recipe }), MeadToolsContractError);
+  responseBody = { id: 7 };
+  await assert.rejects(client.updateRecipe(7, { name: "x" }), MeadToolsContractError);
+});
+
+test("opens an MCP recipe draft by its ID and checks the handoff format", async () => {
+  const draft = {
+    version: 1,
+    name: "Simple traditional",
+    recipeData: recipe,
+    warnings: ["Check the honey's sugar content."],
+    assumptions: ["Water fills the batch."]
+  };
+  const draftId = "6f1c2a10-1d2b-4c3d-8e4f-5a6b7c8d9e0f";
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+  let response: { ok: boolean; status: number; body: unknown } = { ok: true, status: 200, body: draft };
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : undefined });
+      return { ok: response.ok, status: response.status, json: async () => response.body };
+    }
+  });
+
+  assert.deepEqual(await client.openRecipeDraft(draftId), draft);
+  assert.deepEqual(requests, [{ url: "https://meadtools.test/mcp/draft", method: "POST", body: draftId }]);
+
+  // Expired, unknown and other accounts' drafts.
+  response = { ok: false, status: 404, body: { error: "Draft unavailable." } };
+  await assert.rejects(
+    client.openRecipeDraft(draftId),
+    (error: unknown) => error instanceof MeadToolsApiError && error.status === 404
+  );
+
+  response = { ok: true, status: 200, body: { ...draft, version: 2 } };
+  await assert.rejects(client.openRecipeDraft(draftId), MeadToolsContractError);
+  response = { ok: true, status: 200, body: { ...draft, extra: true } };
+  await assert.rejects(client.openRecipeDraft(draftId), MeadToolsContractError);
+});
+
 test("updates brew settings and validates the request and response", async () => {
   const updated = {
     id: "2b1f0a52-7c1e-4a43-9d6c-5d8e0f2a9b11",
@@ -541,7 +760,7 @@ test("reads recipe covers and temporary photo access through authenticated endpo
       assert.equal(init.method, "GET");
       const path = new URL(url).pathname + new URL(url).search;
       paths.push(path);
-      const body = path === "/api/recipes/7/cover"
+      const body = path.startsWith("/api/recipes/7/cover")
         ? { image, can_set: false }
         : path === "/api/recipes/8/cover"
           ? { image: null, can_set: false }
@@ -553,11 +772,69 @@ test("reads recipe covers and temporary photo access through authenticated endpo
   assert.deepEqual(await client.getRecipeCover(7), image);
   assert.equal(await client.getRecipeCover(8), null);
   assert.deepEqual(await client.getRecipeImageAccess(7, imageId), access);
+  assert.deepEqual(await client.getRecipeCover(7, { public: true }), image);
+  assert.deepEqual(await client.getRecipeImageAccess(7, imageId, { public: true, variant: "thumbnail" }), access);
   assert.deepEqual(paths, [
     "/api/recipes/7/cover",
     "/api/recipes/8/cover",
-    `/api/recipes/7/images/${imageId}`
+    `/api/recipes/7/images/${imageId}`,
+    "/api/recipes/7/cover?public=true",
+    `/api/recipes/7/images/${imageId}?public=true&variant=thumbnail`
   ]);
+});
+
+test("lists public recipes a page at a time with an optional search", async () => {
+  const recipe = {
+    id: 12,
+    user_id: 3,
+    name: "Shared Traditional",
+    recipeData: "",
+    yanFromSource: null,
+    yanContribution: "",
+    nutrientData: "",
+    advanced: false,
+    nuteInfo: null,
+    primaryNotes: [],
+    secondaryNotes: [],
+    dataV2: null,
+    version: 2,
+    private: false,
+    lastActivityEmailAt: null,
+    activityEmailsEnabled: false,
+    cover_image_id: null,
+    users: { public_username: "brewer", active: true },
+    public_username: "brewer",
+    averageRating: 4.5,
+    numberOfRatings: 2
+  };
+  const page = { recipes: [recipe], totalCount: 21, totalPages: 3, page: 2, limit: 10 };
+  const urls: string[] = [];
+  let body: unknown = page;
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      assert.equal(init.method, "GET");
+      urls.push(url);
+      return { ok: true, status: 200, json: async () => body };
+    }
+  });
+
+  assert.deepEqual(await client.listPublicRecipes({ page: 2, limit: 10, query: "  mel & co  " }), page);
+  await client.listPublicRecipes({ query: "   " });
+  await client.listPublicRecipes();
+  assert.deepEqual(urls, [
+    "https://meadtools.test/api/recipes/public?page=2&limit=10&query=mel+%26+co",
+    "https://meadtools.test/api/recipes/public",
+    "https://meadtools.test/api/recipes/public"
+  ]);
+
+  // Older servers omit the cover id.
+  const { cover_image_id: _omitted, ...withoutCover } = recipe;
+  body = { ...page, recipes: [withoutCover] };
+  assert.equal((await client.listPublicRecipes()).recipes[0]?.cover_image_id, undefined);
+
+  body = { recipes: [{ id: 12 }], totalCount: 1, totalPages: 1, page: 1, limit: 10 };
+  await assert.rejects(client.listPublicRecipes(), MeadToolsContractError);
 });
 
 test("uses the signed-in recipe cost estimate and rejects a public summary response", async () => {
@@ -667,6 +944,82 @@ test("brew images: list, upload with a stable operation ID, access, remove and c
   assert.equal(calls.length, 6);
 });
 
+test("public brew photos, cover and access read with public=true", async () => {
+  const brewId = "11111111-1111-4111-8111-111111111111";
+  const imageId = "22222222-2222-4222-8222-222222222222";
+  const image = {
+    id: imageId, caption: "Day 3", entry_id: null, entry_title: null, entry_datetime: null, entry_hidden: false,
+    width: 1200, height: 900, size_bytes: 180000, created_at: "2026-11-28T00:00:00.000Z"
+  };
+  const paths: string[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url) => {
+      const path = new URL(url).pathname + new URL(url).search;
+      paths.push(path);
+      const body = path.includes("/cover")
+        ? { image, can_set: false }
+        : path.includes(`/images/${imageId}`)
+          ? { url: "https://storage.example.test/a.webp", expires_at: "2026-11-28T00:01:00.000Z" }
+          : { images: [image], can_upload: false, used_bytes: 0, allowance_bytes: 262144000 };
+      return { ok: true, status: 200, json: async () => body };
+    }
+  });
+
+  assert.deepEqual((await client.listBrewImages(brewId, { public: true })).images, [image]);
+  assert.deepEqual((await client.getBrewCover(brewId, { public: true })).image, image);
+  await client.getBrewImageAccess(brewId, imageId, "thumbnail", { public: true });
+  await client.getBrewImageAccess(brewId, imageId, "image", { public: true });
+  assert.deepEqual(paths, [
+    `/api/brews/${brewId}/images?public=true`,
+    `/api/brews/${brewId}/cover?public=true`,
+    `/api/brews/${brewId}/images/${imageId}?public=true&variant=thumbnail`,
+    `/api/brews/${brewId}/images/${imageId}?public=true&variant=image`
+  ]);
+});
+
+test("lists a public recipe's public brews and reads one read-only", async () => {
+  const brewId = "44444444-4444-4444-8444-444444444444";
+  const listItem = {
+    id: brewId, name: "First Mead", start_date: "2026-01-02T00:00:00.000Z", end_date: null, stage: "PRIMARY",
+    batch_number: 1, current_volume_liters: 18.9, gravity_unit_preference: "SG", public: true,
+    recipe_id: 42, recipe_name: "Traditional", entry_count: 1, latest_gravity: 1.05, cover_image_id: null,
+    owner: { displayName: "brewer" }
+  };
+  const entry = {
+    id: "55555555-5555-4555-8555-555555555555", datetime: "2026-01-03T00:00:00.000Z", type: "GRAVITY",
+    title: null, note: null, gravity: 1.05, temperature: null, temp_units: null, data: null
+  };
+  const detail = {
+    ...listItem, recipe_snapshot: null, entries: [entry], entries_by_stage: [{ stage: "PRIMARY", entries: [entry] }],
+    logs: [{ datetime: "2026-01-03T01:00:00.000Z", temperature: 20, temp_units: "C", battery: null, gravity: 1.049, calculated_gravity: null }]
+  };
+  const bodies: unknown[] = [{ brews: [listItem] }, { brews: [] }, { brew: detail }, { brews: [{ id: brewId }] }, { brew: { ...detail, logs: "none" } }];
+  const paths: string[] = [];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      assert.equal(init.method, "GET");
+      paths.push(new URL(url).pathname);
+      return { ok: true, status: 200, json: async () => bodies.shift() };
+    }
+  });
+
+  assert.deepEqual(await client.listPublicRecipeBrews(42), [listItem]);
+  // A private recipe lists no brews.
+  assert.deepEqual(await client.listPublicRecipeBrews(43), []);
+  assert.deepEqual(await client.getPublicRecipeBrew(42, brewId), detail);
+  await assert.rejects(client.listPublicRecipeBrews(42), MeadToolsContractError);
+  await assert.rejects(client.getPublicRecipeBrew(42, brewId), MeadToolsContractError);
+  assert.deepEqual(paths, [
+    "/api/recipes/42/brews",
+    "/api/recipes/43/brews",
+    `/api/recipes/42/brews/${brewId}`,
+    "/api/recipes/42/brews",
+    `/api/recipes/42/brews/${brewId}`
+  ]);
+});
+
 test("brew image errors keep the server's error code", async () => {
   const client = createMeadToolsApiClient({
     baseUrl: "https://meadtools.test",
@@ -678,4 +1031,71 @@ test("brew image errors keep the server's error code", async () => {
     }),
     (error: unknown) => error instanceof MeadToolsApiError && error.status === 403 && (error.body as { code?: string }).code === "PREMIUM_REQUIRED"
   );
+});
+
+test("reads, posts, edits and deletes recipe comments on the comment routes", async () => {
+  const calls: Array<{ method?: string; url: string; body: unknown }> = [];
+  const row = {
+    id: "c1", recipe_id: 42, user_id: 3, parent_id: null, comment: "Nice", created_at: "2026-12-06T10:00:00.000Z",
+    updated_at: "2026-12-06T10:00:00.000Z", deleted_at: null, reply_count: 1,
+    author: { public_username: "brewer", avatarUrl: null, active: true }
+  };
+  const saved = { id: "c2", recipe_id: 42, user_id: 3, parent_id: "c1", comment: "Thanks", created_at: "2026-12-06T11:00:00.000Z", updated_at: "2026-12-06T11:00:00.000Z" };
+  const bodies: unknown[] = [
+    { data: [row], nextCursor: "c9", totalCount: 30 },
+    { data: [], nextCursor: null, totalCount: 0 },
+    { comment: saved },
+    { comment: { ...saved, comment: "Thanks!" } },
+    { deleted: { id: "c2", deleted_at: "2026-12-06T12:00:00.000Z" } },
+    { data: [{ ...row, reply_count: "1" }], nextCursor: null, totalCount: 1 }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      const parsed = new URL(url);
+      calls.push({ method: init.method, url: parsed.pathname + parsed.search, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      return { ok: true, status: 200, json: async () => bodies.shift() };
+    }
+  });
+
+  assert.equal((await client.listRecipeComments(42, { limit: 20, order: "desc" })).nextCursor, "c9");
+  await client.listRecipeCommentReplies(42, "c1", { cursor: "c5" });
+  assert.deepEqual(await client.createRecipeComment(42, { comment: "Thanks", parentId: "c1" }), saved);
+  assert.equal((await client.updateRecipeComment("c2", "Thanks!")).comment, "Thanks!");
+  assert.deepEqual(await client.deleteRecipeComment("c2"), { id: "c2", deleted_at: "2026-12-06T12:00:00.000Z" });
+  await assert.rejects(client.listRecipeComments(42), MeadToolsContractError);
+  assert.deepEqual(calls, [
+    { method: "GET", url: "/api/recipes/42/comments/roots?limit=20&order=desc", body: undefined },
+    { method: "GET", url: "/api/recipes/42/comments/c1/replies?cursor=c5", body: undefined },
+    { method: "POST", url: "/api/recipes/42/comments", body: { comment: "Thanks", parent_id: "c1" } },
+    { method: "PATCH", url: "/api/comments/c2", body: { comment: "Thanks!" } },
+    { method: "DELETE", url: "/api/comments/c2", body: undefined },
+    { method: "GET", url: "/api/recipes/42/comments/roots", body: undefined }
+  ]);
+});
+
+test("rates a recipe 1 to 5 mugs and returns its new average and count", async () => {
+  const calls: Array<{ method?: string; path: string; body: unknown }> = [];
+  const bodies: unknown[] = [
+    { rating: { recipe_id: 42, averageRating: 4.5, numberOfRatings: 2, userRating: 5 } },
+    { rating: { recipe_id: 42, averageRating: "4.5" } }
+  ];
+  const client = createMeadToolsApiClient({
+    baseUrl: "https://meadtools.test",
+    fetch: async (url, init) => {
+      calls.push({ method: init.method, path: new URL(url).pathname, body: JSON.parse(String(init.body)) });
+      return { ok: true, status: 201, json: async () => bodies.shift() };
+    }
+  });
+
+  assert.deepEqual(await client.rateRecipe(42, 5), { recipe_id: 42, averageRating: 4.5, numberOfRatings: 2, userRating: 5 });
+  await assert.rejects(client.rateRecipe(42, 4), MeadToolsContractError);
+  // Only whole mugs from 1 to 5 reach the server.
+  for (const rating of [0, 6, 2.5, Number.NaN]) {
+    await assert.rejects(client.rateRecipe(42, rating), RangeError);
+  }
+  assert.deepEqual(calls, [
+    { method: "POST", path: "/api/recipes/42/ratings", body: { rating: 5 } },
+    { method: "POST", path: "/api/recipes/42/ratings", body: { rating: 4 } }
+  ]);
 });

@@ -23,6 +23,8 @@
   --mt-typography-weight-regular: 400;
   --mt-typography-weight-medium: 500;
   --mt-typography-weight-bold: 700;
+  --mt-layout-content-width-readable: 720px;
+  --mt-layout-content-width-wide: 960px;
   --mt-web-light-background: 38, 54%, 56%;
   --mt-web-light-foreground: 0, 0%, 14%;
   --mt-web-light-card: 38, 54%, 56%;

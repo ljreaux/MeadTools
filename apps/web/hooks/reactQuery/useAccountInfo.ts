@@ -11,7 +11,7 @@ export function useAccountInfo() {
   const accessToken =
     typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
 
-  const nextAuthAccessToken = (session as any)?.accessToken ?? null;
+  const nextAuthAccessToken = session?.accessToken ?? null;
 
   const enabled = !!accessToken || status === "authenticated";
 

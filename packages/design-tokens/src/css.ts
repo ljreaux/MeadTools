@@ -55,7 +55,8 @@ export function renderDesignTokenCss() {
     web: designTokens.web,
     spacing: designTokens.spacing,
     radius: designTokens.radius,
-    typography: designTokens.typography
+    typography: designTokens.typography,
+    layout: designTokens.layout
   } as TokenTree)
     .map(([name, value]) => `  ${name}: ${cssValue(value)};`)
     .join("\n");

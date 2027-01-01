@@ -46,7 +46,8 @@ import type { GravityReadingRole } from "@/lib/utils/entryPayload";
 import { BREW_TRACKER_DIALOG_CONTENT_CLASS } from "@/components/brews/brewTrackerDialog";
 import { getUnitLabel } from "@/components/brews/stages/additionDialogShared";
 import type { GravityUnit } from "@/lib/brewEnums";
-import { refractometerCorrectedSg, toBrix, toSG } from "@meadtools/core/gravity";
+import { toBrix, toSG } from "@meadtools/core/gravity";
+import { canCorrectRefractometer, gravityReadingDisplay, readGravity } from "@meadtools/brew-domain/gravity-reading";
 import { formatSgAsBrixDisplay, formatSgDisplay } from "@/lib/utils/gravityFormatting";
 import TooltipHelper from "@/components/Tooltips";
 
@@ -149,12 +150,7 @@ export default function AddBrewEntryDialog({
 
   const [ph, setPh] = React.useState<string>("");
 
-  const hasCorrectionOg =
-    typeof correctionOg === "number" &&
-    Number.isFinite(correctionOg) &&
-    correctionOg > 1;
-  const canApplyRefractometerCorrection =
-    gravityUnit === GRAVITY_UNITS.BRIX && hasCorrectionOg;
+  const canApplyRefractometerCorrection = canCorrectRefractometer(gravityUnit, correctionOg);
 
   const formatDefaultGravity = React.useCallback(
     (value?: number) => {
@@ -199,32 +195,12 @@ export default function AddBrewEntryDialog({
     }
   }, [canApplyRefractometerCorrection]);
 
-  const gravityPreview = React.useMemo(() => {
-    if (type !== BREW_ENTRY_TYPE.GRAVITY) return null;
-    const enteredValue = Number(gravity);
-    if (!Number.isFinite(enteredValue)) return null;
-    if (gravityUnit === GRAVITY_UNITS.SG) return enteredValue;
-
-    if (applyRefractometerCorrection && hasCorrectionOg) {
-      const factor = Number(correctionFactor);
-      if (!Number.isFinite(factor) || factor <= 0) return null;
-      return refractometerCorrectedSg(
-        toBrix(correctionOg!),
-        enteredValue,
-        factor
-      );
-    }
-
-    return toSG(enteredValue);
-  }, [
-    applyRefractometerCorrection,
-    correctionFactor,
-    correctionOg,
-    gravity,
-    gravityUnit,
-    hasCorrectionOg,
-    type
-  ]);
+  const gravityReading = readGravity(Number(gravity), gravityUnit, {
+    apply: applyRefractometerCorrection,
+    factor: Number(correctionFactor),
+    originalGravity: correctionOg
+  });
+  const gravityPreview = type === BREW_ENTRY_TYPE.GRAVITY ? (gravityReading?.sg ?? null) : null;
 
   function buildInput(): CreateBrewEntryInput {
     const trimmedTitle = title.trim();
@@ -248,43 +224,12 @@ export default function AddBrewEntryDialog({
     }
 
     if (type === BREW_ENTRY_TYPE.GRAVITY) {
-      const enteredValue = Number(gravity);
-      if (!Number.isFinite(enteredValue)) throw new Error("Invalid gravity");
-      const factor = Number(correctionFactor);
-      if (
-        gravityUnit === GRAVITY_UNITS.BRIX &&
-        applyRefractometerCorrection &&
-        (!Number.isFinite(factor) || factor <= 0)
-      ) {
-        throw new Error("Invalid correction factor");
-      }
-      const sg =
-        gravityUnit === GRAVITY_UNITS.SG
-          ? enteredValue
-          : applyRefractometerCorrection && hasCorrectionOg
-            ? refractometerCorrectedSg(toBrix(correctionOg!), enteredValue, factor)
-            : toSG(enteredValue);
-      return entryPayload.gravity(sg, noteOrNull, {
+      if (!gravityReading) throw new Error("Invalid gravity or correction factor");
+      return entryPayload.gravity(gravityReading.sg, noteOrNull, {
         readingRole: gravityRole ?? "GENERAL",
         source: gravitySource,
         datetime: datetimeIso,
-        display: {
-          enteredValue,
-          enteredUnit: gravityUnit,
-          convertedGravity: sg,
-          refractometerCorrectionApplied:
-            gravityUnit === GRAVITY_UNITS.BRIX && applyRefractometerCorrection,
-          correctionFactor:
-            gravityUnit === GRAVITY_UNITS.BRIX && applyRefractometerCorrection
-              ? factor
-              : undefined,
-          ogUsed:
-            gravityUnit === GRAVITY_UNITS.BRIX &&
-            applyRefractometerCorrection &&
-            hasCorrectionOg
-              ? correctionOg!
-              : undefined
-        }
+        display: gravityReadingDisplay(gravityReading)
       });
     }
 

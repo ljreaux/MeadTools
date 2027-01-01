@@ -2,6 +2,7 @@ import {
   calculateRecipeDerivedApiResponse,
   type RecipeDerivedApiResponse as CoreRecipeDerivedApiResponse
 } from "@meadtools/core/derived";
+import { latestGravityReading, newestFirst } from "./entry-data";
 import type {
   BrewAdditionData,
   BrewNutrientBasisData,
@@ -211,25 +212,8 @@ const EMPTY_STAGE_DATA: BrewRecipeStageData = {
 };
 
 function getLatestGravity(args: { entries: BrewStageEntryInput[]; latestGravity: number | null | undefined }) {
-  const latestEntry = args.entries
-    .filter((entry) => {
-      const data = entry.data as Partial<GravityPayloadOptions> | null | undefined;
-      return (
-        typeof entry.gravity === "number" &&
-        Number.isFinite(entry.gravity) &&
-        !data?.hidden &&
-        data?.source !== "nutrient_basis"
-      );
-    })
-    .sort((a, b) => {
-      const aTime = a.datetime ? new Date(a.datetime).getTime() : 0;
-      const bTime = b.datetime ? new Date(b.datetime).getTime() : 0;
-      return bTime - aTime;
-    })[0];
-
-  if (typeof latestEntry?.gravity === "number" && Number.isFinite(latestEntry.gravity)) {
-    return latestEntry.gravity;
-  }
+  const logged = latestGravityReading(args.entries);
+  if (logged) return logged.gravity;
 
   return typeof args.latestGravity === "number" && Number.isFinite(args.latestGravity) ? args.latestGravity : null;
 }
@@ -257,11 +241,7 @@ function getLoggedGravities(entries: BrewStageEntryInput[]) {
     });
   }
 
-  return gravities.sort((a, b) => {
-    const aTime = a.datetime ? new Date(a.datetime).getTime() : 0;
-    const bTime = b.datetime ? new Date(b.datetime).getTime() : 0;
-    return bTime - aTime;
-  });
+  return newestFirst(gravities);
 }
 
 function getLoggedNutrientBases(entries: BrewStageEntryInput[]) {
@@ -293,11 +273,7 @@ function getLoggedNutrientBases(entries: BrewStageEntryInput[]) {
     });
   }
 
-  return bases.sort((a, b) => {
-    const aTime = a.datetime ? new Date(a.datetime).getTime() : 0;
-    const bTime = b.datetime ? new Date(b.datetime).getTime() : 0;
-    return bTime - aTime;
-  });
+  return newestFirst(bases);
 }
 
 function getLoggedRecipePrimaryNoteIds(entries: BrewStageEntryInput[]) {

@@ -1,4 +1,10 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../prisma";
+import {
+  commentPageOrderBy,
+  commentPageQuery,
+  splitCommentPage
+} from "../comment-page-cursor";
 import { logRecipeActivity } from "./activityEmailUpdates";
 
 function sanitizeRating(n: number): 1 | 2 | 3 | 4 | 5 {
@@ -67,7 +73,17 @@ type CreateCommentInput = {
   user_id: number; // FK -> users.id (provided by the route after auth)
   comment: string; // markdown text
   parent_id?: string | null; // FK -> comments.id (uuid) for replies
+  /** The new comment's ID from the client; sending it again returns that comment. */
+  id?: string;
 };
+
+/** The client's comment ID belongs to another comment, or to a deleted one. */
+export class CommentIdConflictError extends Error {
+  constructor() {
+    super("Comment ID is already in use");
+    this.name = "CommentIdConflictError";
+  }
+}
 
 type CreatedComment = {
   id: string; // uuid
@@ -165,18 +181,60 @@ export async function createComment(
     }
   }
 
-  const created = await prisma.comments.create({
-    data: { recipe_id, user_id, parent_id, comment },
-    select: {
-      id: true,
-      recipe_id: true,
-      user_id: true,
-      parent_id: true,
-      comment: true,
-      created_at: true,
-      updated_at: true
+  const select = {
+    id: true,
+    recipe_id: true,
+    user_id: true,
+    parent_id: true,
+    comment: true,
+    created_at: true,
+    updated_at: true
+  } as const;
+
+  // A retry after a lost reply returns the comment already posted, with any
+  // change made to its text since, and adds no second activity email entry.
+  const posted = async () => {
+    if (!input.id) return null;
+    const existing = await prisma.comments.findUnique({
+      where: { id: input.id },
+      select: { ...select, deleted_at: true }
+    });
+    if (!existing) return null;
+    if (
+      existing.user_id !== user_id ||
+      existing.recipe_id !== recipe_id ||
+      existing.parent_id !== parent_id ||
+      existing.deleted_at
+    ) {
+      throw new CommentIdConflictError();
     }
-  });
+    const { deleted_at: _deletedAt, ...unchanged } = existing;
+    if (existing.comment === comment) return unchanged;
+    return prisma.comments.update({
+      where: { id: existing.id },
+      data: { comment },
+      select
+    });
+  };
+
+  const earlier = await posted();
+  if (earlier) return earlier;
+
+  let created: CreatedComment;
+  try {
+    created = await prisma.comments.create({
+      data: { id: input.id, recipe_id, user_id, parent_id, comment },
+      select
+    });
+  } catch (error) {
+    // The first request finished in between.
+    const isDuplicate =
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002";
+    const first = isDuplicate ? await posted() : null;
+    if (!first) throw error;
+    return first;
+  }
 
   const MAX_SNIPPET_LEN = 200;
   const snippet =
@@ -329,12 +387,11 @@ export async function listRootCommentsForRecipe(opts: {
     parent_id: null as null
   };
 
-  const [raw, totalCount] = await Promise.all([
+  const [fetched, totalCount] = await Promise.all([
     prisma.comments.findMany({
       where,
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      orderBy: [{ created_at: order }],
+      ...commentPageQuery(cursor, limit),
+      orderBy: commentPageOrderBy(order),
       select: {
         id: true,
         recipe_id: true,
@@ -358,11 +415,7 @@ export async function listRootCommentsForRecipe(opts: {
     prisma.comments.count({ where })
   ]);
 
-  let nextCursor: string | null = null;
-  if (raw.length > limit) {
-    nextCursor = raw[limit]!.id;
-    raw.splice(limit);
-  }
+  const { rows: raw, nextCursor } = splitCommentPage(fetched, limit);
 
   const data: RootCommentRow[] = raw.map((c) => {
     const masked = maskCommentForDeleted(c);
@@ -424,12 +477,11 @@ export async function listRepliesForParent(opts: {
     parent_id
   };
 
-  const [raw, totalCount] = await Promise.all([
+  const [fetched, totalCount] = await Promise.all([
     prisma.comments.findMany({
       where,
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      orderBy: [{ created_at: order }],
+      ...commentPageQuery(cursor, limit),
+      orderBy: commentPageOrderBy(order),
       select: {
         id: true,
         recipe_id: true,
@@ -453,11 +505,7 @@ export async function listRepliesForParent(opts: {
     prisma.comments.count({ where })
   ]);
 
-  let nextCursor: string | null = null;
-  if (raw.length > limit) {
-    nextCursor = raw[limit]!.id;
-    raw.splice(limit);
-  }
+  const { rows: raw, nextCursor } = splitCommentPage(fetched, limit);
 
   const data: ReplyRow[] = raw.map((c) => ({
     id: c.id,

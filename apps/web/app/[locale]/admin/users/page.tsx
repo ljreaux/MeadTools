@@ -23,7 +23,7 @@ function UserDashboard() {
 
   const sorted = [...users]
     .sort((a, b) => a.email.localeCompare(b.email))
-    .sort((a, b) => a.role.localeCompare(b.role));
+    .sort((a, b) => (a.role ?? "").localeCompare(b.role ?? ""));
 
   return (
     <div className="space-y-6">

@@ -30,6 +30,7 @@ import {
   stageMoveDecision,
   stageWarnings,
   type StageContext as StageFacts,
+  type StageMoveDecision as SharedStageMoveDecision,
   type StagePrerequisite,
   type StageWarning as StageWarningId
 } from "@meadtools/brew-domain/stage-flow";
@@ -41,7 +42,7 @@ export type BrewEntry = {
   type: BrewEntryType;
   title: string | null;
   note: string | null;
-  data: any; // tighten later
+  data: unknown;
   datetime?: string;
   createdAt?: string; // optional
 };
@@ -104,7 +105,7 @@ export type BrewStageHelpers = {
       | "recipe_yeast"
       | "manual_yeast"
       | "manual";
-    meta?: Record<string, any>;
+    meta?: Record<string, unknown>;
     datetime?: string;
   }) => Promise<void>;
 
@@ -126,7 +127,7 @@ export type BrewStageHelpers = {
         | "recipe_yeast"
         | "manual_yeast"
         | "manual";
-      meta?: Record<string, any>;
+      meta?: Record<string, unknown>;
       datetime?: string;
     }>
   ) => Promise<void>;
@@ -185,11 +186,8 @@ export type StageConfig = {
   Panel?: React.ComponentType<StagePanelProps>;
 };
 
-export type StageMoveDecision = {
-  allowed: boolean;
-  isNoOp: boolean;
+export type StageMoveDecision = Omit<SharedStageMoveDecision, "unmet"> & {
   unmet: StagePrereq[];
-  direction: "backward" | "forward" | "none";
 };
 
 const stageFactsCache = new WeakMap<BrewStageContext, StageFacts>();
@@ -283,15 +281,6 @@ function warningsFor(stage: BrewTrackerStage): StageWarning[] {
     when: (status) => status === "current"
   }));
 }
-
-export const STAGE_FLOW: BrewTrackerStage[] = [
-  "PLANNED",
-  "PRIMARY",
-  "SECONDARY",
-  "BULK_AGE",
-  "PACKAGED",
-  "COMPLETE"
-];
 
 export function getStageMoveDecision(
   toStage: BrewTrackerStage,

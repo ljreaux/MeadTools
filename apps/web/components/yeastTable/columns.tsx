@@ -15,16 +15,7 @@ import {
   ArrowUp10,
   ArrowDown10
 } from "lucide-react";
-
-export type Yeast = {
-  id: number;
-  name: string;
-  brand: "Lalvin" | "Fermentis" | "Mangrove Jack" | "Red Star" | "Other";
-  nitrogen_requirement: string;
-  tolerance: string;
-  low_temp: string;
-  high_temp: string;
-};
+import type { Yeast } from "@/types/nutrientTypes";
 
 type SortState = false | "asc" | "desc";
 
@@ -175,7 +166,7 @@ export const columns: ColumnDef<Yeast>[] = [
       );
     },
     cell: ({ row, table }) => {
-      const { unit } = table.options.meta as any;
+      const { unit } = table.options.meta as { unit: "C" | "F" };
       const value = row.getValue("low_temp") as string;
 
       if (unit === "F") return <>{`${value}°F`}</>;
@@ -201,7 +192,7 @@ export const columns: ColumnDef<Yeast>[] = [
       );
     },
     cell: ({ row, table }) => {
-      const { unit } = table.options.meta as any;
+      const { unit } = table.options.meta as { unit: "C" | "F" };
       const value = row.getValue("high_temp") as string;
 
       if (unit === "F") return <>{`${value}°F`}</>;

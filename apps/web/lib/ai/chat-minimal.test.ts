@@ -74,7 +74,7 @@ test("minimal loop still stops at the provider budget", async () => {
   const requests: ChatCompletionRequest[] = [];
   const result = await runChatTurn({ ...limits, maxProviderCalls: 1, client: scripted([{ name: "build_recipe_draft", input: {} }], requests), request: { messages: [{ role: "user", content: "Calculate a mead draft." }] } });
   assert.equal(requests.length, 1);
-  assert.match(result.answer, /provider-call limit/);
+  assert.match(result.answer, /couldn’t finish/);
 });
 
 const unrelated = [

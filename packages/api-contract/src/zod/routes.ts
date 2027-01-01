@@ -79,6 +79,7 @@ export const publicRecipeListItemResponseSchema = z.object({
   private: z.boolean(),
   lastActivityEmailAt: z.string().nullable(),
   activityEmailsEnabled: z.boolean(),
+  cover_image_id: z.string().uuid().nullable().optional(),
   users: publicRecipeOwnerResponseSchema.nullable(),
   public_username: z.string(),
   averageRating: z.number(),

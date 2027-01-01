@@ -56,6 +56,8 @@ try {
   assert.equal(listed.status, 200, "MCP tool discovery must succeed");
   const listing = await listed.json() as { result?: { tools?: Array<{ name: string }> } };
   assert.deepEqual(listing.result?.tools?.map((tool) => tool.name).sort(), [
+    "classify_bjcp_mead", "lookup_bjcp_styles",
+    "search_public_recipes", "get_public_recipe", "search_public_brews", "get_public_brew", "summarize_public_brews",
     ...calculatorToolNames, "build_recipe_draft", "calculate_gravity_target", "fetch_wiki_page",
     "search_additives", "search_ingredients", "search_wiki", "search_yeasts",
   ].sort());

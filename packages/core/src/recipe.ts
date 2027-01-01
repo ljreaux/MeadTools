@@ -1,19 +1,10 @@
+import type { VolumeUnit, WeightUnit } from "@meadtools/schemas/recipe";
+
 import { blendValues } from "./blend";
 import { toSG } from "./gravity";
 import { isValidNumber, parseNumber } from "./numeric";
 
-export type WeightUnit = "kg" | "g" | "lb" | "oz";
-export type VolumeUnit =
-  | "L"
-  | "mL"
-  | "gal"
-  | "qt"
-  | "pt"
-  | "fl_oz"
-  | "imp_gal"
-  | "imp_qt"
-  | "imp_pt"
-  | "imp_fl_oz";
+export type { VolumeUnit, WeightUnit } from "@meadtools/schemas/recipe";
 
 export type BlendInput = {
   sg: number;
@@ -361,4 +352,38 @@ export function nextAdditiveAmountDimOnUnitChange(args: {
   return getAdditiveUnitDim(args.fromUnit) === getAdditiveUnitDim(args.toUnit)
     ? args.prevAmountDim
     : ("unknown" as const);
+}
+
+/** The fields a recipe list row reads for its OG and FG. */
+export type ListedRecipeGravityInput = {
+  dataV2?: { fg?: string; nutrients?: { inputs?: { sg?: string } } } | null;
+  /** Legacy recipes store `{ OG, FG }` as JSON text. */
+  recipeData?: string | null;
+};
+
+/**
+ * The OG and FG a recipe list shows, as the public recipe list has always
+ * calculated them: FG as saved, and OG as FG plus the nutrient calculator's
+ * gravity difference (`nutrients.inputs.sg - 1`). Legacy recipes read the
+ * saved `OG` and `FG`. A value is `null` when it is missing or not a number.
+ */
+export function listedRecipeGravities(recipe: ListedRecipeGravityInput): { og: number | null; fg: number | null } {
+  const finite = (value: number) => (Number.isFinite(value) ? value : null);
+
+  if (recipe.dataV2) {
+    const fg = finite(parseNumber(recipe.dataV2.fg ?? ""));
+    const deltaSg = finite(parseNumber(recipe.dataV2.nutrients?.inputs?.sg ?? ""));
+    return { og: fg !== null && deltaSg !== null ? fg + (deltaSg - 1) : null, fg };
+  }
+
+  const raw = recipe.recipeData ?? "";
+  if (!raw) return { og: null, fg: null };
+  try {
+    const parsed = JSON.parse(raw) as { OG?: unknown; FG?: unknown };
+    const saved = (value: unknown) =>
+      typeof value === "string" || typeof value === "number" ? finite(parseNumber(value)) : null;
+    return { og: saved(parsed.OG), fg: saved(parsed.FG) };
+  } catch {
+    return { og: null, fg: null };
+  }
 }

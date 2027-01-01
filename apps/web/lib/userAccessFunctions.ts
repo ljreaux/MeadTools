@@ -4,6 +4,7 @@ import { getUserById } from "@/lib/db/users";
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./auth";
+import { isUsableAccount } from "@/lib/auth/account-state";
 
 const { ACCESS_TOKEN_SECRET = "" } = process.env;
 
@@ -44,6 +45,15 @@ export async function verifyUser(req: NextRequest) {
           );
         }
 
+        // Deleted (#669) and deactivated accounts keep their row; their
+        // tokens stop working at once, so apps sign out on the 401.
+        if (!isUsableAccount(user)) {
+          return NextResponse.json(
+            { error: "Invalid token or unauthorized access" },
+            { status: 401 },
+          );
+        }
+
         return user.id;
       } catch {
         // A NextAuth session may be valid even when the optional bearer token
@@ -58,7 +68,7 @@ export async function verifyUser(req: NextRequest) {
         where: { email: session.user.email },
       });
 
-      if (user) {
+      if (user && isUsableAccount(user)) {
         return user.id;
       }
     }
@@ -70,7 +80,7 @@ export async function verifyUser(req: NextRequest) {
         where: { google_id: session.user.id as string },
       });
 
-      if (user) {
+      if (user && isUsableAccount(user)) {
         return user.id;
       }
     }

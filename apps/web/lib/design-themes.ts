@@ -1,7 +1,7 @@
 // Palettes override shadcn/Tailwind tokens, independently of light/dark mode.
 // Each non-classic theme lives in app/themes/<id>.css, scoped to
 // html[data-design="<id>"]. Labels are accountPage.designTheme.<id> in the
-// i18n locales. See docs/design-themes.md for adding a theme.
+// i18n locales. See docs/developer/design-themes.md for adding a theme.
 export const DESIGN_THEMES = [
   { id: "classic" },
   { id: "nordic" },

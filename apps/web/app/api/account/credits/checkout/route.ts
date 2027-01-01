@@ -9,6 +9,7 @@ import {
   createCreditCheckout,
 } from "@/lib/billing/credit-checkout";
 import { CreditPaymentRestrictedError } from "@/lib/db/credit-accounting";
+import { stripeErrorLogDetails } from "@/lib/billing/stripe";
 import {
   areCreditPurchasesAvailable,
   canUserPurchaseCredits,
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("Unable to create credit checkout.", {
       userId,
-      error: error instanceof Error ? error.message : "unknown",
+      error: stripeErrorLogDetails(error),
     });
     return NextResponse.json(
       { error: "Unable to create credit checkout." },

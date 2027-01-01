@@ -1,7 +1,7 @@
 {
   "fingerprint": {
-    "schema": "d795d5e5a2edd5ba07c51c208aa265cdf646d9093960e2391f679740ca2a592e",
-    "migrations": "5e70f2077aa44dc7b6f592ea79552c64d65195466a07a82fcf46ae58cb33dc47"
+    "schema": "9340cc21b7bfd6a9a4fd97115da8e92f4dd12f2905428e21ac2ea983ff05ee3b",
+    "migrations": "08e5fdca9d8c89eaac5933f517184fb86444a4e5c9a176b908db466d24663c4f"
   },
   "migrations": [
     {
@@ -195,6 +195,30 @@
     {
       "name": "20261204053600_enable_bjcp_chat_control_by_default",
       "sha256": "514ad4c229cca9dbdd8b0cd509fa89f1c96d1198826f3a6ed443c21518b03edf"
+    },
+    {
+      "name": "20261213180000_add_premium_manual_changes",
+      "sha256": "3b8c83529a1ad585231c7d4014bcf024ca8bbbcf3aad23e0df55ebfdc8abcfa6"
+    },
+    {
+      "name": "20261219200000_add_apple_accounts",
+      "sha256": "765dd18c351cda2c008bd8eff743cb5c1f4a2e49ee241d0282dbff2377d340d8"
+    },
+    {
+      "name": "20261219230000_add_account_deletion",
+      "sha256": "6091469f91332a8122e399aee1129662f7be4871e3bfdad5fd5a7205f8bf8a84"
+    },
+    {
+      "name": "20261222210000_add_chat_photo_usage",
+      "sha256": "ae90c7f0ffc10be4c87f717727402039218a760f03b0b92c71e88e0894115332"
+    },
+    {
+      "name": "20261222220000_add_chat_photos",
+      "sha256": "9c6952df5463a4d9c47af9ad0a99d6d02b107bb9eed6ea819a73b7d23c417cfa"
+    },
+    {
+      "name": "20261222230000_add_chat_photo_turns",
+      "sha256": "ab5a8733da3744616c0827e424a58c7b6aeb7ce302cef9c0dd03e7c0113020a7"
     }
   ],
   "models": [
@@ -420,6 +444,165 @@
       ]
     },
     {
+      "name": "account_deletion_requests",
+      "table": "account_deletion_requests",
+      "area": "other",
+      "documentation": "Emailed confirmation links for self-service account deletion (#669).\\nOnly the SHA-256 of the link's token is stored.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "account_deletion_requests_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "token_hash",
+          "column": "token_hash",
+          "type": "String",
+          "nativeType": "VarChar(64)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "token_hash"
+            ]
+          ]
+        },
+        {
+          "name": "keep_public_recipes",
+          "column": "keep_public_recipes",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "password_fingerprint",
+          "column": "password_fingerprint",
+          "type": "String",
+          "nativeType": "VarChar(64)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "SHA-256 of the password hash when the link was sent; a password change\\nsince then invalidates the link.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "used_at",
+          "column": "used_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "token_hash"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id, created_at])"
+      ]
+    },
+    {
       "name": "additives",
       "table": "additives",
       "area": "recipes",
@@ -518,6 +701,115 @@
       "unique": [
         [
           "id"
+        ]
+      ],
+      "indexes": []
+    },
+    {
+      "name": "apple_accounts",
+      "table": "apple_accounts",
+      "area": "other",
+      "documentation": "Sign in with Apple link for an account (#659). The refresh token is kept,\\nencrypted, so account deletion can revoke the Apple sign-in (#669).",
+      "fields": [
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "apple_accounts_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "apple_sub",
+          "column": "apple_sub",
+          "type": "String",
+          "nativeType": "VarChar(255)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": [
+            [
+              "apple_sub"
+            ]
+          ]
+        },
+        {
+          "name": "refresh_token_encrypted",
+          "column": "refresh_token_encrypted",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "AES-256-GCM, see apps/web/lib/auth/token-crypto.ts. Null until a code\\nexchange succeeds.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": true,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "user_id"
+      ],
+      "unique": [
+        [
+          "user_id"
+        ],
+        [
+          "apple_sub"
         ]
       ],
       "indexes": []
@@ -2403,6 +2695,22 @@
           "uniqueGroups": []
         },
         {
+          "name": "photos_enabled",
+          "column": "photos_enabled",
+          "type": "Boolean",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": false,
+          "updatedAt": false,
+          "documentation": "Whether chat accepts photos. Earlier photos and notes stay when it's off.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "updated_at",
           "column": "updated_at",
           "type": "DateTime",
@@ -3287,6 +3595,21 @@
           "uniqueGroups": []
         },
         {
+          "name": "photo_notes",
+          "column": "photo_notes",
+          "type": "Json",
+          "nativeType": "JsonB",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Null: no photo was sent. An empty object: it couldn't be read.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
           "name": "draft_id",
           "column": "draft_id",
           "type": "String",
@@ -3358,6 +3681,212 @@
         "@@unique([conversation_id, sequence])",
         "@@unique([conversation_id, client_message_id])",
         "@@index([conversation_id, created_at])"
+      ]
+    },
+    {
+      "name": "chat_photos",
+      "table": "chat_photos",
+      "area": "chat",
+      "documentation": "A private photo on a user's chat message. A row without a message is a\\nphoto whose stored files still need deleting.",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "default": {
+            "name": "dbgenerated",
+            "args": [
+              "gen_random_uuid()"
+            ]
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "message_id",
+          "column": "message_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": true,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chat_photos_message"
+          ],
+          "uniqueGroups": [
+            [
+              "message_id"
+            ]
+          ]
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chat_photos_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "String",
+          "nativeType": "VarChar(16)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "image_key",
+          "column": "image_key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "thumbnail_key",
+          "column": "thumbnail_key",
+          "type": "String",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "width",
+          "column": "width",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "height",
+          "column": "height",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "size_bytes",
+          "column": "size_bytes",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "cleanup_after",
+          "column": "cleanup_after",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "message_id"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id])",
+        "@@index([status, cleanup_after])"
       ]
     },
     {
@@ -3565,6 +4094,101 @@
         {
           "name": "provider_attempt_count",
           "column": "provider_attempt_count",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_model",
+          "column": "photo_model",
+          "type": "String",
+          "nativeType": "VarChar(255)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "One optional photo read, priced separately from the chat model's tokens.",
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_pricing_version_id",
+          "column": "photo_pricing_version_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "chatbot_usage_events_photo_pricing_version"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_request_id",
+          "column": "photo_request_id",
+          "type": "String",
+          "nativeType": null,
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_input_tokens",
+          "column": "photo_input_tokens",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_cached_input_tokens",
+          "column": "photo_cached_input_tokens",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": 0,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "photo_output_tokens",
+          "column": "photo_output_tokens",
           "type": "Int",
           "nativeType": null,
           "nullable": false,
@@ -11291,6 +11915,168 @@
       ]
     },
     {
+      "name": "premium_manual_changes",
+      "table": "premium_manual_changes",
+      "area": "billing",
+      "documentation": "Append-only operator decisions; operation ID makes confirmed retries safe.",
+      "fields": [
+        {
+          "name": "operation_id",
+          "column": "operation_id",
+          "type": "String",
+          "nativeType": "Uuid",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": true,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "user_id",
+          "column": "user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "premium_manual_changes_user"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "actor_user_id",
+          "column": "actor_user_id",
+          "type": "Int",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [
+            "premium_manual_changes_actor"
+          ],
+          "uniqueGroups": []
+        },
+        {
+          "name": "action",
+          "column": "action",
+          "type": "String",
+          "nativeType": "VarChar(16)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "String",
+          "nativeType": "VarChar(500)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "request",
+          "column": "request",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "before",
+          "column": "before",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "after",
+          "column": "after",
+          "type": "Json",
+          "nativeType": null,
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": false,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "updatedAt": false,
+          "documentation": null,
+          "foreignKeys": [],
+          "uniqueGroups": []
+        }
+      ],
+      "primaryKey": [
+        "operation_id"
+      ],
+      "unique": [
+        [
+          "operation_id"
+        ]
+      ],
+      "indexes": [
+        "@@index([user_id, created_at])"
+      ]
+    },
+    {
       "name": "premium_memberships",
       "table": "premium_memberships",
       "area": "billing",
@@ -13065,6 +13851,21 @@
           "documentation": "ISO 4217 code for new inventory prices. No conversion between currencies.",
           "foreignKeys": [],
           "uniqueGroups": []
+        },
+        {
+          "name": "deleted_at",
+          "column": "deleted_at",
+          "type": "DateTime",
+          "nativeType": "Timestamptz(6)",
+          "nullable": true,
+          "list": false,
+          "enum": false,
+          "primary": false,
+          "unique": false,
+          "updatedAt": false,
+          "documentation": "Set when the person deleted their account (#669). The row stays as an\\nanonymized stub so kept billing records and kept public recipes still\\nhave an owner; every sign-in and token check rejects it.",
+          "foreignKeys": [],
+          "uniqueGroups": []
         }
       ],
       "primaryKey": [
@@ -13291,6 +14092,22 @@
   ],
   "foreignKeys": [
     {
+      "id": "account_deletion_requests_user",
+      "child": "account_deletion_requests",
+      "parent": "users",
+      "name": "account_deletion_requestsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Cascade",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
       "id": "Account_user",
       "child": "Account",
       "parent": "User",
@@ -13303,6 +14120,22 @@
       ],
       "parentCardinality": "1",
       "childCardinality": "0..N",
+      "onDelete": "Cascade",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "apple_accounts_user",
+      "child": "apple_accounts",
+      "parent": "users",
+      "name": "apple_accountsTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..1",
       "onDelete": "Cascade",
       "onUpdate": "Cascade (Prisma default)"
     },
@@ -13640,6 +14473,54 @@
       "parentCardinality": "0..1",
       "childCardinality": "0..N",
       "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chat_photos_message",
+      "child": "chat_photos",
+      "parent": "chat_messages",
+      "name": "chat_messagesTochat_photos",
+      "from": [
+        "message_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..1",
+      "onDelete": "SetNull",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chat_photos_user",
+      "child": "chat_photos",
+      "parent": "users",
+      "name": "chat_photosTousers",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "NoAction",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "chatbot_usage_events_photo_pricing_version",
+      "child": "chatbot_usage_events",
+      "parent": "credit_pricing_versions",
+      "name": "chatbot_usage_eventsTocredit_pricing_versions",
+      "from": [
+        "photo_pricing_version_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "0..1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
     },
     {
@@ -14553,6 +15434,38 @@
       ],
       "parentCardinality": "1",
       "childCardinality": "0..1",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "premium_manual_changes_actor",
+      "child": "premium_manual_changes",
+      "parent": "users",
+      "name": "premium_manual_actor",
+      "from": [
+        "actor_user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
+      "onDelete": "Restrict",
+      "onUpdate": "Cascade (Prisma default)"
+    },
+    {
+      "id": "premium_manual_changes_user",
+      "child": "premium_manual_changes",
+      "parent": "users",
+      "name": "premium_manual_target",
+      "from": [
+        "user_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "parentCardinality": "1",
+      "childCardinality": "0..N",
       "onDelete": "Restrict",
       "onUpdate": "Cascade (Prisma default)"
     },

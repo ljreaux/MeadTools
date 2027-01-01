@@ -36,7 +36,7 @@ import {
 } from "@/hooks/reactQuery/useHydrometerInfo";
 import { useHydrometerBrews } from "@/hooks/reactQuery/useHydrometerBrews";
 import { useHydrometerDeviceMutations } from "@/hooks/reactQuery/useHydrometerDeviceMutations";
-import { useDeviceLogs } from "@/hooks/reactQuery/useHydrometerLogs";
+import { useDeviceLogs, type Log } from "@/hooks/reactQuery/useHydrometerLogs";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/db/queryKeys";
 
@@ -444,7 +444,7 @@ function DevicePage() {
           removeLog={(id) => {
             queryClient.setQueryData(
               qk.hydrometerDeviceLogs(deviceId, dateRange.start, dateRange.end),
-              (old: any[] | undefined) =>
+              (old: Log[] | undefined) =>
                 (old ?? []).filter((log) => log.id !== id)
             );
           }}

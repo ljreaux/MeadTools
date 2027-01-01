@@ -24,22 +24,17 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { RebuildEstimatedAbvResponse } from "@meadtools/api-contract/contracts";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
 
-type Scope = "brew" | "all";
-
-type RebuildResult = {
-  total: number;
-  processed: number;
-  nextCursor: string | null;
-};
+type Scope = RebuildEstimatedAbvResponse["scope"];
 
 export function EstimatedAbvRebuild() {
   const { t } = useTranslation();
   const fetchWithAuth = useFetchWithAuth();
   const [scope, setScope] = useState<Scope>("brew");
   const [brewId, setBrewId] = useState("");
-  const [preview, setPreview] = useState<RebuildResult | null>(null);
+  const [preview, setPreview] = useState<RebuildEstimatedAbvResponse | null>(null);
   const [progress, setProgress] = useState<{ processed: number; total: number } | null>(null);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -48,7 +43,7 @@ export function EstimatedAbvRebuild() {
   const [error, setError] = useState<string | null>(null);
 
   const request = (body: Record<string, unknown>) =>
-    fetchWithAuth<RebuildResult>("/api/admin/maintenance/rebuild-estimated-abv", {
+    fetchWithAuth<RebuildEstimatedAbvResponse>("/api/admin/maintenance/rebuild-estimated-abv", {
       method: "POST",
       body: JSON.stringify(body)
     });

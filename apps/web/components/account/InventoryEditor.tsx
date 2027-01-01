@@ -4,6 +4,7 @@ import { InventoryDialogContent as DialogContent } from "./InventoryDialogConten
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  compatibleQuantityUnits,
   quantitySchema,
   quantityUnitSchema,
   capacityUnitSchema,
@@ -15,7 +16,6 @@ import { InventoryUseSource } from "./InventoryOrganizationSummary";
 import type { InventoryCommand } from "@/hooks/reactQuery/useInventory";
 import { InventoryCatalogField } from "./InventoryCatalogField";
 import {
-  compatibleUnits,
   emptyPriceDraft,
   InventoryPriceFields,
   parsePriceDraft,
@@ -103,7 +103,7 @@ export function InventoryEditor({
     emptyPriceDraft(item?.quantity.unit ?? "kg", currency, action === "set_unit_cost" ? "1" : ""));
   const stockUnit = item?.quantity.unit ?? unit;
   // A new item's unit can change after a price unit was chosen.
-  const price = compatibleUnits(stockUnit).includes(priceDraft.perUnit)
+  const price = compatibleQuantityUnits(stockUnit).includes(priceDraft.perUnit)
     ? priceDraft : { ...priceDraft, perUnit: stockUnit };
   const pricing = !item || action === "receipt" || action === "set_unit_cost";
   const pricedStock = item?.cost.unit_cost != null;

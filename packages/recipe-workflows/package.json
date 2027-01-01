@@ -7,7 +7,9 @@
     ".": "./src/index.ts",
     "./contracts": "./src/contracts.ts",
     "./traditional": "./src/create-traditional.ts",
-    "./draft-handoff": "./src/draft-handoff.ts"
+    "./draft-handoff": "./src/draft-handoff.ts",
+    "./chat-draft": "./src/chat-draft.ts",
+    "./recipe-summary": "./src/recipe-summary.ts"
   },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",

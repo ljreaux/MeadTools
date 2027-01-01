@@ -15,6 +15,7 @@ import {
   useCreditAccount,
   type CreditActivityPage,
 } from "@/hooks/reactQuery/useCreditAccount";
+import type { CreateCreditCheckoutResponse } from "@meadtools/api-contract/contracts";
 import { cn } from "@/lib/utils";
 import { CREDIT_PACKS, type CreditPack } from "@meadtools/credit-accounting";
 import {
@@ -99,10 +100,9 @@ export default function CreditWallet({
         },
         body: JSON.stringify({ packId: pack.id }),
       });
-      const payload = (await response.json().catch(() => null)) as {
-        url?: string;
-        error?: string;
-      } | null;
+      const payload = (await response.json().catch(() => null)) as Partial<
+        CreateCreditCheckoutResponse & { error: string }
+      > | null;
       if (!response.ok || !payload?.url)
         throw new Error(payload?.error ?? "checkout-unavailable");
       window.location.assign(payload.url);

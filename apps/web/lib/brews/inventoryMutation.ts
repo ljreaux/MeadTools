@@ -4,23 +4,27 @@ import { applyEntryInventoryLines } from "@/lib/db/inventory-lines";
 import { createInventoryOperation } from "@/lib/db/inventory";
 import {
   brewInventoryOutcomeSchema,
-  brewInventoryItemsSchema,
+  brewInventoryItemsSchema
 } from "@meadtools/api-contract/brews";
 import type { Prisma } from "@prisma/client";
 import type {
   BrewInventoryOutcome,
-  BrewInventorySelection,
+  BrewInventorySelection
 } from "@meadtools/api-contract/contracts";
 import { additionInventoryQuantity } from "@meadtools/inventory-domain";
 import {
   createInventoryService,
-  InventoryWriteError,
+  InventoryWriteError
 } from "@/lib/db/inventory";
 
-import { applyBottling, guardBottlingMutation } from "@/lib/db/bottling";
+import {
+  applyBottling,
+  guardBottlingMutation,
+  writeEntryWithBottlingVolume
+} from "@/lib/db/bottling";
 import {
   bottlingSelectionSchema,
-  type BottlingSelection,
+  type BottlingSelection
 } from "@meadtools/inventory-domain";
 
 const inventory = createInventoryService();
@@ -37,7 +41,7 @@ export async function mutateBrewEntryWithInventory(
     entryMutation: Prisma.InputJsonObject;
   },
   writeEntry: (tx: Prisma.TransactionClient) => Promise<void>,
-  afterBottlingVolume?: (tx: Prisma.TransactionClient) => Promise<void>,
+  afterBottlingVolume?: (tx: Prisma.TransactionClient) => Promise<void>
 ): Promise<BrewInventoryOutcome> {
   if (input.bottling) {
     const selection = bottlingSelectionSchema.parse(input.bottling);
@@ -62,7 +66,7 @@ export async function mutateBrewEntryWithInventory(
                 operationId,
                 input,
                 brewInventoryItemsSchema.parse(input.selection),
-                writeEntry,
+                writeEntry
               );
             } else {
               if (
@@ -71,18 +75,18 @@ export async function mutateBrewEntryWithInventory(
                   where: {
                     user_id: userId,
                     entry_id: input.entryId,
-                    reversed_at: null,
-                  },
+                    reversed_at: null
+                  }
                 }))
               )
                 throw new InventoryWriteError("SELECTION_REQUIRED");
               await writeEntry(tx);
             }
-          },
+          }
         );
         await afterBottlingVolume?.(tx);
         return { status: "deducted" };
-      },
+      }
     );
   }
   let productionNeedsReview = false;
@@ -90,7 +94,7 @@ export async function mutateBrewEntryWithInventory(
   writeEntry = async (tx) => {
     if (input.kind === "create") {
       const prior = await tx.inventory_bottlings.findUnique({
-        where: { entry_id: input.entryId },
+        where: { entry_id: input.entryId }
       });
       if (
         prior &&
@@ -101,8 +105,8 @@ export async function mutateBrewEntryWithInventory(
             where: {
               id: input.entryId,
               brew_id: input.brewId,
-              user_id: userId,
-            },
+              user_id: userId
+            }
           })))
       )
         throw new InventoryWriteError("USAGE_REMOVED");
@@ -112,10 +116,16 @@ export async function mutateBrewEntryWithInventory(
       userId,
       input.entryId,
       input.kind === "remove" ||
-        (input.kind === "edit" && Object.hasOwn(input.entryMutation, "data")),
+        (input.kind === "edit" && Object.hasOwn(input.entryMutation, "data"))
     );
     productionNeedsReview ||= needsReview === true;
-    await originalWrite(tx);
+    await writeEntryWithBottlingVolume(
+      tx,
+      userId,
+      input,
+      originalWrite,
+      afterBottlingVolume
+    );
   };
   if (input.selection?.mode === "items") {
     const selection = brewInventoryItemsSchema.parse(input.selection);
@@ -131,15 +141,15 @@ export async function mutateBrewEntryWithInventory(
           operationId,
           input,
           selection,
-          writeEntry,
-        ),
+          writeEntry
+        )
     );
   }
   if (input.selection?.mode !== "deduct") {
     const result = await inventory.mutateUntrackedEntry(
       userId,
       input,
-      writeEntry,
+      writeEntry
     );
     return productionNeedsReview
       ? { status: "reconciliation_required" }
@@ -171,18 +181,18 @@ export async function mutateBrewEntryWithInventory(
       expected: input.selection.expected
         ? {
             stockId: input.selection.expected.stock_id,
-            deducted: input.selection.expected.deducted,
+            deducted: input.selection.expected.deducted
           }
         : null,
-      entryMutation: input.entryMutation,
+      entryMutation: input.entryMutation
     },
-    writeEntry,
+    writeEntry
   );
   return {
     status: "deducted",
     balances: result.balances.map((item) => ({
       stock_id: item.stockId,
-      quantity: item.balance,
-    })),
+      quantity: item.balance
+    }))
   };
 }

@@ -94,6 +94,11 @@ export const extraLinks = [
     label: "additionalLinks.tutorial"
   },
   {
+    path: "https://docs.meadtools.com",
+    label: "additionalLinks.docs",
+    external: true
+  },
+  {
     path: "https://wiki.meadtools.com",
     label: "additionalLinks.wiki",
     external: true

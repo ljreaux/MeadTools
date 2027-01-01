@@ -33,7 +33,8 @@ export const registerSuccessResponseSchema =
     accessToken: z.string(),
     refreshToken: z.string(),
     role: z.string().nullable(),
-    email: z.string()
+    email: z.string(),
+    id: z.number()
   });
 export const registerValidationErrorResponseSchema =
   z.object({
@@ -48,7 +49,8 @@ export const registerFailureErrorResponseSchema =
 export const refreshTokenRequestBodySchema =
   z.object({ email: z.string(), refreshToken: z.string() });
 export const refreshTokenSuccessResponseSchema =
-  z.object({ accessToken: z.string() });
+  // Optional: servers before January 2027 return only the access token.
+  z.object({ accessToken: z.string(), refreshToken: z.string().optional() });
 export const refreshTokenValidationErrorResponseSchema =
   z.object({ error: z.literal("Email and refreshToken are required") });
 export const refreshTokenInvalidEmailErrorResponseSchema =
@@ -82,7 +84,8 @@ export const verifyTokenRequestBodySchema =
   z.object({
     token: z.string(),
     provider: z.literal("google"),
-    email: z.string().optional()
+    email: z.string().optional(),
+    createAccount: z.boolean().optional()
   });
 export const verifyTokenUserResponseSchema =
   z.object({ id: z.number(), email: z.string(), role: z.string() });
@@ -105,6 +108,32 @@ export const verifyTokenUnauthorizedErrorResponseSchema =
 export const verifyTokenNotFoundErrorResponseSchema =
   z.object({ error: z.literal("User not found") });
 export const verifyTokenFailureErrorResponseSchema =
+  z.object({ error: z.literal("Authentication failed") });
+
+export const appleSignInRequestBodySchema =
+  z.object({
+    identityToken: z.string().min(1),
+    /** Apple's one-time code; the server trades it for a revocable token. */
+    authorizationCode: z.string().min(1).optional(),
+    /** The raw nonce; the app passed its SHA-256 (hex) to Apple. */
+    nonce: z.string().min(16),
+    createAccount: z.boolean().optional()
+  });
+export const appleSignInSuccessResponseSchema = verifyTokenSuccessResponseSchema;
+export const appleSignInValidationErrorResponseSchema =
+  z.object({
+    error: z.enum([
+      "Invalid request",
+      "Apple did not share an email address"
+    ])
+  });
+export const appleSignInUnauthorizedErrorResponseSchema =
+  z.object({ error: z.literal("Invalid Apple token") });
+export const appleSignInNotFoundErrorResponseSchema =
+  z.object({ error: z.literal("User not found"), email: z.string() });
+export const appleSignInConflictErrorResponseSchema =
+  z.object({ error: z.literal("Account is linked to another Apple ID") });
+export const appleSignInFailureErrorResponseSchema =
   z.object({ error: z.literal("Authentication failed") });
 
 const accountUserResponseObjectSchema = z.object({
@@ -142,6 +171,7 @@ export const accountRecipeResponseSchema =
     private: z.boolean(),
     lastActivityEmailAt: z.string().nullable(),
     activityEmailsEnabled: z.boolean(),
+    cover_image_id: z.string().uuid().nullable().optional(),
     users: accountRecipeOwnerResponseSchema.nullable(),
     public_username: z.string().nullable()
   });

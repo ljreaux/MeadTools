@@ -7,6 +7,7 @@ import {
 } from "@/lib/billing/stripe-premium";
 import { arePremiumSubscriptionsAvailable } from "@/lib/billing/premium-subscription-config";
 import { verifyUser } from "@/lib/userAccessFunctions";
+import { stripeErrorLogDetails } from "@/lib/billing/stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("Unable to create premium checkout.", {
       userId,
-      error: error instanceof Error ? error.name : "unknown",
+      error: stripeErrorLogDetails(error),
     });
     return NextResponse.json({ error: "Unable to create premium checkout" }, { status: 500 });
   }

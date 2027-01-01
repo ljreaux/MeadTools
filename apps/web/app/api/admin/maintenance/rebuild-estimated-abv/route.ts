@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { RebuildEstimatedAbvResponse } from "@meadtools/api-contract/contracts";
 
 import { rebuildEstimatedAbvEntriesForBrew } from "@/lib/db/brews";
 import prisma from "@/lib/prisma";
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     if (!dryRun) await rebuildEstimatedAbvEntriesForBrew(brew.id);
 
-    return NextResponse.json({
+    return NextResponse.json<RebuildEstimatedAbvResponse>({
       scope,
       dryRun,
       total: 1,
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
   const where = { user_id: { not: null } };
   const total = await prisma.brews.count({ where });
   if (dryRun) {
-    return NextResponse.json({
+    return NextResponse.json<RebuildEstimatedAbvResponse>({
       scope,
       dryRun: true,
       total,
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
     await rebuildEstimatedAbvEntriesForBrew(brew.id);
   }
 
-  return NextResponse.json({
+  return NextResponse.json<RebuildEstimatedAbvResponse>({
     scope,
     dryRun: false,
     total,

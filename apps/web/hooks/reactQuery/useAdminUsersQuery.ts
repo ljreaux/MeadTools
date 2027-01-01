@@ -3,16 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/db/queryKeys";
 import { useFetchWithAuth } from "../auth/useFetchWithAuth";
+import type { AdminUserListItemResponse } from "@meadtools/api-contract/contracts";
 
-export type User = {
-  id: number;
-  email: string;
-  google_id?: string;
-  hydro_token: string;
-  public_username?: string;
-  role: "user" | "admin";
-  active: boolean;
-};
+export type User = AdminUserListItemResponse;
 
 export function useAdminUsersQuery() {
   const fetchWithAuth = useFetchWithAuth();

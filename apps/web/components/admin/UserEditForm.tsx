@@ -46,7 +46,7 @@ export default function UserEditForm({ user }: Props) {
   const [formData, setFormData] = useState({
     email: user.email,
     public_username: user.public_username ?? "",
-    role: user.role,
+    role: user.role ?? "user",
     password: "",
     updateToken: false
   });
@@ -197,7 +197,7 @@ export default function UserEditForm({ user }: Props) {
         <Select
           value={formData.role}
           onValueChange={(val) =>
-            setFormData((prev) => ({ ...prev, role: val as "user" | "admin" }))
+            setFormData((prev) => ({ ...prev, role: val }))
           }
         >
           <SelectTrigger>

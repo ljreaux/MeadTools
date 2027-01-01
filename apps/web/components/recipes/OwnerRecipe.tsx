@@ -158,7 +158,7 @@ function OwnerRecipe({
   const { t } = useTranslation();
   const {
     derived: { nutrientValueForRecipe },
-    meta: { setNutrients, isDirty, markDirty }
+    meta: { setNutrients, updateNutrients, isDirty, markDirty }
   } = useRecipe();
   const { save, saveAsync, isSaving } = useSaveRecipe({
     name: recipeName,
@@ -268,6 +268,7 @@ function OwnerRecipe({
       mode="controlled"
       value={nutrientValueForRecipe}
       onChange={setNutrients}
+      onUpdate={updateNutrients}
     >
       <div className="w-full flex flex-col justify-center items-center py-[6rem] relative">
         <RecipeCalculatorSideBar goTo={goTo} cardNumber={currentStepIndex + 1} showConnectedBrews showCostEstimate>

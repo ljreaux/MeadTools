@@ -116,6 +116,7 @@ test("hosted chat keeps its routing descriptions", () => {
   assert.match(hosted("build_recipe_draft") ?? "", /search_additives/);
   for (const tool of hostedAgentToolDefinitions) {
     const source = (mcpToolSourceDescriptions as Record<string, string>)[tool.name];
-    if (source !== undefined) assert.equal(tool.description, source, tool.name);
+    // Hosted chat takes a smaller evaluate_recipe input, so it's described separately.
+    if (source !== undefined && tool.name !== "evaluate_recipe") assert.equal(tool.description, source, tool.name);
   }
 });

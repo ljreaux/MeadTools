@@ -5,6 +5,7 @@ import {
   PremiumSubscriptionUnavailableError,
 } from "@/lib/billing/stripe-premium";
 import { verifyUser } from "@/lib/userAccessFunctions";
+import { stripeErrorLogDetails } from "@/lib/billing/stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("Unable to open premium billing portal.", {
       userId,
-      error: error instanceof Error ? error.name : "unknown",
+      error: stripeErrorLogDetails(error),
     });
     return NextResponse.json({ error: "Unable to open billing portal" }, { status: 500 });
   }

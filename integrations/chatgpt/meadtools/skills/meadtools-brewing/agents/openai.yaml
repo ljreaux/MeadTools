@@ -1,0 +1,7 @@
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "meadtools"
+      description: "Production MeadTools recipes, brews, calculators and BJCP tools"
+      transport: "streamable_http"
+      url: "https://meadtools.com/mcp"

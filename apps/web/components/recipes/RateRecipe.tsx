@@ -145,8 +145,7 @@ export default function RateRecipe({ userRating }: { userRating?: number }) {
       { recipeId, rating: draftRating },
       {
         onSuccess: (data) => {
-          // assuming API returns { rating: { averageRating, numberOfRatings, userRating } }
-          setDraftRating(data.rating);
+          setDraftRating(data.rating.userRating);
 
           toast({
             description: t("rating.success", { draftRating })

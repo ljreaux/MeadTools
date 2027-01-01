@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import * as Localization from "expo-localization";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
-  TextInput,
   useWindowDimensions,
   View
 } from "react-native";
@@ -27,14 +26,39 @@ import {
   type BrewListStageFilter,
   type BrewListStatus
 } from "@meadtools/brew-domain/brew-list";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import { L_TO_VOLUME } from "@meadtools/core/recipe";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
-import { Chips, Segmented } from "@/components/calculator-ui";
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
+import { Segmented } from "@/components/calculator-ui";
 import { isConnectionError as isConnectionFailure } from "@/api/errors";
+import { DisclosureIcon } from "@/components/disclosure-icon";
+import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
+import { SplitPlaceholder, useSplitLayout } from "@/layout/split-layout";
+import { useAllBrewEntryOutboxRecords } from "@/outbox/entry-outbox-provider";
+import { preferredVolumeUnit } from "@/outbox/entry-forms";
+import {
+  brewListSyncState,
+  outboxRecordsByBrew
+} from "@/outbox/list-sync-state";
+import { effectiveStage } from "@/outbox/stage-change";
+import { useScrollContentWidth } from "@/layout/use-content-width";
+import { numberFormat } from "@/number-format";
+import { ChoiceMenu } from "@/recipes/line-menu";
 
-const STATUSES = ["active", "completed", "all"] as const satisfies readonly BrewListStatus[];
+const STATUSES = [
+  "active",
+  "completed",
+  "all"
+] as const satisfies readonly BrewListStatus[];
 const STAGES = [
   "PLANNED",
   "PRIMARY",
@@ -59,6 +83,18 @@ const ALL = "all";
 const NO_RECIPE = "none";
 
 export default function BrewsScreen() {
+  const { mode } = useSplitLayout();
+  const { t } = useTranslation();
+  // Beside the list, the stack's first screen is the empty detail pane.
+  if (mode === "split")
+    return <SplitPlaceholder message={t("mobileBrews.splitPlaceholder")} />;
+  return <BrewList />;
+}
+
+/** The brew list, as its own screen or in the list pane beside a brew. */
+export function BrewList() {
+  const contentWidth = useScrollContentWidth("wide", spacing.lg);
+  const { open, selectedId } = useSplitLayout();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -81,6 +117,36 @@ export default function BrewsScreen() {
     [brewsQuery.data, isSessionError]
   );
 
+  // Shared with the Recipes tab; the brew list itself doesn't say the unit.
+  const recipesQuery = useQuery({
+    queryKey: ["recipes", session?.id],
+    queryFn: () => apiClient.listRecipes(),
+    enabled: Boolean(session)
+  });
+  const volumeUnits = useMemo(
+    () =>
+      new Map(
+        recipesQuery.data?.map((recipe) => [
+          recipe.id,
+          recipe.dataV2?.unitDefaults.volume ?? "L"
+        ])
+      ),
+    [recipesQuery.data]
+  );
+
+  // A brew of someone else's recipe uses the phone's own unit.
+  const fallbackVolumeUnit = preferredVolumeUnit(
+    Localization.getLocales()[0]?.measurementSystem
+  );
+
+  // Rows also show queued entries, so entries that haven't synced are visible
+  // without opening the brew.
+  const outboxRecords = useAllBrewEntryOutboxRecords();
+  const recordsByBrew = useMemo(
+    () => outboxRecordsByBrew(outboxRecords),
+    [outboxRecords]
+  );
+
   const [status, setStatus] = useState<BrewListStatus>("active");
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState<BrewListStageFilter>(ALL);
@@ -90,9 +156,13 @@ export default function BrewsScreen() {
 
   const recipeFilter: BrewListRecipeFilter =
     recipe === ALL || recipe === NO_RECIPE ? recipe : Number(recipe);
-  const recipeOptions = useMemo(() => brewListRecipeOptions(allBrews), [allBrews]);
+  const recipeOptions = useMemo(
+    () => brewListRecipeOptions(allBrews),
+    [allBrews]
+  );
   const recipeNames = useMemo(
-    () => new Map(recipeOptions.map((option) => [String(option.id), option.name])),
+    () =>
+      new Map(recipeOptions.map((option) => [String(option.id), option.name])),
     [recipeOptions]
   );
   const statusBrews = useMemo(
@@ -111,7 +181,9 @@ export default function BrewsScreen() {
     [allBrews, status, stage, recipeFilter, search, sort]
   );
   const activeFilterCount =
-    (stage !== ALL ? 1 : 0) + (recipe !== ALL ? 1 : 0) + (sort !== DEFAULT_SORT ? 1 : 0);
+    (stage !== ALL ? 1 : 0) +
+    (recipe !== ALL ? 1 : 0) +
+    (sort !== DEFAULT_SORT ? 1 : 0);
   const isNarrowed = search.trim() !== "" || stage !== ALL || recipe !== ALL;
   const hasLoaded = !brewsQuery.isPending && !brewsQuery.isError;
 
@@ -156,15 +228,17 @@ export default function BrewsScreen() {
                   : "mobileBrews.errorBody"
             )}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void (isSessionError ? signOut() : brewsQuery.refetch())}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryText}>
-              {t(isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry")}
-            </Text>
-          </Pressable>
+          <Button
+            label={t(
+              isSessionError ? "mobileBrews.signInAgain" : "mobileBrews.retry"
+            )}
+            onPress={() =>
+              void (isSessionError
+                ? signOut({ expired: true })
+                : brewsQuery.refetch())
+            }
+            primary
+          />
         </View>
       );
     }
@@ -172,15 +246,17 @@ export default function BrewsScreen() {
     if (statusBrews.length > 0 && isNarrowed) {
       return (
         <View style={styles.status}>
-          <Text style={styles.statusTitle}>{t("mobileBrews.list.noMatchesTitle")}</Text>
-          <Text style={styles.statusBody}>{t("mobileBrews.list.noMatchesBody")}</Text>
-          <Pressable
-            accessibilityRole="button"
+          <Text style={styles.statusTitle}>
+            {t("mobileBrews.list.noMatchesTitle")}
+          </Text>
+          <Text style={styles.statusBody}>
+            {t("mobileBrews.list.noMatchesBody")}
+          </Text>
+          <Button
+            label={t("brews.filters.clear")}
             onPress={clearFilters}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryText}>{t("brews.filters.clear")}</Text>
-          </Pressable>
+            primary
+          />
         </View>
       );
     }
@@ -203,18 +279,18 @@ export default function BrewsScreen() {
               : "mobileBrews.emptyBody"
           )}
         </Text>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={t("mobileBrews.refresh")}
           onPress={() => void brewsQuery.refetch()}
-          style={styles.retryButton}
-        >
-          <Text style={styles.retryText}>{t("mobileBrews.refresh")}</Text>
-        </Pressable>
+          primary
+        />
       </View>
     );
   }
 
-  const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  const dateFormatter = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium"
+  });
   function formatDate(value: string) {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
@@ -223,38 +299,44 @@ export default function BrewsScreen() {
   function renderFilters() {
     return (
       <View style={styles.filters}>
-        <Text style={styles.filterLabel}>{t("brews.stage")}</Text>
-        <Chips<BrewListStageFilter>
-          label={t("brews.stage")}
-          onChange={setStage}
-          optionLabel={(option) =>
-            option === ALL ? t("brews.filters.allStages") : t(`brewStage.${option}`)
-          }
-          options={[ALL, ...STAGES]}
-          value={stage}
-        />
-        <Text style={styles.filterLabel}>{t("brews.filters.recipe.label")}</Text>
-        <Chips<string>
-          label={t("brews.filters.recipe.label")}
-          onChange={setRecipe}
-          optionLabel={(option) =>
-            option === ALL
-              ? t("brews.filters.recipe.all")
-              : option === NO_RECIPE
-                ? t("brews.filters.recipe.none")
-                : (recipeNames.get(option) ?? option)
-          }
-          options={[ALL, NO_RECIPE, ...recipeOptions.map((option) => String(option.id))]}
-          value={recipe}
-        />
-        <Text style={styles.filterLabel}>{t("mobileBrews.list.sort")}</Text>
-        <Chips<SortOption>
-          label={t("mobileBrews.list.sort")}
-          onChange={setSort}
-          optionLabel={(option) => t(`mobileBrews.list.sorts.${option}`)}
-          options={SORT_OPTIONS}
-          value={sort}
-        />
+        <View style={styles.filterMenus}>
+          <ChoiceMenu<BrewListStageFilter>
+            label={t("brews.stage")}
+            onChange={setStage}
+            optionLabel={(option) =>
+              option === ALL
+                ? t("brews.filters.allStages")
+                : t(`brewStage.${option}`)
+            }
+            options={[ALL, ...STAGES]}
+            value={stage}
+          />
+          <ChoiceMenu<string>
+            label={t("brews.filters.recipe.label")}
+            onChange={setRecipe}
+            optionLabel={(option) =>
+              option === ALL
+                ? t("brews.filters.recipe.all")
+                : option === NO_RECIPE
+                  ? t("brews.filters.recipe.none")
+                  : (recipeNames.get(option) ?? option)
+            }
+            options={[
+              ALL,
+              NO_RECIPE,
+              ...recipeOptions.map((option) => String(option.id))
+            ]}
+            value={recipe}
+          />
+          <ChoiceMenu<SortOption>
+            label={t("mobileBrews.list.sort")}
+            showLabel
+            onChange={setSort}
+            optionLabel={(option) => t(`mobileBrews.list.sorts.${option}`)}
+            options={SORT_OPTIONS}
+            value={sort}
+          />
+        </View>
         {activeFilterCount > 0 ? (
           <Pressable
             accessibilityRole="button"
@@ -265,7 +347,9 @@ export default function BrewsScreen() {
             }}
             style={styles.textButton}
           >
-            <Text style={styles.textButtonLabel}>{t("brews.filters.clear")}</Text>
+            <Text style={styles.textButtonLabel}>
+              {t("brews.filters.clear")}
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -282,30 +366,28 @@ export default function BrewsScreen() {
           options={STATUSES}
           value={status}
         />
-        <TextInput
+        <TextField
           accessibilityLabel={t("mobileBrews.list.search")}
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
           onChangeText={setSearch}
           placeholder={t("mobileBrews.list.search")}
-          placeholderTextColor={colors.placeholder}
           returnKeyType="search"
-          style={styles.search}
           value={search}
         />
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: filtersOpen }}
           onPress={() => setFiltersOpen((open) => !open)}
-          style={styles.textButton}
+          style={[styles.textButton, styles.filterToggle]}
         >
           <Text style={styles.textButtonLabel}>
             {activeFilterCount > 0
               ? t("mobileBrews.list.filtersCount", { count: activeFilterCount })
               : t("brews.filters.label")}
-            {filtersOpen ? " ▴" : " ▾"}
           </Text>
+          <DisclosureIcon open={filtersOpen} />
         </Pressable>
         {filtersOpen ? renderFilters() : null}
       </View>
@@ -313,22 +395,46 @@ export default function BrewsScreen() {
   }
 
   function renderBrew({ item: brew }: { item: BrewViewListItem }) {
-    const name = brew.name?.trim() || brew.recipe_name || t("mobileBrews.untitled");
-    const volume = brew.current_volume_liters;
+    const name =
+      brew.name?.trim() || brew.recipe_name || t("mobileBrews.untitled");
+    // In the recipe's volume unit, as on the brew's own page.
+    const volumeUnit =
+      volumeUnits.get(brew.recipe_id ?? -1) ?? fallbackVolumeUnit;
+    const volume =
+      recipesQuery.isLoading || brew.current_volume_liters === null
+        ? null
+        : brew.current_volume_liters * L_TO_VOLUME[volumeUnit];
+    const records = recordsByBrew.get(brew.id);
+    const shownStage = records
+      ? effectiveStage(brew.stage, records)
+      : brew.stage;
+    const syncState = records ? brewListSyncState(records) : null;
 
     return (
       // A style function on a Pressable inside <Link asChild> is dropped, so
       // navigate directly to keep the card style and press feedback.
       <Pressable
         accessibilityRole="link"
-        onPress={() => router.push({ pathname: "/brews/[id]", params: { id: brew.id } })}
-        style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+        accessibilityState={{ selected: brew.id === selectedId }}
+        onPress={() =>
+          open({ pathname: "/brews/[id]", params: { id: brew.id } })
+        }
+        style={({ pressed }) => [
+          styles.card,
+          brew.id === selectedId && styles.cardSelected,
+          pressed && styles.cardPressed
+        ]}
       >
-        <View style={[styles.cardHeading, stackHeading && styles.cardHeadingStacked]}>
+        <View
+          style={[
+            styles.cardHeading,
+            stackHeading && styles.cardHeadingStacked
+          ]}
+        >
           <Text numberOfLines={2} style={styles.brewName}>
             {name}
           </Text>
-          <Text style={styles.stage}>{t(`brewStage.${brew.stage}`)}</Text>
+          <Text style={styles.stage}>{t(`brewStage.${shownStage}`)}</Text>
         </View>
         {brew.recipe_name && brew.recipe_name !== name ? (
           <Text numberOfLines={1} style={styles.detailText}>
@@ -347,24 +453,36 @@ export default function BrewsScreen() {
           )}
           {volume !== null ? (
             <Text style={styles.detailText}>
-              {t("mobileBrews.volume", {
-                value: new Intl.NumberFormat(i18n.language, {
-                  maximumFractionDigits: 1
-                }).format(volume)
-              })}
+              {`${numberFormat(i18n.language, { maximumFractionDigits: 1 }).format(volume)} ${t(`units.${volumeUnit}`, { defaultValue: volumeUnit })}`}
             </Text>
           ) : null}
           <Text style={styles.detailText}>
             {t("mobileBrews.entries", { count: brew.entry_count })}
           </Text>
         </View>
+        {syncState ? (
+          <Text
+            style={[
+              styles.detailText,
+              syncState.tone === "warning" && styles.syncWarning,
+              syncState.tone === "error" && styles.syncError
+            ]}
+          >
+            {t(`mobileBrews.${syncState.message}`)}
+          </Text>
+        ) : null}
       </Pressable>
     );
   }
 
   return (
     <FlatList
-      contentContainerStyle={[styles.content, brews.length === 0 && styles.emptyContent]}
+      onLayout={contentWidth.onLayout}
+      contentContainerStyle={[
+        styles.content,
+        contentWidth.style,
+        brews.length === 0 && styles.emptyContent
+      ]}
       contentInsetAdjustmentBehavior="automatic"
       data={brews}
       keyExtractor={(brew) => brew.id}
@@ -391,20 +509,17 @@ export default function BrewsScreen() {
             </View>
             {!isSessionError ? (
               <View style={styles.headerActions}>
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  grow
+                  label={t("mobileBrews.qr.scan")}
                   onPress={() => router.push("/scan-brew")}
-                  style={({ pressed }) => [styles.scanButton, pressed && styles.cardPressed]}
-                >
-                  <Text style={styles.scanButtonText}>{t("mobileBrews.qr.scan")}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
+                />
+                <Button
+                  grow
+                  label={t("brews.new")}
                   onPress={() => router.push("/new-brew")}
-                  style={({ pressed }) => [styles.newButton, pressed && styles.cardPressed]}
-                >
-                  <Text style={styles.newButtonText}>{t("brews.new")}</Text>
-                </Pressable>
+                  primary
+                />
               </View>
             ) : null}
           </View>
@@ -434,30 +549,7 @@ function createStyles(colors: typeof colorThemes.light) {
     countBox: { justifyContent: "center" },
     // The count on its own line, then the two actions side by side.
     header: { gap: spacing.sm, marginBottom: spacing.md },
-    newButton: {
-      alignItems: "center",
-      backgroundColor: colors.accent,
-      borderRadius: radii.md,
-      flexBasis: "40%",
-      flexGrow: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    newButtonText: { color: colors.onAccent, fontWeight: typography.weight.bold, textAlign: "center" },
     headerActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-    scanButton: {
-      alignItems: "center",
-      flexBasis: "40%",
-      flexGrow: 1,
-      borderColor: colors.accent,
-      borderRadius: radii.md,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    scanButtonText: { color: colors.text, fontWeight: typography.weight.bold, textAlign: "center" },
     count: {
       color: colors.textMuted,
       fontSize: typography.size.body
@@ -469,6 +561,14 @@ function createStyles(colors: typeof colorThemes.light) {
       backgroundColor: colors.surface,
       gap: spacing.sm,
       padding: spacing.lg
+    },
+    // Same outer size as a card: the thicker border takes from the padding.
+    syncWarning: { color: colors.warning },
+    syncError: { color: colors.error },
+    cardSelected: {
+      borderColor: colors.accent,
+      borderWidth: 2,
+      padding: spacing.lg - 1
     },
     cardPressed: { opacity: 0.7 },
     cardHeading: {
@@ -498,21 +598,12 @@ function createStyles(colors: typeof colorThemes.light) {
     metadata: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
     // The list's own gap already separates the controls from the first brew.
     controls: { gap: spacing.md },
-    search: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
     filters: { gap: spacing.sm },
-    filterLabel: {
-      color: colors.textMuted,
-      fontSize: typography.size.caption,
-      fontWeight: typography.weight.bold
+    filterMenus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    filterToggle: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.xs
     },
     textButton: {
       alignSelf: "flex-start",
@@ -551,13 +642,6 @@ function createStyles(colors: typeof colorThemes.light) {
       color: colors.textMuted,
       fontSize: typography.size.body,
       textAlign: "center"
-    },
-    retryButton: {
-      borderRadius: radii.md,
-      backgroundColor: colors.accent,
-      paddingHorizontal: spacing.xl,
-      paddingVertical: spacing.md
-    },
-    retryText: { color: colors.onAccent, fontWeight: typography.weight.bold }
+    }
   });
 }

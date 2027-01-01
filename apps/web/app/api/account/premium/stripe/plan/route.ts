@@ -3,6 +3,7 @@ import { premiumPlanChangeRequestBodySchema, premiumPlanChangeResponseSchema } f
 import { verifyUser } from "@/lib/userAccessFunctions";
 import { schedulePremiumPlanChange } from "@/lib/billing/premium-plan-change";
 import { PremiumSubscriptionConflictError, PremiumSubscriptionUnavailableError } from "@/lib/billing/stripe-premium";
+import { stripeErrorLogDetails } from "@/lib/billing/stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof PremiumSubscriptionConflictError) return NextResponse.json({ error: error.message }, { status: 409 });
     if (error instanceof PremiumSubscriptionUnavailableError) return NextResponse.json({ error: error.message }, { status: 503 });
-    console.error("Unable to schedule premium plan change.", { userId, error: error instanceof Error ? error.name : "unknown" });
+    console.error("Unable to schedule premium plan change.", { userId, error: stripeErrorLogDetails(error) });
     return NextResponse.json({ error: "Unable to change billing interval" }, { status: 500 });
   }
 }

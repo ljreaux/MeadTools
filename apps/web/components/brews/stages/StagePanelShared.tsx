@@ -46,16 +46,6 @@ export function formatLoggedAmount(
   return [formatNumber(addition.amount, 2, locale), addition.unit].filter(Boolean).join(" ");
 }
 
-function getTime(value?: string | null) {
-  if (!value) return 0;
-  const time = new Date(value).getTime();
-  return Number.isFinite(time) ? time : 0;
-}
-
-export function sortNewestFirst<T extends { datetime?: string | null; createdAt?: string | null }>(items: T[]) {
-  return [...items].sort((a, b) => getTime(b.datetime ?? b.createdAt) - getTime(a.datetime ?? a.createdAt));
-}
-
 // Shared with Mobile through @meadtools/brew-domain.
 export {
   buildAdditiveLines,

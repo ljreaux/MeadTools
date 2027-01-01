@@ -35,6 +35,19 @@ function outboxStore() {
   return sharedStore;
 }
 
+/**
+ * Drops every unsent entry saved for an account, for an account that no
+ * longer exists (#669). Entries for other accounts are untouched.
+ */
+export async function discardAccountOutbox(userId: number) {
+  if (Platform.OS === "web") return;
+  const store = outboxStore();
+  const account = { userId, apiOrigin: normalizeApiOrigin(apiBaseUrl) };
+  for (const record of await store.list(account)) {
+    await store.remove(account, record.clientEntryId);
+  }
+}
+
 function isBrewResponse(value: unknown): value is BrewResponse {
   return (
     !!value &&
@@ -174,8 +187,8 @@ export function useBrewEntryOutbox() {
 const EMPTY: readonly BrewEntryOutboxRecord[] = [];
 const noopSubscribe = () => () => undefined;
 
-/** Outbox records for one brew, oldest first, for timeline rendering. */
-export function useBrewEntryOutboxRecords(brewId: string | undefined) {
+/** Every outbox record for the signed-in account, oldest first. */
+export function useAllBrewEntryOutboxRecords(): readonly BrewEntryOutboxRecord[] {
   const outbox = useBrewEntryOutbox();
   const subscribe = useCallback(
     (listener: () => void) => outbox?.subscribe(listener) ?? noopSubscribe(),
@@ -191,6 +204,12 @@ export function useBrewEntryOutboxRecords(brewId: string | undefined) {
     void outbox?.load().catch(() => undefined);
   }, [outbox]);
 
+  return all;
+}
+
+/** Outbox records for one brew, oldest first, for timeline rendering. */
+export function useBrewEntryOutboxRecords(brewId: string | undefined) {
+  const all = useAllBrewEntryOutboxRecords();
   return useMemo(
     () => (brewId ? all.filter((record) => record.brewId === brewId) : EMPTY),
     [all, brewId]

@@ -3,16 +3,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/db/queryKeys";
 import { useFetchWithAuth } from "@/hooks/auth/useFetchWithAuth";
+import type { HydrometerBrewResponse } from "@meadtools/api-contract/contracts";
 
-export type Brew = {
-  id: string;
-  start_date: string; // ISO from API
-  end_date: string | null;
-  latest_gravity: number | null;
-  recipe_id: number | null;
-  name: string | null;
-  requested_email_alerts: boolean;
-};
+export type Brew = HydrometerBrewResponse;
 
 export function useBrews() {
   const fetchWithAuth = useFetchWithAuth();

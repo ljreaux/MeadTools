@@ -20,10 +20,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { BREW_ENTRY_TYPE, type BrewStage } from "@/lib/brewEnums";
+import type { BrewStage } from "@/lib/brewEnums";
+import {
+  HISTORY_FILTER_TYPES,
+  isHistoryFilter,
+  type HistoryFilter
+} from "@/components/brews/historyFilters";
 import { buildBrewRecipeStageData } from "@/lib/utils/buildBrewRecipeStageData";
 import { formatSgDisplay } from "@/lib/utils/gravityFormatting";
 import { L_TO_VOLUME } from "@meadtools/core/recipe";
+import { brewEntryData, isHiddenEntry } from "@meadtools/brew-domain/entry-data";
 import { calcABV } from "@meadtools/core/gravity";
 import type {
   BrewViewCapabilities,
@@ -32,33 +38,9 @@ import type {
 } from "@/types/brewView";
 import { READ_ONLY_BREW_CAPABILITIES } from "@/types/brewView";
 
-type HistoryFilter =
-  | "readings"
-  | "additions"
-  | "volume"
-  | "notes"
-  | "stageChanges"
-  | "packaging";
 type MetricGroup = "readings" | "additions" | "volume";
 
-const FILTER_TYPES: Record<HistoryFilter, string[]> = {
-  readings: [
-    BREW_ENTRY_TYPE.GRAVITY,
-    BREW_ENTRY_TYPE.TEMPERATURE,
-    BREW_ENTRY_TYPE.PH
-  ],
-  additions: [BREW_ENTRY_TYPE.ADDITION],
-  volume: [BREW_ENTRY_TYPE.VOLUME],
-  notes: [BREW_ENTRY_TYPE.NOTE, BREW_ENTRY_TYPE.TASTING, BREW_ENTRY_TYPE.ISSUE],
-  stageChanges: [BREW_ENTRY_TYPE.STAGE_CHANGE],
-  packaging: [BREW_ENTRY_TYPE.PACKAGING]
-};
-
 const noopAsync = async () => undefined;
-
-function isHistoryFilter(value: string): value is HistoryFilter {
-  return Object.prototype.hasOwnProperty.call(FILTER_TYPES, value);
-}
 
 export function BrewViewer({
   brew,
@@ -93,7 +75,7 @@ export function BrewViewer({
   const visibleEntries = useMemo(
     () =>
       brew.entries.filter(
-        (entry) => !(entry.data as { hidden?: boolean } | null)?.hidden
+        (entry) => !isHiddenEntry(entry)
       ),
     [brew.entries]
   );
@@ -104,13 +86,13 @@ export function BrewViewer({
           ...bucket,
           entries: bucket.entries
             .filter(
-              (entry) => !(entry.data as { hidden?: boolean } | null)?.hidden
+              (entry) => !isHiddenEntry(entry)
             )
             .filter((entry) =>
               filters.length === 0
                 ? true
                 : filters.some((filter) =>
-                    FILTER_TYPES[filter].includes(entry.type)
+                    HISTORY_FILTER_TYPES[filter].includes(entry.type)
                   )
             )
             .sort((a, b) => {
@@ -163,13 +145,13 @@ export function BrewViewer({
       volume: []
     };
     for (const entry of visibleEntries) {
-      if (FILTER_TYPES.readings.includes(entry.type))
+      if (HISTORY_FILTER_TYPES.readings.includes(entry.type))
         groups.readings.push(entry);
-      if (FILTER_TYPES.additions.includes(entry.type))
+      if (HISTORY_FILTER_TYPES.additions.includes(entry.type))
         groups.additions.push(entry);
       if (
-        FILTER_TYPES.volume.includes(entry.type) ||
-        FILTER_TYPES.packaging.includes(entry.type)
+        HISTORY_FILTER_TYPES.volume.includes(entry.type) ||
+        HISTORY_FILTER_TYPES.packaging.includes(entry.type)
       ) {
         groups.volume.push(entry);
       }
@@ -497,7 +479,7 @@ function EntryCard({
   formatDate: (value: string | null) => string;
 }) {
   const { t } = useTranslation();
-  const data = (entry.data ?? {}) as Record<string, unknown>;
+  const data = brewEntryData(entry);
   const details = [
     typeof entry.gravity === "number" ? formatSgDisplay(entry.gravity) : null,
     typeof entry.temperature === "number"

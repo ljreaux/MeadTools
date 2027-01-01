@@ -6,7 +6,7 @@ import {
 } from "@meadtools/api-contract/admin";
 import {
   getChatAccessAdministration,
-  setChatAccessMode,
+  updateChatAccessSettings,
 } from "@/lib/db/chat-access";
 import { verifyAdmin } from "@/lib/userAccessFunctions";
 
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
 
 /**
  * Change whether chatbot access is restricted to beta grants or available to
- * every active MeadTools user.
+ * every active MeadTools user, or whether chat accepts photos.
  * @body UpdateChatAccessAdministrationRequestBody
  * @response 200:ChatAccessAdministrationResponse
  * @responseSet none
@@ -78,15 +78,15 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       chatAccessErrorResponseSchema.parse({
-        error: "Invalid chat access mode.",
+        error: "Invalid chat access settings.",
       }),
       { status: 400 },
     );
   }
 
   try {
-    await setChatAccessMode({
-      mode: parsed.data.mode,
+    await updateChatAccessSettings({
+      ...parsed.data,
       updatedByUserId: adminId,
     });
     const administration = await getChatAccessAdministration();
