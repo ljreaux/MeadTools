@@ -40,9 +40,10 @@ no-change month, future entries, and Mobile preview-only progress. It records
 only the last release date claimed on each user; do not infer consent from
 brew, recipe, or chat settings. See [the email procedure](../../../docs/maintainer/monthly-release-emails.md).
 
-The production Mobile EAS workflow is dispatch-only. A push to `main` does
-not start it. `build-mobile-production` records a reviewed **run** decision;
-absence records **skip**. The label alone does not dispatch a build.
+Every push to `main` starts the production Mobile EAS workflow, and its first
+job stops it unless the merged PR has `build-mobile-production`. The label means
+a reviewed **run** decision and starts the build on merge; absence means
+**skip**.
 `skip-mobile-check` is a separate quality CI override and cannot be on an
 armed release PR.
 
@@ -100,8 +101,8 @@ code. The first Mobile production build may be skipped. Label Mobile progress
 as **preview — no production Mobile release**, with no Mobile release email.
 The initial main PR can use the changed internal product-note draft with
 `initial-release-ready`, as described in the gate procedure. Confirm the
-production EAS workflow remains dispatch-only. After the reviewed initial
-gate and merge, verify production, then publish a dated public note using the
+PR has no `build-mobile-production` label if the build is skipped. After the
+reviewed initial gate and merge, verify production, then publish a dated public note using the
 actual deployment date. Do not repeat it at the next monthly checkpoint.
 
 An urgent bug-only PR may use `bug-fix-only` with a concrete
@@ -119,10 +120,10 @@ At 10:00 a.m. Chicago, inspect the actual gate run and verify
 the intended SHA merged. If blocked, leave `main` unchanged and report the
 specific blocker. Verify each selected deployment or store rollout before
 requesting publication approval for notes or a GitHub Release. Code-promotion
-approval alone does not authorize publication, which triggers email. Dispatch a production Mobile build only
-for the reviewed `run` decision and exact merged SHA, and check for an existing
-run before dispatching. A skipped Mobile build makes no new Mobile
-availability claim.
+approval alone does not authorize publication, which triggers email. For a
+reviewed `run` decision, verify the merge started one production EAS run for the
+exact merged SHA. Dispatch it by hand only if that run is missing or failed. A
+skipped Mobile build makes no new Mobile availability claim.
 
 After separate publication approval, use the reviewed manual `publication` mode
 from the gate procedure for a publication-only `preview` → `main` PR, including

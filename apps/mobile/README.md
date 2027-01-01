@@ -106,10 +106,13 @@ The EAS project must be connected to the `ljreaux/MeadTools` repository in its
 GitHub settings before branch pushes can start workflows automatically.
 
 - The [preview workflow](.eas/workflows/create-preview-builds.yml) watches the mobile app, shared packages, root npm manifests and shared TypeScript configuration. The [build gate](../../scripts/eas-preview-build-gate.mjs) checks mobile impact and translation deferral first; a web-only push skips Mobile entirely. After the quality checks, a fingerprint job looks for an Android internal and an iOS Simulator preview build with the same native code. If one exists, the push is published to it as an over-the-air update on the `preview` channel; only a native change starts a new build. Updates don't count toward the monthly EAS build allowance.
-- Merges into `main` do not start production builds or updates. The production
-  workflow is dispatch-only so a web/API release can promote mobile source
-  without releasing the mobile app. For a reviewed Mobile release, run the
-  workflow against the exact merged `main` commit from `apps/mobile`:
+- A release PR merged into `main` with the `build-mobile-production` label
+  starts the [production workflow](.eas/workflows/create-production-builds.yml).
+  Without the label, the [build gate](../../scripts/eas-production-build-gate.mjs)
+  stops the run, so a web/API release can promote mobile source without
+  releasing the mobile app. To retry an approved release, first check EAS for an
+  existing run, then run the workflow against the exact merged `main` commit
+  from `apps/mobile`:
 
   ```sh
   eas workflow:run .eas/workflows/create-production-builds.yml --ref <main-commit-sha>
@@ -119,8 +122,7 @@ GitHub settings before branch pushes can start workflows automatically.
   the `production` channel, so the same approval covers both. Record the EAS
   run URL and verify the builds or update before announcing Mobile. The
   [monthly gate](../../docs/maintainer/monthly-release-gate.md) checks that the
-  PR’s Mobile build decision matches the `build-mobile-production` label.
-  Dispatch is still a separate step.
+  PR’s Mobile build decision matches the label.
 
 - Production iOS builds require Apple Developer Program membership and signing
   credentials; preview Simulator builds do not.
@@ -235,7 +237,7 @@ from Metro and ignore it.
   EAS_BUILD_PROFILE=preview EXPO_NO_DOTENV=1 eas update --channel preview --environment preview --message "<what changed>"
   ```
 
-  Production updates go through the dispatch-only production workflow above.
+  Production updates go through the production workflow above.
   `eas update:rollback` and `eas channel:pause` stop a bad update.
 
 - **Updating builds made with `--local`.** The production workflow only finds
