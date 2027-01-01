@@ -1,0 +1,27 @@
+{
+  "title": "January 2027",
+  "summary": "This month's update improves recipe development with the MeadTools assistant, introduces photo support in chat, and makes brewing documentation easier to find.",
+  "products": {
+    "web": {
+      "items": [
+        "Access searchable MeadTools documentation, including guides for calculators, recipe building and brew tracking.",
+        "Manage account deletion directly from your account settings.",
+        "Improved bottling workflows and public recipe comments."
+      ]
+    },
+    "chat": {
+      "items": [
+        "Attach brewing-related photos, including ingredient labels, hydrometer readings and handwritten recipes.",
+        "Evaluate existing recipes against their ingredients and expected brewing calculations.",
+        "Open generated recipes in the Recipe Builder to review and edit them before saving.",
+        "Improved accuracy and reliability when evaluating complex recipes."
+      ]
+    },
+    "api": {
+      "items": [
+        "Updated connection instructions for the official Claude connector and custom ChatGPT MCP connections.",
+        "Improved BJCP 2026 style classification accuracy."
+      ]
+    }
+  }
+}
