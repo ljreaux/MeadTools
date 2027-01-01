@@ -1,17 +1,38 @@
 name: Create Production Builds
 
+# Every push to main starts this, and it stops at the first job unless the
+# merged release PR has the build-mobile-production label. The same approval
+# covers production over-the-air updates: a run whose native fingerprint matches
+# an existing production build publishes an update instead of building. New
+# builds go to testers only (TestFlight and Play internal testing); releasing to
+# the stores is a separate step in each console.
 on:
-  # A main push may include unreleased Mobile work; dispatch only for an
-  # explicitly approved Mobile release. The same approval covers production
-  # over-the-air updates: a dispatch whose native fingerprint matches an
-  # existing production build publishes an update instead of building.
-  # New builds go to testers only (TestFlight and Play internal testing);
-  # releasing to the stores is a separate step in each console.
+  push:
+    branches:
+      - main
+  # For retrying an approved release.
   workflow_dispatch: {}
 
 jobs:
+  release_gate:
+    name: Check the release for the Mobile build label
+    outputs:
+      approved: ${{ steps.gate.outputs.approved }}
+    steps:
+      - uses: eas/checkout
+      - id: gate
+        env:
+          EAS_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -e
+          approved=$(node ../../scripts/eas-production-build-gate.mjs)
+          echo "Production Mobile run approved: $approved"
+          set-output approved "$approved"
+
   quality:
     name: Typecheck mobile app
+    needs: [release_gate]
+    if: ${{ needs.release_gate.outputs.approved == 'true' }}
     steps:
       - uses: eas/checkout
       - uses: eas/install_node_modules
