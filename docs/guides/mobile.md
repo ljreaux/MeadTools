@@ -1,5 +1,7 @@
 # Use MeadTools on your phone or tablet
 
+MeadTools Mobile is currently available only to invited testers through TestFlight on iOS and iPadOS and Google Play internal testing on Android. It isn’t publicly available in either store yet. The steps below are for testers with the app installed. If you aren’t a tester, you can use [MeadTools on the web](https://meadtools.com/) from your phone or tablet.
+
 You can use every [calculator](calculators.md), browse public recipes and build a recipe without an account. To save recipes, keep brews or use hydrometers, Inventory and Chat, tap the account button and sign in with the same account you use on the web. If you already started a batch, open **Brews** and select it by name. You can pick up where you left off without creating another brew.
 
 ## Before you lose reception
