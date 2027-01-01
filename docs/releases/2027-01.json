@@ -1,0 +1,33 @@
+{
+  "title": "January 2027 release candidate (internal draft)",
+  "summary": "Proposed Web, hosted Chat and API updates. Confirm production behavior and access before publication; Mobile code is preview progress only unless separately approved.",
+  "products": {
+    "web": {
+      "items": [
+        "Find MeadTools Docs from the website, with batch guides, searchable developer and maintainer documentation and an API reference; the standalone documentation site was launched separately.",
+        "Self-service account deletion and clearer OAuth consent on small screens.",
+        "Administrator-only Premium membership reporting and audited manual membership management; verify migration and access controls before announcing.",
+        "Fix public recipe comment pagination and record brew volume when bottling."
+      ]
+    },
+    "chat": {
+      "items": [
+        "Open a validated chat recipe draft in the web recipe builder for review and editing before saving.",
+        "Check recipes brought into hosted chat and improve completion and accuracy of long recipe checks.",
+        "Photo reading is included in the candidate but remains off until enabled by an administrator; defer availability claims until production configuration and behavior are verified."
+      ]
+    },
+    "api": {
+      "items": [
+        "Update MCP setup guidance for the existing Claude connector directory listing and custom ChatGPT MCP connections; no ChatGPT directory availability claim.",
+        "Share API reply types and brewing, recipe, inventory and BJCP domain rules across applications; verify any changed public API behavior.",
+        "Account registration, Apple sign-in and account deletion API support; verify production configuration and contracts."
+      ]
+    },
+    "mobilePreview": {
+      "items": [
+        "Recipe builder, public recipe community, hosted chat, tablet layouts, account flows, local brew and nutrient reminders, app links, crash reporting, tester distribution and update infrastructure are candidate code. Production build skip pending explicit approval; no public store release claim."
+      ]
+    }
+  }
+}
