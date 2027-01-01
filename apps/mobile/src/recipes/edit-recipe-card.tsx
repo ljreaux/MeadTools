@@ -2,9 +2,13 @@ import { router } from "expo-router";
 import { Alert } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { BuilderButton, BuilderCard, BuilderHeading, BuilderText } from "./builder-ui";
+import { Button } from "@/components/button";
+import { BuilderCard, BuilderHeading, BuilderText } from "./builder-ui";
 import { useRecipeBuilder } from "./recipe-builder-provider";
-import { RecipeDetailsFields, RecipeSaveProblemText } from "./recipe-details-fields";
+import {
+  RecipeDetailsFields,
+  RecipeSaveProblemText
+} from "./recipe-details-fields";
 import type { useRecipeSave } from "./use-recipe-save";
 
 /**
@@ -27,25 +31,34 @@ export function EditRecipeCard({
   const { saving, problem, clearProblem } = recipeSave;
 
   const confirmDiscard = () =>
-    Alert.alert(t("mobileRecipes.save.discardTitle"), t("mobileRecipes.save.discardBody"), [
-      { text: t("mobileRecipes.save.keepEditing"), style: "cancel" },
-      {
-        text: t("mobileRecipes.save.discard"),
-        style: "destructive",
-        onPress: () => {
-          clearProblem();
-          discardChanges();
+    Alert.alert(
+      t("mobileRecipes.save.discardTitle"),
+      t("mobileRecipes.save.discardBody"),
+      [
+        { text: t("mobileRecipes.save.keepEditing"), style: "cancel" },
+        {
+          text: t("mobileRecipes.save.discard"),
+          style: "destructive",
+          onPress: () => {
+            clearProblem();
+            discardChanges();
+          }
         }
-      }
-    ]);
+      ]
+    );
 
   return (
     <BuilderCard>
       <BuilderHeading>{t("mobileRecipes.save.detailsHeading")}</BuilderHeading>
-      {target.restored ? <BuilderText kind="muted">{t("mobileRecipes.save.restored")}</BuilderText> : null}
+      {target.restored ? (
+        <BuilderText kind="muted">
+          {t("mobileRecipes.save.restored")}
+        </BuilderText>
+      ) : null}
       <RecipeDetailsFields
         details={target.details}
         disabled={saving}
+        problem={problem}
         nameLabel={t("changesForm.subtitle")}
         onChange={(patch) => {
           clearProblem();
@@ -58,19 +71,26 @@ export function EditRecipeCard({
         <BuilderText kind="muted">{t("recipeUpdate")}</BuilderText>
       ) : null}
       <RecipeSaveProblemText problem={problem} />
-      <BuilderButton
+      <Button
         disabled={!state.isDirty || saving}
         label={saving ? t("saving") : t("changesForm.submit")}
         onPress={onSave}
         primary
       />
-      <BuilderButton
+      <Button
         disabled={saving}
         label={t("changesForm.saveAs")}
-        onPress={() => router.push({ pathname: "/recipes/save", params: { copy: "1" } })}
+        onPress={() =>
+          router.push({ pathname: "/recipes/save", params: { copy: "1" } })
+        }
       />
       {state.isDirty ? (
-        <BuilderButton destructive disabled={saving} label={t("mobileRecipes.save.discard")} onPress={confirmDiscard} />
+        <Button
+          destructive
+          disabled={saving}
+          label={t("mobileRecipes.save.discard")}
+          onPress={confirmDiscard}
+        />
       ) : null}
     </BuilderCard>
   );

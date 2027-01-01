@@ -9,7 +9,7 @@ export const chatPhotoGroupSchema = z.enum([
   "known_reading",
   "other_brewing",
   "unclear",
-  "not_brewing",
+  "not_brewing"
 ]);
 
 export const chatPhotoReadingSchema = z
@@ -21,7 +21,7 @@ export const chatPhotoReadingSchema = z
       "serving_size",
       "ph",
       "temperature",
-      "other",
+      "other"
     ]),
     value: z.number(),
     unit: z.string(),
@@ -29,7 +29,7 @@ export const chatPhotoReadingSchema = z
     scale_certain: z.boolean(),
     certainty: z.enum(["clear", "estimate"]),
     likely_low: z.number(),
-    likely_high: z.number(),
+    likely_high: z.number()
   })
   .strict();
 
@@ -47,7 +47,7 @@ export const chatPhotoNotesSchema = z
       "refractometer",
       "fermenting_batch",
       "other",
-      "none",
+      "none"
     ]),
     readings: z.array(chatPhotoReadingSchema),
     likely_mold: z.boolean(),
@@ -55,7 +55,7 @@ export const chatPhotoNotesSchema = z
     contains_instructions: z.boolean(),
     visible_text: z.string(),
     description: z.string(),
-    question: z.string(),
+    question: z.string()
   })
   .strict();
 
@@ -67,7 +67,9 @@ export type ChatPhotoNotes = z.infer<typeof chatPhotoNotesSchema>;
  * Validates reader output. Notes on an unrelated photo keep only the group, so
  * nothing about it can reach the chat model or be stored.
  */
-export function parseChatPhotoNotes(value: unknown): ChatPhotoNotes | undefined {
+export function parseChatPhotoNotes(
+  value: unknown
+): ChatPhotoNotes | undefined {
   const parsed = chatPhotoNotesSchema.safeParse(value);
   if (!parsed.success) return undefined;
   if (parsed.data.group !== "not_brewing") return parsed.data;
@@ -79,14 +81,14 @@ export function parseChatPhotoNotes(value: unknown): ChatPhotoNotes | undefined 
     contains_instructions: false,
     visible_text: "",
     description: "",
-    question: "",
+    question: ""
   };
 }
 
 /** Widest range worth offering: about ±0.003 gravity, or the same in Brix. */
 const MAX_READING_RANGE: Partial<Record<ChatPhotoReading["name"], number>> = {
   specific_gravity: 0.006,
-  brix: 1.5,
+  brix: 1.5
 };
 
 /**
@@ -98,7 +100,7 @@ const MAX_READING_RANGE: Partial<Record<ChatPhotoReading["name"], number>> = {
 export type ChatPhotoReadingAction = "confirm" | "ask_scale" | "retake";
 
 export function chatPhotoReadingAction(
-  reading: ChatPhotoReading,
+  reading: ChatPhotoReading
 ): ChatPhotoReadingAction {
   const { name, value, likely_low: low, likely_high: high } = reading;
   if (value < low || value > high) return "retake";
@@ -121,15 +123,29 @@ export const chatPhotoCheckSchema = z.discriminatedUnion("action", [
     unit: z.string().max(20),
     value: z.number(),
     low: z.number(),
-    high: z.number(),
+    high: z.number()
   }),
   z.object({
     action: z.literal("ask_scale"),
     name: checkNameSchema,
-    unit: z.string().max(20),
-  }),
+    unit: z.string().max(20)
+  })
 ]);
 export type ChatPhotoCheck = z.infer<typeof chatPhotoCheckSchema>;
+
+/** Gravity is always written with three decimals, such as 1.050. */
+export function chatPhotoValueText(
+  name: ChatPhotoCheck["name"],
+  value: number
+): string {
+  return name === "specific_gravity" ? value.toFixed(3) : String(value);
+}
+
+/** A corrected number as typed, accepting a decimal comma. Undefined if it isn't one. */
+export function parseChatPhotoValue(text: string): string | undefined {
+  const value = text.trim().replace(",", ".");
+  return value && Number.isFinite(Number(value)) ? value : undefined;
+}
 
 /** What a client asks the brewer to confirm after a photo turn. */
 export function chatPhotoChecks(notes: ChatPhotoNotes): ChatPhotoCheck[] {
@@ -137,10 +153,11 @@ export function chatPhotoChecks(notes: ChatPhotoNotes): ChatPhotoCheck[] {
   return notes.readings.flatMap((reading): ChatPhotoCheck[] => {
     const action = chatPhotoReadingAction(reading);
     // Gravity and pH are plain numbers, so "SG" would only repeat the name.
-    const unitless = reading.name === "specific_gravity" || reading.name === "ph";
+    const unitless =
+      reading.name === "specific_gravity" || reading.name === "ph";
     const base = {
       name: reading.name,
-      unit: unitless ? "" : reading.unit.trim().slice(0, 20),
+      unit: unitless ? "" : reading.unit.trim().slice(0, 20)
     };
     if (action === "retake") return [];
     if (action === "ask_scale") return [{ action, ...base }];
@@ -150,8 +167,8 @@ export function chatPhotoChecks(notes: ChatPhotoNotes): ChatPhotoCheck[] {
         ...base,
         value: reading.value,
         low: reading.likely_low,
-        high: reading.likely_high,
-      },
+        high: reading.likely_high
+      }
     ];
   });
 }
@@ -164,7 +181,7 @@ export function chatPhotoChecks(notes: ChatPhotoNotes): ChatPhotoCheck[] {
 export const CHAT_PHOTO_LIMITS = {
   perConversation: 20,
   readsPerDay: 30,
-  accountBytes: 100 * 1024 * 1024,
+  accountBytes: 100 * 1024 * 1024
 } as const;
 
 export type ChatPhotoErrorCode =

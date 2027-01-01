@@ -18,7 +18,7 @@ Open the brew. In **Bulk Aging**, choose **Move to Packaged**. If you skipped ag
 4. Choose **Save packaging** and check **Latest packaging**.
 5. Choose **Mark Complete**. The brew’s summary now shows its ABV, packaged volume and bottle count.
 
-On mobile, choose **Record bottling** while you’re online. You can leave the volume blank and it uses the total of the bottle rows. If the app says it couldn’t confirm the save, retry the same bottling instead of entering it again.
+On mobile, choose **Record bottling** while you’re online. You can leave the volume blank and it uses the total of the bottle rows. If the app says it couldn’t confirm the save, retry the same bottling instead of entering it again. Afterwards, use **Edit bottling** to correct it, or **Record more bottles** if you bottle the rest later.
 
 ## Keep track of the bottles
 

@@ -2,9 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
-import { CalculatorNote, CalculatorScreen, CalculatorSection } from "@/components/calculator-ui";
+import { Button } from "@/components/button";
+import {
+  CalculatorNote,
+  CalculatorScreen,
+  CalculatorSection
+} from "@/components/calculator-ui";
 import {
   BatchFields,
   GoFermFields,
@@ -46,7 +56,12 @@ export default function NutrientCalculatorScreen() {
     // The step header (child 0) stays pinned while the step scrolls under it.
     <CalculatorScreen scrollRef={scrollRef} stickyHeaderIndices={[0]}>
       <View style={styles.progress}>
-        <Text style={styles.stepCount}>{t("mobileTools.nutrients.stepOf", { step: step + 1, total: STEPS.length })}</Text>
+        <Text style={styles.stepCount}>
+          {t("mobileTools.nutrients.stepOf", {
+            step: step + 1,
+            total: STEPS.length
+          })}
+        </Text>
         <Text accessibilityRole="header" style={styles.stepTitle}>
           {t(`mobileTools.nutrients.steps.${current}`)}
         </Text>
@@ -60,7 +75,9 @@ export default function NutrientCalculatorScreen() {
               onPress={() => setStep(index)}
               style={styles.segmentTouch}
             >
-              <View style={[styles.segment, index <= step && styles.segmentReached]} />
+              <View
+                style={[styles.segment, index <= step && styles.segmentReached]}
+              />
             </Pressable>
           ))}
         </View>
@@ -84,7 +101,9 @@ export default function NutrientCalculatorScreen() {
             onPress={() => setShowSettings((value) => !value)}
             style={styles.settingsLink}
           >
-            <Text style={styles.settingsLinkText}>{t("other.settingsTitle")}</Text>
+            <Text style={styles.settingsLinkText}>
+              {t("other.settingsTitle")}
+            </Text>
           </Pressable>
           {showSettings ? (
             <View style={styles.settings}>
@@ -107,25 +126,23 @@ export default function NutrientCalculatorScreen() {
       )}
 
       <View style={styles.nav}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: step === 0 }}
+        <Button
           disabled={step === 0}
+          grow
+          label={t("buttonLabels.back")}
           onPress={() => setStep((value) => value - 1)}
-          style={({ pressed }) => [styles.navButton, step === 0 && styles.disabled, pressed && styles.pressed]}
-        >
-          <Text style={styles.navText}>{t("buttonLabels.back")}</Text>
-        </Pressable>
+        />
         {step < last ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            grow
+            label={
+              step === last - 1
+                ? t("mobileTools.nutrients.showResults")
+                : t("buttonLabels.next")
+            }
             onPress={() => setStep((value) => value + 1)}
-            style={({ pressed }) => [styles.navButton, styles.navPrimary, pressed && styles.pressed]}
-          >
-            <Text style={[styles.navText, styles.navPrimaryText]}>
-              {step === last - 1 ? t("mobileTools.nutrients.showResults") : t("buttonLabels.next")}
-            </Text>
-          </Pressable>
+            primary
+          />
         ) : null}
       </View>
     </CalculatorScreen>
@@ -151,34 +168,43 @@ function createStyles(colors: typeof colorThemes.light) {
       fontWeight: typography.weight.bold,
       textTransform: "uppercase"
     },
-    stepTitle: { color: colors.text, fontSize: typography.size.title, fontWeight: typography.weight.bold },
+    stepTitle: {
+      color: colors.text,
+      fontSize: typography.size.title,
+      fontWeight: typography.weight.bold
+    },
     track: { flexDirection: "row", gap: spacing.xs },
     // Thin bars with a 44 pt tall touch area each.
     segmentTouch: { flex: 1, justifyContent: "center", minHeight: 44 },
-    segment: { backgroundColor: colors.border, borderRadius: radii.round, height: 6 },
+    segment: {
+      backgroundColor: colors.border,
+      borderRadius: radii.round,
+      height: 6
+    },
     segmentReached: { backgroundColor: colors.accent },
-    settingsLink: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
+    settingsLink: {
+      alignSelf: "flex-start",
+      justifyContent: "center",
+      minHeight: 44
+    },
     settingsLinkText: {
       color: colors.textMuted,
       fontSize: typography.size.caption,
       fontWeight: typography.weight.bold,
       textDecorationLine: "underline"
     },
-    settings: { borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
-    nav: { flexDirection: "row", gap: spacing.md, paddingTop: spacing.md },
-    navButton: {
-      alignItems: "center",
+    settings: {
       borderColor: colors.border,
       borderRadius: radii.lg,
       borderWidth: 1,
-      flex: 1,
-      justifyContent: "center",
-      minHeight: 52
+      gap: spacing.md,
+      padding: spacing.lg
     },
-    navPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
-    navText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    navPrimaryText: { color: colors.onAccent },
-    disabled: { opacity: 0.4 },
-    pressed: { opacity: 0.7 }
+    nav: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.md,
+      paddingTop: spacing.md
+    }
   });
 }

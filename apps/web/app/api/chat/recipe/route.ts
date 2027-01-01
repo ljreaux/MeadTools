@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   chatParamsFromRequestBody,
-  toServerSentEventsResponse,
+  toServerSentEventsResponse
 } from "@tanstack/ai";
 import {
   ChatPhotoError,
   chatPhotoChecks,
   failedProviderReservationAction,
   quoteCreditsForChatUsage,
-  reserveCreditsForBoundedChatTurn,
+  reserveCreditsForBoundedChatTurn
 } from "@meadtools/chat-domain";
 import { chatPhotoUploadSchema } from "@meadtools/api-contract/chat";
 import type { ChatPhotoErrorResponse } from "@meadtools/api-contract/contracts";
@@ -22,25 +22,25 @@ import {
   runDeterministicChatTurn,
   runChatTurn,
   type ChatRequest,
-  type ChatTurnResult,
+  type ChatTurnResult
 } from "@/lib/ai/chat-service";
 import {
   answerWithoutChatModel,
   prepareChatPhoto,
   readTurnPhoto,
-  type TurnPhoto,
+  type TurnPhoto
 } from "@/lib/ai/chat-photo-turn";
 import { CHAT_PHOTO_MODEL } from "@/lib/ai/photo-reader";
 import {
   createChatPhotoService,
-  type PreparedChatPhoto,
+  type PreparedChatPhoto
 } from "@/lib/db/chat-photos";
 import { readBoundedBody } from "@/lib/http/bounded-body";
 import { createAccountReadAdapter } from "@/lib/account-read-adapter";
 import { getChatbotConfig } from "@/lib/ai/chat-config";
 import {
   generateChatConversationTitleAfterProviderAttempt,
-  type ChatConversationTitleResult,
+  type ChatConversationTitleResult
 } from "@/lib/ai/chat-conversation-title";
 import { ChatProviderRequestError } from "@/lib/ai/chat-model";
 import { requireChatbotUser } from "@/lib/ai/chat-access";
@@ -50,7 +50,7 @@ import { agentCatalogLookups } from "@/lib/ai/agent-catalog-lookups";
 import {
   chatContextSelectionSchema,
   getSelectedChatContext,
-  type SelectedChatContext,
+  type SelectedChatContext
 } from "@/lib/ai/chat-account-context";
 import {
   completeChatbotUsage,
@@ -58,18 +58,18 @@ import {
   photoSettlementMetadata,
   recordChatbotProviderAttempt,
   recordChatbotUsageProgress,
-  recordChatbotUsageStart,
+  recordChatbotUsageStart
 } from "@/lib/db/chatbot-usage";
 import {
   CreditFeePolicyNotConfiguredError,
   CreditPricingNotConfiguredError,
   getActiveCreditFeePolicy,
-  getActiveCreditPricing,
+  getActiveCreditPricing
 } from "@/lib/db/credit-pricing";
 import {
   reserveCreditBalance,
   reverseCreditReservation,
-  settleCreditReservation,
+  settleCreditReservation
 } from "@/lib/db/credit-accounting";
 import {
   ChatConversationCapacityError,
@@ -81,7 +81,7 @@ import {
   failPendingChatMessage,
   getChatProviderHistory,
   getLatestChatDraftForProvider,
-  updateChatConversationState,
+  updateChatConversationState
 } from "@/lib/db/chat-conversations";
 
 export const runtime = "nodejs";
@@ -94,7 +94,7 @@ const photos = createChatPhotoService();
 const chatTurnPersistenceSchema = z
   .object({
     conversationId: z.string().uuid(),
-    clientMessageId: z.string().trim().min(1).max(128),
+    clientMessageId: z.string().trim().min(1).max(128)
   })
   .strict();
 
@@ -114,13 +114,15 @@ export async function POST(request: NextRequest) {
   if (!config) {
     return NextResponse.json(
       { error: "The recipe assistant is not currently available." },
-      { status: 503 },
+      { status: 503 }
     );
   }
 
+  // Room for a photo even while photos are off, so the reply can say that
+  // instead of calling the message too large. The text limit is checked below.
   const body = await readBoundedBody(
     request,
-    MAX_CHAT_REQUEST_BYTES + (access.photosEnabled ? MAX_CHAT_PHOTO_BYTES : 0),
+    MAX_CHAT_REQUEST_BYTES + MAX_CHAT_PHOTO_BYTES
   );
   if (!body) return requestTooLargeResponse();
 
@@ -135,7 +137,7 @@ export async function POST(request: NextRequest) {
   let initialMessageContent = "";
   try {
     const params = await chatParamsFromRequestBody(
-      JSON.parse(body.toString("utf8")),
+      JSON.parse(body.toString("utf8"))
     );
     const upload = params.forwardedProps.photo;
     if (upload !== undefined && !access.photosEnabled) {
@@ -151,7 +153,7 @@ export async function POST(request: NextRequest) {
     }
     const persistence = chatTurnPersistenceSchema.parse({
       conversationId: params.forwardedProps.conversationId,
-      clientMessageId: params.forwardedProps.clientMessageId,
+      clientMessageId: params.forwardedProps.clientMessageId
     });
     // With a photo the text may be empty. Reading the last message directly
     // keeps an earlier message from being taken as the new one.
@@ -165,21 +167,19 @@ export async function POST(request: NextRequest) {
     // Validate the current text before it reaches the transcript database.
     chatRequestSchema.parse({
       messages: [
-        upload === undefined
-          ? latestMessage
-          : { ...latestMessage, photo: null },
-      ],
+        upload === undefined ? latestMessage : { ...latestMessage, photo: null }
+      ]
     });
 
     if (params.forwardedProps.selectedAccountContext !== undefined) {
       const selection = chatContextSelectionSchema.parse(
-        params.forwardedProps.selectedAccountContext,
+        params.forwardedProps.selectedAccountContext
       );
       selectedContext = await getSelectedChatContext(access.userId, selection);
       if (!selectedContext) {
         return NextResponse.json(
           { error: "The selected recipe or brew is not available." },
-          { status: 400 },
+          { status: 400 }
         );
       }
     }
@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
       await photos.assertAllowed({
         userId: access.userId,
         conversationId: persistence.conversationId,
-        bytes: photo.image.length + photo.thumbnail.length,
+        bytes: photo.image.length + photo.thumbnail.length
       });
     }
 
@@ -202,15 +202,15 @@ export async function POST(request: NextRequest) {
       conversationId: persistence.conversationId,
       clientMessageId: persistence.clientMessageId,
       content: latestMessage.content,
-      hasPhoto: photo !== undefined,
+      hasPhoto: photo !== undefined
     });
     if (pending.duplicate) {
       return NextResponse.json(
         {
           error:
-            "This chat message was already submitted. Reload the conversation before trying again.",
+            "This chat message was already submitted. Reload the conversation before trying again."
         },
-        { status: 409 },
+        { status: 409 }
       );
     }
     pendingMessageId = pending.message.id;
@@ -223,18 +223,18 @@ export async function POST(request: NextRequest) {
       getChatProviderHistory({
         userId: access.userId,
         conversationId: persistence.conversationId,
-        pendingMessageId,
+        pendingMessageId
       }),
       getLatestChatDraftForProvider({
         userId: access.userId,
-        conversationId: persistence.conversationId,
-      }),
+        conversationId: persistence.conversationId
+      })
     ]);
     const persistedRecipeData = recipeDataV2Schema.safeParse(
-      latestDraft?.recipeData,
+      latestDraft?.recipeData
     );
     const persistedDraftInput = buildRecipeDraftInputSchema.safeParse(
-      latestDraft?.recipeDraftInput,
+      latestDraft?.recipeDraftInput
     );
     chatRequest = chatRequestSchema.parse({
       messages,
@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
         : {}),
       ...(persistedDraftInput.success
         ? { recipeDraftInput: persistedDraftInput.data }
-        : {}),
+        : {})
     });
     if (selectedContext) chatRequest.selectedAccountContext = selectedContext;
     chatRequest.photosEnabled = access.photosEnabled;
@@ -254,7 +254,7 @@ export async function POST(request: NextRequest) {
       await failPendingMessageSilently({
         userId: access.userId,
         conversationId: threadId,
-        pendingMessageId: savedMessageId,
+        pendingMessageId: savedMessageId
       });
     }
     return persistenceErrorResponse(error);
@@ -267,7 +267,7 @@ export async function POST(request: NextRequest) {
   const deterministicResult = runDeterministicChatTurn({
     request: chatRequest,
     provider: config.provider,
-    hasPhoto: photo !== undefined,
+    hasPhoto: photo !== undefined
   });
   if (deterministicResult) {
     try {
@@ -287,23 +287,23 @@ export async function POST(request: NextRequest) {
           provider: deterministicResult.usage.provider,
           model: deterministicResult.usage.model,
           status: "completed",
-          latencyMs: deterministicResult.usage.latencyMs,
-        },
+          latencyMs: deterministicResult.usage.latencyMs
+        }
       });
     } catch (error) {
       await failPendingMessageSilently({
         userId: access.userId,
         conversationId: threadId,
-        pendingMessageId,
+        pendingMessageId
       });
       console.error("Unable to persist deterministic chatbot turn.", {
         userId: access.userId,
         conversationId: threadId,
-        error: error instanceof Error ? error.message : "unknown",
+        error: error instanceof Error ? error.message : "unknown"
       });
       return NextResponse.json(
         { error: "Unable to save this chat response. Please try again." },
-        { status: 503 },
+        { status: 503 }
       );
     }
 
@@ -312,15 +312,15 @@ export async function POST(request: NextRequest) {
         model: deterministicResult.usage.model,
         runId,
         threadId,
-        run: async () => deterministicResult,
+        run: async () => deterministicResult
       }),
       {
         headers: {
           "cache-control": "no-store",
           connection: "keep-alive",
-          "x-accel-buffering": "no",
-        },
-      },
+          "x-accel-buffering": "no"
+        }
+      }
     );
   }
 
@@ -329,14 +329,13 @@ export async function POST(request: NextRequest) {
   let creditPricing: Awaited<ReturnType<typeof getActiveCreditPricing>>;
   let creditFeePolicy: Awaited<ReturnType<typeof getActiveCreditFeePolicy>>;
   let photoPricing:
-    | Awaited<ReturnType<typeof getActiveCreditPricing>>
-    | undefined;
+    Awaited<ReturnType<typeof getActiveCreditPricing>> | undefined;
   try {
     [creditPricing, creditFeePolicy, photoPricing] = await Promise.all([
       getActiveCreditPricing({
         provider: config.provider,
         model: config.model,
-        at: requestStartedAt,
+        at: requestStartedAt
       }),
       getActiveCreditFeePolicy({ at: requestStartedAt }),
       // Without its own price a photo can't be billed, so nothing is spent.
@@ -344,9 +343,9 @@ export async function POST(request: NextRequest) {
         ? getActiveCreditPricing({
             provider: config.provider,
             model: CHAT_PHOTO_MODEL,
-            at: requestStartedAt,
+            at: requestStartedAt
           })
-        : undefined,
+        : undefined
     ]);
     const reservation = reserveCreditsForBoundedChatTurn({
       // Once this threshold is reached the loop makes at most one more request,
@@ -354,7 +353,7 @@ export async function POST(request: NextRequest) {
       maxProviderTokens: config.maxTotalProviderTokens + config.maxOutputTokens,
       includesTitleGeneration: shouldGenerateTitle,
       pricing: creditPricing.pricing,
-      feePolicy: creditFeePolicy.policy,
+      feePolicy: creditFeePolicy.policy
     });
     await reserveCreditBalance({
       userId: access.userId,
@@ -363,22 +362,22 @@ export async function POST(request: NextRequest) {
       reservationCredits: reservation.chargedCredits,
       pricingVersionId: creditPricing.id,
       feePolicyVersionId: creditFeePolicy.id,
-      now: requestStartedAt,
+      now: requestStartedAt
     });
   } catch (error) {
     await failPendingMessageSilently({
       userId: access.userId,
       conversationId: threadId,
-      pendingMessageId,
+      pendingMessageId
     });
     if (error instanceof InsufficientCreditsError) {
       return NextResponse.json(
         {
           error: error.message,
           availableCredits: error.availableCredits,
-          requiredCredits: error.requiredCredits,
+          requiredCredits: error.requiredCredits
         },
-        { status: 402 },
+        { status: 402 }
       );
     }
     if (
@@ -387,21 +386,21 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Chat billing is not configured for this model." },
-        { status: 503 },
+        { status: 503 }
       );
     }
     console.error("Unable to reserve chat credits safely.", {
       requestId,
       userId: access.userId,
       model: config.model,
-      error: error instanceof Error ? error.message : "unknown",
+      error: error instanceof Error ? error.message : "unknown"
     });
     return NextResponse.json(
       {
         error:
-          "The chatbot billing guard is unavailable. Please try again later.",
+          "The chatbot billing guard is unavailable. Please try again later."
       },
-      { status: 503 },
+      { status: 503 }
     );
   }
 
@@ -410,36 +409,35 @@ export async function POST(request: NextRequest) {
       requestId,
       userId: access.userId,
       environment: config.usageEnvironment,
-      model: config.model,
+      model: config.model
     });
   } catch {
     await reverseCreditReservationSilently({
       userId: access.userId,
       operationId: requestId,
-      idempotencyKey: `chat-reversal:${requestId}`,
+      idempotencyKey: `chat-reversal:${requestId}`
     });
     await failPendingMessageSilently({
       userId: access.userId,
       conversationId: threadId,
-      pendingMessageId,
+      pendingMessageId
     });
     console.error("Unable to start chatbot usage auditing safely.", {
       requestId,
       userId: access.userId,
-      environment: config.usageEnvironment,
+      environment: config.usageEnvironment
     });
     return NextResponse.json(
       {
-        error:
-          "The chatbot usage audit is unavailable. Please try again later.",
+        error: "The chatbot usage audit is unavailable. Please try again later."
       },
-      { status: 503 },
+      { status: 503 }
     );
   }
 
   const client = new OpenAIChatClient({
     apiKey: config.apiKey,
-    model: config.model,
+    model: config.model
   });
   const selectedContextReference = selectedContext
     ? contextReferenceFrom(selectedContext)
@@ -458,14 +456,14 @@ export async function POST(request: NextRequest) {
           turnPhoto = await readTurnPhoto({
             client: new OpenAIChatClient({
               apiKey: config.apiKey,
-              model: CHAT_PHOTO_MODEL,
+              model: CHAT_PHOTO_MODEL
             }),
             requestId,
             userId: access.userId,
             message: initialMessageContent,
             photo,
             pricing: photoPricing,
-            onEvent,
+            onEvent
           });
           chatRequest = withPhotoNotes(chatRequest, turnPhoto.notes);
           fixedAnswer = answerWithoutChatModel(chatRequest, turnPhoto.notes);
@@ -475,7 +473,7 @@ export async function POST(request: NextRequest) {
             ? photoOnlyResult({
                 answer: fixedAnswer,
                 model: config.model,
-                startedAt: requestStartedAt,
+                startedAt: requestStartedAt
               })
             : await runChatTurn({
                 client,
@@ -494,7 +492,7 @@ export async function POST(request: NextRequest) {
                 onProviderAttempt: () =>
                   recordChatbotProviderAttempt({ requestId }),
                 onUsage: (usage) =>
-                  recordChatbotUsageProgress({ requestId, usage }),
+                  recordChatbotUsageProgress({ requestId, usage })
               });
         let titleResult: ChatConversationTitleResult | undefined;
         if (shouldGenerateTitle && result.usage.requestIds.length > 0) {
@@ -521,7 +519,7 @@ export async function POST(request: NextRequest) {
                           : {}),
                         ...(error.details?.parameter
                           ? { parameter: error.details.parameter }
-                          : {}),
+                          : {})
                       }
                     : undefined;
                 console.warn("Hosted chatbot title generation failed.", {
@@ -530,16 +528,16 @@ export async function POST(request: NextRequest) {
                   provider: config.provider,
                   model: config.model,
                   error: error instanceof Error ? error.message : "unknown",
-                  ...(providerError ? { providerError } : {}),
+                  ...(providerError ? { providerError } : {})
                 });
-              },
-            },
+              }
+            }
           );
         }
         const usage = mergeTitleUsage(
           result.usage,
           titleResult,
-          config.provider,
+          config.provider
         );
         // The title call is a second provider completion. Persist its tokens
         // before settlement so an interruption cannot erase known spend.
@@ -548,12 +546,12 @@ export async function POST(request: NextRequest) {
           usage: {
             inputTokens: usage.inputTokens,
             cachedInputTokens: usage.cachedInputTokens,
-            outputTokens: usage.outputTokens,
+            outputTokens: usage.outputTokens
           },
           providerCallCount: usage.requestIds.length + (turnPhoto ? 1 : 0),
           pricing: creditPricing.pricing,
           photo: turnPhoto?.billing,
-          feePolicy: creditFeePolicy.policy,
+          feePolicy: creditFeePolicy.policy
         });
         if (creditQuote) {
           await settleCreditReservation({
@@ -567,14 +565,14 @@ export async function POST(request: NextRequest) {
             ...(turnPhoto
               ? { metadata: photoSettlementMetadata(turnPhoto.billing) }
               : {}),
-            now: new Date(),
+            now: new Date()
           });
         } else {
           await reverseCreditReservation({
             userId: access.userId,
             operationId: requestId,
             idempotencyKey: `chat-reversal:${requestId}`,
-            now: new Date(),
+            now: new Date()
           });
         }
         creditReservationFinalized = true;
@@ -584,7 +582,7 @@ export async function POST(request: NextRequest) {
           userId: access.userId,
           usage,
           status: "completed",
-          windowAt: requestStartedAt,
+          windowAt: requestStartedAt
         });
         await completeChatTurn({
           userId: access.userId,
@@ -606,8 +604,8 @@ export async function POST(request: NextRequest) {
             provider: usage.provider,
             model: fixedAnswer !== undefined ? CHAT_PHOTO_MODEL : usage.model,
             status: "completed",
-            latencyMs: usage.latencyMs,
-          },
+            latencyMs: usage.latencyMs
+          }
         });
         if (
           photo &&
@@ -619,14 +617,14 @@ export async function POST(request: NextRequest) {
             await photos.store({
               userId: access.userId,
               messageId: pendingMessageId,
-              photo,
+              photo
             });
           } catch (error) {
             // Codes only: storage errors can contain credentials.
             console.error("Unable to store a chat photo.", {
               requestId,
               userId: access.userId,
-              code: error instanceof ChatPhotoError ? error.code : "unknown",
+              code: error instanceof ChatPhotoError ? error.code : "unknown"
             });
           }
         }
@@ -634,7 +632,7 @@ export async function POST(request: NextRequest) {
           await updateChatConversationState({
             userId: access.userId,
             conversationId: threadId,
-            title: titleResult.title,
+            title: titleResult.title
           });
         }
         console.info(
@@ -651,8 +649,8 @@ export async function POST(request: NextRequest) {
             totalTokens: result.usage.totalTokens,
             ...(turnPhoto
               ? { photoGroup: turnPhoto.notes?.group ?? "unreadable" }
-              : {}),
-          }),
+              : {})
+          })
         );
         const photoChecks = turnPhoto?.notes
           ? chatPhotoChecks(turnPhoto.notes)
@@ -660,7 +658,7 @@ export async function POST(request: NextRequest) {
         return {
           ...result,
           ...(photoChecks.length ? { photoChecks } : {}),
-          ...(titleResult ? { conversationTitle: titleResult.title } : {}),
+          ...(titleResult ? { conversationTitle: titleResult.title } : {})
         };
       } catch (error) {
         console.error("Hosted chatbot turn failed.", {
@@ -669,12 +667,12 @@ export async function POST(request: NextRequest) {
           environment: config.usageEnvironment,
           model: config.model,
           creditReservationFinalized,
-          error: error instanceof Error ? error.message : "unknown",
+          error: error instanceof Error ? error.message : "unknown"
         });
         await failPendingMessageSilently({
           userId: access.userId,
           conversationId: threadId,
-          pendingMessageId,
+          pendingMessageId
         });
         let checkpoint: Awaited<ReturnType<typeof getChatbotUsageCheckpoint>>;
         let usageCheckpointReadable = true;
@@ -685,7 +683,7 @@ export async function POST(request: NextRequest) {
           console.error("Unable to read chatbot usage checkpoint safely.", {
             requestId,
             userId: access.userId,
-            error: usageError instanceof Error ? usageError.message : "unknown",
+            error: usageError instanceof Error ? usageError.message : "unknown"
           });
         }
         let finalization: "settled" | "reversed" | "held" = "held";
@@ -695,7 +693,7 @@ export async function POST(request: NextRequest) {
             requestId,
             checkpoint,
             pricing: creditPricing,
-            feePolicy: creditFeePolicy,
+            feePolicy: creditFeePolicy
           });
           creditReservationFinalized = finalization !== "held";
         }
@@ -710,20 +708,20 @@ export async function POST(request: NextRequest) {
             usage: checkpoint.usage,
             provider: config.provider,
             model: config.model,
-            requestStartedAt,
+            requestStartedAt
           });
         }
         throw error;
       }
-    },
+    }
   });
 
   return toServerSentEventsResponse(stream, {
     headers: {
       "cache-control": "no-store",
       connection: "keep-alive",
-      "x-accel-buffering": "no",
-    },
+      "x-accel-buffering": "no"
+    }
   });
 }
 
@@ -738,7 +736,7 @@ async function reverseCreditReservationSilently(options: {
     console.error("Unable to reverse an unspent chat credit reservation.", {
       operationId: options.operationId,
       userId: options.userId,
-      error: error instanceof Error ? error.message : "unknown",
+      error: error instanceof Error ? error.message : "unknown"
     });
   }
 }
@@ -766,15 +764,15 @@ async function recordFailedUsage(options: {
         cachedInputTokens: 0,
         requestIds: [],
         toolCalls: 0,
-        latencyMs: 0,
+        latencyMs: 0
       },
       status: "failed",
-      windowAt: options.requestStartedAt,
+      windowAt: options.requestStartedAt
     });
   } catch {
     console.error("Failed to persist unsuccessful chatbot usage.", {
       requestId: options.requestId,
-      userId: options.userId,
+      userId: options.userId
     });
   }
 }
@@ -795,19 +793,19 @@ async function finalizeFailedReservation(options: {
     const action = failedProviderReservationAction({
       providerAttemptCount: options.checkpoint?.providerAttemptCount ?? 0,
       checkpointedProviderCallCount:
-        options.checkpoint?.checkpointedProviderCallCount ?? 0,
+        options.checkpoint?.checkpointedProviderCallCount ?? 0
     });
     if (action === "settle" && options.checkpoint) {
       const quote = quoteCreditsForChatUsage({
         usage: {
           inputTokens: options.checkpoint.usage.inputTokens,
           cachedInputTokens: options.checkpoint.usage.cachedInputTokens,
-          outputTokens: options.checkpoint.usage.outputTokens,
+          outputTokens: options.checkpoint.usage.outputTokens
         },
         providerCallCount: options.checkpoint.checkpointedProviderCallCount,
         pricing: options.pricing.pricing,
         photo: options.checkpoint.photo,
-        feePolicy: options.feePolicy.policy,
+        feePolicy: options.feePolicy.policy
       });
       if (quote) {
         await settleCreditReservation({
@@ -821,7 +819,7 @@ async function finalizeFailedReservation(options: {
           ...(options.checkpoint.photo
             ? { metadata: photoSettlementMetadata(options.checkpoint.photo) }
             : {}),
-          now: new Date(),
+          now: new Date()
         });
         return "settled";
       }
@@ -834,7 +832,7 @@ async function finalizeFailedReservation(options: {
       userId: options.userId,
       operationId: options.requestId,
       idempotencyKey: `chat-reversal:${options.requestId}`,
-      now: new Date(),
+      now: new Date()
     });
     return "reversed";
   } catch (error) {
@@ -843,7 +841,7 @@ async function finalizeFailedReservation(options: {
     console.error("Unable to finalize failed chatbot credit reservation.", {
       requestId: options.requestId,
       userId: options.userId,
-      error: error instanceof Error ? error.message : "unknown",
+      error: error instanceof Error ? error.message : "unknown"
     });
     return "held";
   }
@@ -864,7 +862,7 @@ async function failPendingMessageSilently(options: {
 function requestTooLargeResponse() {
   return NextResponse.json(
     { error: "Chat request is too large." },
-    { status: 413 },
+    { status: 413 }
   );
 }
 
@@ -874,39 +872,39 @@ const photoErrors: Record<
 > = {
   PHOTOS_UNAVAILABLE: {
     status: 503,
-    error: "Photos aren’t available in chat right now.",
+    error: "Photos aren’t available in chat right now."
   },
   INVALID_PHOTO: {
     status: 400,
-    error: "This photo can’t be used. Send a JPEG, PNG or WebP image.",
+    error: "This photo can’t be used. Send a JPEG, PNG or WebP image."
   },
   PHOTO_TOO_LARGE: { status: 413, error: "This photo is too large." },
   CONVERSATION_LIMIT: {
     status: 409,
     error:
-      "This chat has reached its photo limit. Start a new chat to send more.",
+      "This chat has reached its photo limit. Start a new chat to send more."
   },
   DAILY_LIMIT: {
     status: 429,
-    error: "You’ve reached today’s photo limit. Try again tomorrow.",
+    error: "You’ve reached today’s photo limit. Try again tomorrow."
   },
   STORAGE_FULL: {
     status: 409,
-    error: "Your chat photo storage is full. Delete an old chat to make room.",
-  },
+    error: "Your chat photo storage is full. Delete an old chat to make room."
+  }
 };
 
 function photoErrorResponse(code: ChatPhotoErrorResponse["code"]) {
   const { status, error } = photoErrors[code];
   return NextResponse.json({ error, code } satisfies ChatPhotoErrorResponse, {
-    status,
+    status
   });
 }
 
 function persistenceErrorResponse(error: unknown) {
   if (error instanceof BrewImageError) {
     return photoErrorResponse(
-      error.code === "IMAGE_TOO_LARGE" ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO",
+      error.code === "IMAGE_TOO_LARGE" ? "PHOTO_TOO_LARGE" : "INVALID_PHOTO"
     );
   }
   if (
@@ -937,19 +935,19 @@ function contextReferenceFrom(context: SelectedChatContext) {
     ? {
         kind: "recipe" as const,
         recordId: String(context.recipe.id),
-        label: context.label,
+        label: context.label
       }
     : {
         kind: "brew" as const,
         recordId: context.brew.id,
-        label: context.label,
+        label: context.label
       };
 }
 
 function citationsFromAnswer(answer: string) {
   const citations = new Map<string, { title: string; url: string }>();
   for (const match of answer.matchAll(
-    /\[([^\]]{1,240})\]\((https?:\/\/[^\s)]+)\)/g,
+    /\[([^\]]{1,240})\]\((https?:\/\/[^\s)]+)\)/g
   )) {
     citations.set(match[2], { title: match[1], url: match[2] });
   }
@@ -959,7 +957,7 @@ function citationsFromAnswer(answer: string) {
 function mergeTitleUsage(
   usage: Awaited<ReturnType<typeof runChatTurn>>["usage"],
   title: ChatConversationTitleResult | undefined,
-  provider: "openai",
+  provider: "openai"
 ) {
   if (!title) return usage;
   return {
@@ -969,12 +967,12 @@ function mergeTitleUsage(
     cachedInputTokens: usage.cachedInputTokens + title.usage.cachedInputTokens,
     outputTokens: usage.outputTokens + title.usage.outputTokens,
     totalTokens: usage.totalTokens + title.usage.totalTokens,
-    requestIds: [...usage.requestIds, title.providerRequestId],
+    requestIds: [...usage.requestIds, title.providerRequestId]
   };
 }
 
 function recipeDataFromToolResults(
-  toolResults: Array<{ toolName: string; result: unknown }>,
+  toolResults: Array<{ toolName: string; result: unknown }>
 ): unknown {
   for (const toolResult of [...toolResults].reverse()) {
     if (!isRecord(toolResult.result) || toolResult.result.status !== "ok")
@@ -997,13 +995,13 @@ function latestMessageWithPhoto(messages: unknown[]) {
 
 function withPhotoNotes(
   request: ChatRequest,
-  notes: TurnPhoto["notes"],
+  notes: TurnPhoto["notes"]
 ): ChatRequest {
   const latest = request.messages.at(-1);
   if (latest?.role !== "user") return request;
   return {
     ...request,
-    messages: [...request.messages.slice(0, -1), { ...latest, photo: notes }],
+    messages: [...request.messages.slice(0, -1), { ...latest, photo: notes }]
   };
 }
 
@@ -1025,13 +1023,13 @@ function photoOnlyResult(options: {
       cachedInputTokens: 0,
       requestIds: [],
       toolCalls: 0,
-      latencyMs: Date.now() - options.startedAt.getTime(),
-    },
+      latencyMs: Date.now() - options.startedAt.getTime()
+    }
   };
 }
 
 function chatMessagesFromTanStack(
-  messages: unknown[],
+  messages: unknown[]
 ): Array<{ role: "user" | "assistant"; content: string }> {
   return messages.flatMap((message) => {
     if (
@@ -1054,7 +1052,7 @@ function textContent(message: Record<string, unknown>): string {
     .flatMap((part) =>
       isRecord(part) && part.type === "text" && typeof part.content === "string"
         ? [part.content]
-        : [],
+        : []
     )
     .join("\n")
     .trim();

@@ -22,13 +22,23 @@ If a friend gives you a recipe, paste it in and ask whether the numbers add up. 
 
 ## Send a photo
 
-When photos are available, web Chat has a paperclip. Attach one photo per message, or paste an image, such as a juice label, a hydrometer or refractometer reading, handwritten notes or your batch. The mobile app can’t send photos yet.
+When photos are available, Chat has a button beside the message box: a paperclip on the web, or a photo icon in the mobile app. Attach one photo per message, such as a juice label, a hydrometer or refractometer reading, handwritten notes or your batch. On the web you can also paste an image. In the app, take a photo or choose one from your library.
 
 1. Attach the photo and add a question if you have one.
 2. If the assistant finds numbers, check them under **Check these numbers**. Correct anything that looks wrong, then choose **Confirm**. Nothing from the photo is used until you do.
 3. If it asks which scale is showing, pick the one you read. It then asks for the number.
 
 Reading a photo uses extra credits, even if it turns out to be unclear or not about brewing. Use a JPEG, PNG or WebP up to 20 MB. You can send 20 photos in a chat and 30 a day, and store 100 MB in total. Photos are saved with the chat and deleted with it, so delete an old chat to make room.
+
+## Log a brew entry
+
+Ask the assistant to log something on one of your brews, such as a gravity reading, a note, an addition or a stage change.
+
+> Log a gravity of 1.012 on my Spring Key Lime.
+
+It drafts the entry and shows it under its reply. Check the brew and the details, then save it. Nothing is added to your brew until you do. If saving fails, try again: the entry won’t be added twice. Additions logged this way don’t change your inventory.
+
+The draft isn’t kept with the chat, so save it before you leave the conversation.
 
 ## Connect an external client
 

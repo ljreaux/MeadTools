@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Keyboard, KeyboardAvoidingView, type StyleProp, View, type ViewStyle } from "react-native";
-
-import { useWindowClass } from "./use-window-class";
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  type StyleProp,
+  View,
+  type ViewStyle
+} from "react-native";
 
 /**
  * Room for the Android keyboard. Android draws edge to edge, so the window no
@@ -10,12 +14,12 @@ import { useWindowClass } from "./use-window-class";
  * it the keyboard covers. KeyboardAvoidingView measures from its parent instead
  * and leaves fields near the bottom hidden.
  */
-export function useAndroidKeyboardInset(enabled = true) {
+export function useAndroidKeyboardInset() {
   const containerRef = useRef<View>(null);
   const [inset, setInset] = useState(0);
 
   useEffect(() => {
-    if (process.env.EXPO_OS !== "android" || !enabled) return;
+    if (process.env.EXPO_OS !== "android") return;
     const show = Keyboard.addListener("keyboardDidShow", (event) => {
       // The container keeps its height while padded, so this stays correct
       // when the keyboard changes size while open.
@@ -28,22 +32,28 @@ export function useAndroidKeyboardInset(enabled = true) {
       show.remove();
       hide.remove();
     };
-  }, [enabled]);
+  }, []);
 
-  // A window that narrows while the keyboard is open drops the padding.
-  return { containerRef, inset: enabled ? inset : 0 };
+  return { containerRef, inset };
 }
 
 /**
- * Screen container that keeps the Android keyboard off the fields of the
- * scroll view inside it on medium and wider windows, such as a tablet in
- * landscape, where the keyboard covers half the screen. Compact windows keep
- * their current behavior.
+ * Screen container that keeps the Android keyboard off the fields and buttons
+ * of the scroll view inside it, on phones and tablets.
  */
-export function KeyboardInsetView({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { containerRef, inset } = useAndroidKeyboardInset(useWindowClass() !== "compact");
+export function KeyboardInsetView({
+  children,
+  style
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { containerRef, inset } = useAndroidKeyboardInset();
   return (
-    <View ref={containerRef} style={[style, inset > 0 ? { paddingBottom: inset } : null]}>
+    <View
+      ref={containerRef}
+      style={[style, inset > 0 ? { paddingBottom: inset } : null]}
+    >
       {children}
     </View>
   );
@@ -53,7 +63,13 @@ export function KeyboardInsetView({ children, style }: { children: ReactNode; st
  * Form screen that keeps the keyboard off its fields: KeyboardAvoidingView on
  * iOS, KeyboardInsetView on Android.
  */
-export function KeyboardAwareScreen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function KeyboardAwareScreen({
+  children,
+  style
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
   if (process.env.EXPO_OS === "ios") {
     return (
       <KeyboardAvoidingView behavior="padding" style={style}>

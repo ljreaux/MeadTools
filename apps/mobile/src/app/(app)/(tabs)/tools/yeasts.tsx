@@ -1,15 +1,26 @@
 import { useMemo, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { YeastResponse } from "@meadtools/api-contract";
-import { filterAndSortYeasts, yeastTemperature, type YeastSortKey } from "@meadtools/core/yeasts";
-import { colorThemes, radii, spacing, typography } from "@meadtools/design-tokens";
+import {
+  filterAndSortYeasts,
+  yeastTemperature,
+  type YeastSortKey
+} from "@meadtools/core/yeasts";
+import {
+  colorThemes,
+  radii,
+  spacing,
+  typography
+} from "@meadtools/design-tokens";
 
+import { TextField } from "@/components/text-field";
+import { Button } from "@/components/button";
 import { useCatalog } from "@/catalogs/use-catalog";
 import { Segmented } from "@/components/calculator-ui";
-import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { ChoiceMenu, MenuButton } from "@/recipes/line-menu";
 import { formatCalculatorResult } from "@/tools/calculator-input";
 import { useScrollContentWidth } from "@/layout/use-content-width";
 
@@ -21,7 +32,14 @@ const BRANDS = [
   { value: "Red Star", label: "YeastTable:brands.redstar" },
   { value: "Other", label: "YeastTable:brands.other" }
 ] as const;
-const SORT_KEYS = ["name", "brand", "nitrogen_requirement", "tolerance", "low_temp", "high_temp"] as const satisfies readonly YeastSortKey[];
+const SORT_KEYS = [
+  "name",
+  "brand",
+  "nitrogen_requirement",
+  "tolerance",
+  "low_temp",
+  "high_temp"
+] as const satisfies readonly YeastSortKey[];
 const NITROGEN_KEYS: Record<string, string> = {
   "Very Low": "veryLow",
   Low: "low",
@@ -42,7 +60,10 @@ export default function YeastTableScreen() {
   const catalog = useCatalog("yeasts");
   const [query, setQuery] = useState("");
   const [brand, setBrand] = useState<string | null>(null);
-  const [sort, setSort] = useState<{ key: YeastSortKey; descending: boolean }>({ key: "name", descending: false });
+  const [sort, setSort] = useState<{ key: YeastSortKey; descending: boolean }>({
+    key: "name",
+    descending: false
+  });
   const [scale, setScale] = useState<(typeof SCALES)[number]>("F");
   // A new search, filter or sort starts again from the first page.
   const listKey = `${query}|${brand}|${sort.key}|${sort.descending}`;
@@ -50,7 +71,10 @@ export default function YeastTableScreen() {
   const shownCount = page.key === listKey ? page.count : PAGE_SIZE;
 
   const yeasts = useMemo(
-    () => (catalog.data ? filterAndSortYeasts(catalog.data.data, { query, brand, sort }) : []),
+    () =>
+      catalog.data
+        ? filterAndSortYeasts(catalog.data.data, { query, brand, sort })
+        : [],
     [catalog.data, query, brand, sort]
   );
   const shown = yeasts.slice(0, shownCount);
@@ -59,59 +83,58 @@ export default function YeastTableScreen() {
     NITROGEN_KEYS[value] ? t(`n2Requirement.${NITROGEN_KEYS[value]}`) : value;
   const unit = t(`units.${scale}`);
 
-  const chip = (key: string, label: string, selected: boolean, onPress: () => void) => (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      key={key}
-      onPress={onPress}
-      style={[styles.chip, selected && styles.chipSelected]}
-    >
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
-    </Pressable>
-  );
+  const sortLabel = (key: YeastSortKey) => t(`YeastTable:tableHeadings.${key}`);
 
   const header = (
     <View style={styles.header}>
-      <TextInput
+      <TextField
         accessibilityLabel={t("YeastTable:searchAll")}
         autoCapitalize="none"
         autoCorrect={false}
         clearButtonMode="while-editing"
         onChangeText={setQuery}
         placeholder={t("YeastTable:searchAll")}
-        placeholderTextColor={colors.placeholder}
         returnKeyType="search"
-        style={styles.search}
         value={query}
       />
-      <ScrollView
-        accessibilityLabel={t("YeastTable:brandPlaceholder")}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={styles.chips}
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        {BRANDS.map((option) => chip(option.label, t(option.label), brand === option.value, () => setBrand(option.value)))}
-      </ScrollView>
-      <ScrollView
-        accessibilityLabel={t("mobileTools.yeasts.sortBy")}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={styles.chips}
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        {SORT_KEYS.map((key) => {
-          const selected = sort.key === key;
-          const arrow = selected ? (sort.descending ? " ↓" : " ↑") : "";
-          return chip(key, `${t(`YeastTable:tableHeadings.${key}`)}${arrow}`, selected, () =>
-            setSort((current) => ({ key, descending: current.key === key ? !current.descending : false }))
-          );
-        })}
-      </ScrollView>
-      <Segmented label={t("YeastTable:units.title")} onChange={setScale} optionLabel={(option) => t(`units.${option}`)} options={SCALES} value={scale} />
+      <View style={styles.menus}>
+        <ChoiceMenu
+          label={t("YeastTable:tableHeadings.brand")}
+          options={BRANDS.map((option) => option.label)}
+          value={BRANDS.find((option) => option.value === brand)!.label}
+          onChange={(next) =>
+            setBrand(BRANDS.find((option) => option.label === next)!.value)
+          }
+          optionLabel={(option) => t(option)}
+        />
+        <MenuButton
+          title={t("mobileTools.yeasts.sortBy")}
+          accessibilityLabel={`${t("mobileTools.yeasts.sortBy")}, ${sortLabel(sort.key)}`}
+          label={`${sortLabel(sort.key)} ${sort.descending ? "↓" : "↑"}`}
+          actions={[
+            ...SORT_KEYS.map((key) => ({
+              label: sortLabel(key),
+              selected: sort.key === key,
+              onPress: () => setSort({ key, descending: false })
+            })),
+            {
+              label: t("mobileTools.yeasts.reverseOrder"),
+              onPress: () =>
+                setSort((current) => ({
+                  ...current,
+                  descending: !current.descending
+                }))
+            }
+          ]}
+        />
+      </View>
+      <Segmented
+        label={t("YeastTable:units.title")}
+        onChange={setScale}
+        optionLabel={(option) => t(`units.${option}`)}
+        options={SCALES}
+        value={scale}
+      />
       {catalog.data ? (
         <Text accessibilityLiveRegion="polite" style={styles.count}>
           {t("mobileTools.yeasts.count", { count: yeasts.length })}
@@ -131,13 +154,14 @@ export default function YeastTableScreen() {
       ListEmptyComponent={<Text style={styles.empty}>{empty}</Text>}
       ListFooterComponent={
         remaining > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setPage({ key: listKey, count: shownCount + PAGE_SIZE })}
-            style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-          >
-            <Text style={styles.moreText}>{t("mobileTools.yeasts.showMore", { count: Math.min(PAGE_SIZE, remaining) })}</Text>
-          </Pressable>
+          <Button
+            label={t("mobileTools.yeasts.showMore", {
+              count: Math.min(PAGE_SIZE, remaining)
+            })}
+            onPress={() =>
+              setPage({ key: listKey, count: shownCount + PAGE_SIZE })
+            }
+          />
         ) : null
       }
       ListHeaderComponent={header}
@@ -156,7 +180,17 @@ export default function YeastTableScreen() {
         });
         const nitrogenText = `${t("n2Requirement.label")}: ${nitrogen(item.nitrogen_requirement)}`;
         return (
-          <View accessible accessibilityLabel={[item.name, item.brand, nitrogenText, tolerance, range].join(", ")} style={styles.row}>
+          <View
+            accessible
+            accessibilityLabel={[
+              item.name,
+              item.brand,
+              nitrogenText,
+              tolerance,
+              range
+            ].join(", ")}
+            style={styles.row}
+          >
             <View style={styles.rowTop}>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.brand}>{item.brand}</Text>
@@ -176,31 +210,14 @@ function createStyles(colors: typeof colorThemes.light) {
     screen: { flex: 1, backgroundColor: colors.background },
     content: { gap: spacing.sm, padding: spacing.xl },
     header: { gap: spacing.md, paddingBottom: spacing.sm },
-    search: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: typography.size.body,
-      minHeight: 48,
-      paddingHorizontal: spacing.lg
-    },
-    chips: { gap: spacing.sm },
-    chip: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderRadius: radii.round,
-      borderWidth: 1,
-      justifyContent: "center",
-      minHeight: 44,
-      paddingHorizontal: spacing.lg
-    },
-    chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-    chipText: { color: colors.text, fontSize: typography.size.caption, fontWeight: typography.weight.bold },
-    chipTextSelected: { color: colors.onAccent },
+    menus: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     count: { color: colors.textMuted, fontSize: typography.size.caption },
-    empty: { color: colors.textMuted, fontSize: typography.size.body, paddingVertical: spacing.xl, textAlign: "center" },
+    empty: {
+      color: colors.textMuted,
+      fontSize: typography.size.body,
+      paddingVertical: spacing.xl,
+      textAlign: "center"
+    },
     row: {
       backgroundColor: colors.surface,
       borderColor: colors.border,
@@ -209,19 +226,18 @@ function createStyles(colors: typeof colorThemes.light) {
       gap: spacing.xs,
       padding: spacing.md
     },
-    more: {
-      alignItems: "center",
-      borderColor: colors.border,
-      borderRadius: radii.lg,
-      borderWidth: 1,
-      justifyContent: "center",
-      marginTop: spacing.sm,
-      minHeight: 48
+    rowTop: {
+      alignItems: "baseline",
+      flexDirection: "row",
+      gap: spacing.sm,
+      justifyContent: "space-between"
     },
-    moreText: { color: colors.text, fontSize: typography.size.body, fontWeight: typography.weight.bold },
-    pressed: { opacity: 0.7 },
-    rowTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
-    name: { color: colors.text, flexShrink: 1, fontSize: typography.size.action, fontWeight: typography.weight.bold },
+    name: {
+      color: colors.text,
+      flexShrink: 1,
+      fontSize: typography.size.action,
+      fontWeight: typography.weight.bold
+    },
     brand: { color: colors.textMuted, fontSize: typography.size.caption },
     detail: { color: colors.textMuted, fontSize: typography.size.caption }
   });
