@@ -1,6 +1,6 @@
 # Skip a PR check
 
-If a PR is blocked by a failure that has nothing to do with it, such as a flaky export or an outage, a label can skip that check for the PR. The checks still run on `preview` and `main` after merge.
+If a PR is blocked by a failure that has nothing to do with it, such as a flaky export or an outage, a label can skip that check for the PR. The skip label applies only to the PR. On `preview` and `main` after merge, the normal app-impact rules determine which checks run.
 
 | Label | Skips |
 | --- | --- |
