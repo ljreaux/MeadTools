@@ -94,7 +94,7 @@ export default function BrewsScreen() {
 /** The brew list, as its own screen or in the list pane beside a brew. */
 export function BrewList() {
   const contentWidth = useScrollContentWidth("wide", spacing.lg);
-  const { mode, open, selectedId } = useSplitLayout();
+  const { open, selectedId } = useSplitLayout();
   const { colors } = useThemeColors();
   const styles = createStyles(colors);
   const { t, i18n } = useTranslation();
@@ -139,12 +139,12 @@ export function BrewList() {
     Localization.getLocales()[0]?.measurementSystem
   );
 
-  // Beside an open brew, rows also show queued entries, so a change made
-  // offline in the detail pane shows up in the list too.
+  // Rows also show queued entries, so entries that haven't synced are visible
+  // without opening the brew.
   const outboxRecords = useAllBrewEntryOutboxRecords();
   const recordsByBrew = useMemo(
-    () => (mode === "split" ? outboxRecordsByBrew(outboxRecords) : null),
-    [mode, outboxRecords]
+    () => outboxRecordsByBrew(outboxRecords),
+    [outboxRecords]
   );
 
   const [status, setStatus] = useState<BrewListStatus>("active");
@@ -404,7 +404,7 @@ export function BrewList() {
       recipesQuery.isLoading || brew.current_volume_liters === null
         ? null
         : brew.current_volume_liters * L_TO_VOLUME[volumeUnit];
-    const records = recordsByBrew?.get(brew.id);
+    const records = recordsByBrew.get(brew.id);
     const shownStage = records
       ? effectiveStage(brew.stage, records)
       : brew.stage;

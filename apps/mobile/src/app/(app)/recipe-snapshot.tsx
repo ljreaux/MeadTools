@@ -27,6 +27,7 @@ import { Button } from "@/components/button";
 import { isConnectionError } from "@/api/errors";
 import { useSourceRecipe } from "@/components/recipe-snapshot-status";
 import { useIsOnline } from "@/hooks/useIsOnline";
+import { useCloseScreen } from "@/hooks/use-close-screen";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useApiClient, useSession } from "@/providers/app-providers";
 import { useScrollContentWidth } from "@/layout/use-content-width";
@@ -56,6 +57,7 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
   const apiClient = useApiClient();
   const { session } = useSession();
   const queryClient = useQueryClient();
+  const closeScreen = useCloseScreen();
   const online = useIsOnline();
   const [failure, setFailure] = useState<UpdateFailure | null>(null);
   const inFlight = useRef(false);
@@ -114,7 +116,7 @@ function RecipeSnapshotUpdate({ brewId }: { brewId: string }) {
         queryClient.invalidateQueries({ queryKey: ["brews", session?.id] }),
         queryClient.invalidateQueries({ queryKey: ["recipe", session?.id] })
       ]);
-      router.back();
+      closeScreen();
     } catch (error) {
       setFailure(failureFor(error));
       // The recipe or the snapshot may have moved on; show the current differences.

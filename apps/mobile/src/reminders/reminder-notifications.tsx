@@ -29,17 +29,18 @@ if (supported) {
  * reminder is tapped (and a nutrient reminder's addition). Renders nothing; mount it once the session is known.
  */
 export function ReminderNotifications() {
-  const { status } = useSession();
+  const { leftAccount } = useSession();
   const account = useReminderAccount();
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  // Sign-out, an expired session, account deletion and another account
-  // signing in all end here: no reminder fires for an account not signed in.
+  // Signing out, deleting the account and another account signing in all end
+  // here. An expired session keeps its reminders: the same person is asked to
+  // sign in again, and cancelled reminders would not come back.
   useEffect(() => {
-    if (!supported || status === "loading") return;
+    if (!supported || (!account && !leftAccount)) return;
     void cancelRemindersOutsideAccount(account).catch(() => undefined);
-  }, [account, status]);
+  }, [account, leftAccount]);
 
   useEffect(() => {
     if (!supported || !account) return;

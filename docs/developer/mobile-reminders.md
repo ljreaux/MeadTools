@@ -27,7 +27,7 @@ A reminder in the history whose time has passed is a passed reminder. It shows u
 
 ## Account and brew rules
 
-- Reminders belong to the account that set them. `ReminderNotifications` calls `cancelRemindersOutsideAccount` whenever the session changes, so sign-out, an expired session, account deletion and another account signing in cancel the others' reminders and history.
+- Reminders belong to the account that set them. `ReminderNotifications` calls `cancelRemindersOutsideAccount` when the account signs out, is deleted or is replaced by another one, which cancels the others' reminders and history. An expired session keeps them: the same person is asked to sign in again, and cancelled reminders can't be restored.
 - A notification tap only opens the brew when the reminder belongs to the signed-in account (`reminderTapBrewId`).
 - `useCancelBrewRemindersWhen` cancels a brew's reminders and history when the brew is completed or deleted.
 

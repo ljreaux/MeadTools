@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OAuth2Client } from "google-auth-library";
 import prisma from "@/lib/prisma";
-import jwt from "jsonwebtoken";
 import {
   getAllowedGoogleAudiences
 } from "@/lib/auth/google-audience";
 import { verifyGoogleTokenProfile } from "@/lib/auth/google-token";
 import { findOrCreateGoogleUser } from "@/lib/auth/google-account";
 import { createUser } from "@/lib/db/users";
-const {
-  ACCESS_TOKEN_SECRET = "",
-  REFRESH_TOKEN_SECRET = ""
-} = process.env;
+import { issueSessionTokens } from "@/lib/auth/refresh-token";
+
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 /**
@@ -64,12 +61,7 @@ export async function POST(req: NextRequest) {
     }
     const { user } = found;
 
-    const accessToken = jwt.sign({ id: user.id }, ACCESS_TOKEN_SECRET, {
-      expiresIn: "1w"
-    });
-    const refreshToken = jwt.sign({ id: user.id }, REFRESH_TOKEN_SECRET, {
-      expiresIn: "2w"
-    });
+    const { accessToken, refreshToken } = issueSessionTokens(user.id);
 
     return NextResponse.json({
       token: accessToken,

@@ -19,6 +19,7 @@ import { useApiClient, useSession } from "@/providers/app-providers";
 import { buildStorageChange, type AllocationDraft } from "./collection-draft";
 import { CollectionSave } from "./collection-ui";
 import { amountError } from "./stock-fields";
+import { InventoryLoadError } from "./load-error";
 import { StockCard, StockHistoryRow, StockText } from "./stock-ui";
 import { useFormGuard } from "@/hooks/use-form-guard";
 import { numberFormat } from "@/number-format";
@@ -207,12 +208,7 @@ export function StorageHistory({ stockId }: { stockId: string }) {
   if (isPending)
     return <ActivityIndicator accessibilityLabel={t("inventory.loading")} />;
   if (isError || !data)
-    return (
-      <StockCard>
-        <StockText kind="error">{t("inventory.loadError")}</StockText>
-        <Button label={t("equipment.retry")} onPress={() => void refetch()} />
-      </StockCard>
-    );
+    return <InventoryLoadError retry={() => void refetch()} />;
   return (
     <>
       {!data.changes.length ? (

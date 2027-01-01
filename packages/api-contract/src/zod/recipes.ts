@@ -30,7 +30,13 @@ const createRecipeRequestObjectSchema = z.object({
 });
 
 export const createRecipeRequestBodySchema =
-  createRecipeRequestObjectSchema;
+  createRecipeRequestObjectSchema.extend({
+    /**
+     * The same save may already have reached the server. An identical recipe
+     * among the account's newest is then returned instead of a second copy.
+     */
+    retry: z.boolean().optional()
+  });
 export const createRecipeResponseSchema =
   z.object({ recipe: recipeRecordSchema });
 export const createRecipeValidationErrorResponseSchema =
@@ -102,13 +108,21 @@ export const recipeCommentResponseSchema =
 export const createRecipeCommentRequestBodySchema =
   z.object({
     comment: z.string(),
-    parent_id: z.string().nullable().optional()
+    parent_id: z.string().nullable().optional(),
+    /** The new comment's ID. Sending it again returns the same comment. */
+    client_comment_id: z.string().uuid().optional()
   });
+export const recipeCommentIdConflictErrorResponseSchema =
+  z.object({ error: z.literal("Comment ID is already in use") });
 export const createRecipeCommentResponseSchema =
   z.object({ comment: recipeCommentResponseSchema });
 export const createRecipeCommentValidationErrorResponseSchema =
   z.object({
-    error: z.enum(["Invalid recipe ID", "Comment text is required"])
+    error: z.enum([
+      "Invalid recipe ID",
+      "Comment text is required",
+      "Invalid client_comment_id"
+    ])
   });
 export const createRecipeCommentFailureErrorResponseSchema =
   z.object({

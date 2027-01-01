@@ -223,7 +223,48 @@ export type CreateBrewInput = {
   recipe_id: number;
   name?: string | null;
   current_volume_liters?: number | null;
+  /** The new brew's ID from the client; sending it again returns that brew. */
+  client_brew_id?: string;
 };
+
+/** The client's brew ID belongs to another brew. */
+export class BrewIdConflictError extends Error {
+  constructor() {
+    super("Brew ID is already in use");
+    this.name = "BrewIdConflictError";
+  }
+}
+
+const createdBrewSelect = {
+  id: true,
+  name: true,
+  start_date: true,
+  end_date: true,
+  stage: true,
+  batch_number: true,
+  current_volume_liters: true,
+  requested_email_alerts: true,
+  gravity_unit_preference: true,
+  public: true,
+  latest_gravity: true,
+  cover_image_id: true,
+  recipe_id: true,
+  recipes: { select: { name: true, private: true } },
+  _count: { select: { entries: true } }
+} satisfies Prisma.brewsSelect;
+
+function createdBrew({
+  recipes,
+  _count,
+  ...brew
+}: Prisma.brewsGetPayload<{ select: typeof createdBrewSelect }>) {
+  return {
+    ...brew,
+    recipe_name: recipes?.name ?? null,
+    recipe_private: recipes?.private ?? null,
+    entry_count: _count.entries
+  };
+}
 
 export type AttachDeviceInput = {
   device_id: string;
@@ -293,6 +334,27 @@ export async function createBrewForApp(userId: number, input: CreateBrewInput) {
 
     if (!recipe) throw new Error("Recipe not found");
 
+    // A retry after a lost reply: the recipe lock above makes it wait for the
+    // first request, so the brew is already here.
+    if (input.client_brew_id) {
+      const existing = await tx.brews.findUnique({
+        where: { id: input.client_brew_id },
+        select: { user_id: true, recipe_id: true }
+      });
+      if (existing) {
+        if (existing.user_id !== userId || existing.recipe_id !== recipeId) {
+          throw new BrewIdConflictError();
+        }
+        return createdBrew(
+          await tx.brews.update({
+            where: { id: input.client_brew_id },
+            data: name ? { name } : {},
+            select: createdBrewSelect
+          })
+        );
+      }
+    }
+
     // 3) Compute next batch number (per recipe, scoped to this user)
     const max = await tx.brews.aggregate({
       where: { recipe_id: recipeId, user_id: userId },
@@ -315,6 +377,7 @@ export async function createBrewForApp(userId: number, input: CreateBrewInput) {
     // 5) Create brew
     const brew = await tx.brews.create({
       data: {
+        id: input.client_brew_id,
         user_id: userId,
         recipe_id: recipeId,
         name: name ?? recipe.name,
@@ -323,31 +386,10 @@ export async function createBrewForApp(userId: number, input: CreateBrewInput) {
         current_volume_liters: currentVolume,
         recipe_snapshot
       },
-      select: {
-        id: true,
-        name: true,
-        start_date: true,
-        end_date: true,
-        stage: true,
-        batch_number: true,
-        current_volume_liters: true,
-        requested_email_alerts: true,
-        gravity_unit_preference: true,
-        public: true,
-        latest_gravity: true,
-        cover_image_id: true,
-        recipe_id: true,
-        recipes: { select: { name: true, private: true } }
-      }
+      select: createdBrewSelect
     });
 
-    return {
-      ...brew,
-      recipe_name: brew.recipes?.name ?? null,
-      recipe_private: brew.recipes?.private ?? null,
-      entry_count: 0,
-      recipes: undefined
-    };
+    return createdBrew(brew);
   });
 }
 

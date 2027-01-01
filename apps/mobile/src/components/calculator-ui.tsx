@@ -22,7 +22,10 @@ import { Pressable } from "@/components/pressable";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useAndroidKeyboardInset } from "@/layout/keyboard-inset";
 import { useScrollContentWidth } from "@/layout/use-content-width";
-import { formatCalculatorResult } from "@/tools/calculator-input";
+import {
+  formatCalculatorResult,
+  localizeDecimalText
+} from "@/tools/calculator-input";
 
 type Colors = typeof colorThemes.light;
 
@@ -95,6 +98,7 @@ export function CalculatorField({
   );
 }
 
+/** A number field. Values filled in with a decimal point show the language's separator. */
 export function DecimalInput({
   label,
   value,
@@ -110,6 +114,7 @@ export function DecimalInput({
   compact?: boolean;
 }) {
   const { colors, styles } = useStyles();
+  const { i18n } = useTranslation();
   return (
     <TextInput
       accessibilityLabel={label}
@@ -123,7 +128,7 @@ export function DecimalInput({
         compact && styles.inputCompact,
         invalid && styles.inputInvalid
       ]}
-      value={value}
+      value={localizeDecimalText(i18n.language, value)}
     />
   );
 }

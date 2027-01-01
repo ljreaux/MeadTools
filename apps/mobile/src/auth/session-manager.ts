@@ -24,8 +24,10 @@ export type SessionManagerOptions = {
   load(): Promise<MobileSession | null>;
   save(session: MobileSession): Promise<void>;
   clear(): Promise<void>;
-  /** Exchanges the refresh token for a new access token. */
-  refresh(session: MobileSession): Promise<string>;
+  /** Exchanges the refresh token for new tokens; older servers send no refresh token. */
+  refresh(
+    session: MobileSession
+  ): Promise<{ accessToken: string; refreshToken?: string }>;
   isExpired(accessToken: string): boolean;
   /**
    * Runs whenever the session changes, with null once signed out. `expired`
@@ -58,10 +60,14 @@ export function createSessionManager(options: SessionManagerOptions) {
     if (refreshing?.session === session) return refreshing.result;
     const result = (async () => {
       try {
-        const accessToken = await options.refresh(session);
+        const { accessToken, refreshToken } = await options.refresh(session);
         // Never apply a refresh to a session that was replaced meanwhile.
         if (current !== session) return null;
-        const next = { ...session, accessToken };
+        const next = {
+          ...session,
+          accessToken,
+          refreshToken: refreshToken ?? session.refreshToken
+        };
         await options.save(next);
         if (current !== session) {
           // Signed out or replaced while saving: put the current state back.

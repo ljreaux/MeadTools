@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
 import { appleSignInRequestBodySchema } from "@meadtools/api-contract";
 
 import prisma from "@/lib/prisma";
@@ -15,8 +14,8 @@ import {
   type AppleTokenProfile
 } from "@/lib/auth/apple-token";
 import { encryptToken, parseTokenEncryptionKey } from "@/lib/auth/token-crypto";
+import { issueSessionTokens } from "@/lib/auth/refresh-token";
 
-const { ACCESS_TOKEN_SECRET = "", REFRESH_TOKEN_SECRET = "" } = process.env;
 const appleKeys = createAppleKeyLookup();
 
 /**
@@ -79,8 +78,7 @@ export async function POST(req: NextRequest) {
     const { user } = result;
     if (authorizationCode) await storeAppleRefreshToken(user.id, authorizationCode, profile.audience);
 
-    const accessToken = jwt.sign({ id: user.id }, ACCESS_TOKEN_SECRET, { expiresIn: "1w" });
-    const refreshToken = jwt.sign({ id: user.id }, REFRESH_TOKEN_SECRET, { expiresIn: "2w" });
+    const { accessToken, refreshToken } = issueSessionTokens(user.id);
 
     return NextResponse.json({
       token: accessToken,

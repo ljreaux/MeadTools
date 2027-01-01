@@ -5297,6 +5297,9 @@
         "properties": {
           "accessToken": {
             "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
           }
         },
         "required": [
@@ -8888,6 +8891,7 @@
               "Missing brew_id",
               "Missing entry_id",
               "Invalid client_entry_id",
+              "Invalid client_brew_id",
               "Invalid entry request",
               "Invalid recipe_id",
               "Only ongoing brews can update their recipe snapshot",
@@ -9089,6 +9093,7 @@
                   "Missing brew_id",
                   "Missing entry_id",
                   "Invalid client_entry_id",
+                  "Invalid client_brew_id",
                   "Invalid entry request",
                   "Invalid recipe_id",
                   "Only ongoing brews can update their recipe snapshot",
@@ -9402,6 +9407,10 @@
           "current_volume_liters": {
             "type": "number",
             "nullable": true
+          },
+          "client_brew_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -9426,6 +9435,20 @@
             "type": "string",
             "enum": [
               "Recipe not found"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "BrewIdConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Brew ID is already in use"
             ]
           }
         },
@@ -10308,6 +10331,10 @@
           "parent_id": {
             "type": "string",
             "nullable": true
+          },
+          "client_comment_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -10332,7 +10359,22 @@
             "type": "string",
             "enum": [
               "Invalid recipe ID",
-              "Comment text is required"
+              "Comment text is required",
+              "Invalid client_comment_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "RecipeCommentIdConflictErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "Comment ID is already in use"
             ]
           }
         },
@@ -11396,7 +11438,32 @@
         ]
       },
       "CreateRecipeRequestBody": {
-        "$ref": "#/components/schemas/createRecipeRequestObjectSchema"
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dataV2": {
+            "$ref": "#/components/schemas/RecipeDataV2Response"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "activityEmailsEnabled": {
+            "type": "boolean"
+          },
+          "lastActivityEmailAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "retry": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "dataV2"
+        ]
       },
       "CreateRecipeResponse": {
         "type": "object",
@@ -12086,31 +12153,6 @@
           "lastActivityEmailAt",
           "activityEmailsEnabled",
           "cover_image_id"
-        ]
-      },
-      "createRecipeRequestObjectSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "dataV2": {
-            "$ref": "#/components/schemas/RecipeDataV2Response"
-          },
-          "private": {
-            "type": "boolean"
-          },
-          "activityEmailsEnabled": {
-            "type": "boolean"
-          },
-          "lastActivityEmailAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "name",
-          "dataV2"
         ]
       },
       "nutrientAmountsByKeyNumberSchema": {
@@ -15266,7 +15308,7 @@
       "post": {
         "operationId": "post-auth-refresh",
         "summary": "Refresh access token",
-        "description": "Exchanges a valid refresh token for a new access token.",
+        "description": "Exchanges a valid refresh token for a new access token and a new refresh token.",
         "tags": [
           "Authentication"
         ],
@@ -16698,7 +16740,7 @@
       "post": {
         "operationId": "post-brews",
         "summary": "Create brew",
-        "description": "Starts a private brew from an owned or public recipe and snapshots its current data.",
+        "description": "Starts a private brew from an owned or public recipe and snapshots its current data. Sending the same client_brew_id again returns the brew already created.",
         "tags": [
           "Brews"
         ],
@@ -16754,6 +16796,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BrewRecipeNotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrewIdConflictErrorResponse"
                 }
               }
             }
@@ -22329,7 +22381,7 @@
       "post": {
         "operationId": "post-recipes",
         "summary": "Create recipe",
-        "description": "Creates a recipe for the authenticated user. New clients should send dataV2.",
+        "description": "Creates a recipe for the authenticated user. New clients should send dataV2. With retry, an identical recipe among the newest ones is returned instead of a second copy.",
         "tags": [
           "Recipes"
         ],
@@ -22941,7 +22993,7 @@
       "post": {
         "operationId": "post-recipes-{id}-comments",
         "summary": "Create recipe comment",
-        "description": "Adds a comment or reply to a recipe as the authenticated user.",
+        "description": "Adds a comment or reply to a recipe as the authenticated user. Sending the same client_comment_id again returns the comment already posted.",
         "tags": [
           "Recipes"
         ],
@@ -23007,6 +23059,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticatedRouteErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeCommentIdConflictErrorResponse"
                 }
               }
             }

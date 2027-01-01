@@ -49,7 +49,8 @@ export const registerFailureErrorResponseSchema =
 export const refreshTokenRequestBodySchema =
   z.object({ email: z.string(), refreshToken: z.string() });
 export const refreshTokenSuccessResponseSchema =
-  z.object({ accessToken: z.string() });
+  // Optional: servers before January 2027 return only the access token.
+  z.object({ accessToken: z.string(), refreshToken: z.string().optional() });
 export const refreshTokenValidationErrorResponseSchema =
   z.object({ error: z.literal("Email and refreshToken are required") });
 export const refreshTokenInvalidEmailErrorResponseSchema =

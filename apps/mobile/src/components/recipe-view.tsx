@@ -132,7 +132,8 @@ export function RecipeStatGrid({
   unavailable: string;
 }) {
   const { styles } = useRecipeStyles();
-  // Three tiles in a row leave no room for larger words, which would break in the middle.
+  // `minWidth` leaves two tiles in a row on phones, so long words such as
+  // "Fermentation" fit; larger text needs more room still.
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale > 1.15;
   return (
@@ -208,7 +209,7 @@ export function useRecipeStyles() {
       borderWidth: StyleSheet.hairlineWidth,
       flexGrow: 1,
       gap: 2,
-      minWidth: 96,
+      minWidth: 140,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.sm,
       width: "30%"

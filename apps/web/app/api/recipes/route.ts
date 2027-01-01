@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createRecipe } from "@/lib/db/recipes";
+import {
+  createRecipe,
+  findRecipeFromEarlierSave,
+  getAdminRecipesPage
+} from "@/lib/db/recipes";
 import { requireAdmin, verifyUser } from "@/lib/userAccessFunctions";
-import { getAdminRecipesPage } from "@/lib/db/recipes";
 import { isRecipeData, RecipeData } from "@/types/recipeData";
 /**
  * List recipes as admin
@@ -52,7 +55,7 @@ export async function GET(req: NextRequest) {
 
 /**
  * Create recipe
- * @description Creates a recipe for the authenticated user. New clients should send dataV2.
+ * @description Creates a recipe for the authenticated user. New clients should send dataV2. With retry, an identical recipe among the newest ones is returned instead of a second copy.
  * @body CreateRecipeRequestBody
  * @response 201:CreateRecipeResponse
  * @responseSet none
@@ -86,6 +89,7 @@ export async function POST(req: NextRequest) {
 
       // ✅ new
       dataV2,
+      retry,
 
       private: privateRecipe,
       lastActivityEmailAt,
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
       secondaryNotes?: string[];
 
       dataV2?: RecipeData;
+      retry?: boolean;
 
       private?: boolean;
       lastActivityEmailAt?: string | null;
@@ -139,7 +144,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const recipe = await createRecipe({
+    const input = {
       userId: userOrResponse,
       name,
 
@@ -161,7 +166,10 @@ export async function POST(req: NextRequest) {
       lastActivityEmailAt: lastActivityEmailAt
         ? new Date(lastActivityEmailAt)
         : null
-    });
+    };
+    const recipe =
+      (retry === true ? await findRecipeFromEarlierSave(input) : null) ??
+      (await createRecipe(input));
 
     return NextResponse.json({ recipe }, { status: 201 });
   } catch (error: any) {

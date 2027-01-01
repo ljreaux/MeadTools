@@ -4,7 +4,7 @@ Plenty of people ferment in a basement, garage or closet where phone reception d
 
 ## Before you go downstairs
 
-Open the brew in the app while you still have a connection. Opening it saves the batch on your phone, so you can see the last reading and current stage when you’re offline.
+Open the brew in the app while you still have a connection. Then leave the app running in the background instead of closing it, so the brew, its last reading and its current stage are still there when you’re offline. After a restart the app needs a connection once to load your brews. Entries you already saved stay on the phone either way.
 
 With no signal, you can save **readings, notes, tastings, additions and stage changes**. Wait until you’re back online to edit or delete an existing entry, deduct stock or record bottling.
 
@@ -20,7 +20,7 @@ If this reading is the batch’s starting or finishing gravity, use **Log OG** o
 
 ## If an entry hasn’t synced
 
-Check the entry on the phone you used to enter it, not on the web. If the brew says an entry isn’t synced yet, tap that message or the **Timeline** tab. The label on the entry tells you what to do.
+Check the entry on the phone you used to enter it, not on the web. If the brew says an entry isn’t synced yet, tap that message or the **Timeline** tab. Your brew list also marks brews with entries that haven’t synced. The label on the entry tells you what to do.
 
 | Label                                  | What to do                                                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |

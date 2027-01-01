@@ -56,6 +56,7 @@ export function BrewQuickAction({
   const styles = createStyles(colors);
   return (
     <Pressable
+      accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.quick, pressed && styles.pressed]}

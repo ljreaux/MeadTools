@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { getUserByEmail } from "@/lib/db/users";
-import { refreshTokenBelongsToUser } from "@/lib/auth/refresh-token";
+import { issueSessionTokens, refreshTokenBelongsToUser } from "@/lib/auth/refresh-token";
 
-const { REFRESH_TOKEN_SECRET = "", ACCESS_TOKEN_SECRET = "" } = process.env;
+const { REFRESH_TOKEN_SECRET = "" } = process.env;
 
 /**
  * Refresh access token
- * @description Exchanges a valid refresh token for a new access token.
+ * @description Exchanges a valid refresh token for a new access token and a new refresh token.
  * @body RefreshTokenRequestBody
  * @response 200:RefreshTokenSuccessResponse
  * @responseSet none
@@ -48,11 +48,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const accessToken = jwt.sign({ id: user.id }, ACCESS_TOKEN_SECRET, {
-      expiresIn: "1w",
-    });
-
-    return NextResponse.json({ accessToken });
+    // A new refresh token each time keeps an account that is in use signed in.
+    return NextResponse.json(issueSessionTokens(user.id));
   } catch {
     return NextResponse.json(
       { error: "Failed to refresh token" },

@@ -14,6 +14,7 @@ import { loadState } from "@/inventory/load-state";
 import { StockPriceHistory, useStockCostLabel } from "@/inventory/stock-costs";
 import type { StockAction, StockCommand } from "@/inventory/stock-draft";
 import { StockEditor } from "@/inventory/stock-editor";
+import { InventoryLoadError } from "@/inventory/load-error";
 import {
   StockCard,
   StockFigure,
@@ -212,10 +213,7 @@ function StockScreen({ stockId }: { stockId: string }) {
         }}
       />
       {loadFailed ? (
-        <StockCard>
-          <StockText kind="error">{t("inventory.loadError")}</StockText>
-          <Button label={t("equipment.retry")} onPress={retryLoad} />
-        </StockCard>
+        <InventoryLoadError retry={retryLoad} />
       ) : waiting ? (
         <ActivityIndicator accessibilityLabel={t("inventory.loading")} />
       ) : !allowed ? (
